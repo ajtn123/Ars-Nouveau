@@ -10,17 +10,17 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
-import software.bernie.geckolib.util.RenderUtil;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.util.RenderUtil;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,7 +28,7 @@ import java.util.function.Function;
 
 public class StarbuncleRenderer extends GeoEntityRenderer<Starbuncle> {
     public static MultiBufferSource.BufferSource cosmeticBuffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
-    public static Map<String, Function<ResourceLocation, RenderType>> specialShaders = new HashMap<>();
+    public static Map<String, Function<Identifier, RenderType>> specialShaders = new HashMap<>();
 
     static {
         // Jared's special shader, because adopter details aren't synced.
@@ -65,12 +65,12 @@ public class StarbuncleRenderer extends GeoEntityRenderer<Starbuncle> {
     }
 
     @Override
-    public @NotNull ResourceLocation getTextureLocation(Starbuncle entity) {
+    public @NotNull Identifier getTextureLocation(Starbuncle entity) {
         return entity.getTexture();
     }
 
     @Override
-    public RenderType getRenderType(Starbuncle animatable, ResourceLocation textureLocation, @Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(Starbuncle animatable, Identifier textureLocation, @Nullable MultiBufferSource bufferSource, float partialTick) {
         return specialShaders.getOrDefault(animatable.getName().getString(), RenderType::entityCutoutNoCull).apply(textureLocation);
     }
 }

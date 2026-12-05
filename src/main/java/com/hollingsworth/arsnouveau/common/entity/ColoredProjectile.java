@@ -27,7 +27,7 @@ public abstract class ColoredProjectile extends Projectile {
 
     public ColoredProjectile(EntityType<? extends ColoredProjectile> type, Level worldIn) {
         super(type, worldIn);
-        rainbowStartTick = level.random.nextInt(1536);
+        rainbowStartTick = level.getRandom().nextInt(1536);
     }
 
     public ColoredProjectile(EntityType<? extends ColoredProjectile> type, Level worldIn, double x, double y, double z) {
@@ -70,10 +70,10 @@ public abstract class ColoredProjectile extends Projectile {
     public void load(CompoundTag compound) {
         super.load(compound);
         this.color = null;
-        entityData.set(RED, compound.getInt("red"));
-        entityData.set(GREEN, compound.getInt("green"));
-        entityData.set(BLUE, compound.getInt("blue"));
-        entityData.set(PARTICLE_TAG, compound.getCompound("particle"));
+        entityData.set(RED, compound.getIntOr("red", 0));
+        entityData.set(GREEN, compound.getIntOr("green", 0));
+        entityData.set(BLUE, compound.getIntOr("blue", 0));
+        entityData.set(PARTICLE_TAG, compound.getCompoundOrEmpty("particle"));
     }
 
     @Override

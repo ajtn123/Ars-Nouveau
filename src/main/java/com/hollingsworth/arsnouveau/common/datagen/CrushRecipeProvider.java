@@ -6,7 +6,7 @@ import com.hollingsworth.arsnouveau.common.crafting.recipes.CrushRecipe;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -65,7 +65,7 @@ public class CrushRecipeProvider extends SimpleDataProvider {
     }
 
     public static class CrushWrapper{
-        public ResourceLocation path;
+        public Identifier path;
         public Ingredient ing;
         public CrushWrapper(String string, Ingredient ingredient){
             this.path = ArsNouveau.prefix(string);

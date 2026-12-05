@@ -9,6 +9,7 @@ import com.hollingsworth.arsnouveau.common.util.PotionUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
@@ -127,8 +128,8 @@ public class PotionJarTile extends ModdedTile implements ITooltipProvider, IWand
         super.loadAdditional(tag, pRegistries);
         if(tag.contains("potionData"))
             this.data = ANCodecs.decode(pRegistries, PotionContents.CODEC, tag.get("potionData"));
-        this.isLocked = tag.getBoolean("locked");
-        this.currentFill = tag.getInt("currentFill");
+        this.isLocked = tag.getBooleanOr("locked", false);
+        this.currentFill = tag.getIntOr("currentFill", 0);
     }
 
     @Override
@@ -157,7 +158,7 @@ public class PotionJarTile extends ModdedTile implements ITooltipProvider, IWand
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentInput pComponentInput) {
+    protected void applyImplicitComponents(DataComponentGetter pComponentInput) {
         super.applyImplicitComponents(pComponentInput);
         var jarContents = pComponentInput.getOrDefault(DataComponentRegistry.POTION_JAR, new PotionJarData(0, PotionContents.EMPTY, false));
         this.currentFill = jarContents.fill();

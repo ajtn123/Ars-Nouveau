@@ -3,9 +3,9 @@ package com.hollingsworth.arsnouveau.client.gui;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.NotNull;
@@ -15,7 +15,7 @@ import java.util.List;
 
 public class GlyphRecipeTooltip implements ClientTooltipComponent {
 
-    public static final ResourceLocation TEXTURE_LOCATION = ArsNouveau.prefix("textures/gui/bundle.png");
+    public static final Identifier TEXTURE_LOCATION = ArsNouveau.prefix("textures/gui/bundle.png");
     private static final int MARGIN_Y = 4;
     private static final int BORDER_WIDTH = 1;
     private static final int TEX_SIZE = 128;
@@ -37,7 +37,7 @@ public class GlyphRecipeTooltip implements ClientTooltipComponent {
     }
 
 
-    public void renderImage(@NotNull Font pFont, int pMouseX, int pMouseY, @NotNull GuiGraphics graphics) {
+    public void renderImage(@NotNull Font pFont, int pMouseX, int pMouseY, @NotNull GuiGraphicsExtractor graphics) {
         if (this.items.isEmpty())
             return;
         int i = this.gridSizeX();
@@ -56,19 +56,19 @@ public class GlyphRecipeTooltip implements ClientTooltipComponent {
         this.drawBorder(pMouseX, pMouseY, i, j, graphics);
     }
 
-    private void renderSlot(int pX, int pY, int pItemIndex, boolean pIsBundleFull, Font pFont, GuiGraphics graphics) {
+    private void renderSlot(int pX, int pY, int pItemIndex, boolean pIsBundleFull, Font pFont, GuiGraphicsExtractor graphics) {
         if (pItemIndex >= this.items.size()) {
             this.blit(graphics, pX, pY, pIsBundleFull ? GlyphRecipeTooltip.Texture.BLOCKED_SLOT : GlyphRecipeTooltip.Texture.SLOT);
         } else {
             List<ItemStack> items = new ArrayList<>(List.of(this.items.get(pItemIndex).getItems()));
             ItemStack itemstack = items.get((ClientInfo.ticksInGame / 20) % items.size());
             this.blit(graphics, pX, pY, GlyphRecipeTooltip.Texture.SLOT);
-            graphics.renderItem(itemstack, pX + BORDER_WIDTH, pY + BORDER_WIDTH, pItemIndex);
-            graphics.renderItemDecorations(pFont, itemstack, pX + BORDER_WIDTH, pY + BORDER_WIDTH);
+            graphics.item(itemstack, pX + BORDER_WIDTH, pY + BORDER_WIDTH, pItemIndex);
+            graphics.itemDecorations(pFont, itemstack, pX + BORDER_WIDTH, pY + BORDER_WIDTH);
         }
     }
 
-    private void drawBorder(int pX, int pY, int pSlotWidth, int pSlotHeight, GuiGraphics pPoseStack) {
+    private void drawBorder(int pX, int pY, int pSlotWidth, int pSlotHeight, GuiGraphicsExtractor pPoseStack) {
         this.blit(pPoseStack, pX, pY, GlyphRecipeTooltip.Texture.BORDER_CORNER_TOP);
         this.blit(pPoseStack, pX + pSlotWidth * SLOT_SIZE_X + BORDER_WIDTH, pY, GlyphRecipeTooltip.Texture.BORDER_CORNER_TOP);
 
@@ -86,7 +86,7 @@ public class GlyphRecipeTooltip implements ClientTooltipComponent {
         this.blit(pPoseStack, pX + pSlotWidth * SLOT_SIZE_X + BORDER_WIDTH, pY + pSlotHeight * SLOT_SIZE_Y, GlyphRecipeTooltip.Texture.BORDER_CORNER_BOTTOM);
     }
 
-    private void blit(GuiGraphics graphics, int pX, int pY, GlyphRecipeTooltip.Texture pTexture) {
+    private void blit(GuiGraphicsExtractor graphics, int pX, int pY, GlyphRecipeTooltip.Texture pTexture) {
         graphics.blit(TEXTURE_LOCATION, pX, pY, (float) pTexture.x, (float) pTexture.y, pTexture.w, pTexture.h, TEX_SIZE, TEX_SIZE);
     }
 

@@ -7,7 +7,7 @@ import com.hollingsworth.arsnouveau.api.spell.wrapped_caster.LivingCaster;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +44,7 @@ public class SpellContext implements Cloneable {
     private SpellContext previousContext;
     private DelayedSpellEvent delayedSpellEvent;
 
-    public Map<ResourceLocation, IContextAttachment> attachments = new HashMap<>();
+    public Map<Identifier, IContextAttachment> attachments = new HashMap<>();
 
     public SpellContext(Level level,@NotNull Spell spell, @Nullable LivingEntity caster, IWrappedCaster wrappedCaster) {
         this.level = level;
@@ -76,11 +76,11 @@ public class SpellContext implements Cloneable {
         return this;
     }
 
-    public <T extends IContextAttachment> T getOrCreateAttachment(ResourceLocation id, T attachment){
+    public <T extends IContextAttachment> T getOrCreateAttachment(Identifier id, T attachment){
         return (T) attachments.computeIfAbsent(id, k -> attachment);
     }
 
-    public @Nullable <T extends IContextAttachment> T getAttachment(ResourceLocation id){
+    public @Nullable <T extends IContextAttachment> T getAttachment(Identifier id){
         return (T) attachments.get(id);
     }
 

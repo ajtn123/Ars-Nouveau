@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GlyphRecipe implements Recipe<ScribesTile> {
+public class GlyphRecipe implements ArsMachineRecipe<ScribesTile> {
 
     public final ItemStack output;
     public final List<Ingredient> inputs;
@@ -89,7 +89,7 @@ public class GlyphRecipe implements Recipe<ScribesTile> {
     }
 
     @Override
-    public ItemStack assemble(ScribesTile p_345149_, HolderLookup.Provider p_346030_) {
+    public ItemStack assemble(ScribesTile p_345149_) {
         return output.copy();
     }
 
@@ -106,10 +106,6 @@ public class GlyphRecipe implements Recipe<ScribesTile> {
         return exp;
     }
 
-    @Override
-    public boolean canCraftInDimensions(int pWidth, int pHeight) {
-        return true;
-    }
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider pRegistries) {
@@ -117,16 +113,16 @@ public class GlyphRecipe implements Recipe<ScribesTile> {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<GlyphRecipe> getSerializer() {
         return RecipeRegistry.GLYPH_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<GlyphRecipe> getType() {
         return RecipeRegistry.GLYPH_TYPE.get();
     }
 
-    public static class Serializer implements RecipeSerializer<GlyphRecipe> {
+    public static final class Serializer {
 
         public static void toNetwork(RegistryFriendlyByteBuf buffer, GlyphRecipe recipe) {
             buffer.writeInt(recipe.inputs.size());
@@ -157,14 +153,6 @@ public class GlyphRecipe implements Recipe<ScribesTile> {
                 GlyphRecipe.Serializer::toNetwork, GlyphRecipe.Serializer::fromNetwork
         );
 
-        @Override
-        public MapCodec<GlyphRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, GlyphRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+        public static final RecipeSerializer<GlyphRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 }

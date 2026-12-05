@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -51,16 +50,16 @@ public class CraftingLecternBlock extends TickableModBlock {
 	}
 
 	@Override
-	public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos,
+	public InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos,
 									 Player player, InteractionHand hand, BlockHitResult rtr) {
 		ItemStack heldStack = player.getItemInHand(hand);
-		if(world.isClientSide){
-			return ItemInteractionResult.SUCCESS;
+		if(world.isClientSide()){
+			return InteractionResult.SUCCESS;
 		}
 		if (heldStack.getItem() instanceof DominionWand
 				|| hand != InteractionHand.MAIN_HAND
 				|| heldStack.getItem() instanceof BookwyrmCharm) {
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 
 		BlockEntity blockEntity_1 = world.getBlockEntity(pos);
@@ -69,7 +68,7 @@ public class CraftingLecternBlock extends TickableModBlock {
 				player.displayClientMessage(Component.translatable("ars_nouveau.invalid_lectern"), true);
 			}
 		}
-		return ItemInteractionResult.SUCCESS;
+		return InteractionResult.SUCCESS;
 	}
 
 	@SuppressWarnings("deprecation")

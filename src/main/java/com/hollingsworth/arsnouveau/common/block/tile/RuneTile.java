@@ -30,10 +30,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 import java.util.UUID;
@@ -114,14 +114,14 @@ public class RuneTile extends ModdedTile implements GeoBlockEntity, ITickable, I
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
         super.loadAdditional(tag, pRegistries);
-        this.spell = ANCodecs.decode(Spell.CODEC.codec(), tag.getCompound("spell"));
-        this.isCharged = tag.getBoolean("charged");
-        this.disabled = tag.getBoolean("redstone");
-        this.isTemporary = tag.getBoolean("temp");
-        this.ticksUntilCharge = tag.getInt("cooldown");
+        this.spell = ANCodecs.decode(Spell.CODEC.codec(), tag.getCompoundOrEmpty("spell"));
+        this.isCharged = tag.getBooleanOr("charged", false);
+        this.disabled = tag.getBooleanOr("redstone", false);
+        this.isTemporary = tag.getBooleanOr("temp", false);
+        this.ticksUntilCharge = tag.getIntOr("cooldown", 0);
         if (tag.contains("uuid"))
             this.uuid = tag.getUUID("uuid");
-        this.isSensitive = tag.getBoolean("sensitive");
+        this.isSensitive = tag.getBooleanOr("sensitive", false);
     }
 
     @Override
@@ -129,7 +129,7 @@ public class RuneTile extends ModdedTile implements GeoBlockEntity, ITickable, I
 
         if (level == null)
             return;
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (ticksUntilCharge > 0) {
                 ticksUntilCharge -= 1;
                 return;
@@ -137,10 +137,10 @@ public class RuneTile extends ModdedTile implements GeoBlockEntity, ITickable, I
         }
         if (this.isCharged)
             return;
-        if (!level.isClientSide && this.isTemporary) {
+        if (!level.isClientSide() && this.isTemporary) {
             level.destroyBlock(this.worldPosition, false);
         }
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             List<ISpecialSourceProvider> provider = SourceUtil.takeSourceMultipleWithParticles(worldPosition, level, 10, 100);
             if (provider != null) {
                 this.isCharged = true;

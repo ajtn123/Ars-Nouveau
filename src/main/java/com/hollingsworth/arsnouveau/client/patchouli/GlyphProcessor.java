@@ -1,14 +1,14 @@
 package com.hollingsworth.arsnouveau.client.patchouli;
 
+import com.hollingsworth.arsnouveau.api.registry.RecipeLookup;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.SpellSchool;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.GlyphRecipe;
 import com.hollingsworth.arsnouveau.common.items.Glyph;
-import net.minecraft.client.Minecraft;
+import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import vazkii.patchouli.api.IComponentProcessor;
 import vazkii.patchouli.api.IVariable;
@@ -20,12 +20,8 @@ public class GlyphProcessor implements IComponentProcessor {
 
     @Override
     public void setup(Level level, IVariableProvider variables) {
-        RecipeManager manager = Minecraft.getInstance().level.getRecipeManager();
         String recipeID = variables.get("recipe", level.registryAccess()).asString();
-        try {
-            holder = (RecipeHolder<? extends GlyphRecipe>) manager.byKey(ResourceLocation.tryParse(recipeID)).orElse(null);
-        } catch (Exception ignored) {
-        }
+        holder = RecipeLookup.byKey(level, RecipeRegistry.GLYPH_TYPE.get(), Identifier.tryParse(recipeID)).orElse(null);
     }
 
     @Override

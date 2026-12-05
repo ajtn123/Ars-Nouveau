@@ -2,29 +2,29 @@ package com.hollingsworth.arsnouveau.client.renderer.entity;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.EntityChimeraProjectile;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.GeoModel;
+import net.minecraft.resources.Identifier;
+import com.geckolib.model.GeoModel;
 
 public class ChimeraProjectileModel extends GeoModel<EntityChimeraProjectile> {
 
-    private static final ResourceLocation TEXTURE = ArsNouveau.prefix( "textures/entity/spike.png");
+    private static final Identifier TEXTURE = ArsNouveau.prefix( "textures/entity/spike.png");
 
-    public static final ResourceLocation NORMAL_MODEL = ArsNouveau.prefix( "geo/spike.geo.json");
+    public static final Identifier NORMAL_MODEL = ArsNouveau.prefix( "geo/spike.geo.json");
 
-    public static final ResourceLocation ANIMATIONS = ArsNouveau.prefix( "animations/spike_animations.json");
+    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "animations/spike_animations.json");
 
     @Override
-    public ResourceLocation getModelResource(EntityChimeraProjectile object) {
+    public Identifier getModelResource(EntityChimeraProjectile object) {
         return NORMAL_MODEL;
     }
 
     @Override
-    public ResourceLocation getTextureResource(EntityChimeraProjectile object) {
+    public Identifier getTextureResource(EntityChimeraProjectile object) {
         return TEXTURE;
     }
 
     @Override
-    public ResourceLocation getAnimationResource(EntityChimeraProjectile animatable) {
+    public Identifier getAnimationResource(EntityChimeraProjectile animatable) {
         return ANIMATIONS;
     }
 }

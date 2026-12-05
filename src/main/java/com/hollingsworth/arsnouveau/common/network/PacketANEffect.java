@@ -96,9 +96,9 @@ public class PacketANEffect extends AbstractPacket{
                     double d1 = y + 1.2;//+ world.rand.nextFloat() ;
                     double d2 = z + .5; //+ world.rand.nextFloat();
                     world.addParticle(GlowParticleData.createData(color), d0, d1, d2,
-                            (world.random.nextFloat() - 0.5) / 3.0,
-                            (world.random.nextFloat() - 0.5) / 3.0,
-                            (world.random.nextFloat() - 0.5) / 3.0);
+                            (world.getRandom().nextFloat() - 0.5) / 3.0,
+                            (world.getRandom().nextFloat() - 0.5) / 3.0,
+                            (world.getRandom().nextFloat() - 0.5) / 3.0);
                 }
             }
             case TIMED_HELIX -> {

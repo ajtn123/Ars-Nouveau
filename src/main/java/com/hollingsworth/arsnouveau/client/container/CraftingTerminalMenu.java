@@ -97,10 +97,10 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 		this.addSlot(craftingResultSlot = new ActiveResultSlot(pinv.player, craftMatrix, craftResult, 0, x + 130, y + 37) {
 			@Override
 			public void onTake(Player thePlayer, ItemStack stack) {
-				if (thePlayer.level.isClientSide)
+				if (thePlayer.level.isClientSide())
 					return;
 				this.checkTakeAchievements(stack);
-				if (!pinv.player.getCommandSenderWorld().isClientSide) {
+				if (!pinv.player.level().isClientSide()) {
 					((CraftingLecternTile) te).craft(thePlayer, tabs.get(thePlayer.getUUID()));
 				}
 			}
@@ -142,14 +142,14 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 			if (index == 0) {
 				if(te == null)return ItemStack.EMPTY;
 				((CraftingLecternTile) te).craftShift(playerIn, tabs.get(playerIn.getUUID()));
-				if (!playerIn.level.isClientSide)
+				if (!playerIn.level.isClientSide())
 					broadcastChanges();
 				return ItemStack.EMPTY;
 			} else if (index > 0 && index < 10) {
 				if(te == null)return ItemStack.EMPTY;
 				ItemStack stack = te.pushStack(itemstack, tabs.get(playerIn.getUUID()));
 				slot.set(stack);
-				if (!playerIn.level.isClientSide)
+				if (!playerIn.level.isClientSide())
 					broadcastChanges();
 			}
 			slot.onTake(playerIn, itemstack1);
@@ -297,12 +297,12 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 			ItemStack[][] stacks = new ItemStack[9][];
 			ListTag list = message.getList("i", 10);
 			for (int i = 0;i < list.size();i++) {
-				CompoundTag nbttagcompound = list.getCompound(i);
-				byte slot = nbttagcompound.getByte("s");
-				byte l = nbttagcompound.getByte("l");
+				CompoundTag nbttagcompound = list.getCompoundOrEmpty(i);
+				byte slot = nbttagcompound.getByteOr("s", (byte) 0);
+				byte l = nbttagcompound.getByteOr("l", (byte) 0);
 				stacks[slot] = new ItemStack[l];
 				for (int j = 0;j < l;j++) {
-					CompoundTag tag = nbttagcompound.getCompound("i" + j);
+					CompoundTag tag = nbttagcompound.getCompoundOrEmpty("i" + j);
 					stacks[slot][j] = ItemStack.parseOptional(reg, tag);
 				}
 			}

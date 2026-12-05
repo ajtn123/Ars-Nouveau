@@ -7,29 +7,29 @@ import com.hollingsworth.arsnouveau.common.items.ScryCaster;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.Color;
 
 public class ScryCasterRenderer extends GeoItemRenderer<ScryCaster> {
     public ScryCasterRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(ScryCaster wand) {
+            public Identifier getModelResource(ScryCaster wand) {
                 return ArsNouveau.prefix("geo/enchanters_eye.geo.json");
             }
 
             @Override
-            public ResourceLocation getTextureResource(ScryCaster wand) {
+            public Identifier getTextureResource(ScryCaster wand) {
                 return ArsNouveau.prefix("textures/item/enchanters_eye.png");
             }
 
             @Override
-            public ResourceLocation getAnimationResource(ScryCaster wand) {
+            public Identifier getAnimationResource(ScryCaster wand) {
                 return ArsNouveau.prefix("animations/enchanters_eye.json");
             }
         });
@@ -56,7 +56,7 @@ public class ScryCasterRenderer extends GeoItemRenderer<ScryCaster> {
     }
 
     @Override
-    public RenderType getRenderType(ScryCaster animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(ScryCaster animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucent(texture);
     }
 }

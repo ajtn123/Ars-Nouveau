@@ -2,20 +2,20 @@ package com.hollingsworth.arsnouveau.client.renderer.entity;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.GeoModel;
+import net.minecraft.resources.Identifier;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 import javax.annotation.Nullable;
 
 public class StarbuncleModel extends GeoModel<Starbuncle> {
 
-    public static ResourceLocation ANIMATION = ArsNouveau.prefix("animations/starbuncle_animations.json");
+    public static Identifier ANIMATION = ArsNouveau.prefix("animations/starbuncle_animations.json");
     @Override
-    public void setCustomAnimations(Starbuncle entity, long uniqueID, @Nullable AnimationState<Starbuncle> customPredicate) {
+    public void setCustomAnimations(Starbuncle entity, long uniqueID, @Nullable AnimationTest<Starbuncle> customPredicate) {
         super.setCustomAnimations(entity, uniqueID, customPredicate);
         if (entity.partyCarby)
             return;
@@ -31,17 +31,17 @@ public class StarbuncleModel extends GeoModel<Starbuncle> {
     }
 
     @Override
-    public ResourceLocation getModelResource(Starbuncle carbuncle) {
+    public Identifier getModelResource(Starbuncle carbuncle) {
         return carbuncle.getModel();
     }
 
     @Override
-    public ResourceLocation getTextureResource(Starbuncle carbuncle) {
+    public Identifier getTextureResource(Starbuncle carbuncle) {
         return carbuncle.getTexture();
     }
 
     @Override
-    public ResourceLocation getAnimationResource(Starbuncle carbuncle) {
+    public Identifier getAnimationResource(Starbuncle carbuncle) {
         return ANIMATION;
     }
 }

@@ -5,10 +5,10 @@ import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.common.block.tile.RitualBrazierTile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -169,15 +169,13 @@ public abstract class AbstractRitual {
         return tile.takeSource();
     }
 
-    public void write(HolderLookup.Provider provider, CompoundTag tag) {
-        CompoundTag contextTag = new CompoundTag();
-        getContext().write(provider, contextTag);
-        tag.put("context", contextTag);
+    public void write(ValueOutput output) {
+        getContext().write(output.child("context"));
     }
 
     // Called once the ritual tile has created a new instance of this ritual
-    public void read(HolderLookup.Provider provider, CompoundTag tag) {
-        this.setContext(RitualContext.read(provider, tag.getCompound("context")));
+    public void read(ValueInput input) {
+        this.setContext(RitualContext.read(input.childOrEmpty("context")));
     }
 
     public @NotNull RitualContext getContext() {
@@ -190,7 +188,7 @@ public abstract class AbstractRitual {
         this.context = context;
     }
 
-    public abstract ResourceLocation getRegistryName();
+    public abstract Identifier getRegistryName();
 
     public ParticleColor getCenterColor() {
         return new ParticleColor(

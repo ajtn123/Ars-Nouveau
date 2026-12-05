@@ -26,19 +26,19 @@ public class SkyBlockTile extends MirrorWeaveTile implements ITickable, IDispell
 
     @Override
     public void tick() {
-        if(showFacade && !level.isClientSide) {
+        if(showFacade && !level.isClientSide()) {
             if(getBlockState().getValue(MirrorWeave.LIGHT_LEVEL) != this.mimicState.getLightEmission(level, worldPosition)){
                 level.setBlockAndUpdate(worldPosition, getBlockState().setValue(MirrorWeave.LIGHT_LEVEL, this.mimicState.getLightEmission(level, worldPosition)));
             }
             return;
         }
-        if(!level.isClientSide && level.isDay()){
+        if(!level.isClientSide() && level.isDay()){
             if(getBlockState().getValue(MirrorWeave.LIGHT_LEVEL) != 15){
                 previousLight = getBlockState().getValue(MirrorWeave.LIGHT_LEVEL);
                 level.setBlockAndUpdate(worldPosition, getBlockState().setValue(MirrorWeave.LIGHT_LEVEL, 15));
             }
         }
-        if(!level.isClientSide && !level.isDay()){
+        if(!level.isClientSide() && !level.isDay()){
             if(getBlockState().getValue(MirrorWeave.LIGHT_LEVEL) != previousLight){
                 level.setBlockAndUpdate(worldPosition, getBlockState().setValue(MirrorWeave.LIGHT_LEVEL, this.mimicState.getLightEmission(level, worldPosition)));
             }
@@ -75,8 +75,8 @@ public class SkyBlockTile extends MirrorWeaveTile implements ITickable, IDispell
     @Override
     protected void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
         super.loadAdditional(pTag, pRegistries);
-        showFacade = pTag.getBoolean("showFacade");
-        previousLight = pTag.getInt("previousLight");
+        showFacade = pTag.getBooleanOr("showFacade", false);
+        previousLight = pTag.getIntOr("previousLight", 0);
     }
 
     public boolean showFacade() {

@@ -22,7 +22,7 @@ public class ReactiveEvents {
     @SubscribeEvent
     public static void livingHitEvent(LivingDamageEvent.Post e) {
         LivingEntity entity = e.getEntity();
-        if (entity.getCommandSenderWorld().isClientSide)
+        if (entity.level().isClientSide())
             return;
 
         for (ItemStack s : entity.getArmorSlots()) {
@@ -34,7 +34,7 @@ public class ReactiveEvents {
         int level = stack.getEnchantmentLevel(playerIn.level.holderOrThrow(EnchantmentRegistry.REACTIVE_ENCHANTMENT));
         var reactiveCaster = stack.get(DataComponentRegistry.REACTIVE_CASTER);
         if (level * .25 >= Math.random() && reactiveCaster != null && reactiveCaster.getSpell().isValid()) {
-            reactiveCaster.castSpell(playerIn.getCommandSenderWorld(), playerIn, InteractionHand.MAIN_HAND, null);
+            reactiveCaster.castSpell(playerIn.level(), playerIn, InteractionHand.MAIN_HAND, null);
         }
     }
 
@@ -42,7 +42,7 @@ public class ReactiveEvents {
     public static void leftClickBlock(PlayerInteractEvent.LeftClickBlock e) {
         Player entity = e.getEntity();
 
-        if (entity.getCommandSenderWorld().isClientSide)
+        if (entity.level().isClientSide())
             return;
         ItemStack s = e.getItemStack();
         castSpell(entity, s);
@@ -52,7 +52,7 @@ public class ReactiveEvents {
     public static void playerAttackEntity(AttackEntityEvent e) {
         Player entity = e.getEntity();
 
-        if (entity == null || entity.getCommandSenderWorld().isClientSide)
+        if (entity == null || entity.level().isClientSide())
             return;
         ItemStack s = e.getEntity().getMainHandItem();
         castSpell(entity, s);

@@ -6,7 +6,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
@@ -31,15 +31,15 @@ public class RepositoryBlock extends ModBlock implements EntityBlock {
     public void setPlacedBy(Level pLevel, BlockPos pPos, BlockState pState, @javax.annotation.Nullable LivingEntity pPlacer, ItemStack pStack) {
         BlockEntity blockentity = pLevel.getBlockEntity(pPos);
         if (blockentity instanceof RepositoryTile tile) {
-            tile.configuration = pLevel.random.nextInt(RepositoryTile.CONFIGURATIONS.length);
+            tile.configuration = pLevel.getRandom().nextInt(RepositoryTile.CONFIGURATIONS.length);
             tile.updateBlock();
         }
     }
 
     @Override
-    public ItemInteractionResult useItemOn(ItemStack stack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
-        if (pLevel.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
+    public InteractionResult useItemOn(ItemStack stack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+        if (pLevel.isClientSide()) {
+            return InteractionResult.SUCCESS;
         } else {
             BlockEntity blockentity = pLevel.getBlockEntity(pPos);
             if (blockentity instanceof RepositoryTile tile) {
@@ -48,7 +48,7 @@ public class RepositoryBlock extends ModBlock implements EntityBlock {
                 PiglinAi.angerNearbyPiglins(pPlayer, true);
             }
 
-            return ItemInteractionResult.CONSUME;
+            return InteractionResult.CONSUME;
         }
     }
 

@@ -3,9 +3,9 @@ package com.hollingsworth.arsnouveau.common.ritual;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ritual.RangeRitual;
 import com.hollingsworth.arsnouveau.common.lib.RitualLib;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.village.VillageSiege;
 import net.minecraft.world.entity.monster.Enemy;
@@ -44,7 +44,7 @@ public class DenySpawnRitual extends RangeRitual {
     @Override
     public void onStart(@Nullable Player player) {
         super.onStart(player);
-        if(getWorld().isClientSide){
+        if(getWorld().isClientSide()){
             return;
         }
         for(ItemStack i : getConsumedItems()){
@@ -57,7 +57,7 @@ public class DenySpawnRitual extends RangeRitual {
     @Override
     protected void tick() {
         super.tick();
-        if(getWorld().isClientSide){
+        if(getWorld().isClientSide()){
             return;
         }
         if(deniedSpawn && getWorld().getGameTime() % 1200 == 0){
@@ -77,7 +77,7 @@ public class DenySpawnRitual extends RangeRitual {
     }
 
     @Override
-    public ResourceLocation getRegistryName() {
+    public Identifier getRegistryName() {
         return ArsNouveau.prefix( RitualLib.SANCTUARY);
     }
 
@@ -92,16 +92,16 @@ public class DenySpawnRitual extends RangeRitual {
     }
 
     @Override
-    public void read(HolderLookup.Provider provider, CompoundTag tag) {
-        super.read(provider, tag);
-        radius = tag.getInt("radius");
-        deniedSpawn = tag.getBoolean("deniedSpawn");
+    public void read(ValueInput input) {
+        super.read(input);
+        radius = input.getIntOr("radius", 0);
+        deniedSpawn = input.getBooleanOr("deniedSpawn", false);
     }
 
     @Override
-    public void write(HolderLookup.Provider provider, CompoundTag tag) {
-        super.write(provider, tag);
-        tag.putInt("radius", radius);
-        tag.putBoolean("deniedSpawn", deniedSpawn);
+    public void write(ValueOutput output) {
+        super.write(output);
+        output.putInt("radius", radius);
+        output.putBoolean("deniedSpawn", deniedSpawn);
     }
 }

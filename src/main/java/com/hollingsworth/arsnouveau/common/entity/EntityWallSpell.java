@@ -59,7 +59,7 @@ public class EntityWallSpell extends EntityProjectileSpell {
 
     @Override
     public void tick() {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if(spellResolver == null)
                 return;
             boolean isOnGround = level.getBlockState(blockPosition()).blocksMotion();
@@ -87,7 +87,7 @@ public class EntityWallSpell extends EntityProjectileSpell {
     }
 
     public void castSpells() {
-        if(level.isClientSide)
+        if(level.isClientSide())
             return;
         float aoe = getAoe();
         int flatAoe = Math.round(aoe);
@@ -181,7 +181,7 @@ public class EntityWallSpell extends EntityProjectileSpell {
 
     @Override
     protected void onHit(HitResult result) {
-        if (!level.isClientSide && result instanceof BlockHitResult && !this.isRemoved()) {
+        if (!level.isClientSide() && result instanceof BlockHitResult && !this.isRemoved()) {
             BlockState state = level.getBlockState(((BlockHitResult) result).getBlockPos());
             if (state.is(BlockTags.PORTALS)) {
                 state.entityInside(level, ((BlockHitResult) result).getBlockPos(), this);
@@ -257,9 +257,9 @@ public class EntityWallSpell extends EntityProjectileSpell {
     @Override
     public void load(CompoundTag compound) {
         super.load(compound);
-        setSensitive(compound.getBoolean("sensitive"));
-        setDirection(Direction.valueOf(compound.getString("direction")));
-        setShouldFall(compound.getBoolean("should_fall"));
+        setSensitive(compound.getBooleanOr("sensitive", false));
+        setDirection(Direction.valueOf(compound.getStringOr("direction", "")));
+        setShouldFall(compound.getBooleanOr("should_fall", false));
     }
     public static class EntityHit{
         long gameTime;

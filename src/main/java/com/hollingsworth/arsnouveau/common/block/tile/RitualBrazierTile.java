@@ -24,10 +24,11 @@ import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -41,10 +42,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 
@@ -124,13 +125,13 @@ public class RitualBrazierTile extends ModdedTile implements ITooltipProvider, G
 
     @Override
     public void tick() {
-        if (isDecorative && level.isClientSide) {
+        if (isDecorative && level.isClientSide()) {
             makeParticle(color.transition((int) level.getGameTime() * 20), color.transition((int) level.getGameTime() * 20 + 200), 10);
             return;
         }
 
 
-        if (level.isClientSide && ritual != null) {
+        if (level.isClientSide() && ritual != null) {
             makeParticle(ritual.getCenterColor(), ritual.getOuterColor(), ritual.getParticleIntensity());
         }
         if (isOff)
@@ -145,7 +146,7 @@ public class RitualBrazierTile extends ModdedTile implements ITooltipProvider, G
                 updateBlock();
                 return;
             }
-            if (!ritual.isRunning() && !level.isClientSide && level.getGameTime() % 5 == 0) {
+            if (!ritual.isRunning() && !level.isClientSide() && level.getGameTime() % 5 == 0) {
                 level.getEntitiesOfClass(ItemEntity.class, new AABB(getBlockPos()).inflate(1)).forEach(i -> {
                     tryBurnStack(i.getItem());
                 });
@@ -182,7 +183,7 @@ public class RitualBrazierTile extends ModdedTile implements ITooltipProvider, G
     }
 
     public boolean tryBurnStack(ItemStack stack){
-        if(ritual != null && !ritual.isRunning() && !level.isClientSide && ritual.canConsumeItem(stack)) {
+        if(ritual != null && !ritual.isRunning() && !level.isClientSide() && ritual.canConsumeItem(stack)) {
             ritual.onItemConsumed(stack);
             ParticleUtil.spawnPoof((ServerLevel) level, getBlockPos());
             level.playSound(null, getBlockPos(), SoundEvents.FIRECHARGE_USE, SoundSource.NEUTRAL, 0.3f, 1.0f);
@@ -213,51 +214,37 @@ public class RitualBrazierTile extends ModdedTile implements ITooltipProvider, G
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(tag, pRegistries);
-        String ritualIDString = tag.getString("ritualID");
-        if (!ritualIDString.isEmpty()) {
-            ResourceLocation ritualID = ResourceLocation.tryParse(ritualIDString);
-            ritual = RitualRegistry.getRitual(ritualID);
-            if (ritual != null) {
-                ritual.tile = this;
-                ritual.read(pRegistries, tag);
-            }
-        } else {
-            ritual = null;
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        ritual = input.read("ritualID", Identifier.CODEC).map(RitualRegistry::getRitual).orElse(null);
+        if (ritual != null) {
+            ritual.tile = this;
+            ritual.read(input);
         }
-        color = ParticleColorRegistry.from(tag.getCompound("color"));
-        isDecorative = tag.getBoolean("decorative");
-        isOff = tag.getBoolean("off");
-
-        if(tag.contains("relayPos")){
-            this.relayPos = BlockPos.of(tag.getLong("relayPos"));
-        }
+        color = input.read("color", CompoundTag.CODEC).map(ParticleColorRegistry::from).orElseGet(ParticleColor::defaultParticleColor);
+        isDecorative = input.getBooleanOr("decorative", false);
+        isOff = input.getBooleanOr("off", false);
+        this.relayPos = input.read("relayPos", BlockPos.CODEC).orElse(null);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
         if (ritual != null) {
-            tag.putString("ritualID", ritual.getRegistryName().toString());
-            ritual.write(pRegistries, tag);
-        } else {
-            tag.remove("ritualID");
+            output.store("ritualID", Identifier.CODEC, ritual.getRegistryName());
+            ritual.write(output);
         }
-        tag.put("color", color.serialize());
-        tag.putBoolean("decorative", isDecorative);
-        tag.putBoolean("off", isOff);
-        // store the relay position
-        if(this.relayPos != null){
-            tag.putLong("relayPos", this.relayPos.asLong());
-        }
+        output.store("color", CompoundTag.CODEC, color.serialize());
+        output.putBoolean("decorative", isDecorative);
+        output.putBoolean("off", isOff);
+        output.storeNullable("relayPos", BlockPos.CODEC, this.relayPos);
     }
 
     public boolean canTakeAnotherRitual() {
         return this.ritual == null || this.ritual.isRunning();
     }
 
-    public void setRitual(ResourceLocation selectedRitual) {
+    public void setRitual(Identifier selectedRitual) {
         this.ritual = RitualRegistry.getRitual(selectedRitual);
         if (ritual != null) {
             this.ritual.tile = this;

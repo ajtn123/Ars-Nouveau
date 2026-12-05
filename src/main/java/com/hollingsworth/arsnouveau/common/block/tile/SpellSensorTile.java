@@ -130,7 +130,7 @@ public class SpellSensorTile extends ModdedTile implements ITickable, IWandable,
 
     @Override
     public void tick() {
-        if(level.isClientSide){
+        if(level.isClientSide()){
             return;
         }
         if(outputDuration > 0){
@@ -164,9 +164,9 @@ public class SpellSensorTile extends ModdedTile implements ITickable, IWandable,
     @Override
     public void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
         super.loadAdditional(pTag, pRegistries);
-        this.outputDuration = pTag.getInt("outputDuration");
-        this.outputStrength = pTag.getInt("outputStrength");
-        this.isOnResolve = pTag.getBoolean("isOnResolve");
+        this.outputDuration = pTag.getIntOr("outputDuration", 0);
+        this.outputStrength = pTag.getIntOr("outputStrength", 0);
+        this.isOnResolve = pTag.getBooleanOr("isOnResolve", false);
         this.parchment = ItemStack.parseOptional(pRegistries, pTag.getCompound("parchment"));
     }
 

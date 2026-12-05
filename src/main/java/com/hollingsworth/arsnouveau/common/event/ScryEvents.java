@@ -17,7 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
@@ -37,21 +37,21 @@ import java.util.List;
 public class ScryEvents {
     @SubscribeEvent
     public static void playerLoginEvent(final PlayerLoggedInEvent event) {
-        if (!event.getEntity().level.isClientSide && event.getEntity().hasEffect(ModPotions.SCRYING_EFFECT)) {
-            CompoundTag tag = event.getEntity().getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        if (!event.getEntity().level.isClientSide() && event.getEntity().hasEffect(ModPotions.SCRYING_EFFECT)) {
+            CompoundTag tag = event.getEntity().getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
             Networking.sendToPlayerClient((CustomPacketPayload) new PacketGetPersistentData(tag), (ServerPlayer) event.getEntity());
         }
     }
 
     @SubscribeEvent
     public static void playerTickEvent(final PlayerTickEvent.Post event) {
-        if (event.getEntity().level.isClientSide && event.getEntity().getEffect(ModPotions.SCRYING_EFFECT) != null && ClientInfo.ticksInGame % 30 == 0) {
+        if (event.getEntity().level.isClientSide() && event.getEntity().getEffect(ModPotions.SCRYING_EFFECT) != null && ClientInfo.ticksInGame % 30 == 0) {
 
             List<BlockPos> scryingPos = new ArrayList<>();
             CompoundTag tag = ClientInfo.persistentData;
             if (!tag.contains("an_scryer"))
                 return;
-            IScryer scryer = ArsNouveauAPI.getInstance().getScryer(ResourceLocation.tryParse(tag.getCompound("an_scryer").getString("id"))).fromTag(tag.getCompound("an_scryer"));
+            IScryer scryer = ArsNouveauAPI.getInstance().getScryer(Identifier.tryParse(tag.getCompound("an_scryer").getString("id"))).fromTag(tag.getCompound("an_scryer"));
             if (scryer == null)
                 return;
             Player playerEntity = event.getEntity();

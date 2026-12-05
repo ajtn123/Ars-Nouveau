@@ -35,7 +35,7 @@ public class CameraEvents {
         LivingEntity entity = event.getEntity();
         Level level = entity.level;
 
-        if (!level.isClientSide && entity instanceof ServerPlayer player && CameraUtil.isPlayerMountedOnCamera(entity))
+        if (!level.isClientSide() && entity instanceof ServerPlayer player && CameraUtil.isPlayerMountedOnCamera(entity))
             ((ScryerCamera) player.getCamera()).stopViewing(player);
     }
 

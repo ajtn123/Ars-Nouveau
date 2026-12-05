@@ -143,7 +143,7 @@ public class EntityFlyingItem extends ColoredProjectile {
         Vec3 end = entityData.get(to);
         if (BlockUtil.distanceFrom(end, this.position()) <= 1 || this.age > 1000 || BlockUtil.distanceFrom(end, this.position()) > 16) {
             this.remove(RemovalReason.DISCARDED);
-            if (level.isClientSide && entityData.get(SPAWN_TOUCH)) {
+            if (level.isClientSide() && entityData.get(SPAWN_TOUCH)) {
                 ParticleUtil.spawnTouch((ClientLevel) level, BlockPos.containing(end.x, end.y, end.z), new ParticleColor(this.entityData.get(RED), this.entityData.get(GREEN), this.entityData.get(BLUE)));
             }
             return;
@@ -172,7 +172,7 @@ public class EntityFlyingItem extends ColoredProjectile {
             this.setPos(lerpX, lerpY, lerpZ);
         }
 
-        if (level.isClientSide && this.age > 1 && !this.getEntityData().get(IS_BUBBLE)) {
+        if (level.isClientSide() && this.age > 1 && !this.getEntityData().get(IS_BUBBLE)) {
             double deltaX = getX() - xOld;
             double deltaY = getY() - yOld;
             double deltaZ = getZ() - zOld;
@@ -181,7 +181,7 @@ public class EntityFlyingItem extends ColoredProjectile {
 
             for (double i = 0; i < dist; i++) {
                 double coeff = i / dist;
-                counter += level.random.nextInt(3);
+                counter += level.getRandom().nextInt(3);
                 if (counter % (Minecraft.getInstance().options.particles().get().getId() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().getId()) == 0) {
                     level.addParticle(GlowParticleData.createData(
                                     new ParticleColor(this.entityData.get(RED), this.entityData.get(GREEN), this.entityData.get(BLUE))),
@@ -217,9 +217,9 @@ public class EntityFlyingItem extends ColoredProjectile {
     public void load(CompoundTag compound) {
         super.load(compound);
         this.entityData.set(HELD_ITEM, ItemStack.parseOptional(level.registryAccess(), compound.getCompound("item")));
-        this.age = compound.getInt("age");
-        this.entityData.set(DIDOFFSET, compound.getBoolean("didoffset"));
-        this.entityData.set(OFFSET, compound.getFloat("offset"));
+        this.age = compound.getIntOr("age", 0);
+        this.entityData.set(DIDOFFSET, compound.getBooleanOr("didoffset", false));
+        this.entityData.set(OFFSET, compound.getFloatOr("offset", 0F));
         this.entityData.set(EntityFlyingItem.from, NBTUtil.getVec(compound, "from"));
         this.entityData.set(EntityFlyingItem.to, NBTUtil.getVec(compound, "to"));
     }

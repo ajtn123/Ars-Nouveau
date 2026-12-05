@@ -24,7 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -46,13 +46,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -82,7 +82,7 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND || player.getCommandSenderWorld().isClientSide)
+        if (hand != InteractionHand.MAIN_HAND || player.level().isClientSide())
             return InteractionResult.SUCCESS;
 
         ItemStack stack = player.getItemInHand(hand);
@@ -105,19 +105,19 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
         if (level == null || this.dead || lecternPos == null)
             return;
         SummonUtil.healOverTime(this);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (backoffTicks >= 0)
                 backoffTicks--;
         }
 
         if (level.getGameTime() % 20 == 0) {
             if (!(level.getBlockEntity(lecternPos) instanceof StorageLecternTile)) {
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     this.hurt(level.damageSources().playerAttack(ANFakePlayer.getPlayer((ServerLevel) level)), 99);
                 }
             }
         }
-        if(!level.isClientSide && level.getGameTime() % 100 == 0){
+        if(!level.isClientSide() && level.getGameTime() % 100 == 0){
             playerTooFar = true;
             ServerLevel serverLevel = (ServerLevel) level;
             for(ServerPlayer serverPlayer : serverLevel.players()){
@@ -171,7 +171,7 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
             }
             List<BlockPos> targets = new ArrayList<>(tile.connectedInventories);
             targets.add(tile.getBlockPos());
-            return targets.get(level.random.nextInt(targets.size())).above();
+            return targets.get(level.getRandom().nextInt(targets.size())).above();
         }));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -194,7 +194,7 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
         if (this.isRemoved())
             return false;
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ItemStack stack = new ItemStack(ItemsRegistry.BOOKWYRM_CHARM.get());
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
@@ -237,11 +237,11 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("lectern")){
-            lecternPos = BlockPos.of(tag.getLong("lectern"));
+            lecternPos = BlockPos.of(tag.getLongOr("lectern", 0L));
         }
         setHeldStack(ItemStack.parseOptional(registryAccess(), tag.getCompound("held")));
 
-        this.backoffTicks = tag.getInt("backoff");
+        this.backoffTicks = tag.getIntOr("backoff", 0);
         if (tag.contains("color"))
             this.entityData.set(COLOR, tag.getString("color"));
 
@@ -254,7 +254,7 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>(this, "walkController", 1, event ->{
+        data.add(new AnimationController<>("walkController", 1, event ->{
             event.getController().setAnimation(RawAnimation.begin().thenPlay("fly"));
             return PlayState.CONTINUE;
         }));
@@ -287,7 +287,7 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
 
     @Override
     public void die(DamageSource source) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ItemStack stack = new ItemStack(ItemsRegistry.BOOKWYRM_CHARM.get());
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
@@ -311,9 +311,9 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
 
     public static String[] COLORS = {"purple", "green", "blue", "black", "red", "white"};
 
-    public static final Map<String, ResourceLocation> TEXTURES = new HashMap<>();
+    public static final Map<String, Identifier> TEXTURES = new HashMap<>();
 
-    public ResourceLocation getTexture() {
+    public Identifier getTexture() {
         String color = getColor().toLowerCase();
         if (color.isEmpty())
             color = "blue";

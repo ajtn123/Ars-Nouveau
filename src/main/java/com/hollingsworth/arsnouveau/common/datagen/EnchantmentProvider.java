@@ -81,7 +81,7 @@ public class EnchantmentProvider extends DatapackBuiltinEntriesProvider {
     }
 
     protected static void register(BootstrapContext<Enchantment> ctx, ResourceKey<Enchantment> enchantment, Enchantment.Builder builder) {
-        ctx.register(enchantment, builder.build(enchantment.location()));
+        ctx.register(enchantment, builder.build(enchantment.identifier()));
     }
 
     public EnchantmentProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
@@ -109,11 +109,11 @@ public class EnchantmentProvider extends DatapackBuiltinEntriesProvider {
         protected void addTags(HolderLookup.@NotNull Provider pProvider) {
 
             this.tag(EnchantmentTags.NON_TREASURE).addOptional(
-                    EnchantmentRegistry.MANA_BOOST_ENCHANTMENT.location())
-                    .addOptional(EnchantmentRegistry.MANA_REGEN_ENCHANTMENT.location());
+                    EnchantmentRegistry.MANA_BOOST_ENCHANTMENT.identifier())
+                    .addOptional(EnchantmentRegistry.MANA_REGEN_ENCHANTMENT.identifier());
             this.tag(EnchantmentTags.TRADEABLE).addOptional(
-                    EnchantmentRegistry.MANA_BOOST_ENCHANTMENT.location()).addOptional(
-                    EnchantmentRegistry.MANA_REGEN_ENCHANTMENT.location());
+                    EnchantmentRegistry.MANA_BOOST_ENCHANTMENT.identifier()).addOptional(
+                    EnchantmentRegistry.MANA_REGEN_ENCHANTMENT.identifier());
         }
     }
 

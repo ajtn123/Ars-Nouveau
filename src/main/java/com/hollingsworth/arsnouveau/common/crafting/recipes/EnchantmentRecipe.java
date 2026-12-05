@@ -38,13 +38,13 @@ public class EnchantmentRecipe extends EnchantingApparatusRecipe {
     public int enchantLevel;
 
     public EnchantmentRecipe(List<Ingredient> pedestalItems, ResourceKey<Enchantment> enchantmentKey, int level, int source) {
-        super(Ingredient.EMPTY, ItemStack.EMPTY, pedestalItems, source, true);
+        super(pedestalItems, source, true);
         this.enchantmentKey = enchantmentKey;
         this.enchantLevel = level;
     }
 
     @Override
-    public @NotNull RecipeType<?> getType() {
+    public @NotNull RecipeType<? extends IEnchantingRecipe> getType() {
         return RecipeRegistry.ENCHANTMENT_TYPE.get();
     }
 
@@ -60,7 +60,7 @@ public class EnchantmentRecipe extends EnchantingApparatusRecipe {
     }
 
     public Holder<Enchantment> holderFor(Level level){
-        return level.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(enchantmentKey);
+        return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantmentKey);
     }
 
     @Override
@@ -98,12 +98,12 @@ public class EnchantmentRecipe extends EnchantingApparatusRecipe {
     }
 
     @Override
-    public @NotNull ItemStack assemble(ApparatusRecipeInput input, HolderLookup.@NotNull Provider lookup) {
+    public @NotNull ItemStack assemble(ApparatusRecipeInput input) {
         ItemStack inStack = input.catalyst();
         ItemStack stack = inStack.getItem() == Items.BOOK ? new ItemStack(Items.ENCHANTED_BOOK) : inStack.copy();
         ItemEnchantments enchantments = EnchantmentHelper.getEnchantmentsForCrafting(stack);
         var mutable = new ItemEnchantments.Mutable(enchantments);
-        var enchantment = lookup.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantmentKey);
+        var enchantment = input.registries().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantmentKey);
         mutable.set(enchantment, enchantLevel);
         EnchantmentHelper.setEnchantments(stack, mutable.toImmutable());
         return stack;
@@ -115,7 +115,7 @@ public class EnchantmentRecipe extends EnchantingApparatusRecipe {
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<? extends IEnchantingRecipe> getSerializer() {
         return RecipeRegistry.ENCHANTMENT_SERIALIZER.get();
     }
 
@@ -127,7 +127,7 @@ public class EnchantmentRecipe extends EnchantingApparatusRecipe {
         return enchantLevel;
     }
 
-    public static class Serializer implements RecipeSerializer<EnchantmentRecipe> {
+    public static final class Serializer {
 
         public static MapCodec<EnchantmentRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.listOf().fieldOf("pedestalItems").forGetter(EnchantmentRecipe::pedestalItems),
@@ -148,14 +148,6 @@ public class EnchantmentRecipe extends EnchantingApparatusRecipe {
                 EnchantmentRecipe::new
                 );
 
-        @Override
-        public @NotNull MapCodec<EnchantmentRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public @NotNull StreamCodec<RegistryFriendlyByteBuf, EnchantmentRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+        public static final RecipeSerializer<EnchantmentRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 }

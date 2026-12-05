@@ -89,7 +89,7 @@ public class ClientEvents {
 
     @SubscribeEvent
     public static void addComponents(RenderTooltipEvent.GatherComponents event) {
-        if (!Screen.hasShiftDown() && event.getItemStack().isEnchanted() && event.getItemStack().has(DataComponentRegistry.REACTIVE_CASTER)) {
+        if (!Minecraft.getInstance().hasShiftDown() && event.getItemStack().isEnchanted() && event.getItemStack().has(DataComponentRegistry.REACTIVE_CASTER)) {
             var caster = event.getItemStack().get(DataComponentRegistry.REACTIVE_CASTER);
             if (caster != null && caster.getSpell().isValid()) {
                 event.getTooltipElements().add(Either.right(new SpellTooltip(caster)));

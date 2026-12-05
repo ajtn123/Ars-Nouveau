@@ -13,7 +13,7 @@ import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -37,7 +37,7 @@ public class RotatingItemListComponent extends RotatingItemListComponentBase {
         ClientLevel world = Minecraft.getInstance().level;
         if (world == null) return new ArrayList<>();
 
-        Map<ResourceLocation, ? extends Recipe<?>> map;
+        Map<Identifier, ? extends Recipe<?>> map;
         if ("enchanting_apparatus".equals(recipeType)) {
             RecipeHolder<EnchantingApparatusRecipe> holder = world.getRecipeManager().getAllRecipesFor(RecipeRegistry.APPARATUS_TYPE.get()).stream().filter(f -> f.id().toString().equals(recipeName)).findFirst().orElse(null);
             var recipe =  holder != null ? holder.value() : null;
@@ -62,7 +62,7 @@ public class RotatingItemListComponent extends RotatingItemListComponentBase {
             }
             return recipe == null ? ImmutableList.of() : recipe.pedestalItems;
         } else if ("glyph_recipe".equals(recipeType)) {
-            RecipeHolder<? extends GlyphRecipe> recipe = (RecipeHolder<? extends GlyphRecipe>) world.getRecipeManager().byKey(ResourceLocation.tryParse(recipeName)).orElse(null);
+            RecipeHolder<? extends GlyphRecipe> recipe = (RecipeHolder<? extends GlyphRecipe>) world.getRecipeManager().byKey(Identifier.tryParse(recipeName)).orElse(null);
             return recipe == null ? ImmutableList.of() : recipe.value().inputs;
         } else {
             throw new IllegalArgumentException("Type must be 'enchanting_apparatus', 'glyph_recipe', or 'imbuement_chamber'!");

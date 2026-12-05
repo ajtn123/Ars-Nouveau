@@ -27,7 +27,7 @@ public class GenericRecipeRegistry<C extends RecipeInput, T extends Recipe<C>> {
 
     public void reload(RecipeManager manager) {
         RECIPES.clear();
-        var recipes = manager.getAllRecipesFor(type.get());
+        var recipes = RecipeLookup.byType(manager, type.get());
         RECIPES.addAll(recipes);
     }
 

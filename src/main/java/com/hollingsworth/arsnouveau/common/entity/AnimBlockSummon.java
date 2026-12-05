@@ -9,7 +9,7 @@ import com.hollingsworth.arsnouveau.common.entity.goal.ConditionalLeapGoal;
 import com.hollingsworth.arsnouveau.common.entity.goal.ConditionalMeleeGoal;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -37,13 +37,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -131,7 +131,7 @@ public class AnimBlockSummon extends TamableAnimal implements GeoEntity, ISummon
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ticksLeft--;
             this.entityData.set(AGE, this.entityData.get(AGE) + 1);
             if(this.entityData.get(AGE) > 20) {
@@ -237,16 +237,16 @@ public class AnimBlockSummon extends TamableAnimal implements GeoEntity, ISummon
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
         String spawnAnim = "spawn";
-        data.add(new AnimationController<>(this, spawnAnim, 1, (e) -> {
+        data.add(new AnimationController<>(spawnAnim, 1, (e) -> {
             if (!entityData.get(CAN_WALK)) {
                 e.getController().setAnimation(RawAnimation.begin().thenPlay(spawnAnim));
                 return PlayState.CONTINUE;
             }
-            e.getController().forceAnimationReset();
+            e.getController().reset();
             return PlayState.STOP;
         }));
 
-        data.add(new AnimationController<>(this, "run", 1, (e) -> {
+        data.add(new AnimationController<>("run", 1, (e) -> {
             if (e.isMoving() && entityData.get(CAN_WALK)) {
                 e.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
                 return PlayState.CONTINUE;
@@ -300,17 +300,17 @@ public class AnimBlockSummon extends TamableAnimal implements GeoEntity, ISummon
     @Override
     public void load(CompoundTag pCompound) {
         super.load(pCompound);
-        this.getEntityData().set(COLOR, pCompound.getInt("color"));
+        this.getEntityData().set(COLOR, pCompound.getIntOr("color", 0));
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
-        this.ticksLeft = pCompound.getInt("left");
-        this.color = pCompound.getInt("color");
-        this.blockState = Block.stateById(pCompound.getInt("blockState"));
-        this.getEntityData().set(AGE, pCompound.getInt("ticksAlive"));
-        this.getEntityData().set(CAN_WALK, pCompound.getBoolean("canWalk"));
+        this.ticksLeft = pCompound.getIntOr("left", 0);
+        this.color = pCompound.getIntOr("color", 0);
+        this.blockState = Block.stateById(pCompound.getIntOr("blockState", 0));
+        this.getEntityData().set(AGE, pCompound.getIntOr("ticksAlive", 0));
+        this.getEntityData().set(CAN_WALK, pCompound.getBooleanOr("canWalk", false));
         this.dropItem = !pCompound.contains("dropItem") || pCompound.getBoolean("dropItem");
     }
 

@@ -47,13 +47,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -142,12 +142,12 @@ public class AmethystGolem extends PathfinderMob implements GeoEntity, IDispella
         }
         if (pickupCooldown > 0)
             pickupCooldown--;
-        if (!level.isClientSide && scanCooldown == 0 && getHome() != null) {
+        if (!level.isClientSide() && scanCooldown == 0 && getHome() != null) {
             scanCooldown = 20 * 60 * 3;
             scanBlocks();
         }
 
-        if (level.isClientSide && isImbueing() && getImbuePos() != null) {
+        if (level.isClientSide() && isImbueing() && getImbuePos() != null) {
             Vec3 vec = new Vec3(getImbuePos().getX() + 0.5, getImbuePos().getY(), getImbuePos().getZ() + 0.5);
             level.addParticle(GlowParticleData.createData(new ParticleColor(255, 50, 150)),
                     (float) (vec.x) - Math.sin((ClientInfo.ticksInGame) / 8D),
@@ -230,7 +230,7 @@ public class AmethystGolem extends PathfinderMob implements GeoEntity, IDispella
 
     @Override
     public void die(DamageSource source) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ItemStack stack = new ItemStack(ItemsRegistry.AMETHYST_GOLEM_CHARM.get());
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
@@ -250,7 +250,7 @@ public class AmethystGolem extends PathfinderMob implements GeoEntity, IDispella
         if (this.isRemoved())
             return false;
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ItemStack stack = new ItemStack(ItemsRegistry.AMETHYST_GOLEM_CHARM.get());
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack.copy()));
@@ -283,24 +283,24 @@ public class AmethystGolem extends PathfinderMob implements GeoEntity, IDispella
         if (NBTUtil.hasBlockPos(tag, "home")) {
             setHome(NBTUtil.getBlockPos(tag, "home"));
         }
-        this.growCooldown = tag.getInt("grow");
-        this.convertCooldown = tag.getInt("convert");
-        this.harvestCooldown = tag.getInt("harvest");
-        this.pickupCooldown = tag.getInt("pickup");
+        this.growCooldown = tag.getIntOr("grow", 0);
+        this.convertCooldown = tag.getIntOr("convert", 0);
+        this.harvestCooldown = tag.getIntOr("harvest", 0);
+        this.pickupCooldown = tag.getIntOr("pickup", 0);
 
         setHeldStack(ItemStack.parseOptional(level.registryAccess(), tag.getCompound("held")));
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>(this, "run_controller", 1, e ->{
+        data.add(new AnimationController<>("run_controller", 1, e ->{
             AnimationController controller = e.getController();
             if (isStomping()) {
                 controller.setAnimation(RawAnimation.begin().thenPlay("harvest2"));
                 return PlayState.CONTINUE;
             }
 
-            if (isImbueing() || (level.isClientSide && PatchouliHandler.isPatchouliWorld())) {
+            if (isImbueing() || (level.isClientSide() && PatchouliHandler.isPatchouliWorld())) {
                 controller.setAnimation(RawAnimation.begin().thenPlay("tending_master"));
                 return PlayState.CONTINUE;
             }
@@ -316,7 +316,7 @@ public class AmethystGolem extends PathfinderMob implements GeoEntity, IDispella
             }
             return PlayState.STOP;
         }));
-        data.add(new AnimationController<>(this, "attack_controller", 5, e ->{
+        data.add(new AnimationController<>("attack_controller", 5, e ->{
             return PlayState.CONTINUE;
         }));
     }

@@ -20,7 +20,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -40,11 +40,15 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.Tags;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.Arrays;
@@ -58,18 +62,18 @@ public class EntityWixie extends AbstractFlyingCreature implements GeoEntity, IA
     public BlockPos cauldronPos;
     public int inventoryBackoff;
 
-    private <P extends GeoAnimatable> PlayState idlePredicate(AnimationState<P> event) {
+    private <P extends GeoAnimatable> PlayState idlePredicate(AnimationTest<P> event) {
         if (getNavigation().isInProgress())
             return PlayState.STOP;
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
         return PlayState.CONTINUE;
     }
 
-    private <P extends GeoAnimatable> PlayState castPredicate(AnimationState<P> event) {
+    private <P extends GeoAnimatable> PlayState castPredicate(AnimationTest<P> event) {
         return PlayState.CONTINUE;
     }
 
-    private <P extends GeoAnimatable> PlayState summonPredicate(AnimationState<P> event) {
+    private <P extends GeoAnimatable> PlayState summonPredicate(AnimationTest<P> event) {
         return PlayState.CONTINUE;
     }
 
@@ -88,9 +92,9 @@ public class EntityWixie extends AbstractFlyingCreature implements GeoEntity, IA
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
-        animatableManager.add(new AnimationController<>(this, "idleController", 20, this::idlePredicate));
-        castController = new AnimationController<>(this, "castController", 1, this::castPredicate);
-        summonController = new AnimationController<>(this, "summonController", 1, this::summonPredicate);
+        animatableManager.add(new AnimationController<>("idleController", 20, this::idlePredicate));
+        castController = new AnimationController<>("castController", 1, this::castPredicate);
+        summonController = new AnimationController<>("summonController", 1, this::summonPredicate);
         animatableManager.add(castController);
         animatableManager.add(summonController);
     }
@@ -114,7 +118,7 @@ public class EntityWixie extends AbstractFlyingCreature implements GeoEntity, IA
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (level.isClientSide || hand != InteractionHand.MAIN_HAND)
+        if (level.isClientSide() || hand != InteractionHand.MAIN_HAND)
             return InteractionResult.SUCCESS;
         ItemStack stack = player.getItemInHand(hand);
 
@@ -133,9 +137,9 @@ public class EntityWixie extends AbstractFlyingCreature implements GeoEntity, IA
     public void tick() {
         super.tick();
         SummonUtil.healOverTime(this);
-        if (!level.isClientSide && (cauldronPos == null || !(level.getBlockEntity(cauldronPos) instanceof WixieCauldronTile)))
+        if (!level.isClientSide() && (cauldronPos == null || !(level.getBlockEntity(cauldronPos) instanceof WixieCauldronTile)))
             this.hurt(level.damageSources().playerAttack(ANFakePlayer.getPlayer((ServerLevel) level)), 99);
-        if (!level.isClientSide && inventoryBackoff > 0) {
+        if (!level.isClientSide() && inventoryBackoff > 0) {
             inventoryBackoff--;
         }
     }
@@ -181,7 +185,7 @@ public class EntityWixie extends AbstractFlyingCreature implements GeoEntity, IA
         if (tag.contains("summoner_x"))
             cauldronPos = new BlockPos(tag.getInt("summoner_x"), tag.getInt("summoner_y"), tag.getInt("summoner_z"));
         if (tag.contains("color"))
-            this.entityData.set(COLOR, tag.getString("color"));
+            this.entityData.set(COLOR, tag.getStringOr("color", ""));
 
     }
 
@@ -201,17 +205,17 @@ public class EntityWixie extends AbstractFlyingCreature implements GeoEntity, IA
     @Override
     public void startAnimation(int arg) {
         if (arg == Animations.CAST.ordinal() && castController != null) {
-            castController.forceAnimationReset();
+            castController.reset();
             castController.setAnimation(RawAnimation.begin().thenPlay("cast"));
         } else if (arg == Animations.SUMMON_ITEM.ordinal() && summonController != null) {
-            summonController.forceAnimationReset();
+            summonController.reset();
             summonController.setAnimation(RawAnimation.begin().thenPlay("summon_item"));
         }
     }
 
     @Override
     public void die(DamageSource source) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ItemStack stack = new ItemStack(ItemsRegistry.WIXIE_CHARM);
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
@@ -224,7 +228,7 @@ public class EntityWixie extends AbstractFlyingCreature implements GeoEntity, IA
         if (this.isRemoved())
             return false;
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ItemStack stack = new ItemStack(ItemsRegistry.WIXIE_CHARM);
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, this.createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack.copy()));
@@ -234,9 +238,9 @@ public class EntityWixie extends AbstractFlyingCreature implements GeoEntity, IA
         return true;
     }
 
-    public static Map<String, ResourceLocation> TEXTURES = new HashMap<>();
+    public static Map<String, Identifier> TEXTURES = new HashMap<>();
 
-    public ResourceLocation getTexture() {
+    public Identifier getTexture() {
         String color = getColor().toLowerCase();
         if (color.isEmpty())
             color = "blue";

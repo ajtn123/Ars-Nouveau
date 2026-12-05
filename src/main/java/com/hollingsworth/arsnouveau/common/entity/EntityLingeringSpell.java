@@ -48,7 +48,7 @@ public class EntityLingeringSpell extends EntityProjectileSpell {
 
     @Override
     public void tick() {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             boolean isOnGround = level.getBlockState(blockPosition()).blocksMotion();
             this.setLanded(isOnGround);
         }
@@ -75,7 +75,7 @@ public class EntityLingeringSpell extends EntityProjectileSpell {
     public void castSpells() {
         float aoe = getAoe();
         int flatAoe = Math.round(aoe);
-        if (!level.isClientSide && age % (20 - 2 * getAccelerates()) == 0) {
+        if (!level.isClientSide() && age % (20 - 2 * getAccelerates()) == 0) {
             if (isSensitive()) {
                 for (BlockPos p : BlockPos.betweenClosed(blockPosition().east(flatAoe).north(flatAoe), blockPosition().west(flatAoe).south(flatAoe))) {
                     p = p.immutable();
@@ -123,7 +123,7 @@ public class EntityLingeringSpell extends EntityProjectileSpell {
 
     @Override
     protected void onHit(HitResult result) {
-        if (!level.isClientSide && result instanceof BlockHitResult && !this.isRemoved()) {
+        if (!level.isClientSide() && result instanceof BlockHitResult && !this.isRemoved()) {
             BlockState state = level.getBlockState(((BlockHitResult) result).getBlockPos());
             if (state.is(BlockTags.PORTALS)) {
                 state.entityInside(level, ((BlockHitResult) result).getBlockPos(), this);
@@ -190,7 +190,7 @@ public class EntityLingeringSpell extends EntityProjectileSpell {
     @Override
     public void load(CompoundTag compound) {
         super.load(compound);
-        setSensitive(compound.getBoolean("sensitive"));
-        setShouldFall(compound.getBoolean("shouldFall"));
+        setSensitive(compound.getBooleanOr("sensitive", false));
+        setShouldFall(compound.getBooleanOr("shouldFall", false));
     }
 }

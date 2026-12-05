@@ -4,7 +4,7 @@ import com.hollingsworth.arsnouveau.setup.registry.BiomeRegistry;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 
 public class ArchwoodRegion extends Region {
 
-    public ArchwoodRegion(ResourceLocation name, int weight) {
+    public ArchwoodRegion(Identifier name, int weight) {
         super(name, RegionType.OVERWORLD, weight);
     }
 

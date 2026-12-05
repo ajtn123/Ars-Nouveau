@@ -24,7 +24,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -39,11 +38,11 @@ import net.minecraft.world.level.LevelReader;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.client.GeoRenderProvider;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,7 +62,7 @@ public abstract class FlaskCannon extends ModItem implements IRadialProvider, Ge
     @Override
     public void inventoryTick(@NotNull ItemStack pStack, @NotNull Level pLevel, @NotNull Entity pEntity, int pSlotId, boolean pIsSelected) {
         super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
-        if(pLevel.isClientSide)
+        if(pLevel.isClientSide())
             return;
         if(!(pEntity instanceof ServerPlayer player)){
             return;
@@ -78,29 +77,29 @@ public abstract class FlaskCannon extends ModItem implements IRadialProvider, Ge
         }
     }
 
-    public @NotNull InteractionResultHolder<ItemStack> use(Level pLevel, Player pPlayer, @NotNull InteractionHand pHand) {
+    public @NotNull InteractionResult use(Level pLevel, Player pPlayer, @NotNull InteractionHand pHand) {
         ItemStack itemstack = pPlayer.getItemInHand(pHand);
         PotionLauncherData potionLauncherData = itemstack.get(DataComponentRegistry.POTION_LAUNCHER);
-        if(pLevel.isClientSide)
-            return InteractionResultHolder.consume(itemstack);
+        if(pLevel.isClientSide())
+            return InteractionResult.CONSUME.heldItemTransformedTo(itemstack);
         ItemStack selectedPotion = potionLauncherData.getSelectedStack(pPlayer);
         IPotionProvider potionData = potionLauncherData.getPotionDataFromSlot(pPlayer);
         if(potionData == null || PotionUtil.isEmpty(potionData.getPotionData(selectedPotion)) || potionData.usesRemaining(selectedPotion) <= 0){
             PortUtil.sendMessage(pPlayer, Component.translatable("ars_nouveau.flask_cannon.no_potion"));
-            return InteractionResultHolder.sidedSuccess(itemstack, pLevel.isClientSide());
+            return InteractionResult.SUCCESS.heldItemTransformedTo(itemstack);
         }
 
         ThrownPotion thrownpotion = new ThrownPotion(pLevel, pPlayer);
         ItemStack stckToThrow = getThrownStack(pLevel, pPlayer,  pHand, itemstack);
         PotionContents contents = stckToThrow.get(DataComponents.POTION_CONTENTS);
         if(contents == PotionContents.EMPTY)
-            return InteractionResultHolder.success(itemstack);
+            return InteractionResult.SUCCESS.heldItemTransformedTo(itemstack);
         thrownpotion.setItem(stckToThrow);
         thrownpotion.shootFromRotation(pPlayer, pPlayer.getXRot(), pPlayer.getYRot(), -20.0F, 0.5F, 1.0F);
         pLevel.addFreshEntity(thrownpotion);
         pPlayer.getCooldowns().addCooldown(this, 10);
         itemstack.set(DataComponentRegistry.POTION_LAUNCHER, new PotionLauncherData(contents, potionLauncherData.lastSlot()));
-        return new InteractionResultHolder<>(InteractionResult.CONSUME, itemstack);
+        return InteractionResult.CONSUME.heldItemTransformedTo(itemstack);
     }
 
     public abstract ItemStack getThrownStack(Level pLevel, Player pPlayer, InteractionHand pHand, ItemStack launcherStack);

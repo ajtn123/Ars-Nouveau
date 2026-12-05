@@ -6,7 +6,7 @@ import com.hollingsworth.arsnouveau.common.lib.LibBlockNames;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -53,7 +53,7 @@ public class BlockStatesDatagen extends BlockStateProvider {
         registerNormalCube(BlockRegistry.MIRROR_WEAVE.get(), LibBlockNames.MIRROR_WEAVE);
 
         for(String s : LibBlockNames.DECORATIVE_SOURCESTONE){
-            ResourceLocation tex = ArsNouveau.prefix( "block/" + s);
+            Identifier tex = ArsNouveau.prefix( "block/" + s);
             Block block = BuiltInRegistries.BLOCK.get(ArsNouveau.prefix( s + "_stairs"));
             stairsBlock((StairBlock) block, tex);
 
@@ -76,7 +76,7 @@ public class BlockStatesDatagen extends BlockStateProvider {
 //
 //    //will it work? idk
 //    public void signBlock(Block sign, String reg) {
-//        ModelFile signModel = models().withExistingParent(reg, ResourceLocation("block/air")).texture("particle", ArsNouveau.prefix( "block/" + reg));
+//        ModelFile signModel = models().withExistingParent(reg, Identifier("block/air")).texture("particle", ArsNouveau.prefix( "block/" + reg));
 //        getVariantBuilder(sign).forAllStates(s -> ConfiguredModel.builder().modelFile(signModel).build());
 //    }
 
@@ -97,7 +97,7 @@ public class BlockStatesDatagen extends BlockStateProvider {
         this.models().getBuilder(registryName).parent(new ModelFile.UncheckedModelFile("block/cube_all")).texture("all", getBlockLoc(registryName));
     }
 
-    public ResourceLocation getBlockLoc(String registryName) {
+    public Identifier getBlockLoc(String registryName) {
         return ArsNouveau.prefix( "block" + "/" + registryName);
     }
 

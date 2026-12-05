@@ -13,7 +13,7 @@ import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -43,11 +43,11 @@ public class ImbuementBlock extends TickableModBlock {
 
 
     @Override
-    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+    public InteractionResult useItemOn(ItemStack stack, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
         if (!(worldIn.getBlockEntity(pos) instanceof ImbuementTile tile))
-            return ItemInteractionResult.SUCCESS;
-        if (worldIn.isClientSide || handIn != InteractionHand.MAIN_HAND)
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
+        if (worldIn.isClientSide() || handIn != InteractionHand.MAIN_HAND)
+            return InteractionResult.SUCCESS;
 
         if (tile.stack.isEmpty() && !player.getItemInHand(handIn).isEmpty()) {
 
@@ -63,7 +63,8 @@ public class ImbuementBlock extends TickableModBlock {
 
                 Networking.sendToNearbyClient(worldIn, tile.getBlockPos(), new HighlightAreaPacket(colorPos, 60));
 
-                var apparatusRecipe = IEnchantingRecipe.getRecipe(worldIn, new ApparatusRecipeInput(tile.stack, tile.getPedestalItems(), player));
+                var apparatusRecipe = IEnchantingRecipe.getRecipe(worldIn,
+                        new ApparatusRecipeInput(tile.stack, tile.getPedestalItems(), worldIn.registryAccess(), player));
                 if (apparatusRecipe == null) {
                     PortUtil.sendMessage(player, Component.translatable("ars_nouveau.imbuement.norecipe"));
                 } else {
@@ -92,7 +93,7 @@ public class ImbuementBlock extends TickableModBlock {
             tile.draining = false;
             tile.updateBlock();
         }
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override

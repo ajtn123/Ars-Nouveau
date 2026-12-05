@@ -6,12 +6,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class RenderSpell extends EntityRenderer<EntityProjectileSpell> {
-    private final ResourceLocation entityTexture;
+    private final Identifier entityTexture;
 
-    public RenderSpell(EntityRendererProvider.Context renderManagerIn, ResourceLocation entityTexture) {
+    public RenderSpell(EntityRendererProvider.Context renderManagerIn, Identifier entityTexture) {
         super(renderManagerIn);
         this.entityTexture = entityTexture;
 
@@ -23,7 +23,7 @@ public class RenderSpell extends EntityRenderer<EntityProjectileSpell> {
 
 
     @Override
-    public ResourceLocation getTextureLocation(EntityProjectileSpell entity) {
+    public Identifier getTextureLocation(EntityProjectileSpell entity) {
         return this.entityTexture;
     }
 }

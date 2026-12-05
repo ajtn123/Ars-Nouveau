@@ -7,7 +7,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.Optional;
@@ -18,9 +18,9 @@ public class AddTomeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ars-tome").
                 requires(sender -> sender.hasPermission(2))
-                .then(Commands.argument("tome", ResourceLocationArgument.id())
+                .then(Commands.argument("tome", IdentifierArgument.id())
                         .suggests(sugg)
-                        .executes(context -> spawnTome(context.getSource(), String.valueOf(ResourceLocationArgument.getId(context, "tome"))))));
+                        .executes(context -> spawnTome(context.getSource(), String.valueOf(IdentifierArgument.getId(context, "tome"))))));
     }
 
     private static int spawnTome(CommandSourceStack source, String tome) {

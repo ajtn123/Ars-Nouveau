@@ -3,7 +3,7 @@ package com.hollingsworth.arsnouveau.api.documentation.entry;
 import com.hollingsworth.arsnouveau.api.documentation.DocCategory;
 import com.hollingsworth.arsnouveau.api.documentation.SinglePageCtor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,15 +17,15 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * An entry in a chapter of the documentation.
  */
-public record DocEntry(ResourceLocation id, CopyOnWriteArrayList<SinglePageCtor> pages,
+public record DocEntry(Identifier id, CopyOnWriteArrayList<SinglePageCtor> pages,
                        ItemStack renderStack, Component entryTitle, int order, Set<DocCategory> categories,
                        List<Component> searchTags) implements Comparable<DocEntry> {
 
-    public DocEntry(ResourceLocation id, ItemStack renderStack, Component component) {
+    public DocEntry(Identifier id, ItemStack renderStack, Component component) {
         this(id, new CopyOnWriteArrayList<>(), renderStack, component, 100, ConcurrentHashMap.newKeySet(), new CopyOnWriteArrayList<>());
     }
 
-    public DocEntry(ResourceLocation id, ItemStack renderStack, Component component, int order) {
+    public DocEntry(Identifier id, ItemStack renderStack, Component component, int order) {
         this(id, new CopyOnWriteArrayList<>(), renderStack, component, order, ConcurrentHashMap.newKeySet(), new CopyOnWriteArrayList<>());
     }
 
@@ -47,7 +47,7 @@ public record DocEntry(ResourceLocation id, CopyOnWriteArrayList<SinglePageCtor>
         return withRelations(Arrays.stream(entries).map(DocEntry::id).toList());
     }
 
-    public DocEntry withRelations(List<ResourceLocation> ids){
+    public DocEntry withRelations(List<Identifier> ids){
         if(this.pages.isEmpty()){
             return this;
         }
@@ -65,7 +65,7 @@ public record DocEntry(ResourceLocation id, CopyOnWriteArrayList<SinglePageCtor>
         return withRelation(entry.id);
     }
 
-    public DocEntry withRelation(ResourceLocation id){
+    public DocEntry withRelation(Identifier id){
         if(this.pages.isEmpty()){
             return this;
         }

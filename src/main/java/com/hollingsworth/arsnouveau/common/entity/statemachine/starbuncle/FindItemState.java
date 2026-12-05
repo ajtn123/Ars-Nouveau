@@ -63,7 +63,7 @@ public class FindItemState extends StarbyState{
     @Override
     public @Nullable StarbyState tick() {
         if(dest == null){
-            behavior.findItemBackoff = 30 + starbuncle.level.random.nextInt(30);
+            behavior.findItemBackoff = 30 + starbuncle.level.getRandom().nextInt(30);
             starbuncle.addGoalDebug(this, new DebugEvent("NotReachable", "No pathable items nearby"));
             return new DecideStarbyActionState(starbuncle, behavior);
         }

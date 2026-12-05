@@ -21,7 +21,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.component.DataComponentPatch;
@@ -29,7 +29,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -87,8 +87,8 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	private String searchLast = "";
 	protected boolean loadedSearch = false;
 	private StoredItemStack.IStoredItemStackComparator comparator = new StoredItemStack.ComparatorAmount(false);
-	protected static final ResourceLocation scrollBall = ArsNouveau.prefix( "textures/gui/scroll_ball.png");
-	protected static final ResourceLocation tabImages = ArsNouveau.prefix( "textures/gui/bookwyrm_storage_tabs.png");
+	protected static final Identifier scrollBall = ArsNouveau.prefix( "textures/gui/scroll_ball.png");
+	protected static final Identifier tabImages = ArsNouveau.prefix( "textures/gui/bookwyrm_storage_tabs.png");
 	protected StateButton buttonSortingType;
 	protected StateButton buttonDirection;
 	protected StateButton buttonSearchType;
@@ -341,7 +341,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	}
 
 	@Override
-	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		PoseStack st = graphics.pose();
 		boolean flag = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_RELEASE;
 		int i = this.leftPos;
@@ -351,7 +351,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		int i1 = k + 14;
 		int j1 = l + rowCount * 18;
 
-		if(hasShiftDown()) {
+		if(Minecraft.getInstance().hasShiftDown()) {
 			if(!noSort) {
 				List<StoredItemStack> list = this.itemsSorted;
 				Object2IntMap<StoredItemStack> map = new Object2IntOpenHashMap<>();
@@ -424,14 +424,14 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	}
 
 	@Override
-	protected void renderLabels(GuiGraphics p_281635_, int mouseX, int mouseY) {
+	protected void renderLabels(GuiGraphicsExtractor p_281635_, int mouseX, int mouseY) {
 		PoseStack st = p_281635_.pose();
 		st.pushPose();
 		slotIDUnderMouse = drawSlots(p_281635_, mouseX, mouseY);
 		st.popPose();
 	}
 
-	protected int drawSlots(GuiGraphics st, int mouseX, int mouseY) {
+	protected int drawSlots(GuiGraphicsExtractor st, int mouseX, int mouseY) {
 		StorageTerminalMenu term = getMenu();
 		int slotHover = -1;
 		for (int i = 0;i < term.storageSlotList.size();i++) {
@@ -442,7 +442,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		return slotHover;
 	}
 
-	protected boolean drawSlot(GuiGraphics st, SlotStorage slot, int mouseX, int mouseY) {
+	protected boolean drawSlot(GuiGraphicsExtractor st, SlotStorage slot, int mouseX, int mouseY) {
 		if(!slot.show){
 			return false;
 		}
@@ -450,8 +450,8 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			ItemStack stack = slot.stack().getStack().copy().split(1);
 			int i = slot.xPosition(), j = slot.yPosition();
 
-			st.renderItem(stack, i, j);
-			st.renderItemDecorations(this.font, stack, i, j, null);
+			st.item(stack, i, j);
+			st.itemDecorations(this.font, stack, i, j, null);
 
 			drawStackSize(st, getFont(), slot.stack().getQuantity(), i, j);
 		}
@@ -466,7 +466,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		return false;
 	}
 
-	private void drawStackSize(GuiGraphics graphics, Font fr, long size, int x, int y) {
+	private void drawStackSize(GuiGraphicsExtractor graphics, Font fr, long size, int x, int y) {
 		float scaleFactor = 0.6f;
 		RenderSystem.disableDepthTest();
 		RenderSystem.disableBlend();
@@ -478,7 +478,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		float inverseScaleFactor = 1.0f / scaleFactor;
 		int X = (int) (((float) x + 0 + 16.0f - fr.width(stackSize) * scaleFactor) * inverseScaleFactor);
 		int Y = (int) (((float) y + 0 + 16.0f - 7.0f * scaleFactor) * inverseScaleFactor);
-		graphics.drawString(font, stackSize, X, Y, 16777215);
+		graphics.text(font, stackSize, X, Y, 16777215);
 		st.popPose();
 		RenderSystem.enableDepthTest();
 	}
@@ -500,10 +500,10 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 				return true;
 			} else if (pullHalf(mouseButton)) {
 				if (!menu.getCarried().isEmpty()) {
-					storageSlotClick(null, hasControlDown() ? GET_QUARTER : GET_HALF, false);
+					storageSlotClick(null, Minecraft.getInstance().hasControlDown() ? GET_QUARTER : GET_HALF, false);
 				} else {
 					if (slot.stack() != null && slot.stack().getQuantity() > 0) {
-						storageSlotClick(slot.stack(), hasControlDown() ? GET_QUARTER : GET_HALF, false);
+						storageSlotClick(slot.stack(), Minecraft.getInstance().hasControlDown() ? GET_QUARTER : GET_HALF, false);
 						return true;
 					}
 				}
@@ -513,7 +513,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 				} else {
 					if (slot.stack() != null) {
 						if (slot.stack().getQuantity() > 0) {
-							storageSlotClick(slot.stack(), hasShiftDown() ? SHIFT_PULL : PULL_OR_PUSH_STACK, false);
+							storageSlotClick(slot.stack(), Minecraft.getInstance().hasShiftDown() ? SHIFT_PULL : PULL_OR_PUSH_STACK, false);
 							return true;
 						}
 					}
@@ -538,11 +538,11 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	}
 
 	public boolean isPullOne(int mouseButton) {
-		return mouseButton == 1 && hasShiftDown();
+		return mouseButton == 1 && Minecraft.getInstance().hasShiftDown();
 	}
 
 	public boolean isTransferOne(int mouseButton) {
-		return hasShiftDown() && hasControlDown();
+		return Minecraft.getInstance().hasShiftDown() && Minecraft.getInstance().hasControlDown();
 	}
 
 	public boolean pullHalf(int mouseButton) {
@@ -586,10 +586,10 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		}
 	}
 
-	public abstract ResourceLocation getGui();
+	public abstract Identifier getGui();
 
 	@Override
-	protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
+	protected void renderBg(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
 		graphics.blit(getGui(), this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
 		graphics.blit(ArsNouveau.prefix( "textures/gui/search_paper.png"), this.leftPos + 102, this.topPos + 3, 0, 0, 72, 15, 72, 15);
 	}

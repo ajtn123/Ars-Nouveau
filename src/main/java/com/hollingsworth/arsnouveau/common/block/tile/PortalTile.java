@@ -17,7 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +26,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -75,11 +75,11 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
     @Override
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
         super.loadAdditional(compound, pRegistries);
-        this.dimID = compound.getString("dim");
+        this.dimID = compound.getStringOr("dim", "");
         this.warpPos = NBTUtil.getBlockPos(compound, "warp");
         this.rotationVec = new Vec2(compound.getFloat("xRot"), compound.getFloat("yRot"));
-        this.displayName = compound.getString("display");
-        this.isHorizontal = compound.getBoolean("horizontal");
+        this.displayName = compound.getStringOr("display", "");
+        this.isHorizontal = compound.getBooleanOr("horizontal", false);
     }
 
     @Override
@@ -112,7 +112,7 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
                     if(dimID != null && PortalTile.teleportEntityTo(e, getServerLevel(dimID, serverLevel), this.warpPos, rotationVec) != null){
                         level.playSound(null, warpPos, SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.NEUTRAL, 1.0f, 1.0f);
                         serverLevel.sendParticles(ParticleTypes.PORTAL, warpPos.getX(), warpPos.getY() + 1, warpPos.getZ(),
-                                4, (this.level.random.nextDouble() - 0.5D) * 2.0D, -this.level.random.nextDouble(), (this.level.random.nextDouble() - 0.5D) * 2.0D, 0.1f);
+                                4, (this.level.getRandom().nextDouble() - 0.5D) * 2.0D, -this.level.getRandom().nextDouble(), (this.level.getRandom().nextDouble() - 0.5D) * 2.0D, 0.1f);
                     }
                 }
                 entityQueue.clear();
@@ -122,7 +122,7 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
 
     public static @Nullable ServerLevel getServerLevel(String dimID, ServerLevel level){
         if(dimID != null && level != null){
-            ResourceKey<Level> resourcekey = ResourceKey.create(Registries.DIMENSION, ResourceLocation.tryParse(dimID));
+            ResourceKey<Level> resourcekey = ResourceKey.create(Registries.DIMENSION, Identifier.tryParse(dimID));
             return level.getServer().getLevel(resourcekey);
         }
         return null;
@@ -133,7 +133,7 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
         if(targetWorld == null){
             return entity;
         }
-        if (entity.getCommandSenderWorld().dimension() == targetWorld.dimension()) {
+        if (entity.level().dimension() == targetWorld.dimension()) {
             // Check if the target block is a portal, if so, don't teleport
             if((targetWorld.getBlockState(target).getBlock() instanceof PortalBlock)){
                 return entity;
@@ -146,7 +146,7 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
             Networking.sendToNearbyClient(targetWorld, entity, new PacketWarpPosition(entity.getId(),target.getX() + 0.5, target.getY(), target.getZ() + 0.5, rotX, rotY));
             if (!entity.getPassengers().isEmpty()) {
                 //Force re-apply any passengers so that players don't get "stuck" outside what they may be riding
-                ((ServerChunkCache) entity.getCommandSenderWorld().getChunkSource()).broadcast(entity, new ClientboundSetPassengersPacket(entity));
+                ((ServerChunkCache) entity.level().getChunkSource()).broadcast(entity, new ClientboundSetPassengersPacket(entity));
                 Entity controller = entity.getControllingPassenger();
                 if (controller != entity && controller instanceof ServerPlayer player && !(controller instanceof FakePlayer)) {
                     if (player.connection != null) {
@@ -162,7 +162,8 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
         Vec3 destination = new Vec3(target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
         //Note: We grab the passengers here instead of in placeEntity as changeDimension starts by removing any passengers
         List<Entity> passengers = entity.getPassengers();
-        return entity.changeDimension(new DimensionTransition ((ServerLevel) targetWorld, destination, new Vec3(0,0,0),rotationVec.y, rotationVec.x, false, DimensionTransition.DO_NOTHING));
+        return entity.teleport(new TeleportTransition((ServerLevel) targetWorld, destination, Vec3.ZERO,
+                rotationVec.y, rotationVec.x, TeleportTransition.DO_NOTHING));
     }
 
     @Override

@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -35,26 +35,26 @@ public class ScribesBlock extends TableBlock {
 
 
     @Override
-    public ItemInteractionResult useItemOn(ItemStack heldStack,BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
-        if (world.isClientSide || handIn != InteractionHand.MAIN_HAND || !(world.getBlockEntity(pos) instanceof ScribesTile tile)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    public InteractionResult useItemOn(ItemStack heldStack,BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+        if (world.isClientSide() || handIn != InteractionHand.MAIN_HAND || !(world.getBlockEntity(pos) instanceof ScribesTile tile)) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (player.getItemInHand(handIn).getItem() instanceof SpellBook && !player.isShiftKeyDown()) {
             Networking.sendToPlayerClient( new PacketOpenGlyphCraft(pos), (ServerPlayer) player);
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (state.getValue(ScribesBlock.PART) != ThreePartBlock.HEAD) {
             BlockEntity tileEntity = world.getBlockEntity(pos.relative(ScribesBlock.getConnectedDirection(state)));
             tile = tileEntity instanceof ScribesTile ? (ScribesTile) tileEntity : null;
             if (tile == null)
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
         if (!player.isShiftKeyDown()) {
 
             if (tile.consumeStack(player.getItemInHand(handIn))) {
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
 
             if (!tile.getStack().isEmpty() && player.getItemInHand(handIn).isEmpty()) {
@@ -76,10 +76,10 @@ public class ScribesBlock extends TableBlock {
         if (player.isShiftKeyDown()) {
             ItemStack stack = tile.getStack();
             if(player.getItemInHand(handIn).getItem() instanceof DominionWand){
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
             if (stack == null || stack.isEmpty())
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
 
             if (stack.getItem() instanceof IScribeable scribeable) {
                 scribeable.onScribe(world, pos, player, handIn, stack);
@@ -88,7 +88,7 @@ public class ScribesBlock extends TableBlock {
             }
         }
 
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override

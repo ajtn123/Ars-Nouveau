@@ -33,7 +33,7 @@ public class VitalicSourcelinkTile extends SourcelinkTile {
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide && level.getGameTime() % 60 == 0) {
+        if (!level.isClientSide() && level.getGameTime() % 60 == 0) {
             for (Animal entity : level.getEntitiesOfClass(Animal.class, new AABB(worldPosition).inflate(6))) {
                 if (entity.isBaby()) {
                     if (entity.getAge() < 0) {
@@ -58,7 +58,7 @@ public class VitalicSourcelinkTile extends SourcelinkTile {
 
     @SubscribeEvent
     public static void livingDeath(LivingDeathEvent e) {
-        if (e.getEntity().level.isClientSide || e.getEntity() instanceof IDispellable || e.getEntity() instanceof ISummon)
+        if (e.getEntity().level.isClientSide() || e.getEntity() instanceof IDispellable || e.getEntity() instanceof ISummon)
             return;
         int mana = 200;
         SourcelinkEventQueue.addManaEvent(e.getEntity().level, VitalicSourcelinkTile.class, mana, e, e.getEntity().blockPosition());

@@ -50,7 +50,7 @@ public class GhostWeaveTile extends MirrorWeaveTile{
     @Override
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
         super.loadAdditional(compound, pRegistries);
-        invisible = compound.getBoolean("invisible");
+        invisible = compound.getBooleanOr("invisible", false);
     }
 
     @Override

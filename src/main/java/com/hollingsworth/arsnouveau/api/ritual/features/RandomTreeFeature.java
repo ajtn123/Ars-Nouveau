@@ -28,15 +28,15 @@ public class RandomTreeFeature implements IPlaceableFeature {
 
     @Override
     public boolean onPlace(Level level, BlockPos pos, FeaturePlacementRitual placementRitual, RitualBrazierTile brazierTile) {
-        BlockState treeState = treeStates.get(level.random.nextInt(treeStates.size()));
+        BlockState treeState = treeStates.get(level.getRandom().nextInt(treeStates.size()));
         if(level.getBlockState(pos).canBeReplaced() && treeState.canSurvive(level, pos)){
             level.setBlock(pos, treeState, 3);
             if(level.getBlockState(pos).getBlock() instanceof SaplingBlock saplingBlock){
-                saplingBlock.advanceTree((ServerLevel) level, pos, level.getBlockState(pos), level.random);
+                saplingBlock.advanceTree((ServerLevel) level, pos, level.getBlockState(pos), level.getRandom());
             }
             // Try twice to grow the tree
             if(level.getBlockState(pos).getBlock() instanceof SaplingBlock saplingBlock){
-                saplingBlock.advanceTree((ServerLevel) level, pos, level.getBlockState(pos), level.random);
+                saplingBlock.advanceTree((ServerLevel) level, pos, level.getBlockState(pos), level.getRandom());
             }
             return true;
         }

@@ -7,22 +7,22 @@ import com.hollingsworth.arsnouveau.api.registry.DocumentationRegistry;
 import com.hollingsworth.arsnouveau.client.gui.documentation.BaseDocScreen;
 import com.hollingsworth.arsnouveau.client.gui.documentation.DocEntryButton;
 import com.hollingsworth.arsnouveau.client.gui.documentation.PageHolderScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class RelationEntry extends SinglePageWidget {
-    public List<ResourceLocation> relatedEntries = new ArrayList<>();
+    public List<Identifier> relatedEntries = new ArrayList<>();
 
     public RelationEntry(BaseDocScreen parent, int x, int y, int width, int height) {
         super(parent, x, y, width, height);
     }
 
-    public RelationEntry(List<ResourceLocation> relatedEntries, BaseDocScreen parent, int x, int y, int width, int height) {
+    public RelationEntry(List<Identifier> relatedEntries, BaseDocScreen parent, int x, int y, int width, int height) {
         super(parent, x, y, width, height);
         this.relatedEntries = relatedEntries;
     }
@@ -31,12 +31,12 @@ public class RelationEntry extends SinglePageWidget {
         return (parent, x, y, width, height) -> new RelationEntry(parent, x, y, width, height);
     }
 
-    public static SinglePageCtor create(List<ResourceLocation> relatedEntries){
+    public static SinglePageCtor create(List<Identifier> relatedEntries){
         return (parent, x, y, width, height) -> new RelationEntry(relatedEntries, parent, x, y, width, height);
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
         DocClientUtils.drawHeader(Component.translatable("ars_nouveau.doc.related_entries"), guiGraphics, x, y, width, mouseX, mouseY, partialTick);
     }
@@ -45,7 +45,7 @@ public class RelationEntry extends SinglePageWidget {
     public List<AbstractWidget> getExtras() {
         List<AbstractWidget> entryButtons = super.getExtras();
         int i = 0;
-        for(ResourceLocation id : relatedEntries){
+        for(Identifier id : relatedEntries){
             DocEntry entry = DocumentationRegistry.getEntry(id);
             var button = new DocEntryButton(x, y + 16 + 16 * i, entry, (b) -> {
                 parent.transition(new PageHolderScreen(entry));
@@ -58,7 +58,7 @@ public class RelationEntry extends SinglePageWidget {
 
     public static class RelationBuilder implements SinglePageCtor{
 
-        public List<ResourceLocation> entries = new ArrayList<>();
+        public List<Identifier> entries = new ArrayList<>();
 
         public RelationBuilder withEntry(DocEntry entry){
             entries.add(entry.id());

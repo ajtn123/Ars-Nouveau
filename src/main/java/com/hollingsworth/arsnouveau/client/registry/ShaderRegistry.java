@@ -8,11 +8,11 @@ import com.hollingsworth.arsnouveau.client.shader.Texture;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -43,7 +43,7 @@ public class ShaderRegistry extends RenderType {
             .createCompositeState(false)
     );
 
-    private static final TriFunction<ResourceLocation, ResourceLocation, Boolean, RenderType> RAINBOW_ENTITY_RENDER_TYPE = memoize((location, mask, outline) -> {
+    private static final TriFunction<Identifier, Identifier, Boolean, RenderType> RAINBOW_ENTITY_RENDER_TYPE = memoize((location, mask, outline) -> {
         RenderType.CompositeState rendertype$compositestate = RenderType.CompositeState.builder()
                 .setShaderState(new RenderStateShard.ShaderStateShard(() -> ClientInfo.rainbowShader))
                 .setTextureState(new FixedMultiTextureStateShard(List.of(new Texture(location), new Texture(mask))))
@@ -55,7 +55,7 @@ public class ShaderRegistry extends RenderType {
         return create(ArsNouveau.MODID + "_rainbow_entity", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, rendertype$compositestate);
     });
 
-    private static final BiFunction<ResourceLocation, Boolean, RenderType> BLAMED_TYPE = Util.memoize((p_173233_, p_173234_) -> {
+    private static final BiFunction<Identifier, Boolean, RenderType> BLAMED_TYPE = Util.memoize((p_173233_, p_173234_) -> {
         RenderType.CompositeState rendertype$compositestate = RenderType.CompositeState.builder()
                 .setShaderState(new RenderStateShard.ShaderStateShard(() -> ClientInfo.blameShader))
                 .setTextureState(new RenderStateShard.TextureStateShard(p_173233_, false, false))
@@ -67,11 +67,11 @@ public class ShaderRegistry extends RenderType {
         return create(ArsNouveau.MODID + "_blame", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, false, rendertype$compositestate);
     });
 
-    public static RenderType rainbowEntity(ResourceLocation location, ResourceLocation mask, boolean outline) {
+    public static RenderType rainbowEntity(Identifier location, Identifier mask, boolean outline) {
         return RAINBOW_ENTITY_RENDER_TYPE.apply(location, mask, outline);
     }
 
-    public static RenderType blamed(ResourceLocation location, boolean outline) {
+    public static RenderType blamed(Identifier location, boolean outline) {
         return BLAMED_TYPE.apply(location, outline);
     }
 
@@ -102,7 +102,7 @@ public class ShaderRegistry extends RenderType {
      * @param  resLoc texture location
      * @return        render type
      */
-    public static RenderType worldEntityIcon(final ResourceLocation resLoc)
+    public static RenderType worldEntityIcon(final Identifier resLoc)
     {
         return InnerRenderTypes.WORLD_ENTITY_ICON.apply(resLoc);
     }
@@ -123,7 +123,7 @@ public class ShaderRegistry extends RenderType {
             throw new IllegalStateException();
         }
 
-        private static final Function<ResourceLocation, RenderType> WORLD_ENTITY_ICON = Util.memoize((p_173202_) -> {
+        private static final Function<Identifier, RenderType> WORLD_ENTITY_ICON = Util.memoize((p_173202_) -> {
             return create("ars_nouveau_entity_icon",
                     DefaultVertexFormat.POSITION_TEX,
                     VertexFormat.Mode.QUADS,

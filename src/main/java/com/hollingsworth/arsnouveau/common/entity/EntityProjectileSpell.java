@@ -31,7 +31,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.TargetBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -105,7 +105,7 @@ public class EntityProjectileSpell extends ColoredProjectile {
         super.tick();
         age++;
 
-        if ((!level.isClientSide && this.age > getExpirationTime()) || (!level.isClientSide && spellResolver == null)) {
+        if ((!level.isClientSide() && this.age > getExpirationTime()) || (!level.isClientSide() && spellResolver == null)) {
             this.remove(RemovalReason.DISCARDED);
             return;
         }
@@ -121,7 +121,7 @@ public class EntityProjectileSpell extends ColoredProjectile {
         traceAnyHit(getHitResult(), thisPosition, nextPosition);
         tickNextPosition();
 
-        if (level.isClientSide && this.age > getParticleDelay()) {
+        if (level.isClientSide() && this.age > getParticleDelay()) {
             playParticles();
         }
     }
@@ -309,7 +309,7 @@ public class EntityProjectileSpell extends ColoredProjectile {
     protected void onHit(HitResult result) {
         result = transformHitResult(result);
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
 
             SpellProjectileHitEvent event = new SpellProjectileHitEvent(this, result);
             NeoForge.EVENT_BUS.post(event);
@@ -401,10 +401,10 @@ public class EntityProjectileSpell extends ColoredProjectile {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("pierce")) {
-            this.pierceLeft = tag.getInt("pierce");
+            this.pierceLeft = tag.getIntOr("pierce", 0);
         }
-        isNoGravity = tag.getBoolean("gravity");
-        this.entityData.set(OWNER_ID, tag.getInt("ownerId"));
+        isNoGravity = tag.getBooleanOr("gravity", false);
+        this.entityData.set(OWNER_ID, tag.getIntOr("ownerId", 0));
     }
 
     @Override
@@ -416,8 +416,8 @@ public class EntityProjectileSpell extends ColoredProjectile {
     }
 
     @Override
-    public Entity changeDimension(@NotNull DimensionTransition transition) {
-        Entity changed = super.changeDimension(transition);
+    public Entity teleport(@NotNull TeleportTransition transition) {
+        Entity changed = super.teleport(transition);
         if (!(changed instanceof EntityProjectileSpell spell)) {
             return changed;
         }

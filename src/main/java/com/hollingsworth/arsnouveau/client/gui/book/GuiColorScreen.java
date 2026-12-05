@@ -9,7 +9,7 @@ import com.hollingsworth.arsnouveau.client.particle.RainbowParticleColor;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketUpdateSpellColorAll;
 import com.hollingsworth.arsnouveau.common.network.PacketUpdateSpellColors;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.PageButton;
 import net.minecraft.network.chat.Component;
@@ -141,36 +141,36 @@ public class GuiColorScreen extends BaseBook {
     }
 
     @Override
-    public void drawBackgroundElements(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackgroundElements(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackgroundElements(graphics, mouseX, mouseY, partialTicks);
         graphics.blit(ArsNouveau.prefix( "textures/gui/slider_gilding.png"), 22, 47, 0, 0, 112, 104, 112, 104);
         int color = -8355712;
-        graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.title").getString(), 51, 24, color, false);
-        graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.presets").getString(), 159, 24, color, false);
+        graphics.text(font, Component.translatable("ars_nouveau.color_gui.title").getString(), 51, 24, color, false);
+        graphics.text(font, Component.translatable("ars_nouveau.color_gui.presets").getString(), 159, 24, color, false);
 
         if (page == 0) {
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.default").getString(), 170, 46, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.yellow").getString(), 170, 70, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.blue").getString(), 170, 94, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.red").getString(), 170, 118, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.green").getString(), 170, 142, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.rainbow").getString(), 228, 46, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.orange").getString(), 228, 70, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.cyan").getString(), 228, 94, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.pink").getString(), 228, 118, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.lime").getString(), 228, 142, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.default").getString(), 170, 46, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.yellow").getString(), 170, 70, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.blue").getString(), 170, 94, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.red").getString(), 170, 118, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.green").getString(), 170, 142, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.rainbow").getString(), 228, 46, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.orange").getString(), 228, 70, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.cyan").getString(), 228, 94, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.pink").getString(), 228, 118, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.lime").getString(), 228, 142, color, false);
         } else {
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.white").getString(), 170, 46, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.magenta").getString(), 170, 70, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.light_blue").getString(), 170, 94, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.white").getString(), 170, 46, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.magenta").getString(), 170, 70, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.light_blue").getString(), 170, 94, color, false);
 
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.black").getString(), 228, 46, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.brown").getString(), 228, 70, color, false);
-            graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.gray").getString(), 228, 94, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.black").getString(), 228, 46, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.brown").getString(), 228, 70, color, false);
+            graphics.text(font, Component.translatable("ars_nouveau.color_gui.gray").getString(), 228, 94, color, false);
 
         }
-        graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.save").getString(), 37, 160, color, false);
-        graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.save_all").getString(), 87, 160, color, false);
+        graphics.text(font, Component.translatable("ars_nouveau.color_gui.save").getString(), 37, 160, color, false);
+        graphics.text(font, Component.translatable("ars_nouveau.color_gui.save_all").getString(), 87, 160, color, false);
 
     }
 

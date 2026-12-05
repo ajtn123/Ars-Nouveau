@@ -21,7 +21,7 @@ public class CasterTomeRegistry {
     }
 
     public static List<RecipeHolder<CasterTomeData>> reloadTomeData(RecipeManager recipeManager, Level level){
-        var recipes = recipeManager.getAllRecipesFor(RecipeRegistry.CASTER_TOME_TYPE.get());
+        var recipes = RecipeLookup.byType(recipeManager, RecipeRegistry.CASTER_TOME_TYPE.get());
         DungeonLootTables.CASTER_TOMES = new ArrayList<>();
         TOME_DATA = new ArrayList<>();
         TOME_DATA.addAll(recipes);

@@ -5,13 +5,13 @@ import com.hollingsworth.arsnouveau.api.documentation.DocClientUtils;
 import com.hollingsworth.arsnouveau.api.documentation.entry.DocEntry;
 import com.hollingsworth.nuggets.client.gui.NuggetImageButton;
 import com.hollingsworth.nuggets.client.rendering.RenderHelpers;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 public class DocEntryButton extends NuggetImageButton {
-    public static ResourceLocation image = ArsNouveau.prefix("textures/gui/documentation/doc_button_chapter.png");
+    public static Identifier image = ArsNouveau.prefix("textures/gui/documentation/doc_button_chapter.png");
     public DocEntry docEntry;
     public ItemStack renderStack;
     public Component title;
@@ -29,7 +29,7 @@ public class DocEntryButton extends NuggetImageButton {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
         super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
         RenderHelpers.drawItemAsIcon(renderStack, graphics, x - 1, y - 1 , 10, false);
         DocClientUtils.drawStringScaled(graphics, title, x + 14, y + 4, 0, 0.8f, false);

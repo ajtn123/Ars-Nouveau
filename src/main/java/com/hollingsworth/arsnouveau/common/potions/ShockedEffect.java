@@ -39,7 +39,7 @@ public class ShockedEffect extends MobEffect {
         if (multiplier > 0) {
             int numTicks = 0;
             if (entity instanceof Player) {
-                CompoundTag tag = entity.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+                CompoundTag tag = entity.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
             }
             entity.hurt(entity.level.damageSources().lightningBolt(), 20 * multiplier * (amp + 1));
 

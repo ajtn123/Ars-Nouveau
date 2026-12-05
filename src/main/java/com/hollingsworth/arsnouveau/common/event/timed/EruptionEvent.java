@@ -30,7 +30,7 @@ public class EruptionEvent implements ITimedEvent {
     public void tick(boolean serverSide) {
         delay--;
         if (!serverSide && start - delay >= particleDelay) {
-            if (world.random.nextInt(5) == 0) {
+            if (world.getRandom().nextInt(5) == 0) {
 //                for(int i = 0 ; i < 10; i ++) {
 //                    (world).addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, origin.getX() + 0.5, origin.getY() +  ParticleUtil.inRange(-0.05, 0.05), origin.getZ() + 0.5,
 //                            ParticleUtil.inRange(-0.05, 0.05), 0.2, ParticleUtil.inRange(-0.05, 0.05));

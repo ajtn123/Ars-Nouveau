@@ -26,7 +26,7 @@ public class TemporaryTile extends MirrorWeaveTile implements ITickable {
 
     @Override
     public void tick() {
-        if (level == null || level.isClientSide) return;
+        if (level == null || level.isClientSide()) return;
 
         if (gameTime == null) gameTime = level.getGameTime();
 
@@ -49,9 +49,9 @@ public class TemporaryTile extends MirrorWeaveTile implements ITickable {
     @Override
     protected void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
         super.loadAdditional(pTag, pRegistries);
-        tickDuration = pTag.getInt("tickDuration");
+        tickDuration = pTag.getIntOr("tickDuration", 0);
         if (pTag.contains("gameTime")) {
-            gameTime = pTag.getLong("gameTime");
+            gameTime = pTag.getLongOr("gameTime", 0L);
         }
     }
 

@@ -31,7 +31,7 @@ import static com.hollingsworth.arsnouveau.common.crafting.recipes.ReactiveEncha
 public class SpellWriteRecipe extends EnchantingApparatusRecipe implements ITextOutput {
 
     public SpellWriteRecipe(List<Ingredient> pedestalItems, int cost) {
-        super(Ingredient.EMPTY, ItemStack.EMPTY, pedestalItems, cost, true);
+        super(pedestalItems, cost, true);
     }
 
     @Override
@@ -57,7 +57,7 @@ public class SpellWriteRecipe extends EnchantingApparatusRecipe implements IText
     }
 
     @Override
-    public @NotNull ItemStack assemble(ApparatusRecipeInput input, HolderLookup.@NotNull Provider p_346030_) {
+    public @NotNull ItemStack assemble(ApparatusRecipeInput input) {
         ItemStack parchment = getParchment(input.pedestals());
         AbstractCaster<?> caster = SpellCasterRegistry.from(parchment);
         ItemStack result = input.catalyst().copy();
@@ -68,7 +68,7 @@ public class SpellWriteRecipe extends EnchantingApparatusRecipe implements IText
     }
 
     @Override
-    public @NotNull RecipeType<?> getType() {
+    public @NotNull RecipeType<? extends IEnchantingRecipe> getType() {
         return RecipeRegistry.SPELL_WRITE_TYPE.get();
     }
 
@@ -79,12 +79,12 @@ public class SpellWriteRecipe extends EnchantingApparatusRecipe implements IText
 
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<? extends IEnchantingRecipe> getSerializer() {
         return RecipeRegistry.SPELL_WRITE_RECIPE.get();
     }
 
 
-    public static class Serializer implements RecipeSerializer<SpellWriteRecipe> {
+    public static final class Serializer {
 
         public static final MapCodec<SpellWriteRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.listOf().fieldOf("pedestalItems").forGetter(SpellWriteRecipe::pedestalItems),
@@ -93,14 +93,6 @@ public class SpellWriteRecipe extends EnchantingApparatusRecipe implements IText
 
         public static final StreamCodec<RegistryFriendlyByteBuf, SpellWriteRecipe> STREAM = CheatSerializer.create(CODEC);
 
-        @Override
-        public @NotNull MapCodec<SpellWriteRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public @NotNull StreamCodec<RegistryFriendlyByteBuf, SpellWriteRecipe> streamCodec() {
-            return STREAM;
-        }
+        public static final RecipeSerializer<SpellWriteRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM);
     }
 }

@@ -7,10 +7,10 @@ import com.hollingsworth.arsnouveau.api.documentation.SinglePageWidget;
 import com.hollingsworth.arsnouveau.api.documentation.entry.DocEntry;
 import com.hollingsworth.nuggets.client.gui.NuggetImageButton;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +46,7 @@ public class PageHolderScreen extends BaseDocScreen{
     @Override
     public void initBookmarks() {
         super.initBookmarks();
-        List<ResourceLocation> bookmarks = DocPlayerData.bookmarks;
+        List<Identifier> bookmarks = DocPlayerData.bookmarks;
         if(bookmarks.size() < 10){
             var addBookmark = addRenderableWidget(new NuggetImageButton(bookLeft + 281, bookTop + 1 + 15 * (bookmarks.size() + 1), DocAssets.BOOKMARK.width(), DocAssets.BOOKMARK.height(), DocAssets.BOOKMARK.location(), (b) -> {
                 bookmarks.add(this.entry.id());
@@ -62,7 +62,7 @@ public class PageHolderScreen extends BaseDocScreen{
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
         if(leftPage != null){
             leftPage.renderBackground(guiGraphics, mouseX, mouseY, partialTick);

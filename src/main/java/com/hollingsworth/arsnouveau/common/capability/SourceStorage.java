@@ -1,14 +1,13 @@
 package com.hollingsworth.arsnouveau.common.capability;
 
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.IntTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.util.Mth;
-import net.neoforged.neoforge.common.util.INBTSerializable;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
-public class SourceStorage implements ISourceCap, INBTSerializable<Tag> {
+public class SourceStorage implements ISourceCap, ValueIOSerializable {
+    public static final String SOURCE_TAG = "source";
     protected int source;
     protected int capacity;
     protected int maxReceive;
@@ -175,15 +174,13 @@ public class SourceStorage implements ISourceCap, INBTSerializable<Tag> {
     }
 
     @Override
-    public Tag serializeNBT(HolderLookup.@NotNull Provider provider) {
-        return IntTag.valueOf(this.getSource());
+    public void serialize(ValueOutput output) {
+        output.putInt(SOURCE_TAG, getSource());
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.@NotNull Provider provider, @NotNull Tag nbt) {
-        if (!(nbt instanceof IntTag intNbt))
-            throw new IllegalArgumentException("Can not deserialize to an instance that isn't the default implementation");
-        this.source = intNbt.getAsInt();
+    public void deserialize(ValueInput input) {
+        input.getInt(SOURCE_TAG).ifPresent(this::setSource);
     }
 
     /**

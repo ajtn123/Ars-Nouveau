@@ -44,11 +44,11 @@ public class EntityRitualProjectile extends ColoredProjectile {
         yo = getY();
         zo = getZ();
 
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             int counter = 0;
             for (double j = 0; j < 3; j++) {
 
-                counter += level.random.nextInt(3);
+                counter += level.getRandom().nextInt(3);
                 if (counter % (Minecraft.getInstance().options.particles().get().getId() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().getId()) == 0) {
                     level.addParticle(ParticleSparkleData.createData(getParticleColor()),
                             (float) (position().x()) + Math.sin(level.getGameTime() / 3D),
@@ -60,7 +60,7 @@ public class EntityRitualProjectile extends ColoredProjectile {
 
             for (double j = 0; j < 3; j++) {
 
-                counter += level.random.nextInt(3);
+                counter += level.getRandom().nextInt(3);
                 if (counter % (Minecraft.getInstance().options.particles().get().getId() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().getId()) == 0) {
                     level.addParticle(ParticleSparkleData.createData(new ParticleColor(2, 0, 144)),
                             (float) (position().x()) - Math.sin(level.getGameTime() / 3D),

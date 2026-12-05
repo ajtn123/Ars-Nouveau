@@ -10,9 +10,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,15 +29,15 @@ public class LearnGlyphCommand {
                 .then(
                         Commands.argument("targets", EntityArgument.players())
                                 .executes(context -> learnGlyph(context.getSource(), EntityArgument.getPlayers(context, "targets"), null))
-                                .then(Commands.argument("glyph", ResourceLocationArgument.id())
+                                .then(Commands.argument("glyph", IdentifierArgument.id())
                                         .suggests(sugg)
-                                        .executes(context -> learnGlyph(context.getSource(), EntityArgument.getPlayers(context, "targets"), ResourceLocationArgument.getId(context, "glyph"))))
+                                        .executes(context -> learnGlyph(context.getSource(), EntityArgument.getPlayers(context, "targets"), IdentifierArgument.getId(context, "glyph"))))
                 )
 
         );
     }
 
-    private static int learnGlyph(CommandSourceStack source, Collection<ServerPlayer> players, @Nullable ResourceLocation glyph) {
+    private static int learnGlyph(CommandSourceStack source, Collection<ServerPlayer> players, @Nullable Identifier glyph) {
         if (source.getPlayer() == null) return 0;
 
         for (ServerPlayer player : players) {

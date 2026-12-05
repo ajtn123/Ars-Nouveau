@@ -7,11 +7,11 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -25,15 +25,15 @@ public class RenderUtils {
 
     private static final RenderType TRANSLUCENT = RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS);
 
-    public static void drawSpellPart(AbstractSpellPart objectToBeDrawn, GuiGraphics graphics, int positionX, int positionY, int size, boolean renderTransparent, int zIndex) {
+    public static void drawSpellPart(AbstractSpellPart objectToBeDrawn, GuiGraphicsExtractor graphics, int positionX, int positionY, int size, boolean renderTransparent, int zIndex) {
         renderFakeItemTransparent(graphics.pose(), objectToBeDrawn.glyphItem.getDefaultInstance(), positionX, positionY, size, 0, renderTransparent, zIndex);
     }
 
-    public static void drawSpellPart(AbstractSpellPart objectToBeDrawn, GuiGraphics graphics, int positionX, int positionY, int size, boolean renderTransparent) {
+    public static void drawSpellPart(AbstractSpellPart objectToBeDrawn, GuiGraphicsExtractor graphics, int positionX, int positionY, int size, boolean renderTransparent) {
         renderFakeItemTransparent(graphics.pose(), objectToBeDrawn.glyphItem.getDefaultInstance(), positionX, positionY, size, 0, renderTransparent, 150);
     }
 
-    public static void drawItemAsIcon(ItemStack itemStack, GuiGraphics graphics, int positionX, int positionY, int size, boolean renderTransparent) {
+    public static void drawItemAsIcon(ItemStack itemStack, GuiGraphicsExtractor graphics, int positionX, int positionY, int size, boolean renderTransparent) {
         renderFakeItemTransparent(graphics.pose(), itemStack, positionX, positionY, size, 0, renderTransparent, 150);
     }
 
@@ -109,8 +109,8 @@ public class RenderUtils {
         RenderSystem.disableBlend();
     }
 
-    public static void drawString(String string, GuiGraphics guiGraphics, int positionX, int positionY, int size, boolean renderTransparent) {
-        guiGraphics.drawString(Minecraft.getInstance().font, Component.translatable(string), positionX, positionY, Color.WHITE.getRGB());
+    public static void drawString(String string, GuiGraphicsExtractor guiGraphics, int positionX, int positionY, int size, boolean renderTransparent) {
+        guiGraphics.text(Minecraft.getInstance().font, Component.translatable(string), positionX, positionY, Color.WHITE.getRGB());
     }
 
 }

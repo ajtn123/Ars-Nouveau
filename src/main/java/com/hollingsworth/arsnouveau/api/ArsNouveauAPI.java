@@ -6,7 +6,7 @@ import com.hollingsworth.arsnouveau.api.scrying.IScryer;
 import com.hollingsworth.arsnouveau.api.spell.ISpellValidator;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.IEnchantingRecipe;
 import com.hollingsworth.arsnouveau.common.spell.validation.StandardSpellValidator;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -35,7 +35,7 @@ public class ArsNouveauAPI {
     //This is intended as a dev debug tool, used in mana bars. Do not make into a config option with a PR. A Starkiller will be dispatched if you do.
     public static boolean ENABLE_DEBUG_NUMBERS = !FMLEnvironment.production;
 
-    private ConcurrentHashMap<ResourceLocation, IScryer> scryerMap = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<Identifier, IScryer> scryerMap = new ConcurrentHashMap<>();
 
     private Set<RecipeType<? extends IEnchantingRecipe>> enchantingRecipeTypes = ConcurrentHashMap.newKeySet();
 
@@ -106,7 +106,7 @@ public class ArsNouveauAPI {
         return castingSpellValidator;
     }
 
-    public @Nullable IScryer getScryer(ResourceLocation id) {
+    public @Nullable IScryer getScryer(Identifier id) {
         return this.scryerMap.get(id);
     }
 

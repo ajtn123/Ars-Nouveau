@@ -91,8 +91,8 @@ public class PotionCraftingManager extends CraftingManager {
 
     public void read(HolderLookup.Provider provider, CompoundTag tag){
         super.read(provider, tag);
-        potionOut = ANCodecs.decode(provider, PotionContents.CODEC, tag.getCompound("potionout"));
-        potionNeeded = ANCodecs.decode(provider, PotionContents.CODEC, tag.getCompound("potionNeeded"));
-        hasObtainedPotion = tag.getBoolean("gotPotion");
+        potionOut = ANCodecs.decode(provider, PotionContents.CODEC, tag.getCompoundOrEmpty("potionout"));
+        potionNeeded = ANCodecs.decode(provider, PotionContents.CODEC, tag.getCompoundOrEmpty("potionNeeded"));
+        hasObtainedPotion = tag.getBooleanOr("gotPotion", false);
     }
 }

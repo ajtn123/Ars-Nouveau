@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.cache.object.GeoBone;
+import com.geckolib.cache.model.GeoBone;
 
 import java.util.Random;
 
@@ -26,7 +26,7 @@ public class FamiliarWhirlisprigRenderer extends GenericFamiliarRenderer<Familia
         super.render(entityIn, entityYaw, partialTicks, matrixStackIn, bufferIn, packedLightIn);
         if (Minecraft.getInstance().isPaused())
             return;
-        Level world = entityIn.getCommandSenderWorld();
+        Level world = entityIn.level();
         Random rand = ParticleUtil.r;
         Vec3 particlePos = entityIn.position();
 

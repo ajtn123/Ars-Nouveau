@@ -42,7 +42,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -55,10 +55,10 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.function.Predicate;
@@ -198,7 +198,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
             onHitEntity(hitEntity);
         }
         this.move(MoverType.SELF, this.getDeltaMovement());
-        if (!this.level.isClientSide && !this.isRemoved()) {
+        if (!this.level.isClientSide() && !this.isRemoved()) {
             BlockPos blockpos = this.blockPosition();
             boolean isConcrete = this.blockState.getBlock() instanceof ConcretePowderBlock;
             boolean isConcreteInWater = isConcrete && this.level.getFluidState(blockpos).is(FluidTags.WATER);
@@ -212,7 +212,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
             }
 
             if (!this.onGround() && !isConcreteInWater) {
-                if (!this.level.isClientSide && (this.time > 100 && (blockpos.getY() <= this.level.getMinBuildHeight() || blockpos.getY() > this.level.getMaxBuildHeight()) || this.time > 600)) {
+                if (!this.level.isClientSide() && (this.time > 100 && (blockpos.getY() <= this.level.getMinBuildHeight() || blockpos.getY() > this.level.getMaxBuildHeight()) || this.time > 600)) {
                     if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                         this.spawnAtLocation(block);
                     }
@@ -269,7 +269,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
                         try {
                             blockentity.loadWithComponents(this.blockData, level.registryAccess());
                             if (blockentity instanceof SkullBlockEntity sk && this.blockData != null && this.blockData.contains("SkullOwner")) {
-                                sk.setOwner(ANCodecs.decode(level.registryAccess(), ResolvableProfile.CODEC, this.blockData.getCompound("SkullOwner")));
+                                sk.setOwner(ANCodecs.decode(level.registryAccess(), ResolvableProfile.CODEC, this.blockData.getCompoundOrEmpty("SkullOwner")));
                             }
                         } catch (Exception exception) {
                             exception.printStackTrace();
@@ -474,22 +474,22 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
      */
     protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
-        this.blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), pCompound.getCompound("BlockState"));
-        this.time = pCompound.getInt("Time");
+        this.blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), pCompound.getCompoundOrEmpty("BlockState"));
+        this.time = pCompound.getIntOr("Time", 0);
         if (pCompound.contains("HurtEntities", 99)) {
-            this.hurtEntities = pCompound.getBoolean("HurtEntities");
-            this.fallDamagePerDistance = pCompound.getFloat("FallHurtAmount");
-            this.fallDamageMax = pCompound.getInt("FallHurtMax");
+            this.hurtEntities = pCompound.getBooleanOr("HurtEntities", false);
+            this.fallDamagePerDistance = pCompound.getFloatOr("FallHurtAmount", 0F);
+            this.fallDamageMax = pCompound.getIntOr("FallHurtMax", 0);
         } else if (this.blockState.is(BlockTags.ANVIL)) {
             this.hurtEntities = true;
         }
 
         if (pCompound.contains("DropItem", 99)) {
-            this.dropItem = pCompound.getBoolean("DropItem");
+            this.dropItem = pCompound.getBooleanOr("DropItem", false);
         }
 
         if (pCompound.contains("TileEntityData", 10)) {
-            this.blockData = pCompound.getCompound("TileEntityData");
+            this.blockData = pCompound.getCompoundOrEmpty("TileEntityData");
         }
 
         if (this.blockState.isAir()) {

@@ -60,7 +60,7 @@ public class SpellResolver implements Cloneable {
             return enoughMana(entity);
         } else {
             // Validation failed, explain why if applicable
-            if (!silent && !entity.getCommandSenderWorld().isClientSide) {
+            if (!silent && !entity.level().isClientSide()) {
                 // Sending only the first error to avoid spam
                 PortUtil.sendMessageNoSpam(entity, validationErrors.get(0).makeTextComponentExisting());
             }

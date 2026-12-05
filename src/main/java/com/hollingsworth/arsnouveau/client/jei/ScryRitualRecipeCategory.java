@@ -14,11 +14,11 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
@@ -28,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ScryRitualRecipeCategory implements IRecipeCategory<ScryRitualRecipe> {
-    public static final ResourceLocation SCRY_RITUAL = ArsNouveau.prefix(RitualLib.SCRYING);
+    public static final Identifier SCRY_RITUAL = ArsNouveau.prefix(RitualLib.SCRYING);
     private final IDrawableAnimated arrow;
     public IDrawable background;
     public IDrawable icon;
@@ -60,7 +60,7 @@ public class ScryRitualRecipeCategory implements IRecipeCategory<ScryRitualRecip
     }
 
     @Override
-    public void draw(ScryRitualRecipe recipe, @NotNull IRecipeSlotsView slotsView, @NotNull GuiGraphics matrixStack, double mouseX, double mouseY) {
+    public void draw(ScryRitualRecipe recipe, @NotNull IRecipeSlotsView slotsView, @NotNull GuiGraphicsExtractor matrixStack, double mouseX, double mouseY) {
         background.draw(matrixStack, 0, 0);
         arrow.draw(matrixStack, 48, 5);
     }

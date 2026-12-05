@@ -1,22 +1,27 @@
 package com.hollingsworth.arsnouveau.common.crafting.recipes;
 
 import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import org.jetbrains.annotations.NotNull;
 
-public class DyeRecipe extends ShapelessRecipe {
+import java.util.List;
 
-    public DyeRecipe(String groupIn, CraftingBookCategory category, ItemStack recipeOutputIn, NonNullList<Ingredient> recipeItemsIn) {
-        super(groupIn, CraftingBookCategory.MISC, recipeOutputIn, recipeItemsIn);
+public class DyeRecipe extends ArsShapelessRecipe {
+
+    public DyeRecipe(String group, CraftingBookCategory category, ItemStack output, List<Ingredient> ingredients) {
+        this(new CommonInfo(true), new CraftingBookInfo(category, group), ItemStackTemplate.fromNonEmptyStack(output), ingredients);
+    }
+
+    public DyeRecipe(CommonInfo commonInfo, CraftingBookInfo bookInfo, ItemStackTemplate output, List<Ingredient> ingredients) {
+        super(commonInfo, new CraftingBookInfo(CraftingBookCategory.MISC, bookInfo.group()), output, ingredients);
     }
 
     @Override
-    public @NotNull ItemStack assemble(@NotNull CraftingInput inv, HolderLookup.@NotNull Provider p_266797_) {
-        ItemStack output = super.assemble(inv, p_266797_);
+    public @NotNull ItemStack assemble(@NotNull CraftingInput inv) {
+        ItemStack output = super.assemble(inv);
         if (!output.isEmpty()) {
             for (int i = 0; i < inv.size(); i++) { // For each slot in the crafting inventory,
                 final ItemStack ingredient = inv.getItem(i); // Get the ingredient in the slot
@@ -38,7 +43,7 @@ public class DyeRecipe extends ShapelessRecipe {
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<DyeRecipe> getSerializer() {
         return RecipeRegistry.DYE_RECIPE.get();
     }
 

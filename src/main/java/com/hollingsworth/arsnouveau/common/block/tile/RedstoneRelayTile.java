@@ -17,11 +17,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +52,7 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
     @Override
     public void tick() {
 
-        if(!level.isClientSide && updateListeners){
+        if(!level.isClientSide() && updateListeners){
             // force update a tick later to account for connection checks
             calculateNewPower();
             updateListeners = false;
@@ -73,7 +77,7 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
     }
 
     public void calculateNewPower(){
-        if(level.isClientSide){
+        if(level.isClientSide()){
             return;
         }
         int oldPower = currentPower;
@@ -139,7 +143,7 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
 
     @Override
     public void onFinishedConnectionLast(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        if (storedPos == null || level.isClientSide || storedPos.equals(getBlockPos()) || !(level.getBlockEntity(storedPos) instanceof RedstoneRelayTile))
+        if (storedPos == null || level.isClientSide() || storedPos.equals(getBlockPos()) || !(level.getBlockEntity(storedPos) instanceof RedstoneRelayTile))
             return;
 
         if (BlockUtil.distanceFrom(storedPos, this.worldPosition) <= getMaxDistance()) {
@@ -160,7 +164,7 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
 
     @Override
     public void onFinishedConnectionFirst(@javax.annotation.Nullable BlockPos storedPos, @javax.annotation.Nullable LivingEntity storedEntity, Player playerEntity) {
-        if (storedPos == null || level.isClientSide || storedPos.equals(getBlockPos()) || !(level.getBlockEntity(storedPos) instanceof RedstoneRelayTile))
+        if (storedPos == null || level.isClientSide() || storedPos.equals(getBlockPos()) || !(level.getBlockEntity(storedPos) instanceof RedstoneRelayTile))
             return;
 
         if (BlockUtil.distanceFrom(storedPos, this.worldPosition) <= getMaxDistance()) {
@@ -188,20 +192,20 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
         currentParent = null;
         ListTag listTag = pTag.getList("poweredFrom", 10);
         for(int i = 0; i < listTag.size(); i++){
-            CompoundTag tag = listTag.getCompound(i);
-            poweredFrom.add(BlockPos.of(tag.getLong("pos")));
+            CompoundTag tag = listTag.getCompoundOrEmpty(i);
+            poweredFrom.add(BlockPos.of(tag.getLongOr("pos", 0L)));
         }
         ListTag poweringTag = pTag.getList("powering", 10);
         for(int i = 0; i < poweringTag.size(); i++){
-            CompoundTag tag = poweringTag.getCompound(i);
-            powering.add(BlockPos.of(tag.getLong("pos")));
+            CompoundTag tag = poweringTag.getCompoundOrEmpty(i);
+            powering.add(BlockPos.of(tag.getLongOr("pos", 0L)));
         }
 
-        localPower = pTag.getInt("localPower");
-        currentPower = pTag.getInt("currentPower");
-        powerFromParentRelays = pTag.getInt("powerFromParentRelays");
+        localPower = pTag.getIntOr("localPower", 0);
+        currentPower = pTag.getIntOr("currentPower", 0);
+        powerFromParentRelays = pTag.getIntOr("powerFromParentRelays", 0);
         if(pTag.contains("currentParent")){
-            currentParent = BlockPos.of(pTag.getLong("currentParent"));
+            currentParent = BlockPos.of(pTag.getLongOr("currentParent", 0L));
         }
     }
 
@@ -237,7 +241,7 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
     }
 
     public void setLocalPower(int newLocalPower) {
-        if(level.isClientSide){
+        if(level.isClientSide()){
             return;
         }
         if(newLocalPower != localPower) {
@@ -263,19 +267,19 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>(this, "rotate_controller", 0, this::idlePredicate));
-        data.add(new AnimationController<>(this, "float_controller", 0, this::floatPredicate));
+        data.add(new AnimationController<>("rotate_controller", 0, this::idlePredicate));
+        data.add(new AnimationController<>("float_controller", 0, this::floatPredicate));
 
     }
     AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
 
-    private <P extends GeoAnimatable> PlayState idlePredicate(AnimationState<P> event) {
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("floating"));
+    private <P extends GeoAnimatable> PlayState idlePredicate(AnimationTest<P> event) {
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("floating"));
         return PlayState.CONTINUE;
     }
 
-    private <P extends GeoAnimatable> PlayState floatPredicate(AnimationState<P> event) {
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("rotating"));
+    private <P extends GeoAnimatable> PlayState floatPredicate(AnimationTest<P> event) {
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("rotating"));
         return PlayState.CONTINUE;
     }
 

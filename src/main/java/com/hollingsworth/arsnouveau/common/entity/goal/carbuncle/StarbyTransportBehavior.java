@@ -16,7 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -42,7 +42,7 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
             .expireAfterAccess(20, TimeUnit.SECONDS)
             .build();
 
-    public static final ResourceLocation TRANSPORT_ID = ArsNouveau.prefix( "starby_transport");
+    public static final Identifier TRANSPORT_ID = ArsNouveau.prefix( "starby_transport");
 
     public ItemStack itemScroll = ItemStack.EMPTY;
 
@@ -64,7 +64,7 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
     @Override
     public void tick() {
         super.tick();
-        if(!level.isClientSide) {
+        if(!level.isClientSide()) {
             if(berryBackoff > 0){
                 berryBackoff--;
             }
@@ -290,7 +290,7 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
     }
 
     @Override
-    public ResourceLocation getRegistryName() {
+    public Identifier getRegistryName() {
         return TRANSPORT_ID;
     }
 }

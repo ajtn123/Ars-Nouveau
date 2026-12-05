@@ -39,11 +39,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -72,7 +75,7 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
             smashCooldown--;
         if (castCooldown > 0)
             castCooldown--;
-        if (!level.isClientSide && level.getGameTime() % 20 == 0 && !this.isDeadOrDying()) {
+        if (!level.isClientSide() && level.getGameTime() % 20 == 0 && !this.isDeadOrDying()) {
             this.heal(1.0f);
         }
     }
@@ -85,10 +88,10 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
             if (this.isBaby()) {
                 this.usePlayerItem(p_230254_1_, itemstack);
                 this.ageUp((int) ((float) (-i / 20) * 0.1F), true);
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
+                return InteractionResult.SUCCESS;
             }
 
-            if (this.level.isClientSide) {
+            if (this.level.isClientSide()) {
                 return InteractionResult.CONSUME;
             }
         }
@@ -123,7 +126,7 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
 
     @Override
     public void die(DamageSource source) {
-        if (!isBaby() && !level.isClientSide) {
+        if (!isBaby() && !level.isClientSide()) {
 
             setBaby(true);
             refreshDimensions();
@@ -145,7 +148,7 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
     @Override
     public void setAge(int age) {
         this.age = age;
-        if (this.age >= 0 && !level.isClientSide) {
+        if (this.age >= 0 && !level.isClientSide()) {
             this.ageBoundaryReached();
         }
     }
@@ -161,7 +164,7 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
     @Override
     protected void ageBoundaryReached() {
         super.ageBoundaryReached();
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             this.entityData.set(BABY, false);
     }
 
@@ -229,35 +232,35 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        entityData.set(BABY, tag.getBoolean("isBaby"));
+        entityData.set(BABY, tag.getBooleanOr("isBaby", false));
         if (NBTUtil.hasBlockPos(tag, "home")) {
             setHome(NBTUtil.getBlockPos(tag, "home"));
         }
-        this.smashCooldown = tag.getInt("smash");
-        this.castCooldown = tag.getInt("cast");
+        this.smashCooldown = tag.getIntOr("smash", 0);
+        this.castCooldown = tag.getIntOr("cast", 0);
     }
 
     AnimationController attackController;
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>(this, "run_controller", 1, this::runController));
-        attackController = new AnimationController<>(this, "attack_controller", 5, this::attackController);
+        data.add(new AnimationController<>("run_controller", 1, this::runController));
+        attackController = new AnimationController<>("attack_controller", 5, this::attackController);
         data.add(attackController);
     }
 
-    private PlayState attackController(software.bernie.geckolib.animation.AnimationState<?> AnimationState) {
+    private PlayState attackController(software.bernie.geckolib.animation.AnimationTest<?> AnimationState) {
         return PlayState.CONTINUE;
     }
 
     private PlayState runController(AnimationState AnimationState) {
         if (entityData.get(SMASHING) || entityData.get(CASTING))
             return PlayState.STOP;
-        if (AnimationState.getController().getCurrentAnimation() != null && !(AnimationState.getController().getCurrentAnimation().animation().name().equals("run_master"))) {
+        if (AnimationState.controller().getCurrentAnimation() != null && !(AnimationState.controller().getCurrentAnimation().animation().name().equals("run_master"))) {
             return PlayState.STOP;
         }
         if (AnimationState.isMoving()) {
-            AnimationState.getController().setAnimation(RawAnimation.begin().thenPlay("run_master"));
+            AnimationState.controller().setAnimation(RawAnimation.begin().thenPlay("run_master"));
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
@@ -278,7 +281,7 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
                 if (attackController.getCurrentAnimation() != null && (attackController.getCurrentAnimation().animation().name().equals("smash"))) {
                     return;
                 }
-                attackController.forceAnimationReset();
+                attackController.reset();
                 attackController.setAnimation(RawAnimation.begin().thenPlay("smash").thenPlay("idle"));
             }
 
@@ -286,7 +289,7 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
                 if (attackController.getCurrentAnimation() != null && attackController.getCurrentAnimation().animation().name().equals("cast")) {
                     return;
                 }
-                attackController.forceAnimationReset();
+                attackController.reset();
                 attackController.setAnimation(RawAnimation.begin().thenPlay("cast").thenPlay("idle"));
             }
         } catch (Exception e) {

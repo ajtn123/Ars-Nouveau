@@ -49,7 +49,7 @@ public class InspectPlantGoal extends DistanceRestrictedGoal {
         } else {
             ServerLevel world = (ServerLevel) entity.level;
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(this.pos.getX(), this.pos.getY(), this.pos.getZ()));
-            if (world.random.nextInt(20) == 0)
+            if (world.getRandom().nextInt(20) == 0)
                 world.sendParticles(ParticleTypes.HEART, this.pos.getX() + 0.5, this.pos.getY() + 1.1, this.pos.getZ() + 0.5, 1, ParticleUtil.inRange(-0.2, 0.2), 0, ParticleUtil.inRange(-0.2, 0.2), 0.01);
             this.timeLooking--;
         }
@@ -66,7 +66,7 @@ public class InspectPlantGoal extends DistanceRestrictedGoal {
         if (tile != null && !tile.isOff) {
             if (entity.timeSinceGen > 300) {
                 return true;
-            } else if (entity.getCommandSenderWorld().random.nextInt(100) <= 2) {
+            } else if (entity.level().random.nextInt(100) <= 2) {
                 return entity.level.getGameTime() % 10 == 0;
             }
         }
@@ -84,7 +84,7 @@ public class InspectPlantGoal extends DistanceRestrictedGoal {
         });
         if (list.isEmpty())
             return;
-        pos = list.get(entity.level.random.nextInt(list.size()));
+        pos = list.get(entity.level.getRandom().nextInt(list.size()));
         this.timeLooking = 120;
         this.timePerforming = 240;
         EntityFlyingItem.spawn(entity.flowerPos, (ServerLevel) entity.level, pos, entity.flowerPos, 50, 255, 40)

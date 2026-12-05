@@ -21,7 +21,7 @@ public class SummoningTile extends ModdedTile implements ITickable {
 
     @Override
     public void tick() {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
 
         if (!converted) {
@@ -36,8 +36,8 @@ public class SummoningTile extends ModdedTile implements ITickable {
     @Override
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
         super.loadAdditional(compound, pRegistries);
-        this.converted = compound.getBoolean("converted");
-        this.isOff = compound.getBoolean("off");
+        this.converted = compound.getBooleanOr("converted", false);
+        this.isOff = compound.getBooleanOr("off", false);
     }
 
     @Override

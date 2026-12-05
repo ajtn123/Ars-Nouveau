@@ -26,17 +26,17 @@ public record BuddingConversionRecipe(Block input, Block result) implements Spec
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<BuddingConversionRecipe> getSerializer() {
         return RecipeRegistry.BUDDING_CONVERSION_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<BuddingConversionRecipe> getType() {
         return RecipeRegistry.BUDDING_CONVERSION_TYPE.get();
     }
 
 
-    public static class Serializer implements RecipeSerializer<BuddingConversionRecipe> {
+    public static final class Serializer {
         public static final MapCodec<BuddingConversionRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("input").forGetter(BuddingConversionRecipe::input),
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("result").forGetter(BuddingConversionRecipe::result)
@@ -44,14 +44,6 @@ public record BuddingConversionRecipe(Block input, Block result) implements Spec
 
         public static final StreamCodec<RegistryFriendlyByteBuf, BuddingConversionRecipe> STREAM = CheatSerializer.create(CODEC);
 
-        @Override
-        public MapCodec<BuddingConversionRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, BuddingConversionRecipe> streamCodec() {
-            return STREAM;
-        }
+        public static final RecipeSerializer<BuddingConversionRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM);
     }
 }

@@ -1,7 +1,7 @@
 package com.hollingsworth.arsnouveau.client.patchouli.component;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.crafting.Ingredient;
 import vazkii.patchouli.api.IComponentRenderContext;
 import vazkii.patchouli.api.ICustomComponent;
@@ -26,7 +26,7 @@ abstract class RotatingItemListComponentBase implements ICustomComponent {
     protected abstract List<Ingredient> makeIngredients();
 
     @Override
-    public void render(GuiGraphics ms, IComponentRenderContext context, float pticks, int mouseX, int mouseY) {
+    public void render(GuiGraphicsExtractor ms, IComponentRenderContext context, float pticks, int mouseX, int mouseY) {
         int degreePerInput = (int) (360F / ingredients.size());
         int ticksElapsed = 0;
         float currentDegree = ticksElapsed;
@@ -38,7 +38,7 @@ abstract class RotatingItemListComponentBase implements ICustomComponent {
     }
 
 
-    private void renderIngredientAtAngle(GuiGraphics graphics, IComponentRenderContext context, float angle, Ingredient ingredient, int mouseX, int mouseY) {
+    private void renderIngredientAtAngle(GuiGraphicsExtractor graphics, IComponentRenderContext context, float angle, Ingredient ingredient, int mouseX, int mouseY) {
         if (ingredient.isEmpty()) {
             return;
         }

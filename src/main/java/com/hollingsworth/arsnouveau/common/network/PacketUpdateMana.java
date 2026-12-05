@@ -3,6 +3,7 @@ package com.hollingsworth.arsnouveau.common.network;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.common.capability.ManaData;
+import com.hollingsworth.arsnouveau.common.util.ANCodecs;
 import com.hollingsworth.arsnouveau.setup.registry.AttachmentsRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import net.minecraft.client.Minecraft;
@@ -32,7 +33,7 @@ public class PacketUpdateMana extends AbstractPacket{
     @Override
     public void onClientReceived(Minecraft minecraft, Player player) {
         ManaData data = new ManaData();
-        data.deserializeNBT(player.registryAccess(), this.tag);
+        ANCodecs.readAttachment(player.registryAccess(), this.tag, data);
         player.setData(AttachmentsRegistry.MANA_ATTACHMENT, data);
         var cap = CapabilityRegistry.getMana(ArsNouveau.proxy.getPlayer());
         if(cap != null){

@@ -56,7 +56,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Witch;
-import net.minecraft.world.entity.npc.VillagerTrades;
+import net.minecraft.world.item.trading.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
@@ -144,7 +144,7 @@ public class EventHandler {
 
     @SubscribeEvent
     public static void shieldEvent(LivingShieldBlockEvent e) {
-        if (!e.getEntity().level.isClientSide && e.getEntity() instanceof Player player && player.isBlocking()) {
+        if (!e.getEntity().level.isClientSide() && e.getEntity() instanceof Player player && player.isBlocking()) {
             if (player.getUseItem().getItem() == ItemsRegistry.ENCHANTERS_SHIELD.asItem()) {
                 player.addEffect(new MobEffectInstance(ModPotions.MANA_REGEN_EFFECT, 200, 1));
                 player.addEffect(new MobEffectInstance(ModPotions.SPELL_DAMAGE_EFFECT, 200, 1));
@@ -154,7 +154,7 @@ public class EventHandler {
 
     @SubscribeEvent
     public static void livingHurtEvent(LivingDamageEvent.Post e) {
-        if (e.getEntity().level.isClientSide)
+        if (e.getEntity().level.isClientSide())
             return;
         if (e.getSource().getEntity() instanceof LivingEntity livingUser) {
             if (livingUser instanceof Player)
@@ -167,14 +167,14 @@ public class EventHandler {
 
     @SubscribeEvent
     public static void livingSpawnEvent(FinalizeSpawnEvent checkSpawn) {
-        if (checkSpawn.getLevel() instanceof Level level && !level.isClientSide) {
+        if (checkSpawn.getLevel() instanceof Level level && !level.isClientSide()) {
             RitualEventQueue.getRitual(level, DenySpawnRitual.class, ritu -> ritu.denySpawn(checkSpawn));
         }
     }
 
     @SubscribeEvent
     public static void villageSiegeEvent(VillageSiegeEvent checkSpawn) {
-        if (checkSpawn.getLevel() instanceof Level level && !level.isClientSide) {
+        if (checkSpawn.getLevel() instanceof Level level && !level.isClientSide()) {
             RitualEventQueue.getRitual(level, DenySpawnRitual.class, ritu -> ritu.denySiege(checkSpawn));
         }
     }
@@ -191,7 +191,7 @@ public class EventHandler {
 
     @SubscribeEvent
     public static void playerLogin(PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity().getCommandSenderWorld().isClientSide)
+        if (e.getEntity().level().isClientSide())
             return;
         if (e.getEntity() instanceof ServerPlayer serverPlayer) {
             Networking.sendToPlayerClient(new PacketInitDocs(), serverPlayer);
@@ -200,9 +200,9 @@ public class EventHandler {
                 Networking.sendToPlayerClient(new PacketJoinedServer(true), serverPlayer);
             }
         }
-        CompoundTag tag = e.getEntity().getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        CompoundTag tag = e.getEntity().getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
         String book_tag = "an_book_";
-        if (!tag.getBoolean(book_tag) && Config.SPAWN_BOOK.get()) {
+        if (!tag.getBooleanOr(book_tag, false) && Config.SPAWN_BOOK.get()) {
             Player entity = e.getEntity();
             ItemHandlerHelper.giveItemToPlayer(entity, new ItemStack(ItemsRegistry.WORN_NOTEBOOK));
             tag.putBoolean(book_tag, true);
@@ -246,7 +246,7 @@ public class EventHandler {
 
     @SubscribeEvent
     public static void onJump(LivingEvent.LivingJumpEvent event) {
-        if (!event.getEntity().level.isClientSide && event.getEntity() instanceof Player entity) {
+        if (!event.getEntity().level.isClientSide() && event.getEntity() instanceof Player entity) {
             RitualEventQueue.getRitual(entity.level, RitualFlight.class, flight -> flight.onJumpEvent(event));
         }
     }
@@ -309,7 +309,7 @@ public class EventHandler {
 
     @SubscribeEvent
     public static void eatEvent(LivingEntityUseItemEvent.Finish event) {
-        if (!event.getEntity().level.isClientSide && event.getItem().getItem().getFoodProperties(event.getItem(), event.getEntity()) != null) {
+        if (!event.getEntity().level.isClientSide() && event.getItem().getItem().getFoodProperties(event.getItem(), event.getEntity()) != null) {
             if (event.getEntity() instanceof Player player) {
                 FoodData stats = player.getFoodData();
                 stats.saturationLevel = (float) (stats.saturationLevel * PerkUtil.perkValue(player, PerkAttributes.WHIRLIESPRIG));
@@ -425,7 +425,7 @@ public class EventHandler {
     public static void onPotionAdd(MobEffectEvent.Added event) {
         LivingEntity target = event.getEntity();
         Entity applier = event.getEffectSource();
-        if (target.level.isClientSide)
+        if (target.level.isClientSide())
             return;
         double bonus = 0.0;
         Holder<MobEffect> holder = event.getEffectInstance().getEffect();
@@ -456,7 +456,7 @@ public class EventHandler {
     }
 
     private static void syncPotionRemoval(MobEffectEvent event) {
-        if (event.getEntity() instanceof LivingEntity && event.getEffectInstance() != null && !event.getEntity().level.isClientSide) {
+        if (event.getEntity() instanceof LivingEntity && event.getEffectInstance() != null && !event.getEntity().level.isClientSide()) {
             LivingEntity target = event.getEntity();
             Holder<MobEffect> holder = event.getEffectInstance().getEffect();
             MobEffect effect = holder.value();

@@ -78,7 +78,7 @@ public class GoToBedGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if(starbuncle.level.random.nextInt(2) == 0){
+        if(starbuncle.level.getRandom().nextInt(2) == 0){
             return false;
         }
         bedPos = starbuncle.data.bedPos;

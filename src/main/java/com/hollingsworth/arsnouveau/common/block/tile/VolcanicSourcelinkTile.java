@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.Tags;
-import software.bernie.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.GeoAnimatable;
 
 public class VolcanicSourcelinkTile extends SourcelinkTile implements GeoAnimatable {
 
@@ -27,7 +27,7 @@ public class VolcanicSourcelinkTile extends SourcelinkTile implements GeoAnimata
     @Override
     public void tick() {
         super.tick();
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
         if (level.getGameTime() % 20 == 0 && this.canAcceptSource()) {
             for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, new AABB(worldPosition).inflate(1.0))) {
@@ -87,7 +87,7 @@ public class VolcanicSourcelinkTile extends SourcelinkTile implements GeoAnimata
     }
 
     public void doRandomAction() {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
 
         BlockPos magmaPos = getBlockInArea(Blocks.MAGMA_BLOCK, 1);

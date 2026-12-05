@@ -20,7 +20,7 @@ public class MagicFindEffect extends MobEffect {
     @Override
     public boolean applyEffectTick(LivingEntity pLivingEntity, int pAmplifier) {
         Level level = pLivingEntity.level;
-        if (level.isClientSide || level.getGameTime() % 60 != 0)
+        if (level.isClientSide() || level.getGameTime() % 60 != 0)
             return true;
         for (Entity e : level.getEntities(pLivingEntity, new AABB(pLivingEntity.blockPosition()).inflate(75))) {
             if (e instanceof LivingEntity living && living.getType().is(EntityTags.MAGIC_FIND)) {

@@ -18,7 +18,7 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -328,7 +328,7 @@ public class CasterTomeProvider extends SimpleDataProvider {
         return "Ars Nouveau Caster Tomes Datagen";
     }
 
-    public record CasterRecipeWrapper(ResourceLocation id, String name, List<ResourceLocation> spell, ResourceLocation tomeType, String flavorText, CompoundTag particleColor, ConfiguredSpellSound sound) {
+    public record CasterRecipeWrapper(Identifier id, String name, List<Identifier> spell, Identifier tomeType, String flavorText, CompoundTag particleColor, ConfiguredSpellSound sound) {
         public CasterTomeData toData() {
             return new CasterTomeData(name, spell, tomeType, flavorText, particleColor, sound);
         }

@@ -60,7 +60,7 @@ public class ConvertBlockState extends CrabState {
         }
         if (!spawnedFlyingItem) {
             Block lootBlock = alakarkinos.level.getBlockState(target).getBlock();
-            var res = AlakarkinosConversionRegistry.getConversionResult(lootBlock, alakarkinos.level.random);
+            var res = AlakarkinosConversionRegistry.getConversionResult(lootBlock, alakarkinos.level.getRandom());
             if(res == null){
                 return new DecideCrabActionState(alakarkinos);
             }

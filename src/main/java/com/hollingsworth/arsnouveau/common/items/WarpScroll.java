@@ -17,7 +17,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -37,20 +36,20 @@ public class WarpScroll extends ModItem {
 
     @Override
     public boolean onEntityItemUpdate(@NotNull ItemStack stack, ItemEntity entity) {
-        if (entity.getCommandSenderWorld().isClientSide)
+        if (entity.level().isClientSide())
             return false;
 
         String displayName = stack.get(DataComponents.CUSTOM_NAME) != null ? stack.getHoverName().getString() : null;
         WarpScrollData data = stack.get(DataComponentRegistry.WARP_SCROLL);
         if (data.isValid()
-            && data.canTeleportWithDim(entity.getCommandSenderWorld().dimension().location().toString())
-            && SourceUtil.hasSourceNearby(entity.blockPosition(), entity.getCommandSenderWorld(), 10, 9000)
-            && BlockRegistry.PORTAL_BLOCK.get().trySpawnPortal(entity.getCommandSenderWorld(), entity.blockPosition(), data, displayName)
-            && SourceUtil.takeSourceMultipleWithParticles(entity.blockPosition(), entity.getCommandSenderWorld(), 10, 9000) != null) {
+            && data.canTeleportWithDim(entity.level().dimension().location().toString())
+            && SourceUtil.hasSourceNearby(entity.blockPosition(), entity.level(), 10, 9000)
+            && BlockRegistry.PORTAL_BLOCK.get().trySpawnPortal(entity.level(), entity.blockPosition(), data, displayName)
+            && SourceUtil.takeSourceMultipleWithParticles(entity.blockPosition(), entity.level(), 10, 9000) != null) {
             BlockPos pos = entity.blockPosition();
-            ServerLevel world = (ServerLevel) entity.getCommandSenderWorld();
+            ServerLevel world = (ServerLevel) entity.level();
             world.sendParticles(ParticleTypes.PORTAL, pos.getX(), pos.getY() + 1.0, pos.getZ(),
-                    10, (world.random.nextDouble() - 0.5D) * 2.0D, -world.random.nextDouble(), (world.random.nextDouble() - 0.5D) * 2.0D, 0.1f);
+                    10, (world.getRandom().nextDouble() - 0.5D) * 2.0D, -world.getRandom().nextDouble(), (world.getRandom().nextDouble() - 0.5D) * 2.0D, 0.1f);
             world.playSound(null, pos, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.NEUTRAL, 1.0f, 1.0f);
             ANCriteriaTriggers.rewardNearbyPlayers(ANCriteriaTriggers.CREATE_PORTAL.get(), world, pos, 4);
             stack.shrink(1);
@@ -60,19 +59,19 @@ public class WarpScroll extends ModItem {
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level world, Player player, @NotNull InteractionHand hand) {
+    public @NotNull InteractionResult use(@NotNull Level world, Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         WarpScrollData data = stack.get(DataComponentRegistry.WARP_SCROLL);
         if (hand == InteractionHand.OFF_HAND)
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+            return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
 
         if (!(world instanceof ServerLevel serverLevel))
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+            return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
 
         if (data.isValid()) {
-            if (!data.canTeleportWithDim(player.getCommandSenderWorld().dimension().location().toString())) {
+            if (!data.canTeleportWithDim(player.level().dimension().location().toString())) {
                 player.sendSystemMessage(Component.translatable("ars_nouveau.warp_scroll.wrong_dim"));
-                return InteractionResultHolder.fail(stack);
+                return InteractionResult.FAIL;
             }
             BlockPos pos = data.pos().get();
             player.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
@@ -81,14 +80,14 @@ public class WarpScroll extends ModItem {
             player.setYRot(rotation.y);
             Networking.sendToNearbyClient(world, player, new PacketWarpPosition(player.getId(),pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rotation.x, rotation.y));
             serverLevel.sendParticles(ParticleTypes.PORTAL, pos.getX(), pos.getY() + 1.0, pos.getZ(),
-                    10, (world.random.nextDouble() - 0.5D) * 2.0D, -world.random.nextDouble(), (world.random.nextDouble() - 0.5D) * 2.0D, 0.1f);
+                    10, (world.getRandom().nextDouble() - 0.5D) * 2.0D, -world.getRandom().nextDouble(), (world.getRandom().nextDouble() - 0.5D) * 2.0D, 0.1f);
             world.playSound(null, pos, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.NEUTRAL, 1.0f, 1.0f);
             stack.shrink(1);
-            return InteractionResultHolder.pass(stack);
+            return InteractionResult.PASS;
         }
         if (player.isShiftKeyDown()) {
             ItemStack newWarpStack = new ItemStack(ItemsRegistry.WARP_SCROLL.get());
-            newWarpStack.set(DataComponentRegistry.WARP_SCROLL, new WarpScrollData(Optional.of(player.blockPosition()), player.getCommandSenderWorld().dimension().location().toString(), player.getRotationVector(), false));
+            newWarpStack.set(DataComponentRegistry.WARP_SCROLL, new WarpScrollData(Optional.of(player.blockPosition()), player.level().dimension().location().toString(), player.getRotationVector(), false));
             boolean didAdd;
             if (stack.getCount() == 1) {
                 stack = newWarpStack;
@@ -100,12 +99,12 @@ public class WarpScroll extends ModItem {
             }
             if (!didAdd) {
                 player.sendSystemMessage(Component.translatable("ars_nouveau.warp_scroll.inv_full"));
-                return InteractionResultHolder.fail(stack);
+                return InteractionResult.FAIL;
             } else {
                 player.sendSystemMessage(Component.translatable("ars_nouveau.warp_scroll.recorded"));
             }
         }
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+        return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
     }
 
     @Override

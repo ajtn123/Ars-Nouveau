@@ -27,11 +27,15 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 public class WildenGuardian extends Monster implements GeoEntity {
     AnimatableInstanceCache manager = GeckoLibUtil.createInstanceCache(this);
@@ -78,13 +82,13 @@ public class WildenGuardian extends Monster implements GeoEntity {
 
     @Override
     protected void actuallyHurt(DamageSource damageSrc, float damageAmount) {
-        if (!level.isClientSide && armorCooldown == 0) {
+        if (!level.isClientSide() && armorCooldown == 0) {
             setArmored(true);
             armorCooldown = 200;
             armorTimeRemaining = 100;
             this.navigation.stop();
         }
-        if (!level.isClientSide && isArmored() && !damageSrc.is(DamageTypeTags.BYPASSES_ARMOR)) {
+        if (!level.isClientSide() && isArmored() && !damageSrc.is(DamageTypeTags.BYPASSES_ARMOR)) {
             damageAmount *= 0.75;
 
             if (damageSrc.getEntity() != null && BlockUtil.distanceFrom(damageSrc.getEntity().position, this.position) <= 2.0 && !damageSrc.type().msgId().equals("thorns")) {
@@ -106,7 +110,7 @@ public class WildenGuardian extends Monster implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (armorTimeRemaining > 0)
                 armorTimeRemaining--;
 
@@ -118,7 +122,7 @@ public class WildenGuardian extends Monster implements GeoEntity {
             if (armorCooldown > 0)
                 armorCooldown--;
         }
-        if(isArmored() && !this.level.isClientSide){
+        if(isArmored() && !this.level.isClientSide()){
             this.getNavigation().stop();
         }
     }
@@ -126,7 +130,7 @@ public class WildenGuardian extends Monster implements GeoEntity {
     public void explodeSpikes(){
         for (int i = 0; i < 20; i++) {
             EntityChimeraProjectile entity = new EntityChimeraProjectile(level);
-            entity.shootFromRotation(this, level.random.nextInt(360), level.random.nextInt(360), 0.0f, (float) (1.0F + ParticleUtil.inRange(0.0, 0.5)), 1.0F);
+            entity.shootFromRotation(this, level.getRandom().nextInt(360), level.getRandom().nextInt(360), 0.0f, (float) (1.0F + ParticleUtil.inRange(0.0, 0.5)), 1.0F);
             entity.setPos(position.x, position.y + 1, position.z);
             level.addFreshEntity(entity);
         }
@@ -142,25 +146,25 @@ public class WildenGuardian extends Monster implements GeoEntity {
         }
     }
 
-    private <T extends GeoAnimatable> PlayState runPredicate(AnimationState<T> tAnimationState) {
+    private <T extends GeoAnimatable> PlayState runPredicate(AnimationTest<T> tAnimationState) {
         if(this.isArmored()){
             return PlayState.STOP;
         }
         if(tAnimationState.isMoving()){
-            tAnimationState.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
+            tAnimationState.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
     }
 
-    private <T extends GeoAnimatable> PlayState idlePredicate(AnimationState<T> tAnimationState) {
+    private <T extends GeoAnimatable> PlayState idlePredicate(AnimationTest<T> tAnimationState) {
         if(this.isArmored()){
             return PlayState.STOP;
         }
         if(tAnimationState.isMoving()){
             return PlayState.STOP;
         }
-        tAnimationState.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+        tAnimationState.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
         return PlayState.CONTINUE;
     }
 
@@ -170,9 +174,9 @@ public class WildenGuardian extends Monster implements GeoEntity {
         pBuilder.define(IS_ARMORED, false);
     }
 
-    private PlayState defendPredicate(AnimationState<?> event) {
+    private PlayState defendPredicate(AnimationTest<?> event) {
         if(this.isArmored()){
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("defending"));
+            event.controller().setAnimation(RawAnimation.begin().thenPlay("defending"));
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
@@ -183,9 +187,9 @@ public class WildenGuardian extends Monster implements GeoEntity {
     AnimationController<WildenGuardian> idleController;
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
-        controller = new AnimationController<>(this, "attackController", 1, this::defendPredicate);
-        runController = new AnimationController<>(this, "runController", 1, this::runPredicate);
-        idleController = new AnimationController<>(this, "idleController", 1, this::idlePredicate);
+        controller = new AnimationController<>("attackController", 1, this::defendPredicate);
+        runController = new AnimationController<>("runController", 1, this::runPredicate);
+        idleController = new AnimationController<>("idleController", 1, this::idlePredicate);
         animatableManager.add(controller);
         animatableManager.add(runController);
         animatableManager.add(idleController);
@@ -205,8 +209,8 @@ public class WildenGuardian extends Monster implements GeoEntity {
     @Override
     public void load(CompoundTag compound) {
         super.load(compound);
-        armorCooldown = compound.getInt("armorCooldown");
-        armorTimeRemaining = compound.getInt("armorTimeRemaining");
+        armorCooldown = compound.getIntOr("armorCooldown", 0);
+        armorTimeRemaining = compound.getIntOr("armorTimeRemaining", 0);
     }
 
     @Override

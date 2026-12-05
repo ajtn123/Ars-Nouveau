@@ -11,7 +11,7 @@ import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
 import com.hollingsworth.arsnouveau.common.lib.RitualLib;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LightningBolt;
@@ -31,11 +31,11 @@ public class RitualMobCapture extends AbstractRitual {
     protected void tick() {
         Level world = getWorld();
         int radius = 3;
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             BlockPos pos = getPos();
             ParticleUtil.spawnRitualAreaEffect(getPos(), getWorld(), rand, getCenterColor(), radius);
         }
-        if (!getWorld().isClientSide && world.getGameTime() % 60 == 0) {
+        if (!getWorld().isClientSide() && world.getGameTime() % 60 == 0) {
             boolean didWorkOnce = false;
             Level level = getWorld();
             BlockPos pos = getPos();
@@ -109,7 +109,7 @@ public class RitualMobCapture extends AbstractRitual {
     }
 
     @Override
-    public ResourceLocation getRegistryName() {
+    public Identifier getRegistryName() {
         return ArsNouveau.prefix( RitualLib.CONTAINMENT);
     }
 }

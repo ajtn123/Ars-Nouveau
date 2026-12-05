@@ -6,7 +6,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class ChimeraProjectileRenderer extends GeoEntityRenderer<EntityChimeraProjectile> {
     public ChimeraProjectileRenderer(EntityRendererProvider.Context renderManager) {

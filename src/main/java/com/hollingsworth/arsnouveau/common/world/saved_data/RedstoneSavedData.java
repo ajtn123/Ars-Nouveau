@@ -32,7 +32,7 @@ public class RedstoneSavedData extends SavedData {
         RedstoneSavedData data = new RedstoneSavedData();
         ListTag signalList = tag.getList("SignalList", 10);
         for(int i = 0; i < signalList.size(); i++){
-            var signal = new Entry(signalList.getCompound(i));
+            var signal = new Entry(signalList.getCompoundOrEmpty(i));
             data.SIGNAL_MAP.put(signal.pos, signal);
         }
         return data;
@@ -102,7 +102,7 @@ public class RedstoneSavedData extends SavedData {
     @SubscribeEvent
     public static void serverTick(LevelTickEvent.Post e) {
 
-        if (e.getLevel().isClientSide )
+        if (e.getLevel().isClientSide() )
             return;
 
         RedstoneSavedData data = RedstoneSavedData.from((ServerLevel) e.getLevel());

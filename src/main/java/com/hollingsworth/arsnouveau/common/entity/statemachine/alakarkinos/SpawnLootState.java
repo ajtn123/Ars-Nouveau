@@ -79,7 +79,7 @@ public class SpawnLootState extends CrabState{
                 .withParameter(LootContextParams.ORIGIN, alakarkinos.position())
                 .withParameter(LootContextParams.THIS_ENTITY, player)
                 .create(LootContextParamSets.CHEST);
-        ObjectArrayList<ItemStack> objectarraylist = loottable.getRandomItems(lootparams, alakarkinos.level.random);
+        ObjectArrayList<ItemStack> objectarraylist = loottable.getRandomItems(lootparams, alakarkinos.level.getRandom());
         return objectarraylist.isEmpty() ? ItemStack.EMPTY : objectarraylist.getFirst();
     }
 }

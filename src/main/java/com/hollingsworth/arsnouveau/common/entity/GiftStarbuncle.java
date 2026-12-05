@@ -28,10 +28,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.Tags;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 public class GiftStarbuncle extends PathfinderMob implements GeoEntity {
     int tamingTime;
@@ -44,7 +48,7 @@ public class GiftStarbuncle extends PathfinderMob implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.getMainHandItem().isEmpty() && !level.isClientSide) {
+        if (this.getMainHandItem().isEmpty() && !level.isClientSide()) {
             for (ItemEntity itementity : this.level.getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(1))) {
                 if (itementity.isAlive() && !itementity.getItem().isEmpty() && !itementity.hasPickUpDelay()) {
                     this.pickUpItem(itementity);
@@ -57,8 +61,8 @@ public class GiftStarbuncle extends PathfinderMob implements GeoEntity {
             return;
         tamingTime++;
 
-        if (tamingTime > 60 && !level.isClientSide) {
-            ItemStack stack = new ItemStack(ItemsRegistry.STARBUNCLE_SHARD.get(), 1 + level.random.nextInt(2));
+        if (tamingTime > 60 && !level.isClientSide()) {
+            ItemStack stack = new ItemStack(ItemsRegistry.STARBUNCLE_SHARD.get(), 1 + level.getRandom().nextInt(2));
             ItemStack gift = new ItemStack(ItemsRegistry.STARBY_GIFY.get(), 1);
             level.addFreshEntity(new ItemEntity(level, getX(), getY() + 0.5, getZ(), gift));
             level.addFreshEntity(new ItemEntity(level, getX(), getY() + 0.5, getZ(), stack));
@@ -66,12 +70,12 @@ public class GiftStarbuncle extends PathfinderMob implements GeoEntity {
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.NEUTRAL, 1f, 1f);
             ANCriteriaTriggers.rewardNearbyPlayers(ANCriteriaTriggers.POOF_MOB.get(), (ServerLevel) this.level, this.getOnPos(), 10);
             this.remove(RemovalReason.DISCARDED);
-        } else if (tamingTime == 60 && level.isClientSide) {
+        } else if (tamingTime == 60 && level.isClientSide()) {
             for (int i = 0; i < 10; i++) {
                 double d0 = getX();
                 double d1 = getY() + 0.1;
                 double d2 = getZ();
-                level.addParticle(ParticleTypes.END_ROD, d0, d1, d2, (level.random.nextFloat() * 1 - 0.5) / 3, (level.random.nextFloat() * 1 - 0.5) / 3, (level.random.nextFloat() * 1 - 0.5) / 3);
+                level.addParticle(ParticleTypes.END_ROD, d0, d1, d2, (level.getRandom().nextFloat() * 1 - 0.5) / 3, (level.getRandom().nextFloat() * 1 - 0.5) / 3, (level.getRandom().nextFloat() * 1 - 0.5) / 3);
             }
         }
     }
@@ -118,13 +122,13 @@ public class GiftStarbuncle extends PathfinderMob implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
-        animatableManager.add(new AnimationController<>(this, "walkController", 1, this::animationPredicate));
-        animatableManager.add(new AnimationController<>(this, "danceController", 1, this::dancePredicate));
+        animatableManager.add(new AnimationController<>("walkController", 1, this::animationPredicate));
+        animatableManager.add(new AnimationController<>("danceController", 1, this::dancePredicate));
     }
 
-    private PlayState animationPredicate(AnimationState<?> event) {
-        if (event.isMoving() || (level.isClientSide && PatchouliHandler.isPatchouliWorld())) {
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
+    private PlayState animationPredicate(AnimationTest<?> event) {
+        if (event.isMoving() || (level.isClientSide() && PatchouliHandler.isPatchouliWorld())) {
+            event.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
@@ -135,9 +139,9 @@ public class GiftStarbuncle extends PathfinderMob implements GeoEntity {
         return SummonUtil.canSummonTakeDamage(pSource) && super.hurt(pSource, pAmount);
     }
 
-    private PlayState dancePredicate(AnimationState<?> event) {
+    private PlayState dancePredicate(AnimationTest<?> event) {
         if (this.entityData.get(BEING_TAMED)) {
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("dance"));
+            event.controller().setAnimation(RawAnimation.begin().thenPlay("dance"));
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;

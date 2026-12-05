@@ -4,7 +4,7 @@ import com.hollingsworth.arsnouveau.api.util.RomanNumber;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
@@ -42,7 +42,7 @@ public interface IPerkHolder<T> {
 
         for(PerkInstance perkInstance : getPerkInstances(stack)){
             IPerk perk = perkInstance.getPerk();
-            ResourceLocation location = perk.getRegistryName();
+            Identifier location = perk.getRegistryName();
             tooltip.add(Component.literal(Component.translatable("item." + location.getNamespace() + "." + location.getPath()).getString()
                     + " " + RomanNumber.toRoman(perkInstance.getSlot().value())));
         }

@@ -19,7 +19,7 @@ public class IntangibleAirTile extends ModdedTile implements ITickable {
 
     @Override
     public void tick() {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
         duration++;
         if (duration > maxLength) {
@@ -32,9 +32,9 @@ public class IntangibleAirTile extends ModdedTile implements ITickable {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
         super.loadAdditional(tag, pRegistries);
-        stateID = tag.getInt("state_id");
-        duration = tag.getInt("duration");
-        maxLength = tag.getInt("max_length");
+        stateID = tag.getIntOr("state_id", 0);
+        duration = tag.getIntOr("duration", 0);
+        maxLength = tag.getIntOr("max_length", 0);
     }
 
     @Override

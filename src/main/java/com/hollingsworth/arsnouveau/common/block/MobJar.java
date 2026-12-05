@@ -10,7 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PlayerRideable;
@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FluidState;
@@ -48,7 +48,7 @@ import java.util.stream.Stream;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
 
 public class MobJar extends TickableModBlock implements EntityBlock, SimpleWaterloggedBlock {
-    public static final DirectionProperty FACING = DirectionalBlock.FACING;
+    public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
     public static final Property<Integer> LIGHT_LEVEL = IntegerProperty.create("level", 0, 15);
     public static final Property<Boolean> POWERED = BlockStateProperties.POWERED;
 
@@ -60,32 +60,32 @@ public class MobJar extends TickableModBlock implements EntityBlock, SimpleWater
     }
 
     @Override
-    public ItemInteractionResult useItemOn(ItemStack stack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
+    public InteractionResult useItemOn(ItemStack stack, BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
         MobJarTile tile = (MobJarTile) pLevel.getBlockEntity(pPos);
         if (tile == null) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        if (!pLevel.isClientSide) {
+        if (!pLevel.isClientSide()) {
             ItemStack held = pPlayer.getItemInHand(pHand);
             if (held.is(ItemTagProvider.JAR_ITEM_BLACKLIST)) {
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.TRY_WITH_EMPTY_HAND;
             }
         }
-        if (tile.getEntity() == null && !pLevel.isClientSide) {
+        if (tile.getEntity() == null && !pLevel.isClientSide()) {
             if (stack.getItem() instanceof SpawnEggItem spawnEggItem) {
                 EntityType<?> type = spawnEggItem.getType(stack);
                 Entity entity = type.create(pLevel);
                 if (entity != null) {
                     tile.setEntityData(entity);
                     stack.shrink(1);
-                    return ItemInteractionResult.CONSUME;
+                    return InteractionResult.CONSUME;
                 }
             } else if (!stack.isEmpty() && !(stack.getItem() instanceof MobJarItem) && !(pPlayer instanceof ANFakePlayer)) {
                 ItemEntity entity = new ItemEntity(EntityType.ITEM, pLevel);
                 entity.setItem(stack.copy());
                 tile.setEntityData(entity);
                 stack.setCount(0);
-                return ItemInteractionResult.CONSUME;
+                return InteractionResult.CONSUME;
             }
         }
         if (tile.getEntity() != null
@@ -102,7 +102,7 @@ public class MobJar extends TickableModBlock implements EntityBlock, SimpleWater
             behavior.use(pState, pLevel, pPos, pPlayer, pHand, pHit, tile);
         });
         tile.updateBlock();
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -128,7 +128,7 @@ public class MobJar extends TickableModBlock implements EntityBlock, SimpleWater
 
     @Override
     public void tick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
-        if (pLevel.isClientSide)
+        if (pLevel.isClientSide())
             return;
         if (pLevel.getBlockEntity(pPos) instanceof MobJarTile tile) {
             int light = tile.calculateLight();
@@ -139,7 +139,7 @@ public class MobJar extends TickableModBlock implements EntityBlock, SimpleWater
     }
 
     public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos, boolean pIsMoving) {
-        if (!pLevel.isClientSide) {
+        if (!pLevel.isClientSide()) {
             boolean flag = pState.getValue(POWERED);
             if (flag != pLevel.hasNeighborSignal(pPos)) {
                 if (!flag) {

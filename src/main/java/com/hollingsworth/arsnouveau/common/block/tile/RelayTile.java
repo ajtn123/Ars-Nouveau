@@ -5,7 +5,6 @@ import com.hollingsworth.arsnouveau.api.item.IWandable;
 import com.hollingsworth.arsnouveau.api.source.AbstractSourceMachine;
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
-import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.client.particle.ColorPos;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
@@ -16,19 +15,23 @@ import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -105,7 +108,7 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
 
     @Override
     public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        if (storedPos == null || level.isClientSide || storedPos.equals(getBlockPos())) {
+        if (storedPos == null || level.isClientSide() || storedPos.equals(getBlockPos())) {
             return;
         }
         if (!(level.getBlockEntity(storedPos) instanceof AbstractSourceMachine) && level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, storedPos, null) == null) {
@@ -154,7 +157,7 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
 
     @Override
     public void tick() {
-        if (level.isClientSide || disabled) {
+        if (level.isClientSide() || disabled) {
             return;
         }
         if (level.getGameTime() % 20 != 0)
@@ -204,35 +207,19 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
     String FROM = "from";
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(tag, pRegistries);
-        this.toPos = null;
-        this.fromPos = null;
-        
-        if (NBTUtil.hasBlockPos(tag, TO)) {
-            this.toPos = NBTUtil.getBlockPos(tag, TO);
-        }
-        if (NBTUtil.hasBlockPos(tag, FROM)) {
-            this.fromPos = NBTUtil.getBlockPos(tag, FROM);
-        }
-        this.disabled = tag.getBoolean("disabled");
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
+        this.toPos = input.read(TO, BlockPos.CODEC).orElse(null);
+        this.fromPos = input.read(FROM, BlockPos.CODEC).orElse(null);
+        this.disabled = input.getBooleanOr("disabled", false);
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        if (toPos != null) {
-            NBTUtil.storeBlockPos(tag, TO, toPos.immutable());
-        } else {
-            NBTUtil.removeBlockPos(tag, TO);
-        }
-
-        if (fromPos != null) {
-            NBTUtil.storeBlockPos(tag, FROM, fromPos.immutable());
-        } else {
-            NBTUtil.removeBlockPos(tag, FROM);
-        }
-        tag.putBoolean("disabled", disabled);
+    public void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
+        output.storeNullable(TO, BlockPos.CODEC, toPos);
+        output.storeNullable(FROM, BlockPos.CODEC, fromPos);
+        output.putBoolean("disabled", disabled);
     }
 
     @Override
@@ -257,17 +244,17 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>(this, "rotate_controller", 0, this::idlePredicate));
-        data.add(new AnimationController<>(this, "float_controller", 0, this::floatPredicate));
+        data.add(new AnimationController<>("rotate_controller", 0, this::idlePredicate));
+        data.add(new AnimationController<>("float_controller", 0, this::floatPredicate));
     }
 
-    private <P extends GeoAnimatable> PlayState idlePredicate(AnimationState<P> event) {
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("floating"));
+    private <P extends GeoAnimatable> PlayState idlePredicate(AnimationTest<P> event) {
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("floating"));
         return PlayState.CONTINUE;
     }
 
-    private <P extends GeoAnimatable> PlayState floatPredicate(AnimationState<P> event) {
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("rotation"));
+    private <P extends GeoAnimatable> PlayState floatPredicate(AnimationTest<P> event) {
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("rotation"));
         return PlayState.CONTINUE;
     }
 

@@ -19,7 +19,7 @@ public class FrogBehavior extends JarBehavior<Frog> {
 
     @Override
     public void tick(MobJarTile tile) {
-        if(tile.getLevel().isClientSide){
+        if(tile.getLevel().isClientSide()){
             return;
         }
         ExtraData data = new ExtraData(tile.getExtraDataTag());
@@ -74,9 +74,9 @@ public class FrogBehavior extends JarBehavior<Frog> {
         public ExtraData(CompoundTag tag) {
             super(tag);
             position = NBTUtil.getVec(tag, "position");
-            tickCounter = tag.getInt("tickCounter");
-            isEating = tag.getBoolean("isEating");
-            entityId = tag.getInt("entityId");
+            tickCounter = tag.getIntOr("tickCounter", 0);
+            isEating = tag.getBooleanOr("isEating", false);
+            entityId = tag.getIntOr("entityId", 0);
         }
 
         @Override

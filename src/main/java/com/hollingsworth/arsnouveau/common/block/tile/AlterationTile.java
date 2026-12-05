@@ -24,10 +24,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -178,19 +178,19 @@ public class AlterationTile extends ModdedTile implements GeoBlockEntity, ITicka
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
         super.loadAdditional(compound, pRegistries);
         this.armorStack = ItemStack.parseOptional(pRegistries, compound.getCompound("armorStack"));
-        int count = compound.getInt("numPerks");
+        int count = compound.getIntOr("numPerks", 0);
         perkList = new ArrayList<>();
         for(int i = 0; i < count; i++){
-            CompoundTag perkTag = compound.getCompound("perk" + i);
+            CompoundTag perkTag = compound.getCompoundOrEmpty("perk" + i);
             ItemStack perk = ItemStack.parseOptional(pRegistries, perkTag);
             perkList.add(perk);
         }
-        this.newPerkTimer = compound.getInt("newPerkTimer");
+        this.newPerkTimer = compound.getIntOr("newPerkTimer", 0);
     }
 
     @Override
     public void tick(Level level, BlockState state, BlockPos pos) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             if (newPerkTimer >= 0) {
                 newPerkTimer--;
             }

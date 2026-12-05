@@ -39,7 +39,7 @@ public class EffectDelay extends AbstractEffect {
         duration = duration + increasedTime - decreasedTime;
         if (spellStats.isRandomized()) {
             double randomize = spellStats.getBuffCount(AugmentRandomize.INSTANCE) * RANDOMIZE_CHANCE.get();
-            duration = world.random.nextIntBetweenInclusive((int) (duration * (1 - randomize)), (int) (duration * (1 + randomize)));
+            duration = world.getRandom().nextIntBetweenInclusive((int) (duration * (1 - randomize)), (int) (duration * (1 + randomize)));
         }
         var delayEvent = new DelayedSpellEvent(duration, rayTraceResult, world, spellResolver);
         spellContext.delay(delayEvent);

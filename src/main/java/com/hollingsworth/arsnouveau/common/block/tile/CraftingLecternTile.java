@@ -24,13 +24,13 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.*;
 import java.util.function.Function;
@@ -44,7 +44,7 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 
 		@Override
 		public void slotsChanged(Container inventory) {
-			if (level != null && !level.isClientSide && uuid != null) {
+			if (level != null && !level.isClientSide() && uuid != null) {
 				onCraftingMatrixChanged(uuid);
 			}
 		}
@@ -114,14 +114,14 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 		ListTag matrices = compound.getList("CraftingMatrices", Tag.TAG_COMPOUND);
 
 		for (int i = 0; i < matrices.size(); i++) {
-			CompoundTag entry = matrices.getCompound(i);
+			CompoundTag entry = matrices.getCompoundOrEmpty(i);
 			UUID uuid = entry.getUUID("UUID");
 			TransientCustomContainer container = getCraftingInv(uuid);
 
 			ListTag table = entry.getList("CraftingTable", Tag.TAG_COMPOUND);
 			for (int j = 0; j < table.size(); j++) {
-				CompoundTag itemSlot = table.getCompound(j);
-				int slot = itemSlot.getInt("Slot");
+				CompoundTag itemSlot = table.getCompoundOrEmpty(j);
+				int slot = itemSlot.getIntOr("Slot", 0);
 				if (slot >= 0 && slot < container.getContainerSize()) {
 					container.setItem(slot, ItemStack.parseOptional(pRegistries, itemSlot.getCompound("item")));
 				}
@@ -130,8 +130,8 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 
 		ListTag listTag = compound.getList("CraftingTable", 10);
 		for(int i = 0; i < listTag.size(); ++i) {
-			CompoundTag compoundTag = listTag.getCompound(i);
-			int j = compoundTag.getInt("Slot");
+			CompoundTag compoundTag = listTag.getCompoundOrEmpty(i);
+			int j = compoundTag.getIntOr("Slot", 0);
 			if (j >= 0 && j < legacyCraftMatrix.getContainerSize()) {
 				legacyCraftMatrix.setItem(j, ItemStack.parseOptional(pRegistries, compoundTag.getCompound("item")));
 			}
@@ -353,7 +353,7 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-		data.add(new AnimationController<>(this, "controller", 1, (event -> {
+		data.add(new AnimationController<>("controller", 1, (event -> {
 			event.getController().setAnimation(RawAnimation.begin().thenPlay("ledger_float"));
 			return PlayState.CONTINUE;
 		})));

@@ -17,7 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -172,7 +172,7 @@ public class EntitySpellArrow extends Arrow {
         this.setPos(d5, d1, d2);
         this.checkInsideBlocks();
 
-        if (level.isClientSide && tickCount > 1) {
+        if (level.isClientSide() && tickCount > 1) {
 
             double deltaX = getX() - xOld;
             double deltaY = getY() - yOld;
@@ -182,7 +182,7 @@ public class EntitySpellArrow extends Arrow {
 
             for (double j = 0; j < dist; j++) {
                 double coeff = j / dist;
-                counter += level.random.nextInt(3);
+                counter += level.getRandom().nextInt(3);
                 if (counter % (Minecraft.getInstance().options.particles().get().getId() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().getId()) == 0) {
                     level.addParticle(GlowParticleData.createData(new ParticleColor(entityData.get(RED), entityData.get(GREEN), entityData.get(BLUE))), (float) (xo + deltaX * coeff), (float) (yo + deltaY * coeff), (float) (zo + deltaZ * coeff), 0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f));
                 }
@@ -192,7 +192,7 @@ public class EntitySpellArrow extends Arrow {
     }
 
     protected void attemptRemoval() {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
         this.pierceLeft--;
         if (this.pierceLeft < 0) {
@@ -241,7 +241,7 @@ public class EntitySpellArrow extends Arrow {
             }
 
             if (entity instanceof LivingEntity livingentity) {
-                if (!this.level().isClientSide && this.getPierceLevel() <= 0) {
+                if (!this.level().isClientSide() && this.getPierceLevel() <= 0) {
                     livingentity.setArrowCount(livingentity.getArrowCount() + 1);
                 }
 

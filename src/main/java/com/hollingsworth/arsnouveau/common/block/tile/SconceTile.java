@@ -43,8 +43,8 @@ public class SconceTile extends ModdedTile implements ILightable, ITickable, IDi
     @Override
     public void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
         super.loadAdditional(pTag, pRegistries);
-        this.color = ParticleColorRegistry.from(pTag.getCompound("color"));
-        lit = pTag.getBoolean("lit");
+        this.color = ParticleColorRegistry.from(pTag.getCompoundOrEmpty("color"));
+        lit = pTag.getBooleanOr("lit", false);
     }
 
     @Override

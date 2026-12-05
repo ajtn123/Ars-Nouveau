@@ -2,11 +2,11 @@ package com.hollingsworth.arsnouveau.client.renderer.entity;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.WildenStalker;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.GeoModel;
+import net.minecraft.resources.Identifier;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 import javax.annotation.Nullable;
@@ -29,17 +29,17 @@ public class WildenStalkerModel extends GeoModel<WildenStalker> {
     }
 
     @Override
-    public ResourceLocation getModelResource(WildenStalker wildenStalker) {
+    public Identifier getModelResource(WildenStalker wildenStalker) {
         return ArsNouveau.prefix( "geo/wilden_stalker.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(WildenStalker wildenStalker) {
+    public Identifier getTextureResource(WildenStalker wildenStalker) {
         return ArsNouveau.prefix( "textures/entity/wilden_stalker.png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(WildenStalker wildenStalker) {
+    public Identifier getAnimationResource(WildenStalker wildenStalker) {
         return ArsNouveau.prefix( "animations/wilden_stalker_animations.json");
     }
 

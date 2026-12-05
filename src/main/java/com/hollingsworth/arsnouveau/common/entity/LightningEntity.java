@@ -16,7 +16,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -103,12 +103,12 @@ public class LightningEntity extends LightningBolt {
                             continue;
                         entity.thunderHit((ServerLevel) this.level, this);
                         this.setDamage(origDamage);
-                        if (!level.isClientSide && !hitEntities.contains(entity.getId()) && entity instanceof LivingEntity) {
+                        if (!level.isClientSide() && !hitEntities.contains(entity.getId()) && entity instanceof LivingEntity) {
                             MobEffectInstance effectInstance = ((LivingEntity) entity).getEffect(ModPotions.SHOCKED_EFFECT);
                             int amp = effectInstance != null ? effectInstance.getAmplifier() : -1;
                             ((LivingEntity) entity).addEffect(new MobEffectInstance(ModPotions.SHOCKED_EFFECT, 200 + 10 * 20 * extendTimes, Math.min(2, amp + 1)));
                         }
-                        if (!level.isClientSide && !hitEntities.contains(entity.getId()))
+                        if (!level.isClientSide() && !hitEntities.contains(entity.getId()))
                             hitEntities.add(entity.getId());
 
                     }
@@ -122,7 +122,7 @@ public class LightningEntity extends LightningBolt {
     }
 
     private void igniteBlocks(int extraIgnitions) {
-        if (!this.effectOnly && !this.level.isClientSide && this.level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
+        if (!this.effectOnly && !this.level.isClientSide() && this.level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
             BlockPos blockpos = this.blockPosition();
             BlockState blockstate = BaseFireBlock.getState(this.level, blockpos);
             if (this.level.getBlockState(blockpos).isAir() && blockstate.canSurvive(this.level, blockpos)) {

@@ -6,7 +6,7 @@ import com.hollingsworth.arsnouveau.api.documentation.SinglePageWidget;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.client.gui.documentation.BaseDocScreen;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -17,7 +17,7 @@ import java.util.List;
 public class PedestalRecipeEntry extends SinglePageWidget {
     public List<Ingredient> ingredients;
     public ItemStack outputStack;
-    public Ingredient reagentStack = Ingredient.EMPTY;
+    public Ingredient reagentStack;
     public Component title;
     public DocAssets.BlitInfo image;
     public boolean spinning = false;
@@ -40,7 +40,7 @@ public class PedestalRecipeEntry extends SinglePageWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
         DocClientUtils.drawHeader(title, guiGraphics, x, y, width, mouseX,mouseY, partialTick);
         int yOffset = 24;
@@ -64,7 +64,7 @@ public class PedestalRecipeEntry extends SinglePageWidget {
             currentDegree += degreePerInput;
         }
 
-        if(!reagentStack.isEmpty()){
+        if (reagentStack != null && !reagentStack.isEmpty()) {
             int itemX = x + width / 2 + 7;
             int itemY = y + yOffset + 33;
             setTooltipIfHovered(DocClientUtils.renderIngredient(guiGraphics, itemX, itemY, mouseX, mouseY, reagentStack));

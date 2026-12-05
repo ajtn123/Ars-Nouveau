@@ -3,7 +3,6 @@ package com.hollingsworth.arsnouveau.common.block.tile;
 import com.hollingsworth.arsnouveau.api.source.AbstractSourceMachine;
 import com.hollingsworth.arsnouveau.api.source.IMultiSourceTargetProvider;
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
-import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.client.particle.ColorPos;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
@@ -11,11 +10,11 @@ import com.hollingsworth.arsnouveau.common.capability.SourceStorage;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -133,7 +132,7 @@ public class RelaySplitterTile extends RelayTile implements IMultiSourceTargetPr
 
     @Override
     public void tick() {
-        if (level.getGameTime() % 20 != 0 || toList.isEmpty() || level.isClientSide || disabled)
+        if (level.getGameTime() % 20 != 0 || toList.isEmpty() || level.isClientSide() || disabled)
             return;
 
         processFromList();
@@ -147,42 +146,21 @@ public class RelaySplitterTile extends RelayTile implements IMultiSourceTargetPr
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(tag, pRegistries);
-        fromList = new ArrayList<>();
-        toList = new ArrayList<>();
-        int counter = 0;
-
-        while (NBTUtil.hasBlockPos(tag, "from_" + counter)) {
-            BlockPos pos = NBTUtil.getBlockPos(tag, "from_" + counter);
-            if (!this.fromList.contains(pos))
-                this.fromList.add(pos);
-            counter++;
-        }
-
-        counter = 0;
-        while (NBTUtil.hasBlockPos(tag, "to_" + counter)) {
-            BlockPos pos = NBTUtil.getBlockPos(tag, "to_" + counter);
-            if (!this.toList.contains(pos))
-                this.toList.add(NBTUtil.getBlockPos(tag, "to_" + counter));
-            counter++;
-        }
-
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
+        fromList.clear();
+        input.listOrEmpty("sources", BlockPos.CODEC).stream().distinct().forEachOrdered(fromList::add);
+        toList.clear();
+        input.listOrEmpty("targets", BlockPos.CODEC).stream().distinct().forEachOrdered(toList::add);
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        int counter = 0;
-        for (BlockPos p : this.fromList) {
-            NBTUtil.storeBlockPos(tag, "from_" + counter, p);
-            counter++;
-        }
-        counter = 0;
-        for (BlockPos p : this.toList) {
-            NBTUtil.storeBlockPos(tag, "to_" + counter, p);
-            counter++;
-        }
+    public void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
+        var sources = output.list("sources", BlockPos.CODEC);
+        fromList.forEach(sources::add);
+        var targets = output.list("targets", BlockPos.CODEC);
+        toList.forEach(targets::add);
     }
 
     @Override

@@ -2,22 +2,22 @@ package com.hollingsworth.arsnouveau.client.renderer.entity;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.WildenGuardian;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.GeoModel;
+import net.minecraft.resources.Identifier;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 public class WildenGuardianModel extends GeoModel<WildenGuardian> {
 
-    public static final ResourceLocation WARDER_NEUTRAL = ArsNouveau.prefix( "geo/wilden_guardian.geo.json");
-    public static final ResourceLocation TEXT = ArsNouveau.prefix( "textures/entity/wilden_guardian.png");
-    public static final ResourceLocation ANIM = ArsNouveau.prefix( "animations/wilden_defender_animations.json");
+    public static final Identifier WARDER_NEUTRAL = ArsNouveau.prefix( "geo/wilden_guardian.geo.json");
+    public static final Identifier TEXT = ArsNouveau.prefix( "textures/entity/wilden_guardian.png");
+    public static final Identifier ANIM = ArsNouveau.prefix( "animations/wilden_defender_animations.json");
 
 
     @Override
-    public void setCustomAnimations(WildenGuardian entity, long uniqueID, AnimationState<WildenGuardian> customPredicate) {
+    public void setCustomAnimations(WildenGuardian entity, long uniqueID, AnimationTest<WildenGuardian> customPredicate) {
         super.setCustomAnimations(entity, uniqueID, customPredicate);
         GeoBone head = this.getAnimationProcessor().getBone("head");
         EntityModelData extraData = (EntityModelData) customPredicate.getExtraData().get(DataTickets.ENTITY_MODEL_DATA);
@@ -38,17 +38,17 @@ public class WildenGuardianModel extends GeoModel<WildenGuardian> {
     }
 
     @Override
-    public ResourceLocation getModelResource(WildenGuardian wildenStalker) {
+    public Identifier getModelResource(WildenGuardian wildenStalker) {
         return WARDER_NEUTRAL;
     }
 
     @Override
-    public ResourceLocation getTextureResource(WildenGuardian wildenStalker) {
+    public Identifier getTextureResource(WildenGuardian wildenStalker) {
         return TEXT;
     }
 
     @Override
-    public ResourceLocation getAnimationResource(WildenGuardian wildenStalker) {
+    public Identifier getAnimationResource(WildenGuardian wildenStalker) {
         return ANIM;
     }
 

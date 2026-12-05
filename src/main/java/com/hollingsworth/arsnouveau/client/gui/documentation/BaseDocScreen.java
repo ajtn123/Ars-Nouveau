@@ -12,15 +12,15 @@ import com.hollingsworth.nuggets.client.gui.BaseButton;
 import com.hollingsworth.nuggets.client.gui.BaseScreen;
 import com.hollingsworth.nuggets.client.gui.NuggetImageButton;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
@@ -105,12 +105,12 @@ public class BaseDocScreen extends BaseScreen {
 
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.render(graphics, mouseX, mouseY, partialTicks);
     }
 
     @Override
-    public void drawBackgroundElements(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackgroundElements(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackgroundElements(graphics, mouseX, mouseY, partialTicks);
     }
 
@@ -133,9 +133,9 @@ public class BaseDocScreen extends BaseScreen {
         }
         bookmarkButtons.clear();
 
-        List<ResourceLocation> bookmarks = DocPlayerData.bookmarks;
+        List<Identifier> bookmarks = DocPlayerData.bookmarks;
         for (int i = 0; i < bookmarks.size(); i++) {
-            ResourceLocation entryId = bookmarks.get(i);
+            Identifier entryId = bookmarks.get(i);
             DocEntry entry = DocumentationRegistry.getEntry(entryId);
 
             BookmarkButton slot = addRenderableWidget(new BookmarkButton(bookLeft + 281, bookTop + 1 + 15 * (i + 1), entry, (b) ->{

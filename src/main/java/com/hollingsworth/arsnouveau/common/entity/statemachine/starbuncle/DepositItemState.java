@@ -26,7 +26,7 @@ public class DepositItemState extends TravelToPosState {
         BlockEntity tileEntity = world.getBlockEntity(this.targetPos);
         if (tileEntity == null) {
             starbuncle.addGoalDebug(this, new DebugEvent("missing_tile", "store pos broken " + targetPos.toString()));
-            starbuncle.setBackOff(5 + starbuncle.level.random.nextInt(20));
+            starbuncle.setBackOff(5 + starbuncle.level.getRandom().nextInt(20));
             return nextState;
         }
 
@@ -38,7 +38,7 @@ public class DepositItemState extends TravelToPosState {
 
         boolean didDeposit = depositStack(iItemHandler);
         if (!didDeposit) {
-            starbuncle.setBackOff(5 + starbuncle.level.random.nextInt(20));
+            starbuncle.setBackOff(5 + starbuncle.level.getRandom().nextInt(20));
             starbuncle.addGoalDebug(this, new DebugEvent("no_room", targetPos.toString()));
             return nextState;
         }

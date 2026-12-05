@@ -16,9 +16,6 @@ import com.hollingsworth.arsnouveau.common.entity.EntityFlyingItem;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -29,12 +26,18 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -73,7 +76,7 @@ public class ImbuementTile extends AbstractSourceMachine implements Container, I
     public void lightPedestal(Level level) {
         if (level != null) {
             for (BlockPos pos : pedestalList(getBlockPos(), 1, level)) {
-                ParticleUtil.spawnOrb(level, ParticleColor.makeRandomColor(255, 255, 255, level.random), pos.above(), 300);
+                ParticleUtil.spawnOrb(level, ParticleColor.makeRandomColor(255, 255, 255, level.getRandom()), pos.above(), 300);
             }
         }
     }
@@ -81,17 +84,17 @@ public class ImbuementTile extends AbstractSourceMachine implements Container, I
     @Override
     public void tick() {
         if (level == null) return;
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
 
             int baseAge = draining ? 20 : 40;
             int randBound = draining ? 3 : 6;
             int numParticles = draining ? 2 : 1;
             float scaleAge = draining ? (float) ParticleUtil.inRange(0.1, 0.2) : (float) ParticleUtil.inRange(0.05, 0.15);
-            if (level.random.nextInt(randBound) == 0 && !Minecraft.getInstance().isPaused()) {
+            if (level.getRandom().nextInt(randBound) == 0 && !Minecraft.getInstance().isPaused()) {
                 for (int i = 0; i < numParticles; i++) {
                     Vec3 particlePos = new Vec3(getX(), getY(), getZ()).add(0.5, 0.5, 0.5);
                     particlePos = particlePos.add(ParticleUtil.pointInSphere());
-                    level.addParticle(ParticleLineData.createData(new ParticleColor(255, 25, 180), scaleAge, baseAge + level.random.nextInt(20)),
+                    level.addParticle(ParticleLineData.createData(new ParticleColor(255, 25, 180), scaleAge, baseAge + level.getRandom().nextInt(20)),
                             particlePos.x(), particlePos.y(), particlePos.z(),
                             getX() + 0.5, getY() + 0.5, getZ() + 0.5);
                 }
@@ -163,7 +166,7 @@ public class ImbuementTile extends AbstractSourceMachine implements Container, I
         }
 
         if (this.getSource() >= cost && craftTicks <= 0) {
-            this.setItem(0, recipe.assemble(this, this.level.registryAccess()).copy());
+            this.setItem(0, recipe.assemble(this).copy());
             this.addSource(-cost);
             ParticleUtil.spawnTouchPacket(level, worldPosition, ParticleColor.defaultParticleColor());
             updateBlock();
@@ -171,25 +174,23 @@ public class ImbuementTile extends AbstractSourceMachine implements Container, I
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(tag, pRegistries);
-        stack = ItemStack.parseOptional(pRegistries, tag.getCompound("itemStack"));
-
-        draining = tag.getBoolean("draining");
-        this.hasRecipe = tag.getBoolean("hasRecipe");
-        this.craftTicks = tag.getInt("craftTicks");
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
+        stack = input.read("itemStack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        draining = input.getBooleanOr("draining", false);
+        this.hasRecipe = input.getBooleanOr("hasRecipe", false);
+        this.craftTicks = input.getIntOr("craftTicks", 0);
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    protected void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
         if (!stack.isEmpty()) {
-            Tag reagentTag = stack.save(pRegistries);
-            tag.put("itemStack", reagentTag);
+            output.store("itemStack", ItemStack.CODEC, stack);
         }
-        tag.putBoolean("draining", draining);
-        tag.putBoolean("hasRecipe", hasRecipe);
-        tag.putInt("craftTicks", craftTicks);
+        output.putBoolean("draining", draining);
+        output.putBoolean("hasRecipe", hasRecipe);
+        output.putInt("craftTicks", craftTicks);
     }
 
     @Override
@@ -262,17 +263,17 @@ public class ImbuementTile extends AbstractSourceMachine implements Container, I
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>(this, "controller", 1, this::idlePredicate));
-        data.add(new AnimationController<>(this, "slowcraft_controller", 1, this::slowCraftPredicate));
+        data.add(new AnimationController<>("controller", 1, this::idlePredicate));
+        data.add(new AnimationController<>("slowcraft_controller", 1, this::slowCraftPredicate));
     }
 
-    private PlayState slowCraftPredicate(AnimationState<?> AnimationState) {
-        AnimationState.getController().setAnimation(RawAnimation.begin().thenPlay("imbue_slow"));
+    private PlayState slowCraftPredicate(AnimationTest<?> AnimationState) {
+        AnimationState.controller().setAnimation(RawAnimation.begin().thenPlay("imbue_slow"));
         return PlayState.CONTINUE;
     }
 
-    private PlayState idlePredicate(AnimationState<?> AnimationState) {
-        AnimationState.getController().setAnimation(RawAnimation.begin().thenPlay("float"));
+    private PlayState idlePredicate(AnimationTest<?> AnimationState) {
+        AnimationState.controller().setAnimation(RawAnimation.begin().thenPlay("float"));
         return PlayState.CONTINUE;
     }
 

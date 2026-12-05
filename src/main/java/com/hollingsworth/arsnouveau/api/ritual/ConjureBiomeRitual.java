@@ -2,8 +2,9 @@ package com.hollingsworth.arsnouveau.api.ritual;
 
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.common.datagen.ItemTagProvider;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundSource;
@@ -29,7 +30,7 @@ public abstract class ConjureBiomeRitual extends AbstractRitual {
     @Override
     public void onStart(@Nullable Player player) {
         super.onStart(player);
-        if(getWorld().isClientSide){
+        if(getWorld().isClientSide()){
             return;
         }
         for(ItemStack i : getConsumedItems()){
@@ -42,7 +43,7 @@ public abstract class ConjureBiomeRitual extends AbstractRitual {
 
     @Override
     protected void tick() {
-        if(getWorld().isClientSide){
+        if(getWorld().isClientSide()){
             return;
         }
         for(int i = 0; i < radius; i++) {
@@ -88,20 +89,18 @@ public abstract class ConjureBiomeRitual extends AbstractRitual {
     }
 
     @Override
-    public void read(HolderLookup.Provider provider, CompoundTag tag) {
-        super.read(provider, tag);
-        if(tag.contains("tracker")){
-            tracker = new ManhattenTracker(tag.getCompound("tracker"));
-        }
-        radius = tag.getInt("radius");
+    public void read(ValueInput input) {
+        super.read(input);
+        tracker = input.read("tracker", CompoundTag.CODEC).map(ManhattenTracker::new).orElse(null);
+        radius = input.getIntOr("radius", 0);
     }
 
     @Override
-    public void write(HolderLookup.Provider provider, CompoundTag tag) {
-        super.write(provider, tag);
+    public void write(ValueOutput output) {
+        super.write(output);
         if(tracker != null){
-            tag.put("tracker", tracker.serialize(new CompoundTag()));
+            output.store("tracker", CompoundTag.CODEC, tracker.serialize(new CompoundTag()));
         }
-        tag.putInt("radius", radius);
+        output.putInt("radius", radius);
     }
 }

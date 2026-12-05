@@ -3,9 +3,9 @@ package com.hollingsworth.arsnouveau.api.ritual;
 import com.hollingsworth.arsnouveau.api.ritual.features.IPlaceableFeature;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.common.datagen.ItemTagProvider;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -74,7 +74,7 @@ public abstract class FeaturePlacementRitual extends AbstractRitual {
 
     @Override
     public void tick() {
-        if(getWorld().isClientSide){
+        if(getWorld().isClientSide()){
             return;
         }
 
@@ -116,19 +116,19 @@ public abstract class FeaturePlacementRitual extends AbstractRitual {
     }
 
     @Override
-    public void read(HolderLookup.Provider provider,  CompoundTag tag) {
-        super.read(provider, tag);
-        featureIndex = tag.getInt("featureIndex");
-        positionIndex = tag.getInt("positionIndex");
-        checkRadius = tag.getInt("checkRadius");
+    public void read(ValueInput input) {
+        super.read(input);
+        featureIndex = input.getIntOr("featureIndex", 0);
+        positionIndex = input.getIntOr("positionIndex", 0);
+        checkRadius = input.getIntOr("checkRadius", 0);
         setup();
     }
 
     @Override
-    public void write(HolderLookup.Provider provider, CompoundTag tag) {
-        super.write(provider, tag);
-        tag.putInt("featureIndex", featureIndex);
-        tag.putInt("positionIndex", positionIndex);
-        tag.putInt("checkRadius", checkRadius);
+    public void write(ValueOutput output) {
+        super.write(output);
+        output.putInt("featureIndex", featureIndex);
+        output.putInt("positionIndex", positionIndex);
+        output.putInt("checkRadius", checkRadius);
     }
 }

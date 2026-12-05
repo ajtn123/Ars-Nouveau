@@ -7,7 +7,7 @@ import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Pufferfish;
+import net.minecraft.world.entity.animal.fish.Pufferfish;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
@@ -20,7 +20,7 @@ public class PufferfishBehavior extends JarBehavior<Pufferfish> {
         super.tick(tile);
         Level level = tile.getLevel();
         Pufferfish pufferfish = (Pufferfish) tile.getEntity();
-        if(level.isClientSide || pufferfish == null){
+        if(level.isClientSide() || pufferfish == null){
             return;
         }
         PufferfishAccessor pufferfishAccessor = (PufferfishAccessor) pufferfish;

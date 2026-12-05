@@ -104,7 +104,7 @@ public class BuildPortalEvent implements ITimedEvent {
                     tile.updateBlock();
                 }
                 level.playSound(null, pos, BlockRegistry.getBlock(LibBlockNames.SOURCESTONE).defaultBlockState().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
-                ParticleUtil.spawnTouchPacket(level, pos, ParticleColor.makeRandomColor(255, 255, 255, level.random));
+                ParticleUtil.spawnTouchPacket(level, pos, ParticleColor.makeRandomColor(255, 255, 255, level.getRandom()));
                 placedBlocks.add(pos);
                 return;
             }else{

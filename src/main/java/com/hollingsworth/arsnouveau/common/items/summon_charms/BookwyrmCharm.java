@@ -26,7 +26,7 @@ public class BookwyrmCharm extends ModItem {
     public InteractionResult useOn(UseOnContext pContext) {
         Level world = pContext.getLevel();
         BlockPos pos = pContext.getClickedPos();
-        if (world.isClientSide) return InteractionResult.SUCCESS;
+        if (world.isClientSide()) return InteractionResult.SUCCESS;
         if (world.getBlockEntity(pos) instanceof StorageLecternTile tile) {
             EntityBookwyrm bookwyrm = tile.addBookwyrm();
             if(bookwyrm != null){

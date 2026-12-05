@@ -18,7 +18,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 
 import java.util.List;
 
@@ -62,7 +62,7 @@ public class CapabilityRegistry {
                 BlockRegistry.ARCHWOOD_CHEST_TILE,
                 BlockRegistry.REPOSITORY_TILE);
         for (var container : containers) {
-            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, container.get(), (c, side) -> new InvWrapper(c));
+            event.registerBlockEntity(Capabilities.Item.BLOCK, container.get(), (c, side) -> VanillaContainerWrapper.of(c));
         }
 
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BlockRegistry.CRAFTING_LECTERN_TILE.get(), (c, side) -> c.getCapability(c, side));

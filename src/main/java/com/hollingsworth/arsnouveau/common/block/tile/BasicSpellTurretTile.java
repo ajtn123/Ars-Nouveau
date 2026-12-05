@@ -29,10 +29,14 @@ import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 import java.util.UUID;
@@ -106,10 +110,10 @@ public class BasicSpellTurretTile extends ModdedTile implements ITooltipProvider
         tooltip.add(Component.literal(spellCaster.getSpell().getDisplayString()));
     }
 
-    public PlayState walkPredicate(AnimationState<?> event) {
+    public PlayState walkPredicate(AnimationTest<?> event) {
         if (playRecoil) {
-            event.getController().forceAnimationReset();
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("recoil"));
+            event.controller().reset();
+            event.controller().setAnimation(RawAnimation.begin().thenPlay("recoil"));
             playRecoil = false;
         }
         return PlayState.CONTINUE;
@@ -119,7 +123,7 @@ public class BasicSpellTurretTile extends ModdedTile implements ITooltipProvider
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        castController = new AnimationController<>(this, "castController", 0, this::walkPredicate);
+        castController = new AnimationController<>("castController", 0, this::walkPredicate);
         data.add(castController);
     }
 

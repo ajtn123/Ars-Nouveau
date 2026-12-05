@@ -10,7 +10,7 @@ import com.hollingsworth.arsnouveau.api.documentation.search.Search;
 import com.hollingsworth.arsnouveau.setup.registry.Documentation;
 import com.hollingsworth.arsnouveau.setup.registry.RegistryHelper;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
@@ -28,7 +28,7 @@ public class DocEntryBuilder {
     public DocCategory category;
     public ItemStack displayItem;
     public String titleKey;
-    public ResourceLocation entryId;
+    public Identifier entryId;
 
     public Component title;
     public List<ConnectedSearch> connectedSearches = new ArrayList<>();
@@ -37,7 +37,7 @@ public class DocEntryBuilder {
         this(category, name, ArsNouveau.prefix(name));
     }
 
-    public DocEntryBuilder(DocCategory category, String name, ResourceLocation entryId){
+    public DocEntryBuilder(DocCategory category, String name, Identifier entryId){
         this.titleKey = name.contains(".") ? name : "ars_nouveau.page." + name;
         this.textKey = name;
         this.title = Component.translatable(titleKey);
@@ -121,9 +121,9 @@ public class DocEntryBuilder {
     }
 
     public DocEntryBuilder withCraftingPages(String resourceLocation, ItemLike outputStack){
-        return withCraftingPages(ResourceLocation.tryParse(resourceLocation), outputStack);
+        return withCraftingPages(Identifier.tryParse(resourceLocation), outputStack);
     }
-    public DocEntryBuilder withCraftingPages(ResourceLocation resourceLocation, @Nullable ItemLike outputStack){
+    public DocEntryBuilder withCraftingPages(Identifier resourceLocation, @Nullable ItemLike outputStack){
         var craftingPages = Documentation.getRecipePages(resourceLocation);
         this.withPage(Documentation.getRecipePages(resourceLocation));
         if(!craftingPages.isEmpty() && outputStack != null && !this.displayItem.is(outputStack.asItem())){

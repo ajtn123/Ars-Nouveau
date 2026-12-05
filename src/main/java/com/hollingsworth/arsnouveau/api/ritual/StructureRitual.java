@@ -1,11 +1,12 @@
 package com.hollingsworth.arsnouveau.api.ritual;
 
 import com.hollingsworth.arsnouveau.common.mixin.structure.StructureTemplateAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -22,7 +23,7 @@ import java.util.List;
 import java.util.Optional;
 
 public abstract class StructureRitual extends AbstractRitual {
-    public ResourceLocation structure;
+    public Identifier structure;
     public BlockPos offset;
     public List<StructureTemplate.StructureBlockInfo> blocks = new ArrayList<>();
     public List<StructureTemplate.StructureEntityInfo> entityInfoList = new ArrayList<>();
@@ -31,7 +32,7 @@ public abstract class StructureRitual extends AbstractRitual {
     public boolean hasConsumed;
     public ResourceKey<Biome> biome;
 
-    public StructureRitual(ResourceLocation structure, BlockPos offset, int sourceRequired, ResourceKey<Biome> biome){
+    public StructureRitual(Identifier structure, BlockPos offset, int sourceRequired, ResourceKey<Biome> biome){
         this.structure = structure;
         this.offset = offset;
         this.sourceRequired = sourceRequired;
@@ -42,13 +43,13 @@ public abstract class StructureRitual extends AbstractRitual {
     @Override
     public void onStart(@Nullable Player player) {
         super.onStart(player);
-        if(getWorld().isClientSide)
+        if(getWorld().isClientSide())
             return;
         setup();
     }
 
     public void setup(){
-        if(getWorld().isClientSide)
+        if(getWorld().isClientSide())
             return;
         StructureTemplateManager manager = getWorld().getServer().getStructureManager();
         StructureTemplate structureTemplate = manager.getOrCreate(structure);
@@ -60,7 +61,7 @@ public abstract class StructureRitual extends AbstractRitual {
 
     @Override
     protected void tick() {
-        if(getWorld().isClientSide)
+        if(getWorld().isClientSide())
             return;
         if(!hasConsumed){
             setNeedsSource(true);
@@ -120,18 +121,18 @@ public abstract class StructureRitual extends AbstractRitual {
     }
 
     @Override
-    public void read(HolderLookup.Provider provider, CompoundTag tag) {
-        super.read(provider, tag);
-        index = tag.getInt("index");
-        hasConsumed = tag.getBoolean("hasConsumed");
+    public void read(ValueInput input) {
+        super.read(input);
+        index = input.getIntOr("index", 0);
+        hasConsumed = input.getBooleanOr("hasConsumed", false);
         setup();
     }
 
     @Override
-    public void write(HolderLookup.Provider provider, CompoundTag tag) {
-        super.write(provider, tag);
-        tag.putInt("index", index);
-        tag.putBoolean("hasConsumed", hasConsumed);
+    public void write(ValueOutput output) {
+        super.write(output);
+        output.putInt("index", index);
+        output.putBoolean("hasConsumed", hasConsumed);
     }
 
     @Override
@@ -140,5 +141,5 @@ public abstract class StructureRitual extends AbstractRitual {
     }
 
     @Override
-    public abstract ResourceLocation getRegistryName();
+    public abstract Identifier getRegistryName();
 }

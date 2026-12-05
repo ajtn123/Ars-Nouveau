@@ -15,6 +15,6 @@ public class FollowMobGoalBackoff extends FollowMobGoal {
 
     @Override
     public boolean canUse() {
-        return this.mob.level.random.nextFloat() <= chance && super.canUse();
+        return this.mob.level.getRandom().nextFloat() <= chance && super.canUse();
     }
 }

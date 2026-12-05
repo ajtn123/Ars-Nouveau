@@ -42,11 +42,11 @@ public class EntityEvokerFangs extends EvokerFangs {
      */
     public void tick() {
         // Entity.super
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
             this.setSharedFlag(6, this.isCurrentlyGlowing());
         }
         this.baseTick();
-        if (this.level.isClientSide) {
+        if (this.level.isClientSide()) {
             if (this.clientSideAttackStarted) {
                 --this.lifeTicks;
                 if (this.lifeTicks == 14) {
@@ -98,7 +98,7 @@ public class EntityEvokerFangs extends EvokerFangs {
      * (abstract) Protected helper method to read subclass entity data from NBT.
      */
     protected void readAdditionalSaveData(CompoundTag compound) {
-        this.warmupDelayTicks = compound.getInt("Warmup");
+        this.warmupDelayTicks = compound.getIntOr("Warmup", 0);
         if (compound.hasUUID("OwnerUUID")) {
             this.casterUuid = compound.getUUID("OwnerUUID");
         }

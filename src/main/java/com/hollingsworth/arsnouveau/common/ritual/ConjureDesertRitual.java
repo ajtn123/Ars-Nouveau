@@ -3,10 +3,9 @@ package com.hollingsworth.arsnouveau.common.ritual;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ritual.ConjureBiomeRitual;
 import com.hollingsworth.arsnouveau.common.lib.RitualLib;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -62,13 +61,13 @@ public class ConjureDesertRitual extends ConjureBiomeRitual {
     }
 
     @Override
-    public ResourceLocation getRegistryName() {
+    public Identifier getRegistryName() {
         return ArsNouveau.prefix( RitualLib.DESERT);
     }
 
     @Override
-    public void read(HolderLookup.Provider provider,  CompoundTag tag) {
-        super.read(provider, tag);
+    public void read(ValueInput input) {
+        super.read(input);
         boolean isBadlands = getConsumedItems().stream().anyMatch(i -> i.is(ItemTags.TERRACOTTA));
         if(isBadlands){
             biome = Biomes.BADLANDS;

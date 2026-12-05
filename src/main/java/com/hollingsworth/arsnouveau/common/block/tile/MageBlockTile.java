@@ -29,7 +29,7 @@ public class MageBlockTile extends ModdedTile implements ITickable, IDispellable
     public void tick() {
         if (isPermanent)
             return;
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             age++;
             //15 seconds
             if (age > (20 * 15 + 20 * 5 * lengthModifier)) {
@@ -42,10 +42,10 @@ public class MageBlockTile extends ModdedTile implements ITickable, IDispellable
     @Override
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
         super.loadAdditional(compound, pRegistries);
-        this.age = compound.getInt("age");
-        this.color = ParticleColorRegistry.from(compound.getCompound("lightColor"));
-        this.isPermanent = compound.getBoolean("permanent");
-        this.lengthModifier = compound.getDouble("modifier");
+        this.age = compound.getIntOr("age", 0);
+        this.color = ParticleColorRegistry.from(compound.getCompoundOrEmpty("lightColor"));
+        this.isPermanent = compound.getBooleanOr("permanent", false);
+        this.lengthModifier = compound.getDoubleOr("modifier", 0D);
     }
 
     @Override

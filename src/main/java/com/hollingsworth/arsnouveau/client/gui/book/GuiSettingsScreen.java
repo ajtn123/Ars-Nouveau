@@ -10,7 +10,7 @@ import com.hollingsworth.arsnouveau.common.network.PacketSummonDog;
 import com.hollingsworth.arsnouveau.common.network.PacketUnsummonDog;
 import com.hollingsworth.arsnouveau.setup.config.Config;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -74,10 +74,10 @@ public class GuiSettingsScreen extends BaseBook {
     }
 
     @Override
-    public void drawBackgroundElements(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackgroundElements(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackgroundElements(graphics, mouseX, mouseY, partialTicks);
         graphics.blit(ArsNouveau.prefix( "textures/gui/create_paper.png"), 216, 179, 0, 0, 56, 15, 56, 15);
-        graphics.drawString(font, Component.translatable("ars_nouveau.settings.title").getString(), 51, 24, -8355712, false);
-        graphics.drawString(font, Component.translatable("ars_nouveau.spell_book_gui.close"), 238, 183, -8355712, false);
+        graphics.text(font, Component.translatable("ars_nouveau.settings.title").getString(), 51, 24, -8355712, false);
+        graphics.text(font, Component.translatable("ars_nouveau.spell_book_gui.close"), 238, 183, -8355712, false);
     }
 }

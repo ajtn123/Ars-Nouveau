@@ -7,7 +7,7 @@ import com.hollingsworth.arsnouveau.api.documentation.SinglePageWidget;
 import com.hollingsworth.arsnouveau.api.perk.PerkSlot;
 import com.hollingsworth.arsnouveau.api.registry.PerkRegistry;
 import com.hollingsworth.arsnouveau.client.gui.documentation.BaseDocScreen;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -35,7 +35,7 @@ public class PerkDiagramEntry extends SinglePageWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
 
         DocClientUtils.drawHeader(Component.translatable("ars_nouveau.slots_armor"), guiGraphics, x, y, width, mouseX, mouseY, partialTick);
@@ -67,7 +67,7 @@ public class PerkDiagramEntry extends SinglePageWidget {
 
     }
 
-    public void drawRow(GuiGraphics graphics, int x, int y, ItemStack stack){
+    public void drawRow(GuiGraphicsExtractor graphics, int x, int y, ItemStack stack){
         var provider = PerkRegistry.getPerkProvider(stack);
         if(provider != null){
             for(int tier = 0; tier < provider.size(); tier++){
@@ -83,7 +83,7 @@ public class PerkDiagramEntry extends SinglePageWidget {
         }
     }
 
-    public void drawSlotList(GuiGraphics graphics, int x, int y, List<PerkSlot> perks){
+    public void drawSlotList(GuiGraphicsExtractor graphics, int x, int y, List<PerkSlot> perks){
         for(int i = 0; i < perks.size(); i++){
             var perk = perks.get(i);
             DocClientUtils.blit(graphics, perk.icon(), x + i * 8, y);

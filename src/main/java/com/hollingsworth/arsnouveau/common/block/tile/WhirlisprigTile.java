@@ -26,11 +26,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -59,7 +63,7 @@ public class WhirlisprigTile extends SummoningTile implements GeoBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             for (int i = 0; i < progress / 20; i++) {
                 level.addParticle(
                         GlowParticleData.createData(new ParticleColor(
@@ -72,7 +76,7 @@ public class WhirlisprigTile extends SummoningTile implements GeoBlockEntity {
             }
 
         }
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (ticksToNextEval > 0)
                 ticksToNextEval--;
             if (ticksToNextEval <= 0)
@@ -197,7 +201,7 @@ public class WhirlisprigTile extends SummoningTile implements GeoBlockEntity {
 
     public void convertedEffect() {
         super.convertedEffect();
-        if (level != null && !level.isClientSide) {
+        if (level != null && !level.isClientSide()) {
             if (tickCounter >= 120) {
                 converted = true;
                 level.setBlockAndUpdate(worldPosition, level.getBlockState(worldPosition).setValue(SummoningTile.CONVERTED, true));
@@ -209,7 +213,7 @@ public class WhirlisprigTile extends SummoningTile implements GeoBlockEntity {
                 return;
             }
             if (tickCounter % 10 == 0) {
-                RandomSource r = level.random;
+                RandomSource r = level.getRandom();
                 int min = -2;
                 int max = 2;
                 EntityFollowProjectile proj1 = new EntityFollowProjectile(level, worldPosition.offset(r.nextInt(max - min) + min, 3, r.nextInt(max - min) + min), worldPosition, r.nextInt(255), r.nextInt(255), r.nextInt(255));
@@ -232,20 +236,20 @@ public class WhirlisprigTile extends SummoningTile implements GeoBlockEntity {
     @Override
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
         super.loadAdditional(compound, pRegistries);
-        moodScore = compound.getInt("moodScore");
-        diversityScore = compound.getInt("diversityScore");
-        progress = compound.getInt("progress");
-        ticksToNextEval = compound.getInt("evalTicks");
+        moodScore = compound.getIntOr("moodScore", 0);
+        diversityScore = compound.getIntOr("diversityScore", 0);
+        progress = compound.getIntOr("progress", 0);
+        ticksToNextEval = compound.getIntOr("evalTicks", 0);
         ignoreItems = NBTUtil.readItems(pRegistries, compound, "ignored_");
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>(this, "rotateController", 1, this::walkPredicate));
+        data.add(new AnimationController<>("rotateController", 1, this::walkPredicate));
     }
 
-    private <T extends GeoAnimatable> PlayState walkPredicate(AnimationState<T> tAnimationState) {
-        tAnimationState.getController().setAnimation(RawAnimation.begin().thenPlay("spin"));
+    private <T extends GeoAnimatable> PlayState walkPredicate(AnimationTest<T> tAnimationState) {
+        tAnimationState.controller().setAnimation(RawAnimation.begin().thenPlay("spin"));
         return PlayState.CONTINUE;
     }
 

@@ -50,7 +50,7 @@ public abstract class PerkLivingEntity extends Entity {
         if (color == 16777215 && this.isCurrentlyGlowing()) {
             var perData = this.getPersistentData();
             if (perData.contains("GlowColor")) {
-                color = perData.getInt("GlowColor");
+                color = perData.getIntOr("GlowColor", 0);
                 if (color < 0) {
                     color = Color.rainbowColor(ClientInfo.ticksInGame).getRGB();
                 }

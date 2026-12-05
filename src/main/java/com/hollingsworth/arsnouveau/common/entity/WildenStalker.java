@@ -24,12 +24,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 public class WildenStalker extends Monster implements GeoEntity {
     int leapCooldown;
@@ -71,7 +74,7 @@ public class WildenStalker extends Monster implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (leapCooldown > 0)
                 leapCooldown--;
 
@@ -87,7 +90,7 @@ public class WildenStalker extends Monster implements GeoEntity {
 
     @Override
     public boolean doHurtTarget(Entity entityIn) {
-        if (!level.isClientSide && entityIn instanceof LivingEntity && level.getDifficulty() == Difficulty.HARD)
+        if (!level.isClientSide() && entityIn instanceof LivingEntity && level.getDifficulty() == Difficulty.HARD)
             ((LivingEntity) entityIn).addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0));
         return super.doHurtTarget(entityIn);
     }
@@ -119,7 +122,7 @@ public class WildenStalker extends Monster implements GeoEntity {
 
     private PlayState flyPredicate(software.bernie.geckolib.animation.AnimationState event) {
         if(isFlying()) {
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("fly"));
+            event.controller().setAnimation(RawAnimation.begin().thenPlay("fly"));
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
@@ -129,7 +132,7 @@ public class WildenStalker extends Monster implements GeoEntity {
         if(isFlying()){
             return PlayState.STOP;
         }else if(e.isMoving()){
-            e.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
+            e.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
@@ -140,20 +143,20 @@ public class WildenStalker extends Monster implements GeoEntity {
     AnimationController<WildenStalker> idleController;
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
-        flyController = new AnimationController<>(this, "flyController", 1, this::flyPredicate);
+        flyController = new AnimationController<>("flyController", 1, this::flyPredicate);
         animatableManager.add(flyController);
-        groundController = new AnimationController<>(this, "groundController", 1, this::groundPredicate);
+        groundController = new AnimationController<>("groundController", 1, this::groundPredicate);
         animatableManager.add(groundController);
-        idleController = new AnimationController<>(this, "idleController", 1, this::idlePredicate);
+        idleController = new AnimationController<>("idleController", 1, this::idlePredicate);
 
         animatableManager.add(idleController);
     }
 
-    private <T extends GeoAnimatable> PlayState idlePredicate(AnimationState<T> tAnimationState) {
+    private <T extends GeoAnimatable> PlayState idlePredicate(AnimationTest<T> tAnimationState) {
         if(tAnimationState.isMoving() || isFlying()){
             return PlayState.STOP;
         }
-        tAnimationState.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+        tAnimationState.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
         return PlayState.CONTINUE;
     }
 
@@ -231,7 +234,7 @@ public class WildenStalker extends Monster implements GeoEntity {
     @Override
     public void load(CompoundTag pCompound) {
         super.load(pCompound);
-        setFlying(pCompound.getBoolean("isFlying"));
+        setFlying(pCompound.getBooleanOr("isFlying", false));
     }
 
     @Override

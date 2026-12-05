@@ -158,7 +158,7 @@ public class StorageTerminalMenu extends RecipeBookMenu<CraftingInput, CraftingR
 				StoredItemStack c = te.pushStack(new StoredItemStack(slotStack, slotStack.getCount()), tabs.get(playerIn.getUUID()));
 				ItemStack itemstack = c != null ? c.getActualStack() : ItemStack.EMPTY;
 				slot.set(itemstack);
-				if (!playerIn.level.isClientSide)
+				if (!playerIn.level.isClientSide())
 					broadcastChanges();
 			}
 		} else {
@@ -223,14 +223,14 @@ public class StorageTerminalMenu extends RecipeBookMenu<CraftingInput, CraftingR
 
 	public final void receiveClientNBTPacket(CompoundTag message) {
 		if(message.contains("search"))
-			search = message.getString("search");
+			search = message.getStringOr("search", "");
 	}
 
 
 	public void receive(ServerPlayer sender, HolderLookup.Provider reg, CompoundTag message) {
 		if(sender.isSpectator())return;
 		if(message.contains("search")) {
-			te.setLastSearch(sender, message.getString("search"));
+			te.setLastSearch(sender, message.getStringOr("search", ""));
 		}
 		this.receiveInteract(sender, reg, message);
 	}
@@ -244,13 +244,13 @@ public class StorageTerminalMenu extends RecipeBookMenu<CraftingInput, CraftingR
 		if(!tag.contains("interaction"))
 			return;
 
-		CompoundTag interactTag = tag.getCompound("interaction");
-		boolean pullOne = interactTag.getBoolean("pullOne");
+		CompoundTag interactTag = tag.getCompoundOrEmpty("interaction");
+		boolean pullOne = interactTag.getBooleanOr("pullOne", false);
 		StoredItemStack stack = null;
 		if(interactTag.contains("stack")){
 			stack = ANCodecs.decode(provider, StoredItemStack.CODEC, interactTag.get("stack"));
 		}
-		StorageTerminalMenu.SlotAction action = StorageTerminalMenu.SlotAction.values()[interactTag.getInt("action")];
+		StorageTerminalMenu.SlotAction action = StorageTerminalMenu.SlotAction.values()[interactTag.getIntOr("action", 0)];
 		onInteract(sender, stack, action, pullOne);
 	}
 

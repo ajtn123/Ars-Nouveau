@@ -2,12 +2,12 @@ package com.hollingsworth.arsnouveau.client.renderer.entity;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.WealdWalker;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 import javax.annotation.Nullable;
@@ -21,7 +21,7 @@ public class WealdWalkerModel<W extends WealdWalker> extends GeoModel<W> {
     }
 
     @Override
-    public void setCustomAnimations(W entity, long uniqueID, @Nullable AnimationState<W> customPredicate) {
+    public void setCustomAnimations(W entity, long uniqueID, @Nullable AnimationTest<W> customPredicate) {
         super.setCustomAnimations(entity, uniqueID, customPredicate);
 
         GeoBone head = this.getAnimationProcessor().getBone("head");
@@ -37,17 +37,17 @@ public class WealdWalkerModel<W extends WealdWalker> extends GeoModel<W> {
     }
 
     @Override
-    public ResourceLocation getModelResource(WealdWalker walker) {
+    public Identifier getModelResource(WealdWalker walker) {
         return walker.isBaby() ? ArsNouveau.prefix( "geo/" + type + "_waddler.geo.json") : ArsNouveau.prefix( "geo/" + type + "_walker.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(WealdWalker walker) {
+    public Identifier getTextureResource(WealdWalker walker) {
         return walker.isBaby() ? ArsNouveau.prefix( "textures/entity/" + type + "_waddler.png") : ArsNouveau.prefix( "textures/entity/" + type + "_walker.png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(WealdWalker walker) {
+    public Identifier getAnimationResource(WealdWalker walker) {
         return walker.isBaby() ? ArsNouveau.prefix( "animations/weald_waddler_animations.json") : ArsNouveau.prefix( "animations/weald_walker_animations.json");
     }
 }

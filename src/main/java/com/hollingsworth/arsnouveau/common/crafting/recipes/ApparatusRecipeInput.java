@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.crafting.recipes;
 
 import com.hollingsworth.arsnouveau.common.block.tile.EnchantingApparatusTile;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeInput;
@@ -8,14 +9,15 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public record ApparatusRecipeInput(ItemStack catalyst, List<ItemStack> pedestals, @Nullable Player player) implements RecipeInput {
+public record ApparatusRecipeInput(ItemStack catalyst, List<ItemStack> pedestals, HolderLookup.Provider registries,
+                                   @Nullable Player player) implements RecipeInput {
 
     public ApparatusRecipeInput(EnchantingApparatusTile tile) {
-        this(tile.getStack(), tile.getPedestalItems(), null);
+        this(tile, null);
     }
 
     public ApparatusRecipeInput(EnchantingApparatusTile tile, @Nullable Player player) {
-        this(tile.getStack(), tile.getPedestalItems(), player);
+        this(tile.getStack(), tile.getPedestalItems(), tile.getLevel().registryAccess(), player);
     }
 
     @Override

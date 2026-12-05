@@ -23,7 +23,7 @@ public class EarthEssence extends ModItem {
     @Override
     public @NotNull InteractionResult useOn(UseOnContext pContext) {
 
-        if (pContext.getPlayer().level.isClientSide) {
+        if (pContext.getPlayer().level.isClientSide()) {
             return super.useOn(pContext);
         }
 

@@ -2,21 +2,21 @@ package com.hollingsworth.arsnouveau.client.renderer.entity;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.Nook;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 import javax.annotation.Nullable;
 
 public class NookModel extends GeoModel<Nook> {
 
-    public static ResourceLocation TEXTURE = ArsNouveau.prefix("textures/entity/nook.png");
-    public static ResourceLocation MODEL = ArsNouveau.prefix("geo/nook.geo.json");
-    public static ResourceLocation ANIMATION = ArsNouveau.prefix("animations/nook_animation.json");
+    public static Identifier TEXTURE = ArsNouveau.prefix("textures/entity/nook.png");
+    public static Identifier MODEL = ArsNouveau.prefix("geo/nook.geo.json");
+    public static Identifier ANIMATION = ArsNouveau.prefix("animations/nook_animation.json");
 
     @Override
     public void setCustomAnimations(Nook entity, long uniqueID, @Nullable AnimationState customPredicate) {
@@ -34,17 +34,17 @@ public class NookModel extends GeoModel<Nook> {
     }
 
     @Override
-    public ResourceLocation getModelResource(Nook nook) {
+    public Identifier getModelResource(Nook nook) {
         return MODEL;
     }
 
     @Override
-    public ResourceLocation getTextureResource(Nook nook) {
+    public Identifier getTextureResource(Nook nook) {
         return TEXTURE;
     }
 
     @Override
-    public ResourceLocation getAnimationResource(Nook nook) {
+    public Identifier getAnimationResource(Nook nook) {
         return ANIMATION;
     }
 }

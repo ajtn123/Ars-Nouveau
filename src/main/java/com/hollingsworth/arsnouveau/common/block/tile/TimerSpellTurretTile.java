@@ -14,7 +14,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
 
 import java.util.List;
 
@@ -36,7 +40,7 @@ public class TimerSpellTurretTile extends BasicSpellTurretTile implements IWanda
     @Override
     public void tick() {
         ticksElapsed++;
-        if(!level.isClientSide && ticksPerSignal > 0 && !isOff && ticksElapsed >= ticksPerSignal){
+        if(!level.isClientSide() && ticksPerSignal > 0 && !isOff && ticksElapsed >= ticksPerSignal){
             getBlockState().tick((ServerLevel) level, getBlockPos(), getLevel().random);
             ticksElapsed = 0;
         }
@@ -55,12 +59,12 @@ public class TimerSpellTurretTile extends BasicSpellTurretTile implements IWanda
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
         super.registerControllers(data);
-        data.add(new AnimationController<>(this, "spinController", 0, this::spinPredicate));
+        data.add(new AnimationController<>("spinController", 0, this::spinPredicate));
     }
 
 
-    public PlayState spinPredicate(AnimationState<?> event) {
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("key_rotation"));
+    public PlayState spinPredicate(AnimationTest<?> event) {
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("key_rotation"));
         return PlayState.CONTINUE;
     }
 
@@ -95,10 +99,10 @@ public class TimerSpellTurretTile extends BasicSpellTurretTile implements IWanda
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
         super.loadAdditional(tag, pRegistries);
-        this.isLocked = tag.getBoolean("locked");
-        this.ticksPerSignal = tag.getInt("time");
-        this.isOff = tag.getBoolean("off");
-        this.ticksElapsed = tag.getInt("ticksElapsed");
+        this.isLocked = tag.getBooleanOr("locked", false);
+        this.ticksPerSignal = tag.getIntOr("time", 0);
+        this.isOff = tag.getBooleanOr("off", false);
+        this.ticksElapsed = tag.getIntOr("ticksElapsed", 0);
     }
 
     @Override

@@ -15,7 +15,7 @@ import com.hollingsworth.arsnouveau.common.lib.LibItemNames;
 import com.hollingsworth.arsnouveau.setup.registry.ItemRegistryWrapper;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
@@ -165,30 +165,30 @@ public class ItemModelGenerator extends ItemModelProvider {
         return "Ars Nouveau Item Models";
     }
 
-    private ResourceLocation registryName(final Item item) {
+    private Identifier registryName(final Item item) {
         return Preconditions.checkNotNull(getRegistryName(item), "Item %s has a null registry name", item);
     }
 
-    private ResourceLocation registryName(final Block item) {
+    private Identifier registryName(final Block item) {
         return Preconditions.checkNotNull(getRegistryName(item), "Item %s has a null registry name", item);
     }
 
-    private ResourceLocation itemTexture(String item) {
+    private Identifier itemTexture(String item) {
         return ArsNouveau.prefix( "item" + "/" + item);
     }
 
-    private ResourceLocation itemTexture(final Item item) {
-        final ResourceLocation name = registryName(item);
-        return ResourceLocation.fromNamespaceAndPath(name.getNamespace(), "item" + "/" + name.getPath());
+    private Identifier itemTexture(final Item item) {
+        final Identifier name = registryName(item);
+        return Identifier.fromNamespaceAndPath(name.getNamespace(), "item" + "/" + name.getPath());
     }
 
-    private ResourceLocation itemTexture(final Block item) {
-        final ResourceLocation name = registryName(item);
-        return ResourceLocation.fromNamespaceAndPath(name.getNamespace(), "item" + "/" + name.getPath());
+    private Identifier itemTexture(final Block item) {
+        final Identifier name = registryName(item);
+        return Identifier.fromNamespaceAndPath(name.getNamespace(), "item" + "/" + name.getPath());
     }
 
-    private ResourceLocation spellTexture(final Item item) {
-        final ResourceLocation name = registryName(item);
-        return ResourceLocation.fromNamespaceAndPath(name.getNamespace(), "item" + "/" + name.getPath().replace("glyph_", ""));
+    private Identifier spellTexture(final Item item) {
+        final Identifier name = registryName(item);
+        return Identifier.fromNamespaceAndPath(name.getNamespace(), "item" + "/" + name.getPath().replace("glyph_", ""));
     }
 }

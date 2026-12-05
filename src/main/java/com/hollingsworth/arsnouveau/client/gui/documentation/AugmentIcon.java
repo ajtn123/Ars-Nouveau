@@ -5,7 +5,7 @@ import com.hollingsworth.arsnouveau.common.items.Glyph;
 import com.hollingsworth.nuggets.client.gui.ItemButton;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -34,7 +34,7 @@ public class AugmentIcon extends ItemButton {
     }
 
     @Override
-    public void gatherTooltips(GuiGraphics graphics, int mouseX, int mouseY, List<Component> tooltip) {
+    public void gatherTooltips(GuiGraphicsExtractor graphics, int mouseX, int mouseY, List<Component> tooltip) {
         gatherTooltips(tooltip);
     }
 
@@ -50,7 +50,7 @@ public class AugmentIcon extends ItemButton {
                 tooltip.add(augmentDescription.copy().withStyle(ChatFormatting.GOLD));
             }
 
-            if (Screen.hasShiftDown()) {
+            if (Minecraft.getInstance().hasShiftDown()) {
                 tooltip.add(Component.translatable("tooltip.ars_nouveau.glyph_level", spellPart.getConfigTier().value).setStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)));
                 tooltip.add(spellPart.getBookDescLang());
             } else {

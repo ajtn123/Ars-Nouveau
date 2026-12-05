@@ -119,7 +119,7 @@ public class ChimeraLeapRamGoal extends Goal {
 
     public void endRam() {
         finished = true;
-        if (boss.level.random.nextInt(3) != 0) {
+        if (boss.level.getRandom().nextInt(3) != 0) {
             boss.ramCooldown = (int) (400 + ParticleUtil.inRange(-100, 100 + boss.getCooldownModifier()));
         }
         boss.isRamGoal = false;

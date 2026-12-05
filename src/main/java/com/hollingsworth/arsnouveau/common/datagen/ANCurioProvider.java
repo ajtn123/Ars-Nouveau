@@ -3,7 +3,7 @@ package com.hollingsworth.arsnouveau.common.datagen;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import top.theillusivec4.curios.api.CuriosDataProvider;
 
@@ -16,7 +16,7 @@ public class ANCurioProvider extends CuriosDataProvider {
 
     @Override
     public void generate(HolderLookup.Provider registries, ExistingFileHelper fileHelper) {
-        ResourceLocation curioValidator = ResourceLocation.fromNamespaceAndPath("curios", "tag");
+        Identifier curioValidator = Identifier.fromNamespaceAndPath("curios", "tag");
 
         this.createSlot("head").size(1);
         this.createSlot("ring").size(2);
@@ -24,7 +24,7 @@ public class ANCurioProvider extends CuriosDataProvider {
         this.createSlot("necklace").size(1);
         this.createSlot("an_focus")
                 .addValidator(curioValidator)
-                .icon(ResourceLocation.fromNamespaceAndPath("curios", "slot/empty_curio_slot"))
+                .icon(Identifier.fromNamespaceAndPath("curios", "slot/empty_curio_slot"))
                 .order(1)
                 .size(1);
 

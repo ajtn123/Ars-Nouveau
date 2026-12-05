@@ -46,7 +46,7 @@ public abstract class GoToPosGoal<T extends StarbyBehavior> extends ExtendedRang
         isDone = false;
         this.targetPos = getDestination();
         if (targetPos == null) {
-            starbuncle.setBackOff(60 + starbuncle.level.random.nextInt(60));
+            starbuncle.setBackOff(60 + starbuncle.level.getRandom().nextInt(60));
             return;
         }
         starbuncle.addGoalDebug(this, new DebugEvent("StartedGoal", "Started goal "));

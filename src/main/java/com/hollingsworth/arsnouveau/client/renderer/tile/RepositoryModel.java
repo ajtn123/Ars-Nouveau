@@ -2,21 +2,21 @@ package com.hollingsworth.arsnouveau.client.renderer.tile;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.block.tile.RepositoryTile;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.model.GeoModel;
+import net.minecraft.resources.Identifier;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.model.GeoModel;
 
 public class RepositoryModel extends GeoModel<RepositoryTile> {
 
-    public static final ResourceLocation TEXTURE = ArsNouveau.prefix( "textures/block/repository.png");
-    public static final ResourceLocation MODEL = ArsNouveau.prefix( "geo/repository.geo.json");
-    public static final ResourceLocation ANIMATION = ArsNouveau.prefix( "animations/empty.geo.json");
+    public static final Identifier TEXTURE = ArsNouveau.prefix( "textures/block/repository.png");
+    public static final Identifier MODEL = ArsNouveau.prefix( "geo/repository.geo.json");
+    public static final Identifier ANIMATION = ArsNouveau.prefix( "animations/empty.geo.json");
 
     public RepositoryModel(){
     }
 
     @Override
-    public void setCustomAnimations(RepositoryTile repo, long instanceId, AnimationState<RepositoryTile> animationState) {
+    public void setCustomAnimations(RepositoryTile repo, long instanceId, AnimationTest<RepositoryTile> animationState) {
         super.setCustomAnimations(repo, instanceId, animationState);
         int level = repo.fillLevel;
         String[] configuration = repo.configuration > RepositoryTile.CONFIGURATIONS.length ? RepositoryTile.CONFIGURATIONS[0] : RepositoryTile.CONFIGURATIONS[repo.configuration];
@@ -33,17 +33,17 @@ public class RepositoryModel extends GeoModel<RepositoryTile> {
     }
 
     @Override
-    public ResourceLocation getModelResource(RepositoryTile object) {
+    public Identifier getModelResource(RepositoryTile object) {
         return MODEL;
     }
 
     @Override
-    public ResourceLocation getTextureResource(RepositoryTile object) {
+    public Identifier getTextureResource(RepositoryTile object) {
         return TEXTURE;
     }
 
     @Override
-    public ResourceLocation getAnimationResource(RepositoryTile animatable) {
+    public Identifier getAnimationResource(RepositoryTile animatable) {
         return ANIMATION;
     }
 }

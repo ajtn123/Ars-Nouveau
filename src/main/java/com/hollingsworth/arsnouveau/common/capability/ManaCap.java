@@ -3,6 +3,7 @@ package com.hollingsworth.arsnouveau.common.capability;
 import com.hollingsworth.arsnouveau.api.mana.IManaCap;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketUpdateMana;
+import com.hollingsworth.arsnouveau.common.util.ANCodecs;
 import com.hollingsworth.arsnouveau.setup.registry.AttachmentsRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -96,7 +97,7 @@ public class ManaCap implements IManaCap {
     }
 
     public void syncToClient(ServerPlayer player) {
-        CompoundTag tag = manaData.serializeNBT(player.registryAccess());
+        CompoundTag tag = ANCodecs.writeAttachment(player.registryAccess(), manaData);
         Networking.sendToPlayerClient(new PacketUpdateMana(tag), player);
     }
 }

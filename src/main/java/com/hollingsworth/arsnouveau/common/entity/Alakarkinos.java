@@ -49,13 +49,13 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -112,13 +112,13 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
         if (!tamed && this.getMainHandItem().is(ItemTags.DECORATED_POT_SHERDS)) {
             tamedTicks++;
         }
-        if(tamedTicks > 60 && !level.isClientSide && !isRemoved() && !isDeadOrDying()){
+        if(tamedTicks > 60 && !level.isClientSide() && !isRemoved() && !isDeadOrDying()){
             ParticleUtil.spawnPoof((ServerLevel) level, blockPosition());
             ItemStack stack = new ItemStack(ItemsRegistry.ALAKARKINOS_SHARD);
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
             this.remove(RemovalReason.DISCARDED);
         }
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             stateMachine.tick();
             SummonUtil.healOverTime(this);
             if (findBlockCooldown > 0) {
@@ -179,7 +179,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
 
     @Override
     public void die(DamageSource source) {
-        if (!level.isClientSide && tamed) {
+        if (!level.isClientSide() && tamed) {
             ItemStack stack = new ItemStack(ItemsRegistry.ALAKARKINOS_CHARM);
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
@@ -285,7 +285,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
     public boolean onDispel(@NotNull LivingEntity caster) {
         if (this.isRemoved())
             return false;
-        if(!level.isClientSide && tamed){
+        if(!level.isClientSide() && tamed){
             ItemStack stack = new ItemStack(ItemsRegistry.ALAKARKINOS_CHARM);
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
@@ -304,18 +304,18 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "walkController", 1, (event) -> {
+        controllers.add(new AnimationController<>("walkController", 1, (event) -> {
             if (blowingBubbles()) {
                 return PlayState.STOP;
             }
-            if (event.isMoving() || (level.isClientSide && PatchouliHandler.isPatchouliWorld())) {
+            if (event.isMoving() || (level.isClientSide() && PatchouliHandler.isPatchouliWorld())) {
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
 
-        controllers.add(new AnimationController<>(this, "idleController", 1, (event) -> {
+        controllers.add(new AnimationController<>("idleController", 1, (event) -> {
             if (blowingBubbles()) {
                 return PlayState.STOP;
             }
@@ -326,7 +326,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
             return PlayState.STOP;
         }));
 
-        controllers.add(new AnimationController<>(this, "danceController", 1, (event) -> {
+        controllers.add(new AnimationController<>("danceController", 1, (event) -> {
             if (blowingBubbles()) {
                 return PlayState.STOP;
             }
@@ -337,7 +337,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
             return PlayState.STOP;
         }));
 
-        controllers.add(new AnimationController<>(this, "blowBubbles", 1, (event) -> {
+        controllers.add(new AnimationController<>("blowBubbles", 1, (event) -> {
             if (blowingBubbles()) {
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("bubble_blow"));
                 return PlayState.CONTINUE;
@@ -345,7 +345,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
             return PlayState.STOP;
         }));
 
-        placeHat = new AnimationController<>(this, "placeHatController", 1, (event) -> PlayState.CONTINUE);
+        placeHat = new AnimationController<>("placeHatController", 1, (event) -> PlayState.CONTINUE);
         controllers.add(placeHat);
     }
 
@@ -379,22 +379,22 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
         if (pCompound.contains("home")) {
-            this.entityData.set(HOME, Optional.of(BlockPos.of(pCompound.getLong("home"))));
+            this.entityData.set(HOME, Optional.of(BlockPos.of(pCompound.getLongOr("home", 0L))));
         }
-        findBlockCooldown = pCompound.getInt("findBlockCooldown");
+        findBlockCooldown = pCompound.getIntOr("findBlockCooldown", 0);
         if (pCompound.contains("hatPos")) {
-            this.hatPos = BlockPos.of(pCompound.getLong("hatPos"));
+            this.hatPos = BlockPos.of(pCompound.getLongOr("hatPos", 0L));
         }
-        this.tamed = pCompound.getBoolean("tamed");
-        this.setNeedSource(pCompound.getBoolean("needSource"));
-        this.beingTamed = pCompound.getBoolean("beingTamed");
+        this.tamed = pCompound.getBooleanOr("tamed", false);
+        this.setNeedSource(pCompound.getBooleanOr("needSource", false));
+        this.beingTamed = pCompound.getBooleanOr("beingTamed", false);
         if (!setBehaviors) {
             this.goalSelector.availableGoals = new LinkedHashSet<>();
             this.reloadGoals();
             setBehaviors = true;
         }
         if(pCompound.contains("hasHat")){
-            this.setHat(pCompound.getBoolean("hasHat"));
+            this.setHat(pCompound.getBooleanOr("hasHat", false));
         }
     }
 
@@ -410,19 +410,19 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
             if (placeHat == null) {
                 return;
             }
-            placeHat.forceAnimationReset();
+            placeHat.reset();
             placeHat.setAnimation(RawAnimation.begin().thenPlay("place_hat"));
         } else if (arg == Animations.BUBBLE_BLOW.ordinal()) {
             if (placeHat == null) {
                 return;
             }
-            placeHat.forceAnimationReset();
+            placeHat.reset();
             placeHat.setAnimation(RawAnimation.begin().thenPlay("bubble_blow"));
         }else if(arg == Animations.PICKUP_HAT.ordinal()){
             if (placeHat == null) {
                 return;
             }
-            placeHat.forceAnimationReset();
+            placeHat.reset();
             placeHat.setAnimation(RawAnimation.begin().thenPlay("pickup_hat"));
         }
     }

@@ -3,23 +3,23 @@ package com.hollingsworth.arsnouveau.client.renderer.entity;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.item.ICosmeticItem;
 import com.hollingsworth.arsnouveau.common.entity.familiar.FamiliarWixie;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 import javax.annotation.Nullable;
 
 public class WixieModel<T extends LivingEntity & GeoAnimatable> extends GeoModel<T> {
 
-    private static final ResourceLocation WILD_TEXTURE = ArsNouveau.prefix( "textures/entity/wixie.png");
+    private static final Identifier WILD_TEXTURE = ArsNouveau.prefix( "textures/entity/wixie.png");
 
     @Override
-    public void setCustomAnimations(T entity, long uniqueID, @Nullable AnimationState<T> customPredicate) {
+    public void setCustomAnimations(T entity, long uniqueID, @Nullable AnimationTest<T> customPredicate) {
         super.setCustomAnimations(entity, uniqueID, customPredicate);
         GeoBone head = this.getAnimationProcessor().getBone("head");
         EntityModelData extraData = (EntityModelData) customPredicate.getExtraData().get(DataTickets.ENTITY_MODEL_DATA);
@@ -33,17 +33,17 @@ public class WixieModel<T extends LivingEntity & GeoAnimatable> extends GeoModel
     }
 
     @Override
-    public ResourceLocation getModelResource(T entityWixie) {
+    public Identifier getModelResource(T entityWixie) {
         return ArsNouveau.prefix( "geo/wixie.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(T entityWixie) {
+    public Identifier getTextureResource(T entityWixie) {
         return WILD_TEXTURE;
     }
 
     @Override
-    public ResourceLocation getAnimationResource(T entityWixie) {
+    public Identifier getAnimationResource(T entityWixie) {
         return ArsNouveau.prefix( "animations/wixie_animations.json");
     }
 }

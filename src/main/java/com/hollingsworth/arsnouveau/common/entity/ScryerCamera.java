@@ -110,7 +110,7 @@ public class ScryerCamera extends Entity {
     }
 
     public void tick() {
-        if (this.level.isClientSide) {
+        if (this.level.isClientSide()) {
             if (this.screenshotSoundCooldown > 0) {
                 --this.screenshotSoundCooldown;
             }
@@ -159,7 +159,7 @@ public class ScryerCamera extends Entity {
     }
 
     public void stopViewing(ServerPlayer player) {
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
             this.discard();
             player.camera = player;
             Networking.sendToPlayerClient(new PacketSetCameraView(player), player);
@@ -174,7 +174,7 @@ public class ScryerCamera extends Entity {
     }
 
     public void discardCamera() {
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
 
             if (level.getBlockEntity(this.blockPosition()) instanceof ICameraMountable camMount) {
                 camMount.stopViewing();

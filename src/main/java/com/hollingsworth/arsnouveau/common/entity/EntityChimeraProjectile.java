@@ -9,15 +9,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.Collection;
 
@@ -35,7 +35,7 @@ public class EntityChimeraProjectile extends AbstractArrow implements GeoEntity 
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide && this.inGroundTime >= 1) {
+        if (!level.isClientSide() && this.inGroundTime >= 1) {
             this.remove(RemovalReason.DISCARDED);
         }
     }
@@ -98,7 +98,7 @@ public class EntityChimeraProjectile extends AbstractArrow implements GeoEntity 
             this.setDeltaMovement(this.getDeltaMovement().scale(-0.1D));
             this.setYRot(this.getYRot() + 180f);
             this.yRotO += 180.0F;
-            if (!this.level.isClientSide && this.getDeltaMovement().lengthSqr() < 1.0E-7D) {
+            if (!this.level.isClientSide() && this.getDeltaMovement().lengthSqr() < 1.0E-7D) {
                 this.remove(RemovalReason.DISCARDED);
             }
         }
@@ -107,7 +107,7 @@ public class EntityChimeraProjectile extends AbstractArrow implements GeoEntity 
     @Override
     protected void doPostHurtEffects(LivingEntity entity) {
         super.doPostHurtEffects(entity);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
 
             Collection<MobEffectInstance> effects = entity.getActiveEffects();
             MobEffectInstance[] array = effects.toArray(new MobEffectInstance[0]);

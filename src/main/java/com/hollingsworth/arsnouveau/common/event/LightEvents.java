@@ -19,7 +19,7 @@ public class LightEvents {
 
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post e) {
-        if (e.getEntity().level.isClientSide)
+        if (e.getEntity().level.isClientSide())
             return;
         if (e.getEntity().level.getGameTime() % 100 == 0 && e.getEntity().getServer() != null && e.getEntity() instanceof ServerPlayer serverPlayer) {
             List<Integer> litID = new ArrayList<>();

@@ -30,9 +30,9 @@ public class HarvestBerryState extends TravelToPosState{
             int i = level.getBlockState(targetPos).getValue(AGE);
             boolean flag = i == 3;
             starbuncle.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(targetPos.getX(), targetPos.getY(), targetPos.getZ()));
-            int j = 1 + level.random.nextInt(2);
+            int j = 1 + level.getRandom().nextInt(2);
             SourceBerryBush.popResource(level, targetPos, new ItemStack(BlockRegistry.SOURCEBERRY_BUSH, j + (flag ? 1 : 0)));
-            level.playSound(null, targetPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + level.random.nextFloat() * 0.4F);
+            level.playSound(null, targetPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + level.getRandom().nextFloat() * 0.4F);
             level.setBlock(targetPos, level.getBlockState(targetPos).setValue(AGE, 1), 2);
             starbuncle.addGoalDebug(this, new DebugEvent("PickedBerry", "Popped berries at " + targetPos.getX() + "," + targetPos.getY() + "," + targetPos.getZ()));
             for(ItemEntity itemEntity : level.getEntitiesOfClass(ItemEntity.class, starbuncle.getBoundingBox().inflate(2.0D))){
@@ -60,6 +60,6 @@ public class HarvestBerryState extends TravelToPosState{
                 posList.add(blockpos.immutable());
             }
         }
-        return posList.isEmpty() ? null : posList.get(world.random.nextInt(posList.size()));
+        return posList.isEmpty() ? null : posList.get(world.getRandom().nextInt(posList.size()));
     }
 }

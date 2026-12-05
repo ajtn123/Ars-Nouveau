@@ -4,7 +4,7 @@ import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
 import com.hollingsworth.arsnouveau.api.documentation.DocClientUtils;
 import com.hollingsworth.nuggets.client.gui.NoShadowTextField;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public class SearchBar extends NoShadowTextField {
@@ -26,7 +26,7 @@ public class SearchBar extends NoShadowTextField {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         DocClientUtils.blit(graphics, DocAssets.SEARCH_PAPER, x, y);
         super.renderWidget(graphics, mouseX, mouseY, partialTicks);
     }

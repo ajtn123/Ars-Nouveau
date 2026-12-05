@@ -21,11 +21,15 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 
 public class WildenHunter extends Monster implements GeoEntity, IAnimationListener {
@@ -109,7 +113,7 @@ public class WildenHunter extends Monster implements GeoEntity, IAnimationListen
     @Override
     public void tick() {
         super.tick();
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
         if (ramCooldown > 0)
             ramCooldown--;
@@ -123,7 +127,7 @@ public class WildenHunter extends Monster implements GeoEntity, IAnimationListen
             if (controller == null)
                 return;
             if (arg == Animations.HOWL.ordinal()) {
-                controller.forceAnimationReset();
+                controller.reset();
                 controller.setAnimation(RawAnimation.begin().thenPlay("howl_master").thenPlay("idle"));
             }
         } catch (Exception e) {
@@ -132,7 +136,7 @@ public class WildenHunter extends Monster implements GeoEntity, IAnimationListen
 
     }
 
-    private PlayState attackPredicate(AnimationState<?> event) {
+    private PlayState attackPredicate(AnimationTest<?> event) {
         return PlayState.CONTINUE;
     }
 
@@ -143,33 +147,33 @@ public class WildenHunter extends Monster implements GeoEntity, IAnimationListen
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
-        controller = new AnimationController<>(this, "attackController", 1, this::attackPredicate);
-        runController = new AnimationController<>(this, "runController", 1, this::runPredicate);
-        idleController = new AnimationController<>(this, "idleController", 1, this::idlePredicate);
+        controller = new AnimationController<>("attackController", 1, this::attackPredicate);
+        runController = new AnimationController<>("runController", 1, this::runPredicate);
+        idleController = new AnimationController<>("idleController", 1, this::idlePredicate);
         animatableManager.add(controller);
         animatableManager.add(runController);
         animatableManager.add(idleController);
     }
 
-    private <T extends GeoAnimatable> PlayState runPredicate(AnimationState<T> tAnimationState) {
+    private <T extends GeoAnimatable> PlayState runPredicate(AnimationTest<T> tAnimationState) {
         if(this.getEntityData().get(ANIM_STATE).equals(Animations.HOWL.name())){
             return PlayState.STOP;
         }
         if(tAnimationState.isMoving()){
-            tAnimationState.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
+            tAnimationState.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
     }
 
-    private <T extends GeoAnimatable> PlayState idlePredicate(AnimationState<T> tAnimationState) {
+    private <T extends GeoAnimatable> PlayState idlePredicate(AnimationTest<T> tAnimationState) {
         if(this.getEntityData().get(ANIM_STATE).equals(Animations.HOWL.name())){
             return PlayState.STOP;
         }
         if(tAnimationState.isMoving()){
             return PlayState.STOP;
         }
-        tAnimationState.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+        tAnimationState.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
         return PlayState.CONTINUE;
     }
     @Override
@@ -193,6 +197,6 @@ public class WildenHunter extends Monster implements GeoEntity, IAnimationListen
     @Override
     public void load(CompoundTag pCompound) {
         super.load(pCompound);
-        summonCooldown = pCompound.getInt("summonCooldown");
+        summonCooldown = pCompound.getIntOr("summonCooldown", 0);
     }
 }

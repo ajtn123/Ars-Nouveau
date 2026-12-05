@@ -5,10 +5,10 @@ import com.hollingsworth.arsnouveau.api.registry.PotionProviderRegistry;
 import com.hollingsworth.arsnouveau.common.items.PotionFlask;
 import com.hollingsworth.arsnouveau.common.util.PotionUtil;
 import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -16,21 +16,22 @@ import net.minecraft.world.item.crafting.*;
 
 import java.util.List;
 
-public class PotionFlaskRecipe extends ShapelessRecipe {
+public class PotionFlaskRecipe extends ArsShapelessRecipe {
 
     public PotionFlaskRecipe(String groupIn, ItemStack result, ItemStack recipeOutputIn) {
-        super(groupIn, CraftingBookCategory.MISC, recipeOutputIn, NonNullList.copyOf(List.of(Ingredient.of(result), Ingredient.of(Items.POTION))));
+        this(new CommonInfo(true), new CraftingBookInfo(CraftingBookCategory.MISC, groupIn),
+                ItemStackTemplate.fromNonEmptyStack(recipeOutputIn), List.of(Ingredient.of(result.getItem()), Ingredient.of(Items.POTION)));
     }
 
-    public PotionFlaskRecipe(String pGroup, CraftingBookCategory pCategory, ItemStack pResult, NonNullList<Ingredient> pIngredients) {
-        super(pGroup, pCategory, pResult, pIngredients);
+    public PotionFlaskRecipe(CommonInfo commonInfo, CraftingBookInfo bookInfo, ItemStackTemplate output, List<Ingredient> ingredients) {
+        super(commonInfo, bookInfo, output, ingredients);
     }
 
 
 
     @Override
-    public ItemStack assemble(final CraftingInput inv, HolderLookup.Provider p_266797_) {
-        final ItemStack output = super.assemble(inv, p_266797_); // Get the default output
+    public ItemStack assemble(final CraftingInput inv) {
+        final ItemStack output = super.assemble(inv);
         if (output.isEmpty())
             return ItemStack.EMPTY;
         ItemStack flaskPotionStack = ItemStack.EMPTY;
@@ -70,8 +71,9 @@ public class PotionFlaskRecipe extends ShapelessRecipe {
         NonNullList<ItemStack> nonnulllist = NonNullList.withSize(inv.size(), ItemStack.EMPTY);
         for (int i = 0; i < nonnulllist.size(); ++i) {
             ItemStack item = inv.getItem(i);
-            if (item.hasCraftingRemainingItem()) {
-                nonnulllist.set(i, item.getCraftingRemainingItem());
+            var remainder = item.getCraftingRemainder();
+            if (remainder != null) {
+                nonnulllist.set(i, remainder.create());
             } else if (item.getItem() instanceof PotionItem) {
                 nonnulllist.set(i, new ItemStack(Items.GLASS_BOTTLE));
             }
@@ -80,7 +82,7 @@ public class PotionFlaskRecipe extends ShapelessRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<PotionFlaskRecipe> getSerializer() {
         return RecipeRegistry.POTION_FLASK_RECIPE.get();
     }
 }

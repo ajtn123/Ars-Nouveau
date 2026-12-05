@@ -3,7 +3,7 @@ package com.hollingsworth.arsnouveau.common.entity;
 import com.hollingsworth.arsnouveau.api.entity.ISummon;
 import com.hollingsworth.arsnouveau.common.entity.goal.FollowSummonerGoal;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -25,7 +25,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
-import net.minecraft.world.entity.monster.Skeleton;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
@@ -239,13 +239,13 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
         }
 
         if (compound.contains("LifeTicks")) {
-            this.setLimitedLife(compound.getInt("LifeTicks"));
+            this.setLimitedLife(compound.getIntOr("LifeTicks", 0));
         }
         UUID s;
         if (compound.contains("OwnerUUID", 8)) {
             s = compound.getUUID("OwnerUUID");
         } else {
-            String s1 = compound.getString("Owner");
+            String s1 = compound.getStringOr("Owner", "");
             s = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s1);
         }
 

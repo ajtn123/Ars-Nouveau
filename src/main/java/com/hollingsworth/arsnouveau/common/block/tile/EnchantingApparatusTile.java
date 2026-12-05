@@ -14,8 +14,8 @@ import com.hollingsworth.arsnouveau.common.network.PacketOneShotAnimation;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.SoundRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -25,13 +25,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -50,14 +50,14 @@ public class EnchantingApparatusTile extends SingleItemTile implements Container
     public void lightPedestal(Level level) {
         if (level != null) {
             for (BlockPos pos : pedestalList()) {
-                ParticleUtil.spawnOrb(level, ParticleColor.makeRandomColor(255, 255, 255, level.random), pos.above(), 300);
+                ParticleUtil.spawnOrb(level, ParticleColor.makeRandomColor(255, 255, 255, level.getRandom()), pos.above(), 300);
             }
         }
     }
 
     @Override
     public void tick() {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             if (this.isCrafting) {
                 Level world = getLevel();
                 BlockPos pos = getBlockPos().offset(0, 0, 0);
@@ -97,7 +97,7 @@ public class EnchantingApparatusTile extends SingleItemTile implements Container
             if (this.isCrafting) {
                 IEnchantingRecipe recipe = this.getRecipe(stack, null);
                 if (recipe != null) {
-                    this.stack = recipe.assemble(new ApparatusRecipeInput(this), level.registryAccess());
+                    this.stack = recipe.assemble(new ApparatusRecipeInput(this));
                     clearItems();
                     setChanged();
                     ParticleUtil.spawnPoof((ServerLevel) level, worldPosition);
@@ -115,7 +115,8 @@ public class EnchantingApparatusTile extends SingleItemTile implements Container
     public void clearItems() {
         for (BlockPos blockPos : pedestalList()) {
             if (level.getBlockEntity(blockPos) instanceof ArcanePedestalTile tile && tile.getStack() != null) {
-                tile.setStack(tile.getStack().getCraftingRemainingItem());
+                var remainder = tile.getStack().getCraftingRemainder();
+                tile.setStack(remainder != null ? remainder.create() : ItemStack.EMPTY);
                 BlockState state = level.getBlockState(blockPos);
                 level.sendBlockUpdated(blockPos, state, state, 3);
                 tile.setChanged();
@@ -138,7 +139,8 @@ public class EnchantingApparatusTile extends SingleItemTile implements Container
     }
 
     public IEnchantingRecipe getRecipe(ItemStack stack, @Nullable Player playerEntity) {
-        var recipe = IEnchantingRecipe.getRecipe(level, new ApparatusRecipeInput(stack, getPedestalItems(), playerEntity));
+        var recipe = IEnchantingRecipe.getRecipe(level,
+                new ApparatusRecipeInput(stack, getPedestalItems(), level.registryAccess(), playerEntity));
         return recipe != null ? recipe.value() : null;
     }
 
@@ -176,17 +178,17 @@ public class EnchantingApparatusTile extends SingleItemTile implements Container
     }
 
     @Override
-    public void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(compound, pRegistries);
-        isCrafting = compound.getBoolean("is_crafting");
-        counter = compound.getInt("counter");
+    public void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        isCrafting = input.getBooleanOr("is_crafting", false);
+        counter = input.getIntOr("counter", 0);
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        tag.putBoolean("is_crafting", isCrafting);
-        tag.putInt("counter", counter);
+    public void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putBoolean("is_crafting", isCrafting);
+        output.putInt("counter", counter);
     }
 
     @Override
@@ -227,13 +229,13 @@ public class EnchantingApparatusTile extends SingleItemTile implements Container
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
-        animatableManager.add(new AnimationController<>(this, "controller", 0, event ->{
+        animatableManager.add(new AnimationController<>("controller", 0, event ->{
             event.getController().setAnimation(RawAnimation.begin().thenPlay("floating"));
             return PlayState.CONTINUE;
         }));
-        animatableManager.add(new AnimationController<>(this, "craft_controller", 0, event ->{
+        animatableManager.add(new AnimationController<>("craft_controller", 0, event ->{
             if (!this.isCrafting) {
-                event.getController().forceAnimationReset();
+                event.getController().reset();
                 return PlayState.STOP;
             }else{
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("enchanting"));
@@ -243,11 +245,6 @@ public class EnchantingApparatusTile extends SingleItemTile implements Container
     }
 
     AnimatableInstanceCache manager = GeckoLibUtil.createInstanceCache(this);
-
-    @Override
-    public double getBoneResetTime() {
-        return 0;
-    }
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {

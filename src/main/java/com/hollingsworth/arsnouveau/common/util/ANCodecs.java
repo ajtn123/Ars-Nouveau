@@ -7,10 +7,15 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec2;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
 import java.util.Map;
 import java.util.Optional;
@@ -45,6 +50,16 @@ public class ANCodecs {
 
     public static <T> JsonElement toJson(Codec<T> codec, T value){
         return codec.encodeStart(JsonOps.INSTANCE, value).getOrThrow();
+    }
+
+    public static CompoundTag writeAttachment(HolderLookup.Provider registries, ValueIOSerializable attachment) {
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        attachment.serialize(output);
+        return output.buildResult();
+    }
+
+    public static void readAttachment(HolderLookup.Provider registries, CompoundTag tag, ValueIOSerializable attachment) {
+        attachment.deserialize(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
     }
 
     /**

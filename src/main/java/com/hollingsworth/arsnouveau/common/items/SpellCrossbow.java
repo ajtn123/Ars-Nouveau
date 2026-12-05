@@ -26,7 +26,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -42,11 +42,11 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.client.GeoRenderProvider;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -86,7 +86,7 @@ public class SpellCrossbow extends CrossbowItem implements GeoItem, ICasterTool,
     }
 
     private boolean tryLoadProjectiles(LivingEntity pShooter, ItemStack pCrossbowStack) {
-        if(pShooter.level().isClientSide){
+        if(pShooter.level().isClientSide()){
             return true;
         }
 
@@ -135,7 +135,7 @@ public class SpellCrossbow extends CrossbowItem implements GeoItem, ICasterTool,
     }
 
     public void shootOne(Level worldIn, LivingEntity pShooter, InteractionHand pHand, ItemStack pCrossbowStack, ItemStack pAmmoStack, float pSoundPitch, boolean pIsCreativeMode, float pVelocity, float pInaccuracy, float pProjectileAngle, boolean isSpell) {
-        if (!worldIn.isClientSide) {
+        if (!worldIn.isClientSide()) {
             boolean flag = pAmmoStack.is(Items.FIREWORK_ROCKET);
             Projectile projectile;
             if (flag) {
@@ -188,7 +188,7 @@ public class SpellCrossbow extends CrossbowItem implements GeoItem, ICasterTool,
             return;
         var customData = pCrossbowStack.get(DataComponents.CUSTOM_DATA);
         CompoundTag tag = customData != null ? customData.getUnsafe() : new CompoundTag();
-        boolean isSpell = tag.getBoolean("isSpell");
+        boolean isSpell = tag.getBooleanOr("isSpell", false);
         for(int i = 0; i < chargedprojectiles.getItems().size(); ++i) {
             ItemStack itemstack = chargedprojectiles.getItems().get(i);
             boolean flag = pShooter instanceof Player && ((Player)pShooter).getAbilities().instabuild;
@@ -203,7 +203,7 @@ public class SpellCrossbow extends CrossbowItem implements GeoItem, ICasterTool,
         }
 
         if (pShooter instanceof ServerPlayer serverplayer) {
-            if (!pLevel.isClientSide) {
+            if (!pLevel.isClientSide()) {
                 CriteriaTriggers.SHOT_CROSSBOW.trigger(serverplayer, pCrossbowStack);
             }
 

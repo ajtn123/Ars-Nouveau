@@ -4,13 +4,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 
 public class RenderBlank extends EntityRenderer {
-    private final ResourceLocation entityTexture;
+    private final Identifier entityTexture;
 
-    public RenderBlank(EntityRendererProvider.Context renderManager, ResourceLocation entityTexture) {
+    public RenderBlank(EntityRendererProvider.Context renderManager, Identifier entityTexture) {
         super(renderManager);
         this.entityTexture = entityTexture;
     }
@@ -21,7 +21,7 @@ public class RenderBlank extends EntityRenderer {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(Entity entity) {
+    public Identifier getTextureLocation(Entity entity) {
         return entityTexture;
     }
 }

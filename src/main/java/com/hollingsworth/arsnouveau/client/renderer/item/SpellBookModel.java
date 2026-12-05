@@ -2,28 +2,28 @@ package com.hollingsworth.arsnouveau.client.renderer.item;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.items.SpellBook;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.jetbrains.annotations.Nullable;
 
 public class SpellBookModel extends TransformAnimatedModel<SpellBook> {
-    public static final ResourceLocation OPEN = ArsNouveau.prefix( "geo/spellbook_open.geo.json");
-    public static final ResourceLocation CLOSED = ArsNouveau.prefix( "geo/spellbook_closed.geo.json");
+    public static final Identifier OPEN = ArsNouveau.prefix( "geo/spellbook_open.geo.json");
+    public static final Identifier CLOSED = ArsNouveau.prefix( "geo/spellbook_closed.geo.json");
 
-    public ResourceLocation modelLoc;
+    public Identifier modelLoc;
 
-    public SpellBookModel(ResourceLocation modelLocation) {
+    public SpellBookModel(Identifier modelLocation) {
         this.modelLoc = modelLocation;
     }
 
     @Override
-    public ResourceLocation getModelResource(SpellBook object) {
+    public Identifier getModelResource(SpellBook object) {
         return getModelResource(object, null);
     }
 
     @Override
-    public ResourceLocation getModelResource(SpellBook object, @Nullable ItemDisplayContext transformType) {
+    public Identifier getModelResource(SpellBook object, @Nullable ItemDisplayContext transformType) {
         if (transformType == ItemDisplayContext.GUI || transformType == ItemDisplayContext.FIXED) {
             return CLOSED;
         }
@@ -32,17 +32,17 @@ public class SpellBookModel extends TransformAnimatedModel<SpellBook> {
 
 
     @Override
-    public ResourceLocation getTextureResource(SpellBook object) {
+    public Identifier getTextureResource(SpellBook object) {
         return ArsNouveau.prefix( "textures/item/spellbook_purple.png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(SpellBook animatable) {
+    public Identifier getAnimationResource(SpellBook animatable) {
         return ArsNouveau.prefix( "animations/empty.json");
     }
 
     @Override
-    public RenderType getRenderType(SpellBook animatable, ResourceLocation texture) {
+    public RenderType getRenderType(SpellBook animatable, Identifier texture) {
         return RenderType.entityCutoutNoCull(texture);
     }
 }

@@ -10,7 +10,7 @@ import com.hollingsworth.arsnouveau.common.spell.augment.*;
 import com.hollingsworth.arsnouveau.setup.registry.DamageTypesRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -83,7 +83,7 @@ public class EffectCrush extends AbstractEffect implements IDamageEffect {
             if (lastHit == null)
                 continue;
 
-            List<ItemStack> outputs = lastHit.getRolledOutputs(world.random);
+            List<ItemStack> outputs = lastHit.getRolledOutputs(world.getRandom());
             boolean placedBlock = false;
             for (ItemStack i : outputs) {
                 if (!placedBlock && i.getItem() instanceof BlockItem blockItem && !lastHit.shouldSkipBlockPlace()) {
@@ -128,7 +128,7 @@ public class EffectCrush extends AbstractEffect implements IDamageEffect {
             if (lastHit == null) continue;
 
             while (!stack.isEmpty() && itemsCrushed < maxItemCrush) {
-                List<ItemStack> outputs = lastHit.getRolledOutputs(world.random);
+                List<ItemStack> outputs = lastHit.getRolledOutputs(world.getRandom());
                 stack.shrink(1);
                 itemsCrushed++;
                 for (ItemStack result : outputs) {
@@ -167,7 +167,7 @@ public class EffectCrush extends AbstractEffect implements IDamageEffect {
     }
 
     @Override
-    protected void addDefaultAugmentLimits(Map<ResourceLocation, Integer> defaults) {
+    protected void addDefaultAugmentLimits(Map<Identifier, Integer> defaults) {
         defaults.put(AugmentAmplify.INSTANCE.getRegistryName(), 2);
         defaults.put(AugmentSensitive.INSTANCE.getRegistryName(), 1);
     }

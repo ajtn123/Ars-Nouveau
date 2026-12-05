@@ -2,7 +2,7 @@ package com.hollingsworth.arsnouveau.client.waila;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.*;
 import snownee.jade.api.config.IPluginConfig;
@@ -29,7 +29,7 @@ public enum MobJarComponent implements IBlockComponentProvider {
     }
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return ArsNouveau.prefix( "mob_jar");
     }
 }

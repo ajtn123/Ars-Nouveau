@@ -52,12 +52,12 @@ public record CrushRecipe(Ingredient input, List<CrushOutput> outputs, boolean s
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<CrushRecipe> getSerializer() {
         return RecipeRegistry.CRUSH_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<CrushRecipe> getType() {
         return RecipeRegistry.CRUSH_TYPE.get();
     }
 
@@ -74,7 +74,7 @@ public record CrushRecipe(Ingredient input, List<CrushOutput> outputs, boolean s
         ).apply(instance, CrushOutput::new));
     }
 
-    public static class Serializer implements RecipeSerializer<CrushRecipe> {
+    public static final class Serializer {
 
         public static final MapCodec<CrushRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.fieldOf("input").forGetter(CrushRecipe::input),
@@ -117,14 +117,6 @@ public record CrushRecipe(Ingredient input, List<CrushOutput> outputs, boolean s
             return new CrushRecipe(input, stacks, skipBlockPlace);
         }
 
-        @Override
-        public MapCodec<CrushRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, CrushRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+        public static final RecipeSerializer<CrushRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 }

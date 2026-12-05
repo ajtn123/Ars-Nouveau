@@ -5,7 +5,7 @@ import com.hollingsworth.arsnouveau.api.item.inv.FilterableItemHandler;
 import com.hollingsworth.arsnouveau.api.item.inv.InventoryManager;
 import com.hollingsworth.arsnouveau.common.entity.EntityBookwyrm;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
@@ -20,9 +20,9 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,7 +35,7 @@ public class FamiliarBookwyrm extends FlyingFamiliarEntity implements ISpellCast
 
     @Override
     public @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
-        if (level.isClientSide || hand != InteractionHand.MAIN_HAND)
+        if (level.isClientSide() || hand != InteractionHand.MAIN_HAND)
             return InteractionResult.SUCCESS;
 
         ItemStack stack = player.getItemInHand(hand);
@@ -53,7 +53,7 @@ public class FamiliarBookwyrm extends FlyingFamiliarEntity implements ISpellCast
     @Override
     public void tick() {
         super.tick();
-        if (level.isClientSide || level.getGameTime() % 20 != 0)
+        if (level.isClientSide() || level.getGameTime() % 20 != 0)
             return;
         LivingEntity owner = getOwner();
         if (!(owner instanceof Player player))
@@ -92,7 +92,7 @@ public class FamiliarBookwyrm extends FlyingFamiliarEntity implements ISpellCast
 
     @Override
     public PlayState walkPredicate(AnimationState event) {
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("fly"));
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("fly"));
         return PlayState.CONTINUE;
     }
 
@@ -101,7 +101,7 @@ public class FamiliarBookwyrm extends FlyingFamiliarEntity implements ISpellCast
         return ModEntities.ENTITY_FAMILIAR_BOOKWYRM.get();
     }
 
-    public ResourceLocation getTexture() {
+    public Identifier getTexture() {
         String color = getColor().toLowerCase();
         if (color.isEmpty())
             color = "blue";

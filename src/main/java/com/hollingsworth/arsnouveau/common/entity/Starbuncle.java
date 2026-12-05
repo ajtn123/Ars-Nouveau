@@ -44,7 +44,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -60,7 +60,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -73,13 +73,13 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.*;
 
@@ -173,21 +173,21 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
-        animatableManager.add(new AnimationController<>(this, "walkController", 1, (event) -> {
-            if (event.isMoving() || (level.isClientSide && PatchouliHandler.isPatchouliWorld())) {
+        animatableManager.add(new AnimationController<>("walkController", 1, (event) -> {
+            if (event.isMoving() || (level.isClientSide() && PatchouliHandler.isPatchouliWorld())) {
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
-        animatableManager.add(new AnimationController<>(this, "danceController", 1, (event) -> {
+        animatableManager.add(new AnimationController<>("danceController", 1, (event) -> {
             if ((!this.isTamed() && getHeldStack().is(Tags.Items.NUGGETS_GOLD)) || (this.partyCarby && this.jukeboxPos != null && BlockUtil.distanceFrom(position, jukeboxPos) <= 8)) {
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("dance"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
-        animatableManager.add(new AnimationController<>(this, "sleepController", 1, (event) -> {
+        animatableManager.add(new AnimationController<>("sleepController", 1, (event) -> {
             boolean shouldSleep = canSleep || (this.getVehicle() instanceof Starbuncle vehicle && vehicle.sleeping);
             if (!event.isMoving() && shouldSleep) {
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("resting"));
@@ -197,7 +197,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
             this.sleeping = false;
             return PlayState.STOP;
         }));
-        animatableManager.add(new AnimationController<>(this, "idleController", 1, (event) -> {
+        animatableManager.add(new AnimationController<>("idleController", 1, (event) -> {
             boolean shouldSleep = canSleep || (this.getVehicle() instanceof Starbuncle vehicle && vehicle.sleeping);
             if (!event.isMoving() && !shouldSleep) {
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
@@ -244,8 +244,8 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         if (!isTamed() && this.getHeldStack().is(Tags.Items.NUGGETS_GOLD)) {
             tamingTime++;
 
-            if (tamingTime > 60 && !level.isClientSide) {
-                ItemStack stack = new ItemStack(ItemsRegistry.STARBUNCLE_SHARD.get(), 1 + level.random.nextInt(2));
+            if (tamingTime > 60 && !level.isClientSide()) {
+                ItemStack stack = new ItemStack(ItemsRegistry.STARBUNCLE_SHARD.get(), 1 + level.getRandom().nextInt(2));
                 if (this.data.adopter != null && !this.data.adopter.isEmpty()) {
                     stack.setCount(1);
                     stack.set(DataComponentRegistry.STARBUNCLE_DATA, this.data.immutable());
@@ -254,12 +254,12 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
                 level.playSound(null, getX(), getY(), getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.NEUTRAL, 1f, 1f);
                 ANCriteriaTriggers.rewardNearbyPlayers(ANCriteriaTriggers.POOF_MOB.get(), (ServerLevel) this.level, this.getOnPos(), 10);
                 this.remove(RemovalReason.DISCARDED);
-            } else if (tamingTime > 55 && level.isClientSide) {
+            } else if (tamingTime > 55 && level.isClientSide()) {
                 for (int i = 0; i < 10; i++) {
                     double d0 = getX();
                     double d1 = getY() + 0.1;
                     double d2 = getZ();
-                    level.addParticle(ParticleTypes.END_ROD, d0, d1, d2, (level.random.nextFloat() * 1 - 0.5) / 3, (level.random.nextFloat() * 1 - 0.5) / 3, (level.random.nextFloat() * 1 - 0.5) / 3);
+                    level.addParticle(ParticleTypes.END_ROD, d0, d1, d2, (level.getRandom().nextFloat() * 1 - 0.5) / 3, (level.getRandom().nextFloat() * 1 - 0.5) / 3, (level.getRandom().nextFloat() * 1 - 0.5) / 3);
                 }
             }
         }
@@ -277,15 +277,15 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         if (this.dynamicBehavior != null) {
             this.dynamicBehavior.tick();
         }
-        if (level.isClientSide && level.getGameTime() % 5 == 0) {
+        if (level.isClientSide() && level.getGameTime() % 5 == 0) {
             this.canSleep = this.getBlockStateOn().is(BlockTagProvider.SUMMON_SLEEPABLE);
         }
         SummonUtil.healOverTime(this);
-        if (!level.isClientSide && level.getGameTime() % 10 == 0 && this.getName().getString().toLowerCase(Locale.ROOT).equals("jeb_")) {
-            this.entityData.set(COLOR, carbyColors[level.random.nextInt(carbyColors.length)]);
+        if (!level.isClientSide() && level.getGameTime() % 10 == 0 && this.getName().getString().toLowerCase(Locale.ROOT).equals("jeb_")) {
+            this.entityData.set(COLOR, carbyColors[level.getRandom().nextInt(carbyColors.length)]);
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             lastAABBCalc++;
             if (this.backOff > 0)
                 this.backOff--;
@@ -293,13 +293,13 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
                 this.bedBackoff--;
             }
         }
-        if (!level.isClientSide && dynamicBehavior != null && level.getGameTime() % 100 == 0) {
+        if (!level.isClientSide() && dynamicBehavior != null && level.getGameTime() % 100 == 0) {
             dynamicBehavior.syncTag();
         }
         if (this.dead)
             return;
 
-        if (!level.isClientSide && this.getStarbuncleWithSpace() != null) {
+        if (!level.isClientSide() && this.getStarbuncleWithSpace() != null) {
             for (ItemEntity itementity : this.level.getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(1))) {
                 if (itementity.isAlive() && !itementity.getItem().isEmpty() && !itementity.hasPickUpDelay()) {
                     this.pickUpItem(itementity);
@@ -431,7 +431,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
 
     @Override
     public void die(@NotNull DamageSource source) {
-        if (!level.isClientSide && isTamed()) {
+        if (!level.isClientSide() && isTamed()) {
             dropData();
         }
         super.die(source);
@@ -464,7 +464,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
 
     @Override
     protected @NotNull InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND || player.getCommandSenderWorld().isClientSide || !isTamed())
+        if (hand != InteractionHand.MAIN_HAND || player.level().isClientSide() || !isTamed())
             return InteractionResult.SUCCESS;
 
         ItemStack stack = player.getItemInHand(hand);
@@ -568,7 +568,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         if (this.isRemoved())
             return false;
 
-        if (!level.isClientSide && isTamed()) {
+        if (!level.isClientSide() && isTamed()) {
             dropData();
             ParticleUtil.spawnPoof((ServerLevel) level, blockPosition());
             this.remove(RemovalReason.DISCARDED);
@@ -585,14 +585,14 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         this.dynamicBehavior = BehaviorRegistry.create(data.behaviorKey, this, data.behaviorTag);
         setHeldStack(ItemStack.parseOptional(level.registryAccess(), tag.getCompound("held")));
 
-        backOff = tag.getInt("backoff");
-        this.entityData.set(TAMED, tag.getBoolean("tamed"));
+        backOff = tag.getIntOr("backoff", 0);
+        this.entityData.set(TAMED, tag.getBooleanOr("tamed", false));
         if (!setBehaviors) {
             this.goalSelector.availableGoals = new LinkedHashSet<>();
             this.reloadGoals();
             setBehaviors = true;
             restoreFromTag();
-            if (this.dynamicBehavior != null && !this.level.isClientSide) {
+            if (this.dynamicBehavior != null && !this.level.isClientSide()) {
                 this.dynamicBehavior.syncTag();
             }
         }
@@ -632,7 +632,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
             this.entityData.set(BEHAVIOR_TAG, dynamicBehavior.toTag(new CompoundTag()));
             this.reloadGoals();
         }
-        if (!level.isClientSide && this.dynamicBehavior != null) {
+        if (!level.isClientSide() && this.dynamicBehavior != null) {
             this.dynamicBehavior.syncTag();
         }
     }
@@ -689,7 +689,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         return this.entityData.get(COLOR);
     }
 
-    public static Map<String, ResourceLocation> TEXTURES = new HashMap<>(){
+    public static Map<String, Identifier> TEXTURES = new HashMap<>(){
         {
             put("Gootastic", ArsNouveau.prefix("textures/entity/starbuncle_goo.png"));
             put("Sir Squirrely", ArsNouveau.prefix("textures/entity/sir_squirrely.png"));
@@ -702,7 +702,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         }
     };
 
-    public static Map<String, ResourceLocation> MODELS = new HashMap<>(){
+    public static Map<String, Identifier> MODELS = new HashMap<>(){
         {
             put("Gootastic", ArsNouveau.prefix("geo/goobuncle.geo.json"));
             put("Sir Squirrely", ArsNouveau.prefix("geo/sir_squirrely.geo.json"));
@@ -713,7 +713,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         }
     };
 
-    public ResourceLocation getTexture() {
+    public Identifier getTexture() {
         var nameTexture = TEXTURES.get(this.getName().getString());
         if(nameTexture != null){
             return nameTexture;
@@ -723,7 +723,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         return TEXTURES.get(color);
     }
 
-    public ResourceLocation getModel(){
+    public Identifier getModel(){
         String key = getName().getString();
         return MODELS.getOrDefault(key, MODELS.get("starbuncle"));
     }
@@ -782,8 +782,8 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
      */
     @Override
     public void onTagSync(CompoundTag tag) {
-        if (level.isClientSide) {
-            this.dynamicBehavior = BehaviorRegistry.create(ResourceLocation.parse(entityData.get(BEHAVIOR_KEY)), this, tag);
+        if (level.isClientSide()) {
+            this.dynamicBehavior = BehaviorRegistry.create(Identifier.parse(entityData.get(BEHAVIOR_KEY)), this, tag);
         }
     }
 

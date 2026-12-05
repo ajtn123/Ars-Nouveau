@@ -1,15 +1,15 @@
 package com.hollingsworth.arsnouveau.client.renderer;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.model.GeoModel;
+import net.minecraft.resources.Identifier;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.model.GeoModel;
 
 public class ANGeoModel<T extends GeoAnimatable> extends GeoModel<T> {
-    public ResourceLocation modelLocation;
-    public ResourceLocation textLoc;
-    public ResourceLocation animationLoc;
-    public ANGeoModel(ResourceLocation modelLocation, ResourceLocation textLoc, ResourceLocation animationLoc) {
+    public Identifier modelLocation;
+    public Identifier textLoc;
+    public Identifier animationLoc;
+    public ANGeoModel(Identifier modelLocation, Identifier textLoc, Identifier animationLoc) {
         this.modelLocation = modelLocation;
         this.textLoc = textLoc;
         this.animationLoc = animationLoc;
@@ -20,17 +20,17 @@ public class ANGeoModel<T extends GeoAnimatable> extends GeoModel<T> {
     }
 
     @Override
-    public ResourceLocation getModelResource(T t) {
+    public Identifier getModelResource(T t) {
         return modelLocation;
     }
 
     @Override
-    public ResourceLocation getTextureResource(T t) {
+    public Identifier getTextureResource(T t) {
         return textLoc;
     }
 
     @Override
-    public ResourceLocation getAnimationResource(T t) {
+    public Identifier getAnimationResource(T t) {
         return animationLoc;
     }
 }

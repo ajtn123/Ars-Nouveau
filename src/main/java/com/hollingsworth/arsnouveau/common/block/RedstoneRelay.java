@@ -11,13 +11,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import org.jetbrains.annotations.Nullable;
 
 public class RedstoneRelay extends TickableModBlock implements EntityBlock {
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
 
     public RedstoneRelay(){
@@ -74,7 +74,7 @@ public class RedstoneRelay extends TickableModBlock implements EntityBlock {
         if (pState.is(pNewState.getBlock())) {
             return;
         }
-        if(pLevel.isClientSide){
+        if(pLevel.isClientSide()){
             super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
             return;
         }

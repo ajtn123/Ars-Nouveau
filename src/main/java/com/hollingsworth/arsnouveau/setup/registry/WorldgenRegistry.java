@@ -17,7 +17,7 @@ import net.minecraft.data.worldgen.features.VegetationFeatures;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.data.worldgen.placement.VegetationPlacements;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -117,7 +117,7 @@ public class WorldgenRegistry {
         context.register(PLACED_DENSE_ARCHWOODS, new PlacedFeature(features.get(MIXED_ARCHWOODS).get(), VegetationPlacements.treePlacement(PlacementUtils.countExtra(7, 0.01f, 1))));
     }
 
-    public static TreeConfiguration buildTree(String leaves, String log, boolean natural, ResourceLocation podRegistryName) {
+    public static TreeConfiguration buildTree(String leaves, String log, boolean natural, Identifier podRegistryName) {
         return new TreeConfiguration.TreeConfigurationBuilder(new SupplierBlockStateProvider(log),
                 new MagicTrunkPlacer(9, 1, 0, natural, podRegistryName.toString()),
                 new SupplierBlockStateProvider(leaves),

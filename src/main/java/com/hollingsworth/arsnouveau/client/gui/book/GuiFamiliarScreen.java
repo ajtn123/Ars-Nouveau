@@ -8,7 +8,7 @@ import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketDispelFamiliars;
 import com.hollingsworth.arsnouveau.common.network.PacketSummonFamiliar;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -49,13 +49,13 @@ public class GuiFamiliarScreen extends BaseBook {
     }
 
     @Override
-    public void drawBackgroundElements(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackgroundElements(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackgroundElements(graphics, mouseX, mouseY, partialTicks);
         graphics.blit(ArsNouveau.prefix( "textures/gui/create_paper.png"), 216, 179, 0, 0, 56, 15, 56, 15);
         graphics.blit(ArsNouveau.prefix( "textures/gui/create_paper.png"), 156, 179, 0, 0, 56, 15, 56, 15);
-        graphics.drawString(font, Component.translatable("ars_nouveau.spell_book_gui.familiar").getString(), 20, 24, -8355712, false);
-        graphics.drawString(font, Component.translatable("ars_nouveau.spell_book_gui.close"), 232, 183, -8355712, false);
-        graphics.drawString(font, Component.translatable("ars_nouveau.spell_book_gui.dispel"), 172, 183, -8355712, false);
+        graphics.text(font, Component.translatable("ars_nouveau.spell_book_gui.familiar").getString(), 20, 24, -8355712, false);
+        graphics.text(font, Component.translatable("ars_nouveau.spell_book_gui.close"), 232, 183, -8355712, false);
+        graphics.text(font, Component.translatable("ars_nouveau.spell_book_gui.dispel"), 172, 183, -8355712, false);
     }
 
     public void onFamiliarClicked(Button button) {

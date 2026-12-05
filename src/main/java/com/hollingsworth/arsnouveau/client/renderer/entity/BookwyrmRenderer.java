@@ -6,20 +6,20 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
-import software.bernie.geckolib.util.RenderUtil;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.util.RenderUtil;
 
 
 public class BookwyrmRenderer extends GeoEntityRenderer<EntityBookwyrm> {
 
-    public static ResourceLocation BLUE = ArsNouveau.prefix( "textures/entity/book_wyrm_blue.png");
+    public static Identifier BLUE = ArsNouveau.prefix( "textures/entity/book_wyrm_blue.png");
 
     public BookwyrmRenderer(EntityRendererProvider.Context manager) {
         super(manager, new BookwyrmModel<>());
@@ -49,7 +49,7 @@ public class BookwyrmRenderer extends GeoEntityRenderer<EntityBookwyrm> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityBookwyrm animatable) {
+    public Identifier getTextureLocation(EntityBookwyrm animatable) {
         return animatable.getTexture();
     }
 }

@@ -4,7 +4,7 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.client.gui.utils.RenderUtils;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
@@ -48,7 +48,7 @@ public record SpellTooltip(AbstractCaster<?> spellcaster, boolean showName) impl
         }
 
         @Override
-        public void renderImage(@NotNull Font pFont, int pX, int pY, @NotNull GuiGraphics pGuiGraphics) {
+        public void renderImage(@NotNull Font pFont, int pX, int pY, @NotNull GuiGraphicsExtractor pGuiGraphics) {
             var spell = spellCaster.getSpell();
             for (int i = 0; i <  spell.size(); i++) {
                 int yOffset = i / 10;

@@ -17,7 +17,7 @@ public class BeltOfLevitation extends ArsNouveauCurio {
     @Override
     public void curioTick(SlotContext context, ItemStack stack) {
         if (context.entity() instanceof Player player && !player.abilities.flying) {
-            Level world = player.getCommandSenderWorld();
+            Level world = player.level();
 
             if (!player.onGround() && player.isShiftKeyDown() && !world.isClientSide()) {
                 boolean isTooHigh = true;

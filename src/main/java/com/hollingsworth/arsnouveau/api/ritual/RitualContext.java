@@ -1,9 +1,8 @@
 package com.hollingsworth.arsnouveau.api.ritual;
 
-import com.hollingsworth.arsnouveau.api.util.NBTUtil;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,21 +23,22 @@ public class RitualContext {
     }
 
 
-    public void write(HolderLookup.Provider provider, CompoundTag tag) {
-        tag.putInt("progress", progress);
-        tag.putBoolean("complete", isDone);
-        tag.putBoolean("started", isStarted);
-        tag.putBoolean("needsMana", needsSourceToRun);
-        NBTUtil.writeItems(provider, tag, "item_", consumedItems);
+    public void write(ValueOutput output) {
+        output.putInt("progress", progress);
+        output.putBoolean("complete", isDone);
+        output.putBoolean("started", isStarted);
+        output.putBoolean("needsMana", needsSourceToRun);
+        var items = output.list("items", ItemStack.CODEC);
+        consumedItems.stream().filter(stack -> !stack.isEmpty()).forEachOrdered(items::add);
     }
 
-    public static RitualContext read(HolderLookup.Provider provider, CompoundTag tag) {
+    public static RitualContext read(ValueInput input) {
         RitualContext context = new RitualContext();
-        context.progress = tag.getInt("progress");
-        context.isDone = tag.getBoolean("complete");
-        context.isStarted = tag.getBoolean("started");
-        context.consumedItems = NBTUtil.readItems(provider, tag, "item_");
-        context.needsSourceToRun = tag.getBoolean("needsMana");
+        context.progress = input.getIntOr("progress", 0);
+        context.isDone = input.getBooleanOr("complete", false);
+        context.isStarted = input.getBooleanOr("started", false);
+        input.listOrEmpty("items", ItemStack.CODEC).forEach(context.consumedItems::add);
+        context.needsSourceToRun = input.getBooleanOr("needsMana", false);
         return context;
     }
 }

@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hollingsworth.arsnouveau.api.documentation.DocPlayerData;
 import com.hollingsworth.arsnouveau.api.registry.DocumentationRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -17,7 +17,7 @@ public class DocDataLoader {
     public static final String DATA_FOLDER = "./config/ars_nouveau/";
     public static final Path DOC_DATA_PATH = Path.of(DATA_FOLDER + "doc_data.json");
     public static void writeBookmarks(){
-        List<ResourceLocation> bookmarks = DocPlayerData.bookmarks;
+        List<Identifier> bookmarks = DocPlayerData.bookmarks;
         try {
             Files.createDirectories(Path.of(DATA_FOLDER));
             JsonObject element = new JsonObject();
@@ -34,17 +34,17 @@ public class DocDataLoader {
         }
     }
 
-    public static List<ResourceLocation> loadBookmarks(){
-        List<ResourceLocation> bookmarks = new ArrayList<>();
+    public static List<Identifier> loadBookmarks(){
+        List<Identifier> bookmarks = new ArrayList<>();
         try {
             Files.createDirectories(Path.of(DATA_FOLDER));
             String content = Files.readString(Path.of(DATA_FOLDER + "doc_data.json"), StandardCharsets.UTF_8);
             JsonObject element = JsonParser.parseString(content).getAsJsonObject();
             if(element.has("bookmarks")){
-                element.getAsJsonArray("bookmarks").forEach(e -> bookmarks.add(ResourceLocation.tryParse(e.getAsString())));
+                element.getAsJsonArray("bookmarks").forEach(e -> bookmarks.add(Identifier.tryParse(e.getAsString())));
 
-                List<ResourceLocation> toRemove = new ArrayList<>();
-                for(ResourceLocation loc : bookmarks){
+                List<Identifier> toRemove = new ArrayList<>();
+                for(Identifier loc : bookmarks){
                     if(loc == null || DocumentationRegistry.getEntry(loc) == null){
                         toRemove.add(loc);
                     }

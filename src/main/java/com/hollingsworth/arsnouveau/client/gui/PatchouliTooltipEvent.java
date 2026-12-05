@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.client.gui;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
 public class PatchouliTooltipEvent {
@@ -45,7 +46,7 @@ public class PatchouliTooltipEvent {
 //                GuiComponent.fill(ms, x - 4, tooltipY - 4, x + 20, tooltipY + 26, 0x44000000);
 //                GuiComponent.fill(ms, x - 6, tooltipY - 6, x + 22, tooltipY + 28, 0x44000000);
 //
-//                if (PatchouliConfig.get().useShiftForQuickLookup() ? Screen.hasShiftDown() : Screen.hasControlDown()) {
+//                if (PatchouliConfig.get().useShiftForQuickLookup() ? Minecraft.getInstance().hasShiftDown() : Minecraft.getInstance().hasControlDown()) {
 //                    lexiconLookupTime += ClientTicker.delta;
 //
 //                    int cx = x + 8;

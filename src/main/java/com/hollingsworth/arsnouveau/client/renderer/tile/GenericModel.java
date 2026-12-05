@@ -1,17 +1,17 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.model.GeoModel;
+import net.minecraft.resources.Identifier;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.model.GeoModel;
 
 
 public class GenericModel<T extends GeoAnimatable> extends GeoModel<T> {
     public String path;
 
-    public ResourceLocation modelLocation;
-    public ResourceLocation textLoc;
-    public ResourceLocation animationLoc;
+    public Identifier modelLocation;
+    public Identifier textLoc;
+    public Identifier animationLoc;
     public String textPathRoot = "block";
     public String name;
 
@@ -34,17 +34,17 @@ public class GenericModel<T extends GeoAnimatable> extends GeoModel<T> {
     }
 
     @Override
-    public ResourceLocation getModelResource(T GeoAnimatable) {
+    public Identifier getModelResource(T GeoAnimatable) {
         return modelLocation;
     }
 
     @Override
-    public ResourceLocation getTextureResource(T GeoAnimatable) {
+    public Identifier getTextureResource(T GeoAnimatable) {
         return textLoc;
     }
 
     @Override
-    public ResourceLocation getAnimationResource(T GeoAnimatable) {
+    public Identifier getAnimationResource(T GeoAnimatable) {
         return animationLoc;
     }
 }

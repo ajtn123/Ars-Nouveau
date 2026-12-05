@@ -32,7 +32,7 @@ public class AnimHeadSummon extends AnimBlockSummon {
     }
 
     public void returnToFallingBlock(BlockState blockState) {
-        if(level.isClientSide || !this.dropItem || blockState == null){
+        if(level.isClientSide() || !this.dropItem || blockState == null){
             return;
         }
         EnchantedFallingBlock fallingBlock = new EnchantedSkull(level, blockPosition(), blockState);
@@ -53,7 +53,7 @@ public class AnimHeadSummon extends AnimBlockSummon {
     @Override
     public void readAdditionalSaveData(CompoundTag pCompound) {
         super.readAdditionalSaveData(pCompound);
-        head_data = pCompound.getCompound("head_data");
+        head_data = pCompound.getCompoundOrEmpty("head_data");
     }
 
     public ItemStack getStack() {

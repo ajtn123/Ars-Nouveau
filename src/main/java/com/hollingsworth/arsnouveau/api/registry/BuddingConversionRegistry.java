@@ -19,7 +19,8 @@ public class BuddingConversionRegistry {
 
     public static void reloadBuddingConversionRecipes(RecipeManager recipeManager){
         RECIPES = new ArrayList<>();
-        List<BuddingConversionRecipe> recipes = recipeManager.getAllRecipesFor(RecipeRegistry.BUDDING_CONVERSION_TYPE.get()).stream().map(RecipeHolder::value).toList();
+        List<BuddingConversionRecipe> recipes = RecipeLookup.byType(recipeManager, RecipeRegistry.BUDDING_CONVERSION_TYPE.get())
+                .stream().map(RecipeHolder::value).toList();
         RECIPES.addAll(recipes);
     }
 }

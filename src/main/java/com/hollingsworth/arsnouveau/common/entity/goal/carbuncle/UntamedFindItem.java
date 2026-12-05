@@ -81,7 +81,7 @@ public class UntamedFindItem extends Goal {
             }
         }
         if (dest == null) {
-            starbuncle.setBackOff(30 + starbuncle.level.random.nextInt(30));
+            starbuncle.setBackOff(30 + starbuncle.level.getRandom().nextInt(30));
         }
         return dest != null && !nearbyItems().isEmpty();
     }

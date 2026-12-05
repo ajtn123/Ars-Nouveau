@@ -12,7 +12,7 @@ import com.hollingsworth.arsnouveau.common.network.PacketSetSound;
 import com.hollingsworth.arsnouveau.common.network.PacketUpdateSpellSoundAll;
 import com.hollingsworth.arsnouveau.setup.registry.SoundRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -125,13 +125,13 @@ public class SoundScreen extends BaseBook {
     }
 
     @Override
-    public void drawBackgroundElements(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackgroundElements(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackgroundElements(graphics, mouseX, mouseY, partialTicks);
         graphics.blit(ArsNouveau.prefix( "textures/gui/sound_slider_gilding.png"), 22, 47, 0, 0, 112, 104, 112, 104);
         int color = -8355712;
-        graphics.drawString(font, Component.translatable("ars_nouveau.sounds.title").getString(), 51, 24, color, false);
-        graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.save").getString(), 37, 160, color, false);
-        graphics.drawString(font, Component.translatable("ars_nouveau.color_gui.save_all").getString(), 177, 160, color, false);
-        graphics.drawString(font, Component.translatable("ars_nouveau.sounds.test").getString(), 102, 160, color, false);
+        graphics.text(font, Component.translatable("ars_nouveau.sounds.title").getString(), 51, 24, color, false);
+        graphics.text(font, Component.translatable("ars_nouveau.color_gui.save").getString(), 37, 160, color, false);
+        graphics.text(font, Component.translatable("ars_nouveau.color_gui.save_all").getString(), 177, 160, color, false);
+        graphics.text(font, Component.translatable("ars_nouveau.sounds.test").getString(), 102, 160, color, false);
     }
 }

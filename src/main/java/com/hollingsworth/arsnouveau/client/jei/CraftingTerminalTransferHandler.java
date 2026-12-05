@@ -16,7 +16,7 @@ import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -148,7 +148,7 @@ public class CraftingTerminalTransferHandler<C extends AbstractContainerMenu & I
 		}
 
 		@Override
-		public void showError(GuiGraphics matrixStack, int mouseX, int mouseY, IRecipeSlotsView recipeLayout, int recipeX,
+		public void showError(GuiGraphicsExtractor matrixStack, int mouseX, int mouseY, IRecipeSlotsView recipeLayout, int recipeX,
 							  int recipeY) {
 			this.parent.showError(matrixStack, mouseX, mouseY, recipeLayout, recipeX, recipeY);
 		}

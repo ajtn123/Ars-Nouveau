@@ -23,7 +23,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -59,15 +58,15 @@ public class ScryCasterData extends AbstractCaster<ScryCasterData> {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> castSpell(Level worldIn, LivingEntity entity, InteractionHand handIn, @org.jetbrains.annotations.Nullable Component invalidMessage, @NotNull Spell spell) {
+    public InteractionResult castSpell(Level worldIn, LivingEntity entity, InteractionHand handIn, @org.jetbrains.annotations.Nullable Component invalidMessage, @NotNull Spell spell) {
         ItemStack stack = entity.getItemInHand(handIn);
 
-        if (worldIn.isClientSide)
-            return InteractionResultHolder.pass(entity.getItemInHand(handIn));
+        if (worldIn.isClientSide())
+            return InteractionResult.PASS;
         spell = modifySpellBeforeCasting((ServerLevel) worldIn, entity, handIn, spell);
         if (!spell.isValid() && invalidMessage != null) {
             PortUtil.sendMessageNoSpam(entity, invalidMessage);
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+            return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
         }
         Player player = entity instanceof Player thisPlayer ? thisPlayer : ANFakePlayer.getPlayer((ServerLevel) worldIn);
         IWrappedCaster wrappedCaster = entity instanceof Player pCaster ? new PlayerCaster(pCaster) : new LivingCaster(entity);
@@ -75,7 +74,7 @@ public class ScryCasterData extends AbstractCaster<ScryCasterData> {
         ITurretBehavior behavior = BasicSpellTurret.TURRET_BEHAVIOR_MAP.get(spell.getCastMethod());
         if(behavior == null){
             PortUtil.sendMessage(entity, Component.translatable("ars_nouveau.scry_caster.invalid_behavior"));
-            return new InteractionResultHolder<>(InteractionResult.CONSUME, stack);
+            return InteractionResult.CONSUME.heldItemTransformedTo(stack);
         }
 
         ScryPosData data = stack.get(DataComponentRegistry.SCRY_DATA);
@@ -83,20 +82,20 @@ public class ScryCasterData extends AbstractCaster<ScryCasterData> {
         BlockPos scryPos = playerHoldingScroll ? player.getItemInHand(InteractionHand.OFF_HAND).getOrDefault(DataComponentRegistry.SCRY_DATA, new ScryPosData(Optional.empty())).pos().orElse(null) : data.pos().orElse(null);
         if(scryPos == null){
             PortUtil.sendMessage(entity, Component.translatable("ars_nouveau.scry_caster.no_pos"));
-            return new InteractionResultHolder<>(InteractionResult.CONSUME, stack);
+            return InteractionResult.CONSUME.heldItemTransformedTo(stack);
         }
         if(!worldIn.isLoaded(scryPos)){
             PortUtil.sendMessage(entity, Component.translatable("ars_nouveau.camera.not_loaded"));
-            return new InteractionResultHolder<>(InteractionResult.CONSUME, stack);
+            return InteractionResult.CONSUME.heldItemTransformedTo(stack);
         }
         BlockState castingAtState = worldIn.getBlockState(scryPos);
         if(!(castingAtState.getBlock() instanceof ScryerCrystal)){
             PortUtil.sendMessage(entity, Component.translatable("ars_nouveau.scry_caster.not_crystal"));
-            return new InteractionResultHolder<>(InteractionResult.CONSUME, stack);
+            return InteractionResult.CONSUME.heldItemTransformedTo(stack);
         }
 
         if(!resolver.canCast(player)){
-            return new InteractionResultHolder<>(InteractionResult.CONSUME, stack);
+            return InteractionResult.CONSUME.heldItemTransformedTo(stack);
         }
 
         Position position;
@@ -113,7 +112,7 @@ public class ScryCasterData extends AbstractCaster<ScryCasterData> {
                 direction);
         resolver.expendMana();
         playSound(entity.getOnPos(), worldIn, entity, getCurrentSound(), SoundSource.PLAYERS);
-        return new InteractionResultHolder<>(InteractionResult.CONSUME, stack);
+        return InteractionResult.CONSUME.heldItemTransformedTo(stack);
     }
 
     @Override

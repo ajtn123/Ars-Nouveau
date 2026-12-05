@@ -33,14 +33,14 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
@@ -59,7 +59,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 import static com.hollingsworth.arsnouveau.client.events.ClientEvents.localize;
 
@@ -119,13 +119,13 @@ public class ClientHandler {
         event.registerEntityRenderer(ModEntities.STARBUNCLE_TYPE.get(), StarbuncleRenderer::new);
         event.registerEntityRenderer(ModEntities.WHIRLISPRIG_TYPE.get(), (t) -> new GeoEntityRenderer<>(t, new WhirlisprigModel<>()) {
             @Override
-            public @NotNull ResourceLocation getTextureLocation(@NotNull Whirlisprig animatable) {
+            public @NotNull Identifier getTextureLocation(@NotNull Whirlisprig animatable) {
                 return animatable.getTexture();
             }
         });
         event.registerEntityRenderer(ModEntities.ENTITY_WIXIE_TYPE.get(), (t) -> new GeoEntityRenderer<>(t, new WixieModel<>()) {
             @Override
-            public @NotNull ResourceLocation getTextureLocation(@NotNull EntityWixie animatable) {
+            public @NotNull Identifier getTextureLocation(@NotNull EntityWixie animatable) {
                 return animatable.getTexture();
             }
         });
@@ -143,14 +143,14 @@ public class ClientHandler {
         event.registerEntityRenderer(ModEntities.ENTITY_SPELL_ARROW.get(), TippableArrowRenderer::new);
         event.registerEntityRenderer(ModEntities.ENTITY_WIXIE_TYPE.get(), (t) -> new GeoEntityRenderer<>(t, new WixieModel<>()) {
             @Override
-            public @NotNull ResourceLocation getTextureLocation(@NotNull EntityWixie animatable) {
+            public @NotNull Identifier getTextureLocation(@NotNull EntityWixie animatable) {
                 return animatable.getTexture();
             }
         });
         event.registerEntityRenderer(ModEntities.ENTITY_DUMMY.get(), DummyRenderer::new);
         event.registerEntityRenderer(ModEntities.ENTITY_DRYGMY.get(), (t) -> new GeoEntityRenderer<>(t, new DrygmyModel<>()) {
             @Override
-            public @NotNull ResourceLocation getTextureLocation(@NotNull EntityDrygmy animatable) {
+            public @NotNull Identifier getTextureLocation(@NotNull EntityDrygmy animatable) {
                 return animatable.getTexture();
             }
         });
@@ -159,7 +159,7 @@ public class ClientHandler {
         event.registerEntityRenderer(ModEntities.ENTITY_CHIMERA_SPIKE.get(), ChimeraProjectileRenderer::new);
         event.registerEntityRenderer(ModEntities.ENTITY_FAMILIAR_STARBUNCLE.get(), (t) -> new GenericFamiliarRenderer<>(t, new FamiliarStarbyModel<>()) {
             @Override
-            public @Nullable RenderType getRenderType(FamiliarStarbuncle animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
+            public @Nullable RenderType getRenderType(FamiliarStarbuncle animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
                 return StarbuncleRenderer.specialShaders.getOrDefault(animatable.getName().getString(), RenderType::entityCutoutNoCull).apply(texture);
             }
         });

@@ -46,7 +46,7 @@ public class CocoaFeature implements IPlaceableFeature {
     public boolean onPlace(Level level, BlockPos pos, FeaturePlacementRitual placementRitual, RitualBrazierTile brazierTile) {
 
         for(BlockState state : cocoaStates) {
-            if (level.random.nextFloat() < chance && state.canSurvive(level, pos)) {
+            if (level.getRandom().nextFloat() < chance && state.canSurvive(level, pos)) {
                 if (state.getBlock().asItem() instanceof BlockItem blockItem) {
                     blockItem.place(new BlockPlaceContext(level, ANFakePlayer.getPlayer((ServerLevel) level), InteractionHand.MAIN_HAND, new ItemStack(blockItem), new BlockHitResult(new Vec3(pos.getX(), pos.getY(), pos.getZ()), Direction.DOWN, pos, false)));
                 }

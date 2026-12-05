@@ -6,10 +6,10 @@ import com.hollingsworth.arsnouveau.common.items.AnimBlockItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.model.GeoModel;
 
 public class RepositoryRenderer extends ArsGeoBlockRenderer<RepositoryTile> {
     public static GeoModel<RepositoryTile> model = new RepositoryModel();

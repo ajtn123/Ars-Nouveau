@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.player.Player;
@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -63,26 +63,26 @@ public class RuneBlock extends TickableModBlock {
     }
 
     @Override
-    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+    public InteractionResult useItemOn(ItemStack stack, BlockState state, Level worldIn, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
 
         if (worldIn.getBlockEntity(pos) instanceof RuneTile runeTile) {
 
-            if (!worldIn.isClientSide && stack.getItem() instanceof RunicChalk) {
+            if (!worldIn.isClientSide() && stack.getItem() instanceof RunicChalk) {
                 if (runeTile.isTemporary) {
                     runeTile.isTemporary = false;
                     PortUtil.sendMessage(player, Component.translatable("ars_nouveau.rune.setperm"));
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 }
             }
-            if (!(stack.getItem() instanceof SpellParchment) || worldIn.isClientSide)
-                return ItemInteractionResult.SUCCESS;
+            if (!(stack.getItem() instanceof SpellParchment) || worldIn.isClientSide())
+                return InteractionResult.SUCCESS;
             Spell spell = SpellCasterRegistry.from(stack).getSpell();
             if (spell.isEmpty())
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
 
             if (!(spell.get(0) instanceof MethodTouch)) {
                 PortUtil.sendMessage(player, Component.translatable("ars_nouveau.rune.touch"));
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
             runeTile.setSpell(spell);
             runeTile.setPlayer(player.getUUID());
@@ -175,5 +175,5 @@ public class RuneBlock extends TickableModBlock {
 
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final BooleanProperty FLOOR = BooleanProperty.create("floor");
-    public static final DirectionProperty FACING = BlockStateProperties.FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 }

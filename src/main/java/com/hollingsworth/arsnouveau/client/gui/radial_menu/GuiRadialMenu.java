@@ -8,7 +8,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.Input;
 import net.minecraft.client.renderer.GameRenderer;
@@ -96,7 +96,7 @@ public class GuiRadialMenu<T> extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.render(graphics, mouseX, mouseY, partialTicks);
         PoseStack ms = graphics.pose();
         float openAnimation = closing ? 1.0f - totalTime / OPEN_ANIMATION_LENGTH : totalTime / OPEN_ANIMATION_LENGTH;
@@ -178,7 +178,7 @@ public class GuiRadialMenu<T> extends Screen {
             float posY = centerOfScreenY - 8 + itemRadius * (float) Math.sin(angle1);
             RenderSystem.disableDepthTest();
 
-//            graphics.renderItem(new ItemStack(Items.DIAMOND_PICKAXE), (int) posX, (int) posY);
+//            graphics.item(new ItemStack(Items.DIAMOND_PICKAXE), (int) posX, (int) posY);
             T primarySlotIcon = radialMenuSlots.get(i).primarySlotIcon();
             List<T> secondarySlotIcons = radialMenuSlots.get(i).secondarySlotIcons();
             if (primarySlotIcon != null) {
@@ -200,7 +200,7 @@ public class GuiRadialMenu<T> extends Screen {
         }
     }
 
-    public void drawSecondaryIcons(GuiGraphics ms, int positionXOfPrimaryIcon, int positionYOfPrimaryIcon, List<T> secondarySlotIcons) {
+    public void drawSecondaryIcons(GuiGraphicsExtractor ms, int positionXOfPrimaryIcon, int positionYOfPrimaryIcon, List<T> secondarySlotIcons) {
         if (!radialMenu.isShowMoreSecondaryItems()) {
             drawSecondaryIcon(ms, secondarySlotIcons.get(0), positionXOfPrimaryIcon, positionYOfPrimaryIcon, radialMenu.getSecondaryIconStartingPosition());
         } else {
@@ -212,7 +212,7 @@ public class GuiRadialMenu<T> extends Screen {
         }
     }
 
-    public void drawSecondaryIcon(GuiGraphics poseStack, T item, int positionXOfPrimaryIcon, int positionYOfPrimaryIcon, SecondaryIconPosition secondaryIconPosition) {
+    public void drawSecondaryIcon(GuiGraphicsExtractor poseStack, T item, int positionXOfPrimaryIcon, int positionYOfPrimaryIcon, SecondaryIconPosition secondaryIconPosition) {
         int offset = radialMenu.getOffset();
         switch (secondaryIconPosition) {
             case NORTH ->
@@ -226,11 +226,11 @@ public class GuiRadialMenu<T> extends Screen {
         }
     }
 
-    public void drawSliceName(GuiGraphics graphics, String sliceName, ItemStack stack, int posX, int posY) {
+    public void drawSliceName(GuiGraphicsExtractor graphics, String sliceName, ItemStack stack, int posX, int posY) {
         if (!radialMenu.isShowMoreSecondaryItems()) {
-            graphics.renderItemDecorations(font, stack, posX + 5, posY, sliceName);
+            graphics.itemDecorations(font, stack, posX + 5, posY, sliceName);
         } else {
-            graphics.renderItemDecorations(font, stack, posX + 5, posY + 5, sliceName);
+            graphics.itemDecorations(font, stack, posX + 5, posY + 5, sliceName);
         }
     }
 

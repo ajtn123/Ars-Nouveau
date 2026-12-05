@@ -2,7 +2,7 @@ package com.hollingsworth.arsnouveau.common.light;
 
 import com.hollingsworth.arsnouveau.setup.config.Config;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -64,11 +64,11 @@ public class DynamLightUtil {
         return Config.ITEM_LIGHTMAP.getOrDefault(keyFor(itemLike), 0);
     }
 
-    public static ResourceLocation keyFor(Entity entity){
+    public static Identifier keyFor(Entity entity){
         return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
     }
 
-    public static ResourceLocation keyFor(ItemLike itemLike){
+    public static Identifier keyFor(ItemLike itemLike){
         return BuiltInRegistries.ITEM.getKey(itemLike.asItem());
     }
 

@@ -58,7 +58,7 @@ public class ParticleGlow extends TextureSheetParticle {
     public void tick() {
         super.tick();
 
-        if (level.random.nextInt(6) == 0) {
+        if (level.getRandom().nextInt(6) == 0) {
             this.age++;
         }
         float lifeCoeff = (float) this.age / (float) this.lifetime;

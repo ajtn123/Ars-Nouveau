@@ -10,7 +10,7 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.network.chat.Component;
@@ -51,7 +51,7 @@ public class EntityEntry extends SinglePageWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
         DocClientUtils.blit(guiGraphics, DocAssets.IMAGE_FRAME, x + 4, y + 10);
         DocClientUtils.drawHeaderNoUnderline(entityType.getDescription(), guiGraphics, x, y, width, mouseX, mouseY, partialTick);
@@ -69,11 +69,11 @@ public class EntityEntry extends SinglePageWidget {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderBackground(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
     }
 
-    public static void renderEntity(GuiGraphics graphics, Entity entity, float x, float y, float rotation, float renderScale, float offset) {
+    public static void renderEntity(GuiGraphicsExtractor graphics, Entity entity, float x, float y, float rotation, float renderScale, float offset) {
         PoseStack ms = graphics.pose();
         ms.pushPose();
         ms.translate(x, y, 50);

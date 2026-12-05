@@ -5,7 +5,6 @@ import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -29,7 +28,7 @@ public class Debug extends ModItem {
 
     @Override
     public InteractionResult interactLivingEntity(ItemStack pStack, Player pPlayer, LivingEntity pInteractionTarget, InteractionHand pUsedHand) {
-        if(!pPlayer.level.isClientSide && pInteractionTarget instanceof IDebuggerProvider iDebuggerProvider){
+        if(!pPlayer.level.isClientSide() && pInteractionTarget instanceof IDebuggerProvider iDebuggerProvider){
             try {
                 // Write the file
                 Path path = Paths.get("ars_nouveau", "entity_log_" + System.currentTimeMillis() +  ".log");
@@ -52,8 +51,8 @@ public class Debug extends ModItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level world, Player playerIn, InteractionHand handIn) {
+    public InteractionResult use(Level world, Player playerIn, InteractionHand handIn) {
 
-        return InteractionResultHolder.success(playerIn.getItemInHand(handIn));
+        return InteractionResult.SUCCESS.heldItemTransformedTo(playerIn.getItemInHand(handIn));
     }
 }

@@ -54,7 +54,7 @@ public class RotatingTurretTile extends BasicSpellTurretTile implements IWandabl
     public void tick() {
         super.tick();
         // Animated in the renderer
-        if(level.isClientSide){
+        if(level.isClientSide()){
             if(clientNeededX != neededRotationX){
                 float diff = neededRotationX - clientNeededX;
                 if(Math.abs(diff) < 0.1){
@@ -216,10 +216,10 @@ public class RotatingTurretTile extends BasicSpellTurretTile implements IWandabl
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
         super.loadAdditional(tag, pRegistries);
-        rotationX = tag.getFloat("rotationX");
-        rotationY = tag.getFloat("rotationY");
-        neededRotationX = tag.getFloat("neededRotationX");
-        neededRotationY = tag.getFloat("neededRotationY");
+        rotationX = tag.getFloatOr("rotationX", 0F);
+        rotationY = tag.getFloatOr("rotationY", 0F);
+        neededRotationX = tag.getFloatOr("neededRotationX", 0F);
+        neededRotationY = tag.getFloatOr("neededRotationY", 0F);
     }
 
     public float getRotationX() {

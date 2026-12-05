@@ -4,16 +4,16 @@ import com.hollingsworth.arsnouveau.api.mob_jar.JarBehavior;
 import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.animal.Panda;
+import net.minecraft.world.entity.animal.panda.Panda;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class PandaBehavior extends JarBehavior<Panda> {
 
     @Override
     public void tick(MobJarTile tile) {
-        if(tile.getLevel().isClientSide)
+        if(tile.getLevel().isClientSide())
             return;
         Panda panda = entityFromJar(tile);
         if(!panda.isSneezing() && canSneeze(panda)){

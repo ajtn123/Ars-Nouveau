@@ -30,17 +30,17 @@ public record AlakarkinosRecipe(Block input, ResourceKey<LootTable> table, int w
 
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<AlakarkinosRecipe> getSerializer() {
         return RecipeRegistry.ALAKARKINOS_RECIPE_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<AlakarkinosRecipe> getType() {
         return RecipeRegistry.ALAKARKINOS_RECIPE_TYPE.get();
     }
 
 
-    public static class Serializer implements RecipeSerializer<AlakarkinosRecipe> {
+    public static final class Serializer {
         public static final MapCodec<AlakarkinosRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("input").forGetter(AlakarkinosRecipe::input),
                 ResourceKey.codec(Registries.LOOT_TABLE).fieldOf("table").forGetter(AlakarkinosRecipe::table),
@@ -49,15 +49,7 @@ public record AlakarkinosRecipe(Block input, ResourceKey<LootTable> table, int w
 
         public static final StreamCodec<RegistryFriendlyByteBuf, AlakarkinosRecipe> STREAM = CheatSerializer.create(CODEC);
 
-        @Override
-        public MapCodec<AlakarkinosRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, AlakarkinosRecipe> streamCodec() {
-            return STREAM;
-        }
+        public static final RecipeSerializer<AlakarkinosRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM);
     }
 
 }

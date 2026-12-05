@@ -2,11 +2,11 @@ package com.hollingsworth.arsnouveau.client.renderer.entity.familiar;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.familiar.FamiliarStarbuncle;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.GeoModel;
+import net.minecraft.resources.Identifier;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 import javax.annotation.Nullable;
@@ -14,7 +14,7 @@ import javax.annotation.Nullable;
 public class FamiliarStarbyModel<T extends FamiliarStarbuncle> extends GeoModel<T> {
 
     @Override
-    public void setCustomAnimations(T entity, long uniqueID, @Nullable AnimationState<T> customPredicate) {
+    public void setCustomAnimations(T entity, long uniqueID, @Nullable AnimationTest<T> customPredicate) {
         super.setCustomAnimations(entity, uniqueID, customPredicate);
         GeoBone head = this.getAnimationProcessor().getBone("head");
         EntityModelData extraData = (EntityModelData) customPredicate.getExtraData().get(DataTickets.ENTITY_MODEL_DATA);
@@ -23,17 +23,17 @@ public class FamiliarStarbyModel<T extends FamiliarStarbuncle> extends GeoModel<
     }
 
     @Override
-    public ResourceLocation getModelResource(T carbuncle) {
+    public Identifier getModelResource(T carbuncle) {
         return carbuncle.getModel();
     }
 
     @Override
-    public ResourceLocation getTextureResource(T carbuncle) {
+    public Identifier getTextureResource(T carbuncle) {
         return carbuncle.getTexture();
     }
 
     @Override
-    public ResourceLocation getAnimationResource(FamiliarStarbuncle carbuncle) {
+    public Identifier getAnimationResource(FamiliarStarbuncle carbuncle) {
         return ArsNouveau.prefix( "animations/starbuncle_animations.json");
     }
 

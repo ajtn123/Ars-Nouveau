@@ -8,12 +8,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.Color;
 
 import javax.annotation.Nullable;
@@ -97,12 +97,12 @@ public class TatteredTomeRenderer extends GeoItemRenderer<WornNotebook> {
 
 
     @Override
-    public ResourceLocation getTextureLocation(WornNotebook o) {
+    public Identifier getTextureLocation(WornNotebook o) {
         return ArsNouveau.prefix( "textures/item/tattered_tome.png");
     }
 
     @Override
-    public RenderType getRenderType(WornNotebook animatable, ResourceLocation texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(WornNotebook animatable, Identifier texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucent(texture);
     }
 }

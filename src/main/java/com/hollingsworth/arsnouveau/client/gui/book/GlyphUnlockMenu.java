@@ -19,7 +19,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.inventory.PageButton;
@@ -352,7 +352,7 @@ public class GlyphUnlockMenu extends BaseBook {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         this.hoveredRecipe = null;
         if (getHoveredRenderable(mouseX, mouseY) instanceof UnlockGlyphButton button) {
             this.hoveredRecipe = button.recipe;
@@ -361,18 +361,18 @@ public class GlyphUnlockMenu extends BaseBook {
     }
 
     @Override
-    public void drawBackgroundElements(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void drawBackgroundElements(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackgroundElements(graphics, mouseX, mouseY, partialTicks);
 
-        graphics.drawString(font, orderingTitle, tier1Row > 7 ? 154 : 20, 5 + 18 * (tier1Row + (tier1Row == 1 ? 0 : 1)), -8355712, false);
+        graphics.text(font, orderingTitle, tier1Row > 7 ? 154 : 20, 5 + 18 * (tier1Row + (tier1Row == 1 ? 0 : 1)), -8355712, false);
 
         graphics.blit(ArsNouveau.prefix("textures/gui/create_paper.png"), 216, 179, 0, 0, 56, 15, 56, 15);
 
         graphics.blit(ArsNouveau.prefix("textures/gui/search_paper.png"), 203, 0, 0, 0, 72, 15, 72, 15);
-        graphics.drawString(font, Component.translatable("ars_nouveau.spell_book_gui.select"), 233, 183, -8355712, false);
+        graphics.text(font, Component.translatable("ars_nouveau.spell_book_gui.select"), 233, 183, -8355712, false);
     }
 
-    public void drawTooltip(GuiGraphics stack, int mouseX, int mouseY) {
+    public void drawTooltip(GuiGraphicsExtractor stack, int mouseX, int mouseY) {
         List<Component> tooltip = new ArrayList<>();
         super.collectTooltips(stack, mouseX, mouseY, tooltip);
         if (hoveredRecipe != null) {
@@ -388,7 +388,7 @@ public class GlyphUnlockMenu extends BaseBook {
         renderTooltipInternal(stack, components, mouseX, mouseY);
     }
 
-    public void renderTooltipInternal(GuiGraphics graphics, List<ClientTooltipComponent> pClientTooltipComponents, int pMouseX, int pMouseY) {
+    public void renderTooltipInternal(GuiGraphicsExtractor graphics, List<ClientTooltipComponent> pClientTooltipComponents, int pMouseX, int pMouseY) {
         if (!pClientTooltipComponents.isEmpty()) {
             PoseStack pPoseStack = graphics.pose();
             net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre preEvent = net.neoforged.neoforge.client.ClientHooks.onRenderTooltipPre(ItemStack.EMPTY, graphics, pMouseX, pMouseY, width, height, pClientTooltipComponents, this.font, DefaultTooltipPositioner.INSTANCE);

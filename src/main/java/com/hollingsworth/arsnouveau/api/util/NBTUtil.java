@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -79,8 +79,8 @@ public class NBTUtil {
         if (tag == null)
             return stacks;
         try {
-            CompoundTag itemsTag = tag.getCompound(prefix + "_tag");
-            int numItems = itemsTag.getInt("itemsSize");
+            CompoundTag itemsTag = tag.getCompoundOrEmpty(prefix + "_tag");
+            int numItems = itemsTag.getIntOr("itemsSize", 0);
             for (int i = 0; i < numItems; i++) {
                 String key = prefix + "_" + i;
                 stacks.add(ItemStack.parseOptional(pRegistries, itemsTag.getCompound(key)));
@@ -111,7 +111,7 @@ public class NBTUtil {
 
         for (String s : tag.getAllKeys()) {
             if (s.contains(prefix)) {
-                strings.add(tag.getString(s));
+                strings.add(tag.getStringOr(s, ""));
             }
         }
         return strings;
@@ -125,12 +125,12 @@ public class NBTUtil {
         }
     }
 
-    public static void writeResourceLocations(CompoundTag tag, String prefix, Collection<ResourceLocation> resourceLocations) {
-        writeStrings(tag, prefix, resourceLocations.stream().map(ResourceLocation::toString).collect(Collectors.toList()));
+    public static void writeResourceLocations(CompoundTag tag, String prefix, Collection<Identifier> resourceLocations) {
+        writeStrings(tag, prefix, resourceLocations.stream().map(Identifier::toString).collect(Collectors.toList()));
     }
 
-    public static List<ResourceLocation> readResourceLocations(CompoundTag tag, String prefix) {
-        return readStrings(tag, prefix).stream().map(ResourceLocation::tryParse).collect(Collectors.toList());
+    public static List<Identifier> readResourceLocations(CompoundTag tag, String prefix) {
+        return readStrings(tag, prefix).stream().map(Identifier::tryParse).collect(Collectors.toList());
     }
 
     public static String getItemKey(ItemStack stack, String prefix) {

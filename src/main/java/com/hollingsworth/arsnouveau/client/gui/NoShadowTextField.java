@@ -1,9 +1,9 @@
 package com.hollingsworth.arsnouveau.client.gui;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -24,7 +24,7 @@ public class NoShadowTextField extends EditBox {
     }
 
     @Override
-    public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         PoseStack matrixStack = graphics.pose();
         if(!this.visible){
             return;
@@ -45,7 +45,7 @@ public class NoShadowTextField extends EditBox {
 
         if (!s.isEmpty()) {
             String s1 = flag ? s.substring(0, j) : s;
-            j1 = graphics.drawString(font, this.formatter.apply(s1, this.displayPos),  l,  i1, -8355712, false);
+            j1 = graphics.text(font, this.formatter.apply(s1, this.displayPos),  l,  i1, -8355712, false);
 
         }
 
@@ -59,18 +59,18 @@ public class NoShadowTextField extends EditBox {
         }
 
         if (!s.isEmpty() && flag && j < s.length()) {
-            graphics.drawString(font, this.formatter.apply(s.substring(j), this.cursorPos), j1, i1, i2);
+            graphics.text(font, this.formatter.apply(s.substring(j), this.cursorPos), j1, i1, i2);
         }
 
         if (!flag2 && this.suggestion != null) {
-            graphics.drawString(this.font, this.suggestion, k1 - 1, i1, -8355712, false);
+            graphics.text(this.font, this.suggestion, k1 - 1, i1, -8355712, false);
         }
 
         if (flag1) {
             if (flag2) {
                 graphics.fill(k1, i1 - 1, k1 + 1, i1 + 1 + 9, -3092272);
             } else {
-                graphics.drawString(this.font, "_", k1, i1, i2, false);
+                graphics.text(this.font, "_", k1, i1, i2, false);
             }
         }
 

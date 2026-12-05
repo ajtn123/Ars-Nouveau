@@ -2,20 +2,20 @@ package com.hollingsworth.arsnouveau.client.renderer.entity;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.WildenChimera;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.model.GeoModel;
+import net.minecraft.resources.Identifier;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 import javax.annotation.Nullable;
 
 public class WildenChimeraModel extends GeoModel<WildenChimera> {
 
-    private static final ResourceLocation TEXTURE = ArsNouveau.prefix( "textures/entity/wilden_chimera.png");
-    public static final ResourceLocation NORMAL_MODEL = ArsNouveau.prefix( "geo/wilden_chimera.geo.json");
-    public static final ResourceLocation ANIMATIONS = ArsNouveau.prefix( "animations/wilden_chimera_animations.json");
+    private static final Identifier TEXTURE = ArsNouveau.prefix( "textures/entity/wilden_chimera.png");
+    public static final Identifier NORMAL_MODEL = ArsNouveau.prefix( "geo/wilden_chimera.geo.json");
+    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "animations/wilden_chimera_animations.json");
 
 
 
@@ -46,17 +46,17 @@ public class WildenChimeraModel extends GeoModel<WildenChimera> {
     }
 
     @Override
-    public ResourceLocation getModelResource(WildenChimera entity) {
+    public Identifier getModelResource(WildenChimera entity) {
         return NORMAL_MODEL;
     }
 
     @Override
-    public ResourceLocation getTextureResource(WildenChimera entity) {
+    public Identifier getTextureResource(WildenChimera entity) {
         return TEXTURE;
     }
 
     @Override
-    public ResourceLocation getAnimationResource(WildenChimera animatable) {
+    public Identifier getAnimationResource(WildenChimera animatable) {
         return ANIMATIONS;
     }
 }

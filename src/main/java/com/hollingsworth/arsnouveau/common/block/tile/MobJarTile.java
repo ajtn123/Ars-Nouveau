@@ -11,6 +11,7 @@ import com.hollingsworth.arsnouveau.common.lib.EntityTags;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -18,7 +19,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -46,7 +47,7 @@ public class MobJarTile extends ModdedTile implements ITickable, IDispellable, I
     @Override
     public void tick() {
         try {
-            if (level.isClientSide && this.cachedEntity != null) {
+            if (level.isClientSide() && this.cachedEntity != null) {
                 if(cachedEntity instanceof Mob mob && !(mob instanceof Bee)){
                     mob.getLookControl().tick();
                 }
@@ -68,7 +69,7 @@ public class MobJarTile extends ModdedTile implements ITickable, IDispellable, I
             this.cachedEntity.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5);
             this.extraDataTag = null;
             this.entityTag = tag;
-            if(!level.isClientSide) {
+            if(!level.isClientSide()) {
                 level.setBlockAndUpdate(worldPosition, this.getBlockState().setValue(MobJar.LIGHT_LEVEL, calculateLight()));
                 updateBlock();
             }
@@ -94,7 +95,7 @@ public class MobJarTile extends ModdedTile implements ITickable, IDispellable, I
         this.cachedEntity.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5);
         this.extraDataTag = null;
         this.entityTag = tag;
-        if(!level.isClientSide) {
+        if(!level.isClientSide()) {
             level.setBlockAndUpdate(worldPosition, this.getBlockState().setValue(MobJar.LIGHT_LEVEL, calculateLight()));
             updateBlock();
         }
@@ -181,10 +182,10 @@ public class MobJarTile extends ModdedTile implements ITickable, IDispellable, I
     protected void loadAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
         super.loadAdditional(pTag, pRegistries);
         if(pTag.contains("entityTag")){
-            this.entityTag = pTag.getCompound("entityTag");
+            this.entityTag = pTag.getCompoundOrEmpty("entityTag");
             this.cachedEntity = null;
         }
-        this.extraDataTag = pTag.getCompound("extraMobData");
+        this.extraDataTag = pTag.getCompoundOrEmpty("extraMobData");
     }
 
     @Override
@@ -205,7 +206,7 @@ public class MobJarTile extends ModdedTile implements ITickable, IDispellable, I
     public static Entity loadEntityFromTag(Level level, CompoundTag tag){
         Entity entity = EntityType.loadEntityRecursive(tag, level, Function.identity());
         if(entity == null){
-            String id = tag.getString("id");
+            String id = tag.getStringOr("id", "");
             Optional<EntityType<?>> type = EntityType.byString(id);
             if(type.isPresent()){
                 entity = type.get().create(level);
@@ -237,7 +238,7 @@ public class MobJarTile extends ModdedTile implements ITickable, IDispellable, I
 
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentInput pComponentInput) {
+    protected void applyImplicitComponents(@NotNull DataComponentGetter pComponentInput) {
         super.applyImplicitComponents(pComponentInput);
         var jar = pComponentInput.getOrDefault(DataComponentRegistry.MOB_JAR, new MobJarData(Optional.empty(), Optional.empty()));
         this.entityTag = jar.entityTag().orElse(null);

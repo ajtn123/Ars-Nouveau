@@ -20,10 +20,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 public class MirrorWeaveTile extends ModdedTile implements GeoBlockEntity, ILightable {
     public BlockState mimicState;
@@ -59,7 +59,7 @@ public class MirrorWeaveTile extends ModdedTile implements GeoBlockEntity, ILigh
         super.loadAdditional(pTag, pRegistries);
         if(pTag.contains("mimic_state")) {
             HolderGetter<Block> holdergetter = this.level != null ? this.level.holderLookup(Registries.BLOCK) : BuiltInRegistries.BLOCK.asLookup();
-            mimicState = NbtUtils.readBlockState(holdergetter, pTag.getCompound("mimic_state"));
+            mimicState = NbtUtils.readBlockState(holdergetter, pTag.getCompoundOrEmpty("mimic_state"));
         }else{
             mimicState = getDefaultBlockState();
         }

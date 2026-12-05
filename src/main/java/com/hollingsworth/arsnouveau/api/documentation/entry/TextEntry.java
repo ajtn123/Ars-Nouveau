@@ -8,7 +8,7 @@ import com.hollingsworth.arsnouveau.client.gui.documentation.BaseDocScreen;
 import com.hollingsworth.nuggets.client.gui.NuggetMultilLineLabel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -55,7 +55,7 @@ public class TextEntry extends SinglePageWidget {
         return (parent, x, y, width, height) -> new TextEntry(Component.translatable(body), Component.translatable(title), null, parent, x, y, width, height);
     }
 
-    public int drawTitle(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks){
+    public int drawTitle(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks){
         Font font = Minecraft.getInstance().font;
         if(renderStack != null){
             DocClientUtils.blit(guiGraphics, DocAssets.HEADER_WITH_ITEM, x , y - 1);
@@ -69,7 +69,7 @@ public class TextEntry extends SinglePageWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
         boolean hasTitle = title != null;
         Font font = Minecraft.getInstance().font;

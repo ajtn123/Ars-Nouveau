@@ -43,7 +43,7 @@ public class PotionDiffuserTile extends ModdedTile implements ITickable, IWandab
     public void tick() {
         if(isOff)
             return;
-        if(level.isClientSide && !isOff && ticksToConsume > 0 && !PotionUtil.isEmpty(lastConsumedPotion) && level.getGameTime() % 8 == 0) {
+        if(level.isClientSide() && !isOff && ticksToConsume > 0 && !PotionUtil.isEmpty(lastConsumedPotion) && level.getGameTime() % 8 == 0) {
             level.addParticle(ParticleTypes.SMOKE, getX() + 0.5, getY() + 1, getZ() + 0.5, 0, 0, 0);
             return;
         }
@@ -102,10 +102,10 @@ public class PotionDiffuserTile extends ModdedTile implements ITickable, IWandab
 
         boundPos = NBTUtil.getNullablePos(pTag, "boundPos");
 
-        isOff = pTag.getBoolean("isOff");
-        ticksToConsume = pTag.getInt("ticksToConsume");
+        isOff = pTag.getBooleanOr("isOff", false);
+        ticksToConsume = pTag.getIntOr("ticksToConsume", 0);
         if(pTag.contains("lastConsumedPotion")){
-            lastConsumedPotion = ANCodecs.decode(pRegistries, PotionContents.CODEC, pTag.getCompound("lastConsumedPotion"));
+            lastConsumedPotion = ANCodecs.decode(pRegistries, PotionContents.CODEC, pTag.getCompoundOrEmpty("lastConsumedPotion"));
         }
     }
 

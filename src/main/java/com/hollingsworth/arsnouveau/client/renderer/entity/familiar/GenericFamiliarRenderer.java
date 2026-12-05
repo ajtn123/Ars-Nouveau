@@ -7,13 +7,13 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 
 public class GenericFamiliarRenderer<T extends FamiliarEntity> extends GeoEntityRenderer<T> {
 
@@ -33,7 +33,7 @@ public class GenericFamiliarRenderer<T extends FamiliarEntity> extends GeoEntity
     }
 
     @Override
-    public @NotNull ResourceLocation getTextureLocation(T entity) {
+    public @NotNull Identifier getTextureLocation(T entity) {
         return entity.getTexture() == null ? super.getTextureLocation(entity) : entity.getTexture();
     }
 

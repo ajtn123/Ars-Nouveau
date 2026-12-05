@@ -13,7 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
@@ -71,7 +71,7 @@ public class WorldgenProvider extends DatapackBuiltinEntriesProvider {
         }
 
         @NotNull
-        private static ResourceLocation prefix(String path) {
+        private static Identifier prefix(String path) {
             return ArsNouveau.prefix( path);
         }
 

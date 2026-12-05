@@ -33,7 +33,7 @@ public class ChimeraSummonEvent implements ITimedEvent {
     }
 
     public static ChimeraSummonEvent get(CompoundTag tag) {
-        return new ChimeraSummonEvent(tag.getInt("duration"),
+        return new ChimeraSummonEvent(tag.getIntOr("duration", 0),
                 tag.getInt("phase"), ArsNouveau.proxy.getClientWorld(), NBTUtil.getBlockPos(tag, "loc"), -1);
     }
 
@@ -57,26 +57,26 @@ public class ChimeraSummonEvent implements ITimedEvent {
                 summon(wolf, getPos(), boss.getTarget());
 
                 int randBound = 8 - boss.getPhase();
-                if (boss.hasWings() && boss.level.random.nextInt(randBound) == 0) {
+                if (boss.hasWings() && boss.level.getRandom().nextInt(randBound) == 0) {
                     WildenStalker stalker = new WildenStalker(ModEntities.WILDEN_STALKER.get(), world);
                     summon(stalker, getPos(), boss.getTarget());
                     summonedWilden = true;
                 }
 
-                if (!summonedWilden && boss.hasHorns() && boss.level.random.nextInt(randBound) == 0) {
+                if (!summonedWilden && boss.hasHorns() && boss.level.getRandom().nextInt(randBound) == 0) {
                     WildenHunter hunter = new WildenHunter(ModEntities.WILDEN_HUNTER.get(), world);
                     summon(hunter, getPos(), boss.getTarget());
                     summonedWilden = true;
                 }
 
-                if (!summonedWilden && boss.hasSpikes() && boss.level.random.nextInt(randBound) == 0) {
+                if (!summonedWilden && boss.hasSpikes() && boss.level.getRandom().nextInt(randBound) == 0) {
                     WildenGuardian guardian = new WildenGuardian(ModEntities.WILDEN_GUARDIAN.get(), world);
                     summon(guardian, getPos(), boss.getTarget());
                     summonedWilden = true;
                 }
             }
         } else {
-            ParticleUtil.spawnRitualAreaEffect(pos, world, world.random, ParticleColor.defaultParticleColor(), 1 + phase * 2);
+            ParticleUtil.spawnRitualAreaEffect(pos, world, world.getRandom(), ParticleColor.defaultParticleColor(), 1 + phase * 2);
         }
     }
 

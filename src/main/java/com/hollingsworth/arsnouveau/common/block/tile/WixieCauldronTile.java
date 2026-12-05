@@ -248,7 +248,7 @@ public class WixieCauldronTile extends SummoningTile implements ITooltipProvider
 
     public void convertedEffect() {
         super.convertedEffect();
-        if (tickCounter >= 120 && !level.isClientSide) {
+        if (tickCounter >= 120 && !level.isClientSide()) {
             converted = true;
             level.setBlockAndUpdate(worldPosition, level.getBlockState(worldPosition).setValue(WixieCauldron.FILLED, false).setValue(SummoningTile.CONVERTED, true));
             EntityWixie wixie = new EntityWixie(level, worldPosition);
@@ -260,8 +260,8 @@ public class WixieCauldronTile extends SummoningTile implements ITooltipProvider
             setChanged();
             return;
         }
-        if (tickCounter % 10 == 0 && !level.isClientSide) {
-            RandomSource r = level.random;
+        if (tickCounter % 10 == 0 && !level.isClientSide()) {
+            RandomSource r = level.getRandom();
             int min = -2;
             int max = 2;
             EntityFollowProjectile proj1 = new EntityFollowProjectile(level, worldPosition.offset(r.nextInt(max - min) + min, 3, r.nextInt(max - min) + min), worldPosition, r.nextInt(255), r.nextInt(255), r.nextInt(255));
@@ -314,11 +314,11 @@ public class WixieCauldronTile extends SummoningTile implements ITooltipProvider
             this.stackBeingCrafted = ItemStack.parseOptional(pRegistries, compound.getCompound("currentCraft"));
         }
         craftManager = CraftingManager.fromTag(pRegistries, compound);
-        this.entityID = compound.getInt("entityid");
-        this.hasSource = compound.getBoolean("hasmana");
-        this.isCraftingPotion = compound.getBoolean("isPotion");
-        needsPotionStorage = compound.getBoolean("storage");
-        craftingIndex = compound.getInt("craftingIndex");
+        this.entityID = compound.getIntOr("entityid", 0);
+        this.hasSource = compound.getBooleanOr("hasmana", false);
+        this.isCraftingPotion = compound.getBooleanOr("isPotion", false);
+        needsPotionStorage = compound.getBooleanOr("storage", false);
+        craftingIndex = compound.getIntOr("craftingIndex", 0);
         boundedInvs = new ArrayList<>();
         if(compound.contains("boundedInvs")){
             ListTag list = compound.getList("boundedInvs", NBTUtil.INT_LIST_TAG_TYPE);
@@ -327,7 +327,7 @@ public class WixieCauldronTile extends SummoningTile implements ITooltipProvider
                 boundedInvs.add(pos);
             }
         }
-        craftCooldown = compound.getInt("craftCooldown");
+        craftCooldown = compound.getIntOr("craftCooldown", 0);
     }
 
     @Override

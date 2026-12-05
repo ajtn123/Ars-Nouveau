@@ -22,7 +22,7 @@ import com.hollingsworth.arsnouveau.setup.proxy.IProxy;
 import com.hollingsworth.arsnouveau.setup.proxy.ServerProxy;
 import com.hollingsworth.arsnouveau.setup.registry.*;
 import com.hollingsworth.arsnouveau.setup.reward.Rewards;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ComposterBlock;
@@ -175,7 +175,7 @@ public class ArsNouveau {
         }
     }
 
-    public static ResourceLocation prefix(String str) {
-        return ResourceLocation.fromNamespaceAndPath(MODID, str);
+    public static Identifier prefix(String str) {
+        return Identifier.fromNamespaceAndPath(MODID, str);
     }
 }

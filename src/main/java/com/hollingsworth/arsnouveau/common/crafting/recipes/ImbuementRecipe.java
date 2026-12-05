@@ -12,7 +12,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -30,7 +30,7 @@ public class ImbuementRecipe implements IImbuementRecipe {
     public final int source;
 
     public List<Ingredient> pedestalItems;
-    public ResourceLocation id;
+    public Identifier id;
 
     private NonNullList<Ingredient> ingredients;
     public ImbuementRecipe(Ingredient input, ItemStack output, int source, List<Ingredient> pedestalItems) {
@@ -47,7 +47,7 @@ public class ImbuementRecipe implements IImbuementRecipe {
         this(ArsNouveau.prefix(id), ingredient, output, source);
     }
 
-    public ImbuementRecipe(ResourceLocation id, Ingredient ingredient, ItemStack output, int source) {
+    public ImbuementRecipe(Identifier id, Ingredient ingredient, ItemStack output, int source) {
         this(ingredient, output, source, new ArrayList<>());
         this.id = id;
     }
@@ -87,7 +87,6 @@ public class ImbuementRecipe implements IImbuementRecipe {
         return pedestalItems;
     }
 
-    @Override
     public NonNullList<Ingredient> getIngredients() {
         return ingredients;
     }
@@ -98,14 +97,10 @@ public class ImbuementRecipe implements IImbuementRecipe {
     }
 
     @Override
-    public ItemStack assemble(ImbuementTile pCraftingContainer, HolderLookup.Provider pRegistries) {
+    public ItemStack assemble(ImbuementTile pCraftingContainer) {
         return this.output.copy();
     }
 
-    @Override
-    public boolean canCraftInDimensions(int p_43999_, int p_44000_) {
-        return true;
-    }
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider pRegistries) {
@@ -113,16 +108,16 @@ public class ImbuementRecipe implements IImbuementRecipe {
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<ImbuementRecipe> getSerializer() {
         return RecipeRegistry.IMBUEMENT_SERIALIZER.get();
     }
 
     @Override
-    public RecipeType<?> getType() {
-        return BuiltInRegistries.RECIPE_TYPE.get(ArsNouveau.prefix(RecipeRegistry.IMBUEMENT_RECIPE_ID));
+    public RecipeType<ImbuementRecipe> getType() {
+        return RecipeRegistry.IMBUEMENT_TYPE.get();
     }
 
-    public static class Serializer implements RecipeSerializer<ImbuementRecipe> {
+    public static final class Serializer {
 
         public static final MapCodec<ImbuementRecipe> CODEC =  RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.fieldOf("input").forGetter(ImbuementRecipe::getInput),
@@ -160,14 +155,6 @@ public class ImbuementRecipe implements IImbuementRecipe {
             return new ImbuementRecipe(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), ItemStack.STREAM_CODEC.decode(buffer), buffer.readInt(), stacks);
         }
 
-        @Override
-        public MapCodec<ImbuementRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, ImbuementRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+        public static final RecipeSerializer<ImbuementRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 }

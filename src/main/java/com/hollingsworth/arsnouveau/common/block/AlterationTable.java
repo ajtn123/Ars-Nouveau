@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -37,9 +37,9 @@ public class AlterationTable extends TableBlock{
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack pStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
-        if (world.isClientSide || handIn != InteractionHand.MAIN_HAND || !(world.getBlockEntity(pos) instanceof AlterationTile tile))
-            return ItemInteractionResult.SUCCESS;
+    protected InteractionResult useItemOn(ItemStack pStack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit) {
+        if (world.isClientSide() || handIn != InteractionHand.MAIN_HAND || !(world.getBlockEntity(pos) instanceof AlterationTile tile))
+            return InteractionResult.SUCCESS;
         ItemStack stack = player.getMainHandItem();
         // Attempt to put armor and remove perks
         if(tile.isMasterTile()){
@@ -47,31 +47,31 @@ public class AlterationTable extends TableBlock{
             if (holder instanceof StackPerkHolder) {
                 if(tile.armorStack.isEmpty()){
                     tile.setArmorStack(stack, player);
-                    return ItemInteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS;
                 }
             }else if(stack.isEmpty() && !tile.armorStack.isEmpty()){
                 tile.removeArmorStack(player);
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
         }else if(state.getValue(PART) == ThreePartBlock.OTHER){
             this.useItemOn(pStack, world.getBlockState(pos.below()), world, pos.below(), player, handIn, hit);
         }else{
             tile = tile.getLogicTile();
             if(tile == null)
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             if(stack.isEmpty()){
                 tile.removePerk(player);
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
             // Attempt to change perks
             if(!(stack.getItem() instanceof PerkItem)){
                 PortUtil.sendMessage(player, Component.translatable("ars_nouveau.perk.not_perk"));
-                return ItemInteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
             tile.addPerkStack(stack, player);
         }
 
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Nullable
@@ -146,7 +146,7 @@ public class AlterationTable extends TableBlock{
 
     @Override
     public void setPlacedBy(Level world, BlockPos pos, BlockState state, @javax.annotation.Nullable LivingEntity entity, ItemStack stack) {
-        if (world.isClientSide) {
+        if (world.isClientSide()) {
             return;
         }
         BlockPos blockpos = pos.relative(state.getValue(FACING));

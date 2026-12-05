@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 
 public class RenderFlyingItem extends EntityRenderer<EntityFlyingItem> {
@@ -34,7 +34,7 @@ public class RenderFlyingItem extends EntityRenderer<EntityFlyingItem> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(EntityFlyingItem entity) {
+    public Identifier getTextureLocation(EntityFlyingItem entity) {
         return ArsNouveau.prefix( "textures/entity/spell_proj.png");
     }
 }

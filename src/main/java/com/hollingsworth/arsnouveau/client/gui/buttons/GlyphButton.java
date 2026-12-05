@@ -8,7 +8,7 @@ import com.hollingsworth.arsnouveau.api.spell.SpellValidationError;
 import com.hollingsworth.arsnouveau.client.gui.utils.RenderUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -33,7 +33,7 @@ public class GlyphButton extends ANButton {
     }
 
     @Override
-    protected void renderWidget(@NotNull GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
         if(!visible){
             return;
         }
@@ -50,7 +50,7 @@ public class GlyphButton extends ANButton {
         for (SpellValidationError ve : validationErrors) {
             tip.add(ve.makeTextComponentAdding().withStyle(ChatFormatting.RED));
         }
-        if (Screen.hasShiftDown()) {
+        if (Minecraft.getInstance().hasShiftDown()) {
             tip.add(Component.translatable("tooltip.ars_nouveau.glyph_level", spellPart.getConfigTier().value).setStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)));
             tip.add(Component.translatable("ars_nouveau.schools"));
             for (SpellSchool s : spellPart.spellSchools) {

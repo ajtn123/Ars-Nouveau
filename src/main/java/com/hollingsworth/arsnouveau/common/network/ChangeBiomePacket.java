@@ -35,7 +35,7 @@ public class ChangeBiomePacket extends AbstractPacket {
 
     public ChangeBiomePacket(RegistryFriendlyByteBuf buf) {
         this.pos = new BlockPos(buf.readInt(), 0, buf.readInt());
-        this.biomeId = ResourceKey.create(Registries.BIOME, buf.readResourceLocation());
+        this.biomeId = ResourceKey.create(Registries.BIOME, buf.readIdentifier());
     }
 
     @Override
@@ -47,7 +47,7 @@ public class ChangeBiomePacket extends AbstractPacket {
     public void toBytes(RegistryFriendlyByteBuf buf) {
         buf.writeInt(this.pos.getX());
         buf.writeInt(this.pos.getZ());
-        buf.writeResourceLocation(this.biomeId.location());
+        buf.writeIdentifier(this.biomeId.identifier());
     }
 
     @Override

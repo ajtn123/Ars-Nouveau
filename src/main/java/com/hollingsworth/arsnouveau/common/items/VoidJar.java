@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -70,8 +70,8 @@ public class VoidJar extends ModItem implements IScribeable {
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(Level worldIn, @NotNull Player player, @NotNull InteractionHand handIn) {
-        if (worldIn.isClientSide)
+    public @NotNull InteractionResult use(Level worldIn, @NotNull Player player, @NotNull InteractionHand handIn) {
+        if (worldIn.isClientSide())
             return super.use(worldIn, player, handIn);
         ItemStack stack = player.getItemInHand(handIn);
         VoidJarData data = stack.getOrDefault(DataComponentRegistry.VOID_JAR, new VoidJarData());
@@ -80,13 +80,13 @@ public class VoidJar extends ModItem implements IScribeable {
             ItemStack stackToWrite = player.getOffhandItem();
             if (player.isShiftKeyDown()) {
                 toggleStatus(player, stack);
-                return InteractionResultHolder.consume(stack);
+                return InteractionResult.CONSUME.heldItemTransformedTo(stack);
             }
             var items = data.scrollData().mutable();
             items.writeWithFeedback(player, stackToWrite);
             stack.set(DataComponentRegistry.VOID_JAR, new VoidJarData(items.toImmutable(), data.active()));
         }
-        return InteractionResultHolder.success(stack);
+        return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
     }
 
     @Override

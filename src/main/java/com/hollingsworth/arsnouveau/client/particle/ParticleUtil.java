@@ -73,7 +73,7 @@ public class ParticleUtil {
 
         while ((d4 + .65) < d3) {
             d4 += 1.8D - d5 + r.nextDouble() * (1.5D - d5);
-            if (world.isClientSide)
+            if (world.isClientSide())
                 world.addParticle(ParticleTypes.ENCHANT, x1 + d0 * d4, y1 + d1 * d4, z1 + d2 * d4, 0.0D, 0.0D, 0.0D);
             if (world instanceof ServerLevel) {
                 ((ServerLevel) world).sendParticles(ParticleTypes.WITCH, x1 + d0 * d4, y1 + d1 * d4, z1 + d2 * d4, r.nextInt(4), 0, 0.0, 0, 0.0);
@@ -86,7 +86,7 @@ public class ParticleUtil {
             double d0 = pos.getX() + 0.5;
             double d1 = pos.getY() + 1.2;
             double d2 = pos.getZ() + .5;
-            (world).sendParticles(ParticleTypes.END_ROD, d0, d1, d2, 2, (world.random.nextFloat() * 1 - 0.5) / 3, (world.random.nextFloat() * 1 - 0.5) / 3, (world.random.nextFloat() * 1 - 0.5) / 3, 0.1f);
+            (world).sendParticles(ParticleTypes.END_ROD, d0, d1, d2, 2, (world.getRandom().nextFloat() * 1 - 0.5) / 3, (world.getRandom().nextFloat() * 1 - 0.5) / 3, (world.getRandom().nextFloat() * 1 - 0.5) / 3, 0.1f);
         }
     }
 
@@ -99,7 +99,7 @@ public class ParticleUtil {
             double d0 = loc.getX() + 0.5;
             double d1 = loc.getY() + 1.0;
             double d2 = loc.getZ() + .5;
-            world.addParticle(GlowParticleData.createData(particleColor), d0, d1, d2, (world.random.nextFloat() * 1 - 0.5) / 5, (world.random.nextFloat() * 1 - 0.5) / 5, (world.random.nextFloat() * 1 - 0.5) / 5);
+            world.addParticle(GlowParticleData.createData(particleColor), d0, d1, d2, (world.getRandom().nextFloat() * 1 - 0.5) / 5, (world.getRandom().nextFloat() * 1 - 0.5) / 5, (world.getRandom().nextFloat() * 1 - 0.5) / 5);
         }
     }
 
@@ -156,7 +156,7 @@ public class ParticleUtil {
             scalar = 5;
         if (ritual.getContext().progress >= 13)
             scalar = 3;
-        if (!ritual.getWorld().isClientSide && ritual.getProgress() <= 15 && (ritual.getWorld().getGameTime() % 20 == 0 || rand.nextInt(scalar) == 0)) {
+        if (!ritual.getWorld().isClientSide() && ritual.getProgress() <= 15 && (ritual.getWorld().getGameTime() % 20 == 0 || rand.nextInt(scalar) == 0)) {
             ParticleUtil.spawnRitualSkyEffect(tileEntity, rand, color);
         }
     }
@@ -188,7 +188,7 @@ public class ParticleUtil {
             scalar = 5;
         if (ritual.getContext().progress >= 13)
             scalar = 3;
-        if (!ritual.getWorld().isClientSide && ritual.getProgress() <= 15 && (ritual.getWorld().getGameTime() % 20 == 0 || rand.nextInt(scalar) == 0)) {
+        if (!ritual.getWorld().isClientSide() && ritual.getProgress() <= 15 && (ritual.getWorld().getGameTime() % 20 == 0 || rand.nextInt(scalar) == 0)) {
             ParticleUtil.spawnFallingSkyEffect(tileEntity, rand, color);
         }
     }

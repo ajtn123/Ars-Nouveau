@@ -31,7 +31,7 @@ public class ArmorUpgradeRecipe extends EnchantingApparatusRecipe implements ITe
 //    }
 
     public ArmorUpgradeRecipe(List<Ingredient> pedestalItems, int cost, int tier) {
-        super(Ingredient.EMPTY, ItemStack.EMPTY, pedestalItems, cost, false);
+        super(pedestalItems, cost, false);
         this.tier = tier;
     }
 
@@ -67,7 +67,7 @@ public class ArmorUpgradeRecipe extends EnchantingApparatusRecipe implements ITe
     }
 
     @Override
-    public @NotNull ItemStack assemble(ApparatusRecipeInput input, HolderLookup.@NotNull Provider p_346030_) {
+    public @NotNull ItemStack assemble(ApparatusRecipeInput input) {
         ItemStack reagent = input.catalyst();
         ArmorPerkHolder perkHolder = PerkUtil.getPerkHolder(reagent);
         if(!(perkHolder instanceof ArmorPerkHolder armorPerkHolder)){
@@ -78,7 +78,7 @@ public class ArmorUpgradeRecipe extends EnchantingApparatusRecipe implements ITe
     }
 
     @Override
-    public @NotNull RecipeType<?> getType() {
+    public @NotNull RecipeType<? extends IEnchantingRecipe> getType() {
         return RecipeRegistry.ARMOR_UPGRADE_TYPE.get();
     }
 
@@ -88,11 +88,11 @@ public class ArmorUpgradeRecipe extends EnchantingApparatusRecipe implements ITe
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<? extends IEnchantingRecipe> getSerializer() {
         return RecipeRegistry.ARMOR_SERIALIZER.get();
     }
 
-    public static class Serializer implements RecipeSerializer<ArmorUpgradeRecipe> {
+    public static final class Serializer {
         public static MapCodec<ArmorUpgradeRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.listOf().fieldOf("pedestalItems").forGetter(ArmorUpgradeRecipe::pedestalItems),
                 Codec.INT.fieldOf("sourceCost").forGetter(ArmorUpgradeRecipe::sourceCost),
@@ -101,14 +101,6 @@ public class ArmorUpgradeRecipe extends EnchantingApparatusRecipe implements ITe
 
         public static StreamCodec<RegistryFriendlyByteBuf, ArmorUpgradeRecipe> STREAM_CODEC = CheatSerializer.create(CODEC);
 
-        @Override
-        public @NotNull MapCodec<ArmorUpgradeRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public @NotNull StreamCodec<RegistryFriendlyByteBuf, ArmorUpgradeRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+        public static final RecipeSerializer<ArmorUpgradeRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 }

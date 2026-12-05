@@ -301,7 +301,7 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
 
 	@Override
 	public void tick() {
-		if(level.isClientSide)
+		if(level.isClientSide())
 			return;
 		if(backoffTicks > 0){
 			backoffTicks--;
@@ -314,7 +314,7 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
 		}
 		if(checkPlayerRangeTicks <= 0){
 			// Turn off bookwyrm tasks if no player is nearby
-			checkPlayerRangeTicks = 60 + level.random.nextInt(5);
+			checkPlayerRangeTicks = 60 + level.getRandom().nextInt(5);
 			canCreateTasks = false;
 			ServerLevel serverLevel = (ServerLevel) level;
 			for(ServerPlayer serverPlayer : serverLevel.players()){
@@ -422,7 +422,7 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
 				return;
 			}
 		}
-		backoffTicks = 100 + level.random.nextInt(20);
+		backoffTicks = 100 + level.getRandom().nextInt(20);
 	}
 
     public void removeBookwyrm(EntityBookwyrm bookwyrm) {
@@ -470,7 +470,7 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
     }
 
     public @Nullable EntityBookwyrm addBookwyrm() {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return null;
         EntityBookwyrm bookwyrm = new EntityBookwyrm(level, this.getBlockPos());
         bookwyrm.setPos(this.getBlockPos().getX() + 0.5, this.getBlockPos().getY() + 1, this.getBlockPos().getZ() + 0.5);
@@ -507,17 +507,17 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
         super.loadAdditional(compound, pRegistries);
         if (compound.contains("settings")) {
-            sortSettings = ANCodecs.decode(SortSettings.CODEC, compound.getCompound("settings"));
+            sortSettings = ANCodecs.decode(SortSettings.CODEC, compound.getCompoundOrEmpty("settings"));
         }
         ListTag list = compound.getList("invs", 10);
         connectedInventories.clear();
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag c = list.getCompound(i);
+            CompoundTag c = list.getCompoundOrEmpty(i);
             connectedInventories.add(new BlockPos(c.getInt("x"), c.getInt("y"), c.getInt("z")));
         }
         mainLecternPos = null;
         if (compound.contains("mainLecternPos")) {
-            mainLecternPos = BlockPos.of(compound.getLong("mainLecternPos"));
+            mainLecternPos = BlockPos.of(compound.getLongOr("mainLecternPos", 0L));
         }
         bookwyrmUUIDs.clear();
         if (compound.contains("bookwyrmUUIDs")) {

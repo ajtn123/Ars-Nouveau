@@ -30,7 +30,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -58,10 +58,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -83,18 +87,18 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
     public int timeSinceGen;
     private boolean setBehaviors;
 
-    private PlayState idlePredicate(AnimationState<?> event) {
+    private PlayState idlePredicate(AnimationTest<?> event) {
         if (event.isMoving()) {
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("fly"));
+            event.controller().setAnimation(RawAnimation.begin().thenPlay("fly"));
         } else {
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+            event.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
         }
         return PlayState.CONTINUE;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
-        animatableManager.add(new AnimationController<>(this, "idleController", 1, this::idlePredicate));
+        animatableManager.add(new AnimationController<>("idleController", 1, this::idlePredicate));
     }
 
     @Override
@@ -109,7 +113,7 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (player.getCommandSenderWorld().isClientSide)
+        if (player.level().isClientSide())
             return super.mobInteract(player, hand);
         ItemStack stack = player.getItemInHand(hand);
         if (stack.getItem() == ItemsRegistry.DENY_ITEM_SCROLL.asItem() && getTile() != null) {
@@ -148,7 +152,7 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
 
     @Override
     public InteractionResult interactAt(Player player, Vec3 vec, InteractionHand hand) {
-        if (hand != InteractionHand.MAIN_HAND || player.getCommandSenderWorld().isClientSide || !this.entityData.get(TAMED))
+        if (hand != InteractionHand.MAIN_HAND || player.level().isClientSide() || !this.entityData.get(TAMED))
             return InteractionResult.PASS;
 
         ItemStack stack = player.getItemInHand(hand);
@@ -240,7 +244,7 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
     public void tick() {
         super.tick();
         SummonUtil.healOverTime(this);
-        if (!this.level.isClientSide) {
+        if (!this.level.isClientSide()) {
             if(!this.isRemoved() && !this.isTamed()) {
                 Whirlisprig.WHIRLI_MAP.addEntity(level, this.getUUID());
             }
@@ -257,7 +261,7 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
             }
         }
 
-        if (!level.isClientSide && level.getGameTime() % 60 == 0 && isTamed() && flowerPos != null && !(level.getBlockEntity(flowerPos) instanceof WhirlisprigTile)) {
+        if (!level.isClientSide() && level.getGameTime() % 60 == 0 && isTamed() && flowerPos != null && !(level.getBlockEntity(flowerPos) instanceof WhirlisprigTile)) {
             this.hurt(level.damageSources().playerAttack(ANFakePlayer.getPlayer((ServerLevel) level)), 99);
             return;
         }
@@ -267,17 +271,17 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
             if (tamingTime % 20 == 0 && !level.isClientSide())
                 Networking.sendToNearbyClient(level, this, new PacketANEffect(PacketANEffect.EffectType.TIMED_HELIX, blockPosition(), ParticleColor.GREEN));
 
-            if (tamingTime > 60 && !level.isClientSide) {
-                ItemStack stack = new ItemStack(ItemsRegistry.WHIRLISPRIG_SHARDS, 1 + level.random.nextInt(1));
+            if (tamingTime > 60 && !level.isClientSide()) {
+                ItemStack stack = new ItemStack(ItemsRegistry.WHIRLISPRIG_SHARDS, 1 + level.getRandom().nextInt(1));
                 level.addFreshEntity(new ItemEntity(level, getX(), getY() + 0.5, getZ(), stack));
                 this.remove(RemovalReason.DISCARDED);
                 level.playSound(null, getX(), getY(), getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.NEUTRAL, 1f, 1f);
-            } else if (tamingTime > 55 && level.isClientSide) {
+            } else if (tamingTime > 55 && level.isClientSide()) {
                 for (int i = 0; i < 10; i++) {
                     double d0 = getX();
                     double d1 = getY() + 0.1;
                     double d2 = getZ();
-                    level.addParticle(ParticleTypes.END_ROD, d0, d1, d2, (level.random.nextFloat() * 1 - 0.5) / 3, (level.random.nextFloat() * 1 - 0.5) / 3, (level.random.nextFloat() * 1 - 0.5) / 3);
+                    level.addParticle(ParticleTypes.END_ROD, d0, d1, d2, (level.getRandom().nextFloat() * 1 - 0.5) / 3, (level.getRandom().nextFloat() * 1 - 0.5) / 3, (level.getRandom().nextFloat() * 1 - 0.5) / 3);
                 }
             }
         }
@@ -308,7 +312,7 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
 
     @Override
     public void die(DamageSource source) {
-        if (!level.isClientSide && isTamed()) {
+        if (!level.isClientSide() && isTamed()) {
             ItemStack stack = new ItemStack(ItemsRegistry.WHIRLISPRIG_CHARM);
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, this.createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
@@ -391,15 +395,15 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
         super.readAdditionalSaveData(tag);
         if (tag.contains("summoner_x"))
             flowerPos = new BlockPos(tag.getInt("summoner_x"), tag.getInt("summoner_y"), tag.getInt("summoner_z"));
-        timeSinceBonemeal = tag.getInt("bonemeal");
-        this.entityData.set(TAMED, tag.getBoolean("tamed"));
-        this.entityData.set(Whirlisprig.MOOD_SCORE, tag.getInt("score"));
+        timeSinceBonemeal = tag.getIntOr("bonemeal", 0);
+        this.entityData.set(TAMED, tag.getBooleanOr("tamed", false));
+        this.entityData.set(Whirlisprig.MOOD_SCORE, tag.getIntOr("score", 0));
         if (!setBehaviors) {
             tryResetGoals();
             setBehaviors = true;
         }
-        this.entityData.set(COLOR, tag.getString("color"));
-        this.timeSinceGen = tag.getInt("genTime");
+        this.entityData.set(COLOR, tag.getStringOr("color", ""));
+        this.timeSinceGen = tag.getIntOr("genTime", 0);
     }
 
     // A workaround for goals not registering correctly for a dynamic variable on reload as read() is called after constructor.
@@ -439,7 +443,7 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
         if (this.isRemoved())
             return false;
 
-        if (!level.isClientSide && isTamed()) {
+        if (!level.isClientSide() && isTamed()) {
             ItemStack stack = new ItemStack(ItemsRegistry.WHIRLISPRIG_CHARM);
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, this.createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
@@ -449,9 +453,9 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
         return this.isTamed();
     }
 
-    public static Map<String, ResourceLocation> TEXTURES = new HashMap<>();
+    public static Map<String, Identifier> TEXTURES = new HashMap<>();
 
-    public ResourceLocation getTexture() {
+    public Identifier getTexture() {
         var color = getColor();
         if(color.isEmpty()){
             color = "summer";

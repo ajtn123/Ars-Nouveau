@@ -9,24 +9,24 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import org.joml.Matrix4f;
 
 public class BubbleRenderer extends EntityRenderer<BubbleEntity> {
-    public static ResourceLocation TEXTURE = ArsNouveau.prefix("textures/entity/bubble.png");
-    public static ResourceLocation POP_1 = ArsNouveau.prefix("textures/entity/bubble_pop1.png");
-    public static ResourceLocation POP_2 = ArsNouveau.prefix("textures/entity/bubble_pop2.png");
-    public static ResourceLocation POP_3 = ArsNouveau.prefix("textures/entity/bubble_pop3.png");
-    public static ResourceLocation POP_4 = ArsNouveau.prefix("textures/entity/bubble_pop4.png");
-    public static ResourceLocation POP_5 = ArsNouveau.prefix("textures/entity/bubble_pop5.png");
+    public static Identifier TEXTURE = ArsNouveau.prefix("textures/entity/bubble.png");
+    public static Identifier POP_1 = ArsNouveau.prefix("textures/entity/bubble_pop1.png");
+    public static Identifier POP_2 = ArsNouveau.prefix("textures/entity/bubble_pop2.png");
+    public static Identifier POP_3 = ArsNouveau.prefix("textures/entity/bubble_pop3.png");
+    public static Identifier POP_4 = ArsNouveau.prefix("textures/entity/bubble_pop4.png");
+    public static Identifier POP_5 = ArsNouveau.prefix("textures/entity/bubble_pop5.png");
 
     public BubbleRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(BubbleEntity pEntity) {
+    public Identifier getTextureLocation(BubbleEntity pEntity) {
         return TEXTURE;
     }
 
@@ -51,7 +51,7 @@ public class BubbleRenderer extends EntityRenderer<BubbleEntity> {
         }
         matrixStack.scale(base, base, base);
         final Matrix4f pose = matrixStack.last().pose();
-        ResourceLocation texture = TEXTURE;
+        Identifier texture = TEXTURE;
 
         if(entityIn instanceof BubbleEntity bubbleEntity && bubbleEntity.poppingTicks > 0){
             int popTicks = bubbleEntity.poppingTicks;

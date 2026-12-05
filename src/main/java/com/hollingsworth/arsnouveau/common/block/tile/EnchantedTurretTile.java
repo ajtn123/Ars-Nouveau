@@ -3,7 +3,11 @@ package com.hollingsworth.arsnouveau.common.block.tile;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
-import software.bernie.geckolib.animation.*;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
 
 
 public class EnchantedTurretTile extends BasicSpellTurretTile {
@@ -20,11 +24,11 @@ public class EnchantedTurretTile extends BasicSpellTurretTile {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
         super.registerControllers(data);
-        data.add(new AnimationController<>(this, "spinController", 0, this::spinPredicate));
+        data.add(new AnimationController<>("spinController", 0, this::spinPredicate));
     }
 
     public PlayState spinPredicate(AnimationState event) {
-        event.getController().setAnimation(RawAnimation.begin().thenPlay("gem_rotation"));
+        event.controller().setAnimation(RawAnimation.begin().thenPlay("gem_rotation"));
         return PlayState.CONTINUE;
     }
 }

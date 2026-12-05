@@ -32,7 +32,7 @@ public class RandomStorageVisitGoal extends Goal {
         arrived = false;
         arrivedTicks = 0;
         isDone = false;
-        bookwyrm.backoffTicks = 100 + bookwyrm.level.random.nextInt(100);
+        bookwyrm.backoffTicks = 100 + bookwyrm.level.getRandom().nextInt(100);
     }
 
     @Override

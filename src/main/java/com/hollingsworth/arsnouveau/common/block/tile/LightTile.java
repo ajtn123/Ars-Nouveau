@@ -31,7 +31,7 @@ public class LightTile extends ModdedTile implements ITickable, IWololoable {
 
     @Override
     public void tick(Level level, BlockState state, BlockPos pos) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             //don't spawn particles with 1/1/1 color, they would be invisible anyway
             if (this.color.getColor() == 65793) return;
             level.addParticle(
@@ -44,7 +44,7 @@ public class LightTile extends ModdedTile implements ITickable, IWololoable {
     @Override
     protected void loadAdditional(@NotNull CompoundTag compound, HolderLookup.@NotNull Provider pRegistries) {
         super.loadAdditional(compound, pRegistries);
-        this.color = ParticleColorRegistry.from(compound.getCompound("color"));
+        this.color = ParticleColorRegistry.from(compound.getCompoundOrEmpty("color"));
     }
 
     @Override

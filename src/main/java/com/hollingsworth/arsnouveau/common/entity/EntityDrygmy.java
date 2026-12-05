@@ -30,7 +30,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -52,10 +52,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.Tags;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -104,7 +108,7 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
 
     @Override
     public void die(DamageSource source) {
-        if (!level.isClientSide && isTamed()) {
+        if (!level.isClientSide() && isTamed()) {
             ItemStack stack = new ItemStack(ItemsRegistry.DRYGMY_CHARM);
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
@@ -114,7 +118,7 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (level.isClientSide || hand != InteractionHand.MAIN_HAND)
+        if (level.isClientSide() || hand != InteractionHand.MAIN_HAND)
             return InteractionResult.SUCCESS;
         ItemStack stack = player.getItemInHand(hand);
 
@@ -133,16 +137,16 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
     public void tick() {
         super.tick();
         SummonUtil.healOverTime(this);
-        if (!level.isClientSide && channelCooldown > 0) {
+        if (!level.isClientSide() && channelCooldown > 0) {
             channelCooldown--;
         }
 
-        if (!level.isClientSide && level.getGameTime() % 60 == 0 && isTamed() && homePos != null && !(level.getBlockEntity(homePos) instanceof DrygmyTile)) {
+        if (!level.isClientSide() && level.getGameTime() % 60 == 0 && isTamed() && homePos != null && !(level.getBlockEntity(homePos) instanceof DrygmyTile)) {
             this.hurt(level.damageSources().playerAttack(ANFakePlayer.getPlayer((ServerLevel) level)), 99);
             return;
         }
 
-        if (level.isClientSide && isChanneling() && getChannelEntity() != -1) {
+        if (level.isClientSide() && isChanneling() && getChannelEntity() != -1) {
             Entity entity = level.getEntity(getChannelEntity());
             if (entity == null || entity.isRemoved())
                 return;
@@ -164,8 +168,8 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
             if (tamingTime % 20 == 0 && !level.isClientSide())
                 Networking.sendToNearbyClient(level, this, new PacketANEffect(PacketANEffect.EffectType.TIMED_HELIX, blockPosition(), ParticleColor.ORANGE));
 
-            if (tamingTime > 60 && !level.isClientSide) {
-                ItemStack stack = new ItemStack(ItemsRegistry.DRYGMY_SHARD, 1 + level.random.nextInt(2));
+            if (tamingTime > 60 && !level.isClientSide()) {
+                ItemStack stack = new ItemStack(ItemsRegistry.DRYGMY_SHARD, 1 + level.getRandom().nextInt(2));
                 level.addFreshEntity(new ItemEntity(level, getX(), getY() + 0.5, getZ(), stack));
                 this.remove(RemovalReason.DISCARDED);
                 level.playSound(null, getX(), getY(), getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.NEUTRAL, 1f, 1f);
@@ -177,13 +181,13 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
         return false;
     }
 
-    private PlayState animationPredicate(AnimationState<?> event) {
-        if (isChanneling() || this.entityData.get(BEING_TAMED) || (level.isClientSide && PatchouliHandler.isPatchouliWorld())) {
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("channel"));
+    private PlayState animationPredicate(AnimationTest<?> event) {
+        if (isChanneling() || this.entityData.get(BEING_TAMED) || (level.isClientSide() && PatchouliHandler.isPatchouliWorld())) {
+            event.controller().setAnimation(RawAnimation.begin().thenPlay("channel"));
             return PlayState.CONTINUE;
         }
         if (event.isMoving()) {
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
+            event.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
@@ -273,8 +277,8 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
-        animatableManager.add(new AnimationController<>(this, "walkController", 20, this::animationPredicate));
-        animatableManager.add(new AnimationController<>(this, "idleController", 20, this::idlePredicate));
+        animatableManager.add(new AnimationController<>("walkController", 20, this::animationPredicate));
+        animatableManager.add(new AnimationController<>("idleController", 20, this::idlePredicate));
     }
 
     @Override
@@ -291,7 +295,7 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
         if (this.isRemoved())
             return false;
 
-        if (!level.isClientSide && isTamed()) {
+        if (!level.isClientSide() && isTamed()) {
             ItemStack stack = new ItemStack(ItemsRegistry.DRYGMY_CHARM);
             stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, createCharmData());
             level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
@@ -301,7 +305,7 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
         return this.isTamed();
     }
 
-    private PlayState idlePredicate(AnimationState<?> event) {
+    private PlayState idlePredicate(AnimationTest<?> event) {
         return PlayState.CONTINUE;
     }
 
@@ -330,16 +334,16 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
         super.readAdditionalSaveData(tag);
         if (NBTUtil.hasBlockPos(tag, "home"))
             this.homePos = NBTUtil.getBlockPos(tag, "home");
-        setTamed(tag.getBoolean("tamed"));
+        setTamed(tag.getBooleanOr("tamed", false));
         if (!setBehaviors) {
             tryResetGoals();
             setBehaviors = true;
         }
-        channelCooldown = tag.getInt("cooldown");
-        this.tamingTime = tag.getInt("taming");
-        entityData.set(BEING_TAMED, tag.getBoolean("beingTamed"));
+        channelCooldown = tag.getIntOr("cooldown", 0);
+        this.tamingTime = tag.getIntOr("taming", 0);
+        entityData.set(BEING_TAMED, tag.getBooleanOr("beingTamed", false));
         if (tag.contains("color"))
-            this.entityData.set(COLOR, tag.getString("color"));
+            this.entityData.set(COLOR, tag.getStringOr("color", ""));
     }
 
     // A workaround for goals not registering correctly for a dynamic variable on reload as read() is called after constructor.
@@ -348,9 +352,9 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
         this.addGoalsAfterConstructor();
     }
 
-    public static Map<String, ResourceLocation> TEXTURES = new HashMap<>();
+    public static Map<String, Identifier> TEXTURES = new HashMap<>();
 
-    public ResourceLocation getTexture() {
+    public Identifier getTexture() {
         String color = getColor().toLowerCase();
         if (color.isEmpty())
             color = "brown";

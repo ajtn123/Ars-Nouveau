@@ -23,7 +23,7 @@ import com.hollingsworth.arsnouveau.common.perk.EmptyPerk;
 import com.hollingsworth.arsnouveau.common.util.Log;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -129,16 +129,16 @@ public class Documentation {
                 .withSortNum(1)
                 .withIntroPage()
                 .withCraftingPages()
-                .withCraftingPages(ResourceLocation.tryParse("ars_nouveau:imbuement_lapis"), ItemsRegistry.SOURCE_GEM)
-                .withCraftingPages(ResourceLocation.tryParse("ars_nouveau:imbuement_amethyst"),  ItemsRegistry.SOURCE_GEM)
-                .withCraftingPages(ResourceLocation.tryParse("ars_nouveau:imbuement_amethyst_block"), BlockRegistry.SOURCE_GEM_BLOCK)
-                .withCraftingPages(ResourceLocation.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.FIRE_ESSENCE.getRegistryName()), ItemsRegistry.FIRE_ESSENCE)
-                .withCraftingPages(ResourceLocation.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.EARTH_ESSENCE.getRegistryName()), ItemsRegistry.EARTH_ESSENCE)
-                .withCraftingPages(ResourceLocation.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.WATER_ESSENCE.getRegistryName()), ItemsRegistry.WATER_ESSENCE)
-                .withCraftingPages(ResourceLocation.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.AIR_ESSENCE.getRegistryName()), ItemsRegistry.AIR_ESSENCE)
-                .withCraftingPages(ResourceLocation.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.ABJURATION_ESSENCE.getRegistryName()), ItemsRegistry.ABJURATION_ESSENCE)
-                .withCraftingPages(ResourceLocation.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.CONJURATION_ESSENCE.getRegistryName()), ItemsRegistry.CONJURATION_ESSENCE)
-                .withCraftingPages(ResourceLocation.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.MANIPULATION_ESSENCE.getRegistryName()), ItemsRegistry.MANIPULATION_ESSENCE));
+                .withCraftingPages(Identifier.tryParse("ars_nouveau:imbuement_lapis"), ItemsRegistry.SOURCE_GEM)
+                .withCraftingPages(Identifier.tryParse("ars_nouveau:imbuement_amethyst"),  ItemsRegistry.SOURCE_GEM)
+                .withCraftingPages(Identifier.tryParse("ars_nouveau:imbuement_amethyst_block"), BlockRegistry.SOURCE_GEM_BLOCK)
+                .withCraftingPages(Identifier.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.FIRE_ESSENCE.getRegistryName()), ItemsRegistry.FIRE_ESSENCE)
+                .withCraftingPages(Identifier.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.EARTH_ESSENCE.getRegistryName()), ItemsRegistry.EARTH_ESSENCE)
+                .withCraftingPages(Identifier.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.WATER_ESSENCE.getRegistryName()), ItemsRegistry.WATER_ESSENCE)
+                .withCraftingPages(Identifier.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.AIR_ESSENCE.getRegistryName()), ItemsRegistry.AIR_ESSENCE)
+                .withCraftingPages(Identifier.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.ABJURATION_ESSENCE.getRegistryName()), ItemsRegistry.ABJURATION_ESSENCE)
+                .withCraftingPages(Identifier.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.CONJURATION_ESSENCE.getRegistryName()), ItemsRegistry.CONJURATION_ESSENCE)
+                .withCraftingPages(Identifier.tryParse("ars_nouveau:imbuement_" + ItemsRegistry.MANIPULATION_ESSENCE.getRegistryName()), ItemsRegistry.MANIPULATION_ESSENCE));
 
         var enchantingApparatus = addPage(new DocEntryBuilder(MACHINES, BlockRegistry.ENCHANTING_APP_BLOCK)
                 .withSortNum(2)
@@ -221,7 +221,7 @@ public class Documentation {
                 .withCraftingPages(ItemsRegistry.POTION_FLASK_AMPLIFY));
 
 
-        RecipeHolder<ReactiveEnchantmentRecipe> enchantmentRecipeRecipeHolder = manager.byKeyTyped(RecipeRegistry.REACTIVE_TYPE.get(), ArsNouveau.prefix(EnchantmentRegistry.REACTIVE_ENCHANTMENT.location().getPath() + "_" + 1));
+        RecipeHolder<ReactiveEnchantmentRecipe> enchantmentRecipeRecipeHolder = manager.byKeyTyped(RecipeRegistry.REACTIVE_TYPE.get(), ArsNouveau.prefix(EnchantmentRegistry.REACTIVE_ENCHANTMENT.identifier().getPath() + "_" + 1));
         var annotatedCodex = addBasicItem(ItemsRegistry.ANNOTATED_CODEX, SPELL_CASTING);
         addPage(new DocEntryBuilder(ENCHANTMENTS, "reactive_enchantment")
                 .withIcon(Items.ENCHANTED_BOOK)
@@ -229,11 +229,11 @@ public class Documentation {
                 .withIntroPage()
                 .withPage(EnchantmentEntry.create(enchantmentRecipeRecipeHolder))
                 .withLocalizedText()
-                .withPage(EnchantmentEntry.create(ArsNouveau.prefix(EnchantmentRegistry.REACTIVE_ENCHANTMENT.location().getPath() + "_" + 2)))
-                .withPage(EnchantmentEntry.create(ArsNouveau.prefix(EnchantmentRegistry.REACTIVE_ENCHANTMENT.location().getPath() + "_" + 3)))
-                .withPage(EnchantmentEntry.create(ArsNouveau.prefix(EnchantmentRegistry.REACTIVE_ENCHANTMENT.location().getPath() + "_" + 4)))
+                .withPage(EnchantmentEntry.create(ArsNouveau.prefix(EnchantmentRegistry.REACTIVE_ENCHANTMENT.identifier().getPath() + "_" + 2)))
+                .withPage(EnchantmentEntry.create(ArsNouveau.prefix(EnchantmentRegistry.REACTIVE_ENCHANTMENT.identifier().getPath() + "_" + 3)))
+                .withPage(EnchantmentEntry.create(ArsNouveau.prefix(EnchantmentRegistry.REACTIVE_ENCHANTMENT.identifier().getPath() + "_" + 4)))
                 .withLocalizedText()
-                .withPage(SpellWriteEntry.create(ResourceLocation.parse("ars_nouveau:spell_write"))));
+                .withPage(SpellWriteEntry.create(Identifier.parse("ars_nouveau:spell_write"))));
 
         var discountRing = addBasicItem(ItemsRegistry.RING_OF_GREATER_DISCOUNT, EQUIPMENT);
         addBasicItem(ItemsRegistry.RING_OF_LESSER_DISCOUNT, EQUIPMENT);
@@ -741,9 +741,9 @@ public class Documentation {
         for(var entry : enchantmentMap.entrySet()) {
             var enchantment = entry.getKey();
             var minMax = entry.getValue();
-            DocEntryBuilder builder = new DocEntryBuilder(ENCHANTMENTS, enchantment.location().getPath())
+            DocEntryBuilder builder = new DocEntryBuilder(ENCHANTMENTS, enchantment.identifier().getPath())
                     .withIcon(Items.ENCHANTED_BOOK);
-            builder.entryId = enchantment.location();
+            builder.entryId = enchantment.identifier();
             builder.title = level.holderOrThrow(enchantment).value().description();
             for (RecipeHolder<EnchantmentRecipe> max : minMax) {
                 builder.withPage(EnchantmentEntry.create(max));
@@ -798,7 +798,7 @@ public class Documentation {
                 .withPage(TextEntry.create(Component.translatable("ars_nouveau.page." + getRegistryName(item.asItem()).getPath()), stack.getItem().getDescription(), stack)).withCraftingPages(item));
     }
 
-    public static DocEntry addBasicItem(ItemLike item, DocCategory category, ResourceLocation recipeId) {
+    public static DocEntry addBasicItem(ItemLike item, DocCategory category, Identifier recipeId) {
         return addPage(new DocEntryBuilder(category, item.asItem().getDescriptionId())
                 .withIcon(item.asItem())
                 .withPage(TextEntry.create(Component.translatable("ars_nouveau.page." + getRegistryName(item.asItem()).getPath())))
@@ -819,7 +819,7 @@ public class Documentation {
         return getRecipePages(key1, key2);
     }
 
-    public static List<SinglePageCtor> getRecipePages(ResourceLocation key1, ResourceLocation key2){
+    public static List<SinglePageCtor> getRecipePages(Identifier key1, Identifier key2){
         Level level = ArsNouveau.proxy.getClientWorld();
         RecipeManager manager = level.getRecipeManager();
         RecipeHolder<CraftingRecipe> recipe1 = manager.byKeyTyped(RecipeType.CRAFTING, key1);
@@ -834,11 +834,11 @@ public class Documentation {
         return pages;
     }
 
-    public static List<SinglePageCtor> getRecipePages(ItemStack stack, ResourceLocation recipeId){
+    public static List<SinglePageCtor> getRecipePages(ItemStack stack, Identifier recipeId){
         return getRecipePages(recipeId);
     }
 
-    public static List<SinglePageCtor> getRecipePages(ResourceLocation recipeId){
+    public static List<SinglePageCtor> getRecipePages(Identifier recipeId){
         Level level = ArsNouveau.proxy.getClientWorld();
         RecipeManager manager = level.getRecipeManager();
 

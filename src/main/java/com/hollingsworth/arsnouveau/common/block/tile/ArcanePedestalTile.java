@@ -2,8 +2,8 @@ package com.hollingsworth.arsnouveau.common.block.tile;
 
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.Nameable;
@@ -30,15 +30,15 @@ public class ArcanePedestalTile extends SingleItemTile implements Container, Nam
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        tag.putBoolean("hasSignal", hasSignal);
+    public void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putBoolean("hasSignal", hasSignal);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(compound, pRegistries);
-        this.hasSignal = compound.getBoolean("hasSignal");
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.hasSignal = input.getBooleanOr("hasSignal", false);
     }
 
     private Component name;

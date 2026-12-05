@@ -20,7 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -47,7 +47,7 @@ public class DominionWand extends ModItem implements IRadialProvider {
     @Override
     public void inventoryTick(@NotNull ItemStack pStack, @NotNull Level pLevel, @NotNull Entity pEntity, int pSlotId, boolean pIsSelected) {
         super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
-        if (!pIsSelected || pLevel.isClientSide || pLevel.getGameTime() % 5 != 0) {
+        if (!pIsSelected || pLevel.isClientSide() || pLevel.getGameTime() % 5 != 0) {
             return;
         }
         DominionWandData data = pStack.getOrDefault(DataComponentRegistry.DOMINION_WAND, new DominionWandData());
@@ -66,7 +66,7 @@ public class DominionWand extends ModItem implements IRadialProvider {
     @Override
     public @NotNull InteractionResult interactLivingEntity(@NotNull ItemStack doNotUseStack, Player playerEntity, @NotNull LivingEntity target, @NotNull InteractionHand hand) {
 
-        if (playerEntity.level.isClientSide || hand != InteractionHand.MAIN_HAND)
+        if (playerEntity.level.isClientSide() || hand != InteractionHand.MAIN_HAND)
             return InteractionResult.PASS;
 
         ItemStack stack = playerEntity.getItemInHand(hand);
@@ -82,7 +82,7 @@ public class DominionWand extends ModItem implements IRadialProvider {
             PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.dominion_wand.stored_entity"));
             return InteractionResult.SUCCESS;
         }
-        Level world = data.storedPos().isPresent() ? playerEntity.getServer().getLevel(data.storedPos().get().dimension()) : playerEntity.getCommandSenderWorld();
+        Level world = data.storedPos().isPresent() ? playerEntity.getServer().getLevel(data.storedPos().get().dimension()) : playerEntity.level();
 
         if (data.storedPos().isPresent() && world.getBlockEntity(data.storedPos().get().pos()) instanceof IWandable wandable) {
             wandable.onFinishedConnectionFirst(data.storedPos().orElse(null), data.face().orElse(null), target, playerEntity);
@@ -114,7 +114,7 @@ public class DominionWand extends ModItem implements IRadialProvider {
 
     @Override
     public @NotNull InteractionResult useOn(UseOnContext context) {
-        if (context.getLevel().isClientSide || context.getPlayer() == null)
+        if (context.getLevel().isClientSide() || context.getPlayer() == null)
             return super.useOn(context);
         BlockPos pos = context.getClickedPos();
         Direction face = context.getClickedFace();
@@ -184,7 +184,7 @@ public class DominionWand extends ModItem implements IRadialProvider {
 
     public static String getGlobalPosString(GlobalPos globalPos) {
         BlockPos pos = globalPos.pos();
-        ResourceLocation dimLoc = globalPos.dimension().location();
+        Identifier dimLoc = globalPos.dimension().identifier();
         String translationKey = dimLoc.getPath() + "." + dimLoc.getNamespace() + ".name";
         String translation = Component.translatable(translationKey).getString();
         return Component.translatable("ars_nouveau.global_position", pos.getX(), pos.getY(), pos.getZ(), translation.equals(translationKey) ? dimLoc.toString() : translation).getString();

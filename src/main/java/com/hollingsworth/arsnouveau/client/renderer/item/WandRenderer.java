@@ -6,10 +6,10 @@ import com.hollingsworth.arsnouveau.common.items.Wand;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.Color;
 
 public class WandRenderer extends GeoItemRenderer<Wand> {
@@ -38,7 +38,7 @@ public class WandRenderer extends GeoItemRenderer<Wand> {
     }
 
     @Override
-    public RenderType getRenderType(Wand animatable, ResourceLocation texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(Wand animatable, Identifier texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucent(texture);
     }
 }

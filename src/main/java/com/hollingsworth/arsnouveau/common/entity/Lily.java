@@ -29,13 +29,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.UUID;
 
@@ -69,7 +69,7 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
 
     @Override
     public InteractionResult mobInteract(Player pPlayer, InteractionHand pHand) {
-        if (this.level.isClientSide) {
+        if (this.level.isClientSide()) {
             return InteractionResult.CONSUME;
         }
         if (this.isOwnedBy(pPlayer)) {
@@ -86,7 +86,7 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
     public void tick() {
         super.tick();
         SummonUtil.healOverTime(this);
-        if(!level.isClientSide){
+        if(!level.isClientSide()){
             if(level.getGameTime() % 20 == 0 && !ownerLilyMap.containsValue(this.getUUID())){
                 this.remove(RemovalReason.DISCARDED);
             }
@@ -189,21 +189,21 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController(this, "walk", 1, (event) -> {
+        data.add(new AnimationController("walk", 1, (event) -> {
             if(event.isMoving()){
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
-        data.add(new AnimationController(this, "idle", 1, (event) -> {
+        data.add(new AnimationController("idle", 1, (event) -> {
             if(!event.isMoving() && !this.isWagging()){
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
-        data.add(new AnimationController(this, "idle_wag", 1, (event) -> {
+        data.add(new AnimationController("idle_wag", 1, (event) -> {
             if(!event.isMoving() && this.isWagging()){
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("idle_wagging"));
                 return PlayState.CONTINUE;
@@ -211,7 +211,7 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
             return PlayState.STOP;
         }));
 
-        data.add(new AnimationController(this, "rest", 1, (event) -> {
+        data.add(new AnimationController("rest", 1, (event) -> {
             if(!event.isMoving() && this.isOrderedToSit() && !this.isWagging()){
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("resting"));
                 return PlayState.CONTINUE;
@@ -219,7 +219,7 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
             return PlayState.STOP;
         }));
 
-        data.add(new AnimationController(this, "rest_wag", 1, (event) -> {
+        data.add(new AnimationController("rest_wag", 1, (event) -> {
             if(!event.isMoving() && this.isOrderedToSit() && this.isWagging()){
                 event.getController().setAnimation(RawAnimation.begin().thenPlay("resting_wagging"));
                 return PlayState.CONTINUE;

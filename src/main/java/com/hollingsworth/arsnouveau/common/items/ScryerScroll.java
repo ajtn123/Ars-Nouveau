@@ -23,7 +23,7 @@ public class ScryerScroll extends ModItem {
 
     @Override
     public @NotNull InteractionResult useOn(UseOnContext pContext) {
-        if (pContext.getLevel().isClientSide)
+        if (pContext.getLevel().isClientSide())
             return super.useOn(pContext);
         if (pContext.getLevel().getBlockEntity(pContext.getClickedPos()) instanceof ICameraMountable) {
             ScryPosData data = new ScryPosData(pContext.getClickedPos());

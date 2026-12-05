@@ -17,7 +17,7 @@ import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -65,7 +65,7 @@ public class SpellWriteEntry extends PedestalRecipeEntry{
         this.outputStack = outputStick;
     }
 
-    public static SinglePageCtor create(ResourceLocation id){
+    public static SinglePageCtor create(Identifier id){
         return (parent, x, y, width, height) -> {
             RecipeHolder<SpellWriteRecipe> recipe = parent.recipeManager().byKeyTyped(RecipeRegistry.SPELL_WRITE_TYPE.get(), id);
             return new SpellWriteEntry(recipe, parent, x, y, width, height);

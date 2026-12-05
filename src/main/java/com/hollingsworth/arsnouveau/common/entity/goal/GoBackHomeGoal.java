@@ -37,6 +37,6 @@ public class GoBackHomeGoal extends DistanceRestrictedGoal {
 
     @Override
     public boolean canUse() {
-        return positionFrom != null && entity.level.random.nextFloat() < 0.02f && !this.isInRange(entity.blockPosition()) && shouldGo.get();
+        return positionFrom != null && entity.level.getRandom().nextFloat() < 0.02f && !this.isInRange(entity.blockPosition()) && shouldGo.get();
     }
 }

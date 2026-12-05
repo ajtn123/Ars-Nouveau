@@ -2,7 +2,7 @@ package com.hollingsworth.arsnouveau.common.block.tile;
 
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
-import com.hollingsworth.arsnouveau.api.util.NBTUtil;
+import com.hollingsworth.arsnouveau.api.registry.RecipeLookup;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
@@ -17,11 +17,10 @@ import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -36,13 +35,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.NotNull;
-import software.bernie.geckolib.animatable.GeoAnimatable;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -54,7 +57,7 @@ public class ScribesTile extends ModdedTile implements GeoBlockEntity, ITickable
     boolean synced;
     public List<ItemStack> consumedStacks = new ArrayList<>();
     public RecipeHolder<GlyphRecipe> recipe;
-    ResourceLocation recipeID; // Cached for after load
+    Identifier recipeID; // Cached for after load
     public boolean crafting;
     public int craftingTicks;
     public boolean autoYoink = true;
@@ -67,22 +70,17 @@ public class ScribesTile extends ModdedTile implements GeoBlockEntity, ITickable
     public void tick() {
         if (getBlockState().getValue(ScribesBlock.PART) != ThreePartBlock.HEAD)
             return;
-        if (!level.isClientSide && !synced) {
+        if (!level.isClientSide() && !synced) {
             updateBlock();
             synced = true;
         }
         if (craftingTicks > 0)
             craftingTicks--;
 
-        if (recipeID != null && recipeID.equals(ResourceLocation.withDefaultNamespace(""))) {
-            recipe = null; // Used on client to remove recipe since for some forsaken reason world is missing during load.
+        if (recipeID != null) {
+            recipe = RecipeLookup.byKey(level, RecipeRegistry.GLYPH_TYPE.get(), recipeID).orElse(null);
         }
-
-        if (recipeID != null && !recipeID.toString().isEmpty() && (recipe == null || !recipe.id().equals(recipeID))) {
-            recipe = level.getRecipeManager().byKeyTyped(RecipeRegistry.GLYPH_TYPE.get(), recipeID);
-            setChanged();
-        }
-        if (!level.isClientSide && level.getGameTime() % 5 == 0 && recipe != null) {
+        if (!level.isClientSide() && level.getGameTime() % 5 == 0 && recipe != null) {
             boolean foundStack = false;
             List<ItemEntity> nearbyItems = level.getEntitiesOfClass(ItemEntity.class, new AABB(getBlockPos()).inflate(2));
             for (ItemEntity e : nearbyItems) {
@@ -108,14 +106,14 @@ public class ScribesTile extends ModdedTile implements GeoBlockEntity, ITickable
                 updateBlock();
             }
         }
-        if (level.isClientSide && craftingTicks == 0 && crafting) {
+        if (level.isClientSide() && craftingTicks == 0 && crafting) {
             crafting = false;
             setChanged();
         }
-        if (!level.isClientSide && crafting && craftingTicks == 0 && recipe != null) {
+        if (!level.isClientSide() && crafting && craftingTicks == 0 && recipe != null) {
             level.addFreshEntity(new ItemEntity(level, getX() + 0.5, getY() + 1.1, getZ() + 0.5, recipe.value().output.copy()));
             recipe = null;
-            recipeID = ResourceLocation.withDefaultNamespace("");
+            recipeID = null;
             crafting = false;
             consumedStacks = new ArrayList<>();
             updateBlock();
@@ -124,21 +122,24 @@ public class ScribesTile extends ModdedTile implements GeoBlockEntity, ITickable
 
     public void takeNearby() {
         for (BlockPos bPos : BlockPos.betweenClosed(worldPosition.north(6).east(6).below(2), worldPosition.south(6).west(6).above(2))) {
-            IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, bPos, null);
-            if (handler != null) {
-                for (int i = 0; i < handler.getSlots(); i++) {
-                    ItemStack stack = handler.getStackInSlot(i);
-                    if (canConsumeItemstack(stack)) {
-                        ItemStack stack1 = handler.extractItem(i, 1, false);
-                        stack1.copy().setCount(1);
-                        consumedStacks.add(stack1);
-                        EntityFlyingItem flyingItem = new EntityFlyingItem(level, bPos, getBlockPos());
-                        flyingItem.setStack(stack1);
-                        level.addFreshEntity(flyingItem);
-                        updateBlock();
-                        return;
-                    }
+            var handler = level.getCapability(Capabilities.Item.BLOCK, bPos, null);
+            if (handler == null) continue;
+            for (int slot = 0; slot < handler.size(); slot++) {
+                var resource = handler.getResource(slot);
+                if (resource.isEmpty()) continue;
+                ItemStack stack = resource.toStack(1);
+                if (!canConsumeItemstack(stack)) continue;
+
+                try (Transaction transaction = Transaction.openRoot()) {
+                    if (handler.extract(slot, resource, 1, transaction) != 1) continue;
+                    transaction.commit();
                 }
+                consumedStacks.add(stack);
+                EntityFlyingItem flyingItem = new EntityFlyingItem(level, bPos, getBlockPos());
+                flyingItem.setStack(stack.copy());
+                level.addFreshEntity(flyingItem);
+                updateBlock();
+                return;
             }
         }
     }
@@ -183,7 +184,7 @@ public class ScribesTile extends ModdedTile implements GeoBlockEntity, ITickable
             return;
         tile.refundConsumed();
         tile.recipe = recipe;
-        tile.recipeID = recipe.id();
+        tile.recipeID = recipe.id().identifier();
         PortUtil.sendMessage(player, Component.translatable("ars_nouveau.scribes_table.started_crafting").withStyle(ChatFormatting.GOLD));
         tile.updateBlock();
     }
@@ -264,40 +265,33 @@ public class ScribesTile extends ModdedTile implements GeoBlockEntity, ITickable
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag compound, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(compound, pRegistries);
-        stack = ItemStack.parseOptional(pRegistries, compound.getCompound("itemStack"));
-        if (compound.contains("recipe")) {
-            recipeID = ResourceLocation.tryParse(compound.getString("recipe"));
-        }
-        CompoundTag itemsTag = new CompoundTag();
-        itemsTag.putInt("numStacks", consumedStacks.size());
-        this.consumedStacks = NBTUtil.readItems(pRegistries, compound, "consumed");
-        this.craftingTicks = compound.getInt("craftingTicks");
-        this.crafting = compound.getBoolean("crafting");
-        this.autoYoink = !compound.contains("autoYoink") || compound.getBoolean("autoYoink");
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
+        stack = input.read("itemStack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        recipeID = input.read("recipe", Identifier.CODEC).orElse(null);
+        recipe = null;
+        consumedStacks = new ArrayList<>();
+        input.listOrEmpty("consumed", ItemStack.CODEC).forEach(consumedStacks::add);
+        this.craftingTicks = input.getIntOr("craftingTicks", 0);
+        this.crafting = input.getBooleanOr("crafting", false);
+        this.autoYoink = input.getBooleanOr("autoYoink", true);
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag compound, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(compound, pRegistries);
+    public void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
         if (!stack.isEmpty()) {
-            Tag reagentTag = stack.save(pRegistries);
-
-            compound.put("itemStack", reagentTag);
+            output.store("itemStack", ItemStack.CODEC, stack);
         }
-        if (recipe != null) {
-            compound.putString("recipe", recipe.id().toString());
-        } else {
-            compound.putString("recipe", "");
-        }
-        NBTUtil.writeItems(pRegistries, compound, "consumed", consumedStacks);
-        compound.putInt("craftingTicks", craftingTicks);
-        compound.putBoolean("crafting", crafting);
-        compound.putBoolean("autoYoink", autoYoink);
+        output.storeNullable("recipe", Identifier.CODEC, recipeID);
+        var consumed = output.list("consumed", ItemStack.CODEC);
+        consumedStacks.stream().filter(item -> !item.isEmpty()).forEachOrdered(consumed::add);
+        output.putInt("craftingTicks", craftingTicks);
+        output.putBoolean("crafting", crafting);
+        output.putBoolean("autoYoink", autoYoink);
     }
 
-    private <E extends BlockEntity & GeoAnimatable> PlayState idlePredicate(AnimationState<E> event) {
+    private <E extends BlockEntity & GeoAnimatable> PlayState idlePredicate(AnimationTest<E> event) {
         return PlayState.CONTINUE;
     }
 
@@ -306,13 +300,13 @@ public class ScribesTile extends ModdedTile implements GeoBlockEntity, ITickable
         if (controller == null) {
             return;
         }
-        controller.forceAnimationReset();
+        controller.reset();
         controller.setAnimation(RawAnimation.begin().thenPlay("create_glyph2"));
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        this.controller = new AnimationController<>(this, "controller", 1, this::idlePredicate);
+        this.controller = new AnimationController<>("controller", 1, this::idlePredicate);
         data.add(controller);
     }
 

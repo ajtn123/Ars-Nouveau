@@ -1,14 +1,14 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.constant.DataTickets;
-import software.bernie.geckolib.animatable.GeoAnimatable;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.DataTickets;
+import com.geckolib.animatable.GeoAnimatable;
 
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.model.GeoModel;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 import javax.annotation.Nullable;
@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
 public class WhirlisprigModel<T extends LivingEntity & GeoAnimatable> extends GeoModel<T> {
 
     @Override
-    public void setCustomAnimations(T entity, long uniqueID, @Nullable AnimationState<T> customPredicate) {
+    public void setCustomAnimations(T entity, long uniqueID, @Nullable AnimationTest<T> customPredicate) {
         super.setCustomAnimations(entity, uniqueID, customPredicate);
         GeoBone head = this.getAnimationProcessor().getBone("head");
         EntityModelData extraData = (EntityModelData) customPredicate.getExtraData().get(DataTickets.ENTITY_MODEL_DATA);
@@ -25,17 +25,17 @@ public class WhirlisprigModel<T extends LivingEntity & GeoAnimatable> extends Ge
     }
 
     @Override
-    public ResourceLocation getModelResource(T whirlisprig) {
+    public Identifier getModelResource(T whirlisprig) {
         return ArsNouveau.prefix( "geo/whirlisprig.geo.json");
     }
 
     @Override
-    public ResourceLocation getTextureResource(T whirlisprig) {
+    public Identifier getTextureResource(T whirlisprig) {
         return ArsNouveau.prefix( "textures/entity/whirlisprig.png");
     }
 
     @Override
-    public ResourceLocation getAnimationResource(T whirlisprig) {
+    public Identifier getAnimationResource(T whirlisprig) {
         return ArsNouveau.prefix( "animations/whirlisprig_animations.json");
     }
 }

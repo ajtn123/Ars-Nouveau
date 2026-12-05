@@ -18,7 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -55,7 +55,7 @@ public class DrygmyTile extends SummoningTile implements ITooltipProvider, IWand
     @Override
     public void tick() {
         super.tick();
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             for (int i = 0; i < progress / 2; i++) {
                 level.addParticle(
                         GlowParticleData.createData(new ParticleColor(
@@ -109,7 +109,7 @@ public class DrygmyTile extends SummoningTile implements ITooltipProvider, IWand
 
     public void convertedEffect() {
         super.convertedEffect();
-        if (tickCounter >= 120 && !level.isClientSide) {
+        if (tickCounter >= 120 && !level.isClientSide()) {
             converted = true;
             level.setBlockAndUpdate(worldPosition, level.getBlockState(worldPosition).setValue(SummoningTile.CONVERTED, true));
             EntityDrygmy entityDrygmy = new EntityDrygmy(level, true);
@@ -120,8 +120,8 @@ public class DrygmyTile extends SummoningTile implements ITooltipProvider, IWand
             tickCounter = 0;
             return;
         }
-        if (tickCounter % 10 == 0 && !level.isClientSide) {
-            RandomSource r = level.random;
+        if (tickCounter % 10 == 0 && !level.isClientSide()) {
+            RandomSource r = level.getRandom();
             int min = -2;
             int max = 2;
             EntityFollowProjectile proj1 = new EntityFollowProjectile(level, worldPosition.offset(r.nextInt(max - min) + min, 3, r.nextInt(max - min) + min), worldPosition, r.nextInt(255), r.nextInt(255), r.nextInt(255));
@@ -130,7 +130,7 @@ public class DrygmyTile extends SummoningTile implements ITooltipProvider, IWand
     }
 
     public void refreshEntitiesAndBonus() {
-        Set<ResourceLocation> uniqueEntities;
+        Set<Identifier> uniqueEntities;
         this.nearbyEntities = new ArrayList<>();
         if (this.includeEntities) {
             this.nearbyEntities.addAll(level.getEntitiesOfClass(LivingEntity.class, new AABB(getBlockPos().north(10).west(10).below(6).getBottomCenter(), getBlockPos().south(10).east(10).above(6).getBottomCenter())));
@@ -190,7 +190,7 @@ public class DrygmyTile extends SummoningTile implements ITooltipProvider, IWand
         int itemsPicked = 0;
         if (!stacks.isEmpty()) {
             for (int i = 0; i < numberItems; i++) {
-                ItemStack stack = stacks.get(level.random.nextInt(stacks.size())).copy();
+                ItemStack stack = stacks.get(level.getRandom().nextInt(stacks.size())).copy();
                 itemsPicked += stack.getCount();
                 BlockUtil.insertItemAdjacent(level, worldPosition, stack);
                 if (itemsPicked >= numberItems)
@@ -225,9 +225,9 @@ public class DrygmyTile extends SummoningTile implements ITooltipProvider, IWand
     @Override
     protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
         super.loadAdditional(compound, pRegistries);
-        this.progress = compound.getInt("progress");
-        this.bonus = compound.getInt("bonus");
-        this.needsMana = compound.getBoolean("needsMana");
+        this.progress = compound.getIntOr("progress", 0);
+        this.bonus = compound.getIntOr("bonus", 0);
+        this.needsMana = compound.getBooleanOr("needsMana", false);
         this.includeEntities = !compound.contains("includeEntities") || compound.getBoolean("includeEntities");
     }
 

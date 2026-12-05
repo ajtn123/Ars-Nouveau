@@ -11,10 +11,10 @@ import com.hollingsworth.nuggets.client.gui.NuggetMultilLineLabel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -30,7 +30,7 @@ public class DocClientUtils {
         IndexScreen.open();
     }
 
-    public static void openToEntry(ResourceLocation resourceLocation, int pageIndex){
+    public static void openToEntry(Identifier resourceLocation, int pageIndex){
 
         DocEntry entry = DocumentationRegistry.getEntry(resourceLocation);
         if(entry != null){
@@ -43,24 +43,24 @@ public class DocClientUtils {
         IndexScreen.open();
     }
 
-    public static void drawStringScaled(GuiGraphics graphics, Component component, int x, int y, int color, float scale, boolean shadow){
+    public static void drawStringScaled(GuiGraphicsExtractor graphics, Component component, int x, int y, int color, float scale, boolean shadow){
         PoseStack poseStack = graphics.pose();
         poseStack.pushPose();
         poseStack.translate(x + 3, y, 0);
 //        poseStack.scale(scale, scale, 1);
-        graphics.drawString(Minecraft.getInstance().font, component.copy().withStyle(component.getStyle().withFont(Minecraft.UNIFORM_FONT)), 0, 0, color, shadow);
+        graphics.text(Minecraft.getInstance().font, component.copy().withStyle(component.getStyle().withFont(Minecraft.UNIFORM_FONT)), 0, 0, color, shadow);
         poseStack.popPose();
     }
 
-    public static void drawHeader(NuggetMultilLineLabel title, GuiGraphics graphics, int x, int y){
+    public static void drawHeader(NuggetMultilLineLabel title, GuiGraphicsExtractor graphics, int x, int y){
         title.renderCenteredNoShadow(graphics, x, y + (title.getLineCount() > 1 ? 3 : 7), 8, 0);
     }
 
-    public static void blit(GuiGraphics graphics, DocAssets.BlitInfo info, int x, int y){
+    public static void blit(GuiGraphicsExtractor graphics, DocAssets.BlitInfo info, int x, int y){
         graphics.blit(info.location(), x, y, info.u(), info.v(), info.width(), info.height(), info.width(), info.height());
     }
 
-    public static ItemStack renderIngredientAtAngle(GuiGraphics graphics, int x, int y, int mouseX, int mouseY, float angle, Ingredient ingredient) {
+    public static ItemStack renderIngredientAtAngle(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, float angle, Ingredient ingredient) {
         if (ingredient.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -89,7 +89,7 @@ public class DocClientUtils {
      *
      * @return returns the hovered stack
      */
-    public static ItemStack renderIngredient(GuiGraphics graphics, int x, int y, int mouseX, int mouseY, Ingredient ingr) {
+    public static ItemStack renderIngredient(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, Ingredient ingr) {
         ItemStack[] stacks = ingr.getItems();
         if (stacks.length > 0) {
             return DocClientUtils.renderItemStack(graphics, x, y,mouseX, mouseY, stacks[(ClientInfo.ticksInGame / 20) % stacks.length]);
@@ -97,33 +97,33 @@ public class DocClientUtils {
         return ItemStack.EMPTY;
     }
 
-    public static ItemStack renderItemStack(GuiGraphics graphics, int x, int y, int mouseX, int mouseY, ItemStack stack) {
+    public static ItemStack renderItemStack(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, ItemStack stack) {
         if (stack.isEmpty()) {
             return ItemStack.EMPTY;
         }
         Font font = Minecraft.getInstance().font;
-        graphics.renderItem(stack, x, y);
-        graphics.renderItemDecorations(font, stack, x, y);
+        graphics.item(stack, x, y);
+        graphics.itemDecorations(font, stack, x, y);
         if(GuiUtils.isMouseInRelativeRange(mouseX, mouseY, x, y, 16, 16)){
             return stack;
         }
         return ItemStack.EMPTY;
     }
 
-    public static void drawHeader(@Nullable Component title, GuiGraphics guiGraphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {
+    public static void drawHeader(@Nullable Component title, GuiGraphicsExtractor guiGraphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {
         DocClientUtils.blit(guiGraphics, DocAssets.UNDERLINE, x, y + 9);
         if(title != null) {
             GuiHelpers.drawCenteredStringNoShadow(Minecraft.getInstance().font, guiGraphics, title, x + width / 2, y, 0);
         }
     }
 
-    public static void drawHeaderNoUnderline(@Nullable Component title, GuiGraphics guiGraphics, int x, int y, int width, int mouseX, int mouseY, float partialTick){
+    public static void drawHeaderNoUnderline(@Nullable Component title, GuiGraphicsExtractor guiGraphics, int x, int y, int width, int mouseX, int mouseY, float partialTick){
         if(title != null) {
             GuiHelpers.drawCenteredStringNoShadow(Minecraft.getInstance().font, guiGraphics, title, x + width / 2, y, 0);
         }
     }
 
-    public static void drawParagraph(Component text, GuiGraphics guiGraphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {
+    public static void drawParagraph(Component text, GuiGraphicsExtractor guiGraphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {
         PoseStack poseStack = guiGraphics.pose();
         poseStack.pushPose();
         float scale = 1f;

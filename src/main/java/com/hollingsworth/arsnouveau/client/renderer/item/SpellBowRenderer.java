@@ -11,15 +11,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.Color;
 
 public class SpellBowRenderer extends GeoItemRenderer<SpellBow> {
@@ -69,11 +69,11 @@ public class SpellBowRenderer extends GeoItemRenderer<SpellBow> {
             int timeHeld = 72000 - Minecraft.getInstance().player.getUseItemRemainingTicks();
             if (timeHeld > 0 && timeHeld != 72000) {
                 float scaleAge = (float) ParticleUtil.inRange(0.05, 0.1);
-                if (player.level.random.nextInt(6) == 0) {
+                if (player.level.getRandom().nextInt(6) == 0) {
                     for (int i = 0; i < 1; i++) {
                         Vec3 particlePos = new Vec3(laserPos.x, laserPos.y, laserPos.z);
                         particlePos = particlePos.add(ParticleUtil.pointInSphere().scale(0.3f));
-                        player.level.addParticle(ParticleLineData.createData(tool.getColor(), scaleAge, 5 + player.level.random.nextInt(20)),
+                        player.level.addParticle(ParticleLineData.createData(tool.getColor(), scaleAge, 5 + player.level.getRandom().nextInt(20)),
                                 particlePos.x(), particlePos.y(), particlePos.z(),
                                 laserPos.x(), laserPos.y(), laserPos.z());
                     }
@@ -119,7 +119,7 @@ public class SpellBowRenderer extends GeoItemRenderer<SpellBow> {
     }
 
     @Override
-    public RenderType getRenderType(SpellBow animatable, ResourceLocation texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(SpellBow animatable, Identifier texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucent(texture);
     }
 }

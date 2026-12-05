@@ -7,7 +7,7 @@ import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -47,7 +47,7 @@ public class EnchantmentEntry extends PedestalRecipeEntry{
                 enchantedBook.set(DataComponents.ENCHANTMENTS, enchantments.toImmutable());
                 this.reagentStack = Ingredient.of(enchantedBook);
             }
-            this.outputStack = EnchantmentHelper.enchantItem(level.random, outputBook, recipe.enchantLevel, Stream.of(enchantment));
+            this.outputStack = EnchantmentHelper.enchantItem(level.getRandom(), outputBook, recipe.enchantLevel, Stream.of(enchantment));
         }
     }
 
@@ -55,7 +55,7 @@ public class EnchantmentEntry extends PedestalRecipeEntry{
         return (parent, x, y, width, height) -> new EnchantmentEntry(enchantmentRecipe, parent, x, y, width, height);
     }
 
-    public static SinglePageCtor create(ResourceLocation enchantmentRecipe){
+    public static SinglePageCtor create(Identifier enchantmentRecipe){
         return (parent, x, y, width, height) -> new EnchantmentEntry(parent.recipeManager().byKeyTyped(RecipeRegistry.ENCHANTMENT_TYPE.get(), enchantmentRecipe), parent, x, y, width, height);
     }
 }

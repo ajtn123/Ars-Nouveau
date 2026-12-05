@@ -2,21 +2,26 @@ package com.hollingsworth.arsnouveau.common.crafting.recipes;
 
 import com.hollingsworth.arsnouveau.common.items.SpellBook;
 import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.*;
 import org.jetbrains.annotations.NotNull;
 
-public class BookUpgradeRecipe extends ShapelessRecipe {
+import java.util.List;
 
-    public BookUpgradeRecipe(final String group, CraftingBookCategory category, final ItemStack recipeOutput, final NonNullList<Ingredient> ingredients) {
-        super(group, CraftingBookCategory.MISC, recipeOutput, ingredients);
+public class BookUpgradeRecipe extends ArsShapelessRecipe {
+
+    public BookUpgradeRecipe(String group, CraftingBookCategory category, ItemStack output, List<Ingredient> ingredients) {
+        this(new CommonInfo(true), new CraftingBookInfo(category, group), ItemStackTemplate.fromNonEmptyStack(output), ingredients);
+    }
+
+    public BookUpgradeRecipe(CommonInfo commonInfo, CraftingBookInfo bookInfo, ItemStackTemplate output, List<Ingredient> ingredients) {
+        super(commonInfo, new CraftingBookInfo(CraftingBookCategory.MISC, bookInfo.group()), output, ingredients);
     }
 
     @Override
-    public @NotNull ItemStack assemble(final @NotNull CraftingInput inv, HolderLookup.@NotNull Provider p_266797_) {
-        final ItemStack output = super.assemble(inv, p_266797_); // Get the default output
+    public @NotNull ItemStack assemble(final @NotNull CraftingInput inv) {
+        final ItemStack output = super.assemble(inv);
 
         if (!output.isEmpty()) {
             for (int i = 0; i < inv.size(); i++) { // For each slot in the crafting inventory,
@@ -31,7 +36,7 @@ public class BookUpgradeRecipe extends ShapelessRecipe {
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<BookUpgradeRecipe> getSerializer() {
         return RecipeRegistry.BOOK_UPGRADE_RECIPE.get();
     }
 }

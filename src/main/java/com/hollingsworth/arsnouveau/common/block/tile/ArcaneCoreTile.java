@@ -3,14 +3,14 @@ package com.hollingsworth.arsnouveau.common.block.tile;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
-import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoBlockEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.util.GeckoLibUtil;
 
 
 public class ArcaneCoreTile extends ModdedTile implements GeoBlockEntity {
@@ -21,11 +21,11 @@ public class ArcaneCoreTile extends ModdedTile implements GeoBlockEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>(this, "controller", 1, this::spin));
+        data.add(new AnimationController<>("controller", 1, this::spin));
     }
 
-    public PlayState spin(AnimationState<?> e) {
-        e.getController().setAnimation(RawAnimation.begin().thenPlay("gem_spin"));
+    public PlayState spin(AnimationTest<?> e) {
+        e.controller().setAnimation(RawAnimation.begin().thenPlay("gem_spin"));
         return PlayState.CONTINUE;
     }
 

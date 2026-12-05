@@ -7,28 +7,28 @@ import com.hollingsworth.arsnouveau.common.items.EnchantersSword;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.Color;
 
 public class SwordRenderer extends GeoItemRenderer<EnchantersSword> {
     public SwordRenderer() {
         super(new GeoModel<>() {
             @Override
-            public ResourceLocation getModelResource(EnchantersSword wand) {
+            public Identifier getModelResource(EnchantersSword wand) {
                 return ArsNouveau.prefix("geo/sword.geo.json");
             }
 
             @Override
-            public ResourceLocation getTextureResource(EnchantersSword wand) {
+            public Identifier getTextureResource(EnchantersSword wand) {
                 return ArsNouveau.prefix("textures/item/enchanters_sword.png");
             }
 
             @Override
-            public ResourceLocation getAnimationResource(EnchantersSword wand) {
+            public Identifier getAnimationResource(EnchantersSword wand) {
                 return ArsNouveau.prefix("animations/sword.json");
             }
         });
@@ -55,7 +55,7 @@ public class SwordRenderer extends GeoItemRenderer<EnchantersSword> {
     }
 
     @Override
-    public RenderType getRenderType(EnchantersSword animatable, ResourceLocation texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(EnchantersSword animatable, Identifier texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucent(texture);
     }
 }

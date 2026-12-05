@@ -108,7 +108,7 @@ public class EntityFollowProjectile extends ColoredProjectile {
         Vec3 vec3d2 = this.getDeltaMovement();
         BlockPos dest = this.entityData.get(EntityFollowProjectile.to);
         if (BlockUtil.distanceFrom(this.blockPosition(), dest) < 1 || this.age > 1000 || BlockUtil.distanceFrom(this.blockPosition(), dest) > this.entityData.get(DESPAWN)) {
-            if (level.isClientSide && entityData.get(SPAWN_TOUCH)) {
+            if (level.isClientSide() && entityData.get(SPAWN_TOUCH)) {
                 ParticleUtil.spawnTouch((ClientLevel) level, this.getOnPos(), new ParticleColor(this.entityData.get(RED), this.entityData.get(GREEN), this.entityData.get(BLUE)));
             }
             this.remove(RemovalReason.DISCARDED);
@@ -145,7 +145,7 @@ public class EntityFollowProjectile extends ColoredProjectile {
 
         this.setDeltaMovement(motionX, motionY, motionZ);
 
-        if (level.isClientSide && this.age > 1) {
+        if (level.isClientSide() && this.age > 1) {
             double deltaX = getX() - xOld;
             double deltaY = getY() - yOld;
             double deltaZ = getZ() - zOld;

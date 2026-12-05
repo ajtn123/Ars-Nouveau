@@ -4,7 +4,7 @@ import com.hollingsworth.arsnouveau.api.entity.ISummon;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.DefaultPlayerSkin;
@@ -15,7 +15,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -83,7 +83,7 @@ public class EntityDummy extends PathfinderMob implements ISummon {
     @Override
     public void tick() {
         super.tick();
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (level.getGameTime() % 10 == 0 && level.getPlayerByUUID(getOwnerUUID()) == null) {
                 ParticleUtil.spawnPoof((ServerLevel) level, blockPosition());
                 this.remove(RemovalReason.DISCARDED);
@@ -108,7 +108,7 @@ public class EntityDummy extends PathfinderMob implements ISummon {
 
     @Override
     public ItemStack getItemBySlot(EquipmentSlot p_184582_1_) {
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             return ItemStack.EMPTY;
 
         ItemStack heldStack = level.getPlayerByUUID(getOwnerUUID()) != null ? level.getPlayerByUUID(getOwnerUUID()).getItemBySlot(p_184582_1_) : ItemStack.EMPTY;
@@ -123,7 +123,7 @@ public class EntityDummy extends PathfinderMob implements ISummon {
     public void setItemSlot(EquipmentSlot p_184201_1_, ItemStack p_184201_2_) {
     }
 
-    public ResourceLocation getSkinTextureLocation() {
+    public Identifier getSkinTextureLocation() {
         PlayerInfo networkplayerinfo = this.getPlayerInfo();
         return networkplayerinfo == null ? DefaultPlayerSkin.getDefaultTexture() : networkplayerinfo.getSkin().texture();
     }
@@ -164,7 +164,7 @@ public class EntityDummy extends PathfinderMob implements ISummon {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.ticksLeft = tag.getInt("left");
+        this.ticksLeft = tag.getIntOr("left", 0);
         if (getOwnerUUID() != null)
             setOwnerID(tag.getUUID("owner"));
     }

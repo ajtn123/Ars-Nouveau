@@ -6,12 +6,12 @@ import com.hollingsworth.arsnouveau.common.armor.AnimatedMagicArmor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoArmorRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoArmorRenderer;
 
 import java.util.Optional;
 
@@ -42,7 +42,7 @@ public class ArmorRenderer extends GeoArmorRenderer<AnimatedMagicArmor> {
 
 
     @Override
-    public ResourceLocation getTextureLocation(AnimatedMagicArmor instance) {
+    public Identifier getTextureLocation(AnimatedMagicArmor instance) {
         if(instance != null && model instanceof GenericModel<AnimatedMagicArmor> genericModel){
             return ArsNouveau.prefix( "textures/" + genericModel.textPathRoot + "/" + genericModel.name + "_" + instance.getColor(getCurrentStack()) + ".png");
         }

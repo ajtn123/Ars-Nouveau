@@ -24,12 +24,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -255,15 +254,15 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
         return spell;
     }
 
-    public InteractionResultHolder<ItemStack> castSpell(Level worldIn, LivingEntity entity, InteractionHand handIn, @Nullable Component invalidMessage, @NotNull Spell spell) {
+    public InteractionResult castSpell(Level worldIn, LivingEntity entity, InteractionHand handIn, @Nullable Component invalidMessage, @NotNull Spell spell) {
         ItemStack stack = entity.getItemInHand(handIn);
 
         if (!(worldIn instanceof ServerLevel serverLevel))
-            return InteractionResultHolder.pass(entity.getItemInHand(handIn));
+            return InteractionResult.PASS;
         spell = modifySpellBeforeCasting(serverLevel, entity, handIn, spell);
         if (!spell.isValid() && invalidMessage != null) {
             PortUtil.sendMessageNoSpam(entity, invalidMessage);
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+            return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
         }
         Player player = ANFakePlayer.getOrFakePlayer(serverLevel, entity);
         IWrappedCaster wrappedCaster = entity instanceof Player pCaster ? new PlayerCaster(pCaster) : new LivingCaster(entity);
@@ -273,17 +272,17 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
         if (result instanceof BlockHitResult blockHit) {
             BlockEntity tile = worldIn.getBlockEntity(blockHit.getBlockPos());
             if (tile instanceof ScribesTile)
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+                return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
 
             if (!entity.isShiftKeyDown() && tile != null && !(worldIn.getBlockState(blockHit.getBlockPos()).is(BlockTagProvider.IGNORE_TILE))) {
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+                return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
             }
         }
 
         if (result instanceof EntityHitResult entityHitResult && entityHitResult.getEntity() instanceof LivingEntity) {
             if (resolver.onCastOnEntity(stack, entityHitResult.getEntity(), handIn))
                 playSound(entity.getOnPos(), worldIn, entity, getCurrentSound(), SoundSource.PLAYERS);
-            return new InteractionResultHolder<>(InteractionResult.CONSUME, stack);
+            return InteractionResult.CONSUME.heldItemTransformedTo(stack);
         }
 
         if (result instanceof BlockHitResult blockHitResult && (result.getType() == HitResult.Type.BLOCK || isSensitive)) {
@@ -294,15 +293,15 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
             } else if (resolver.onCastOnBlock(blockHitResult)) {
                 playSound(entity.getOnPos(), worldIn, entity, getCurrentSound(), SoundSource.NEUTRAL);
             }
-            return new InteractionResultHolder<>(InteractionResult.CONSUME, stack);
+            return InteractionResult.CONSUME.heldItemTransformedTo(stack);
         }
 
         if (resolver.onCast(stack, worldIn))
             playSound(entity.getOnPos(), worldIn, entity, getCurrentSound(), SoundSource.PLAYERS);
-        return new InteractionResultHolder<>(InteractionResult.CONSUME, stack);
+        return InteractionResult.CONSUME.heldItemTransformedTo(stack);
     }
 
-    public InteractionResultHolder<ItemStack> castSpell(Level worldIn, LivingEntity playerIn, InteractionHand handIn, Component invalidMessage) {
+    public InteractionResult castSpell(Level worldIn, LivingEntity playerIn, InteractionHand handIn, Component invalidMessage) {
         return castSpell(worldIn, playerIn, handIn, invalidMessage, getSpell(worldIn, playerIn, handIn, this));
     }
 
@@ -353,7 +352,7 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
             pTooltipAdder.accept(Component.literal(getSpellName()));
         }
         if (isSpellHidden()) {
-            pTooltipAdder.accept(Component.literal(getHiddenRecipe()).withStyle(Style.EMPTY.withFont(ResourceLocation.fromNamespaceAndPath("minecraft", "alt")).withColor(ChatFormatting.GOLD)));
+            pTooltipAdder.accept(Component.literal(getHiddenRecipe()).withStyle(Style.EMPTY.withFont(Identifier.fromNamespaceAndPath("minecraft", "alt")).withColor(ChatFormatting.GOLD)));
         } else {
             Spell spell = getSpell();
             pTooltipAdder.accept(Component.literal(spell.getDisplayString()));

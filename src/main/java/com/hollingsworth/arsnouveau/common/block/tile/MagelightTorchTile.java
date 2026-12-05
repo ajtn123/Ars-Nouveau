@@ -100,6 +100,6 @@ public class MagelightTorchTile extends SconceTile {
     @Override
     public void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
         super.loadAdditional(compound, pRegistries);
-        horizontalFire = compound.getBoolean("horizontalFire");
+        horizontalFire = compound.getBooleanOr("horizontalFire", false);
     }
 }

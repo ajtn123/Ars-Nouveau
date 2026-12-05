@@ -10,7 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
@@ -41,7 +41,7 @@ public class GuiEntityInfoHUD {
     public static int hoverTicks = 0;
     public static Object lastHovered = null;
 
-    public static void renderOverlay(GuiGraphics graphics, DeltaTracker tracker) {
+    public static void renderOverlay(GuiGraphicsExtractor graphics, DeltaTracker tracker) {
         PoseStack poseStack = graphics.pose();
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.gameMode.getPlayerMode() == GameType.SPECTATOR)
@@ -126,7 +126,7 @@ public class GuiEntityInfoHUD {
     public static final Color VANILLA_TOOLTIP_BACKGROUND =  new Color(0xf0_100010, true);
 
 
-    public static void drawHoveringText(@NotNull final ItemStack stack, GuiGraphics graphics,
+    public static void drawHoveringText(@NotNull final ItemStack stack, GuiGraphicsExtractor graphics,
                                         List<? extends FormattedText> textLines, int mouseX, int mouseY, int screenWidth, int screenHeight,
                                         int maxTextWidth, int backgroundColor, int borderColorStart, int borderColorEnd, Font font) {
         if (textLines.isEmpty())

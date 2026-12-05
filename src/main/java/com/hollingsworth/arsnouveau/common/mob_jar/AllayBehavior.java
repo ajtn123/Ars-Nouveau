@@ -37,7 +37,7 @@ public class AllayBehavior extends JarBehavior<Allay> {
     @Override
     public void tick(MobJarTile tile) {
         super.tick(tile);
-        if(tile.getLevel().isClientSide){
+        if(tile.getLevel().isClientSide()){
             Allay allay = entityFromJar(tile);
             allay.tickCount++;
             allay.holdingItemAnimationTicks0 = allay.holdingItemAnimationTicks;

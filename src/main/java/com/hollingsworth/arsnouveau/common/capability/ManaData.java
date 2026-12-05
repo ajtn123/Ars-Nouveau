@@ -1,11 +1,10 @@
 package com.hollingsworth.arsnouveau.common.capability;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.neoforged.neoforge.common.util.INBTSerializable;
-import org.jetbrains.annotations.UnknownNullability;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
-public class ManaData implements INBTSerializable<CompoundTag> {
+public class ManaData implements ValueIOSerializable {
 
     private double mana;
 
@@ -59,22 +58,20 @@ public class ManaData implements INBTSerializable<CompoundTag> {
     }
 
     @Override
-    public @UnknownNullability CompoundTag serializeNBT(HolderLookup.Provider provider) {
-        CompoundTag tag = new CompoundTag();
-        tag.putDouble("current", getMana());
-        tag.putInt("max", getMaxMana());
-        tag.putInt("glyph", getGlyphBonus());
-        tag.putInt("book_tier", getBookTier());
-        tag.putFloat("reserved", getReservedMana());
-        return tag;
+    public void serialize(ValueOutput output) {
+        output.putDouble("current", getMana());
+        output.putInt("max", getMaxMana());
+        output.putInt("glyph", getGlyphBonus());
+        output.putInt("book_tier", getBookTier());
+        output.putFloat("reserved", getReservedMana());
     }
 
     @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
-        setMaxMana(tag.getInt("max"));
-        setMana(tag.getDouble("current"));
-        setBookTier(tag.getInt("book_tier"));
-        setGlyphBonus(tag.getInt("glyph"));
-        setReservedMana(tag.getFloat("reserved"));
+    public void deserialize(ValueInput input) {
+        setMaxMana(input.getIntOr("max", 0));
+        setMana(input.getDoubleOr("current", 0));
+        setBookTier(input.getIntOr("book_tier", 0));
+        setGlyphBonus(input.getIntOr("glyph", 0));
+        setReservedMana(input.getFloatOr("reserved", 0));
     }
 }

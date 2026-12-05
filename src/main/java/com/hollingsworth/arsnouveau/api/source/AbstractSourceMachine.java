@@ -7,18 +7,19 @@ import com.hollingsworth.arsnouveau.common.capability.SourceStorage;
 import com.hollingsworth.arsnouveau.common.items.data.BlockFillContents;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 //TODO: Make relevant source methods final and defaulted in interface
 public abstract class AbstractSourceMachine extends ModdedTile implements ISourceTile, IWololoable {
 
     private ParticleColor color = ParticleColor.defaultParticleColor();
-    public static String SOURCE_TAG = "source";
+    public static final String SOURCE_TAG = SourceStorage.SOURCE_TAG;
     public static String COLOR_TAG = "color";
 
     public AbstractSourceMachine(BlockEntityType<?> manaTile, BlockPos pos, BlockState state) {
@@ -36,20 +37,18 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(tag, pRegistries);
+    protected void loadAdditional(@NotNull ValueInput input) {
+        super.loadAdditional(input);
         this.sourceStorage = createDefaultStorage();
-        if(tag.contains(SOURCE_TAG)) {
-            this.sourceStorage.setSource(tag.getInt(SOURCE_TAG));
-        }
-        color = ParticleColor.fromInt(tag.getInt(COLOR_TAG));
+        this.sourceStorage.deserialize(input);
+        color = ParticleColor.fromInt(input.getIntOr(COLOR_TAG, 0));
     }
 
     @Override
-    protected void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        tag.putInt(SOURCE_TAG, getSource());
-        tag.putInt(COLOR_TAG, getColor().getColor());
+    protected void saveAdditional(@NotNull ValueOutput output) {
+        super.saveAdditional(output);
+        getSourceStorage().serialize(output);
+        output.putInt(COLOR_TAG, getColor().getColor());
     }
 
     protected @NotNull SourceStorage createDefaultStorage(){
@@ -194,7 +193,7 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
     }
 
     @Override
-    protected void applyImplicitComponents(@NotNull DataComponentInput pComponentInput) {
+    protected void applyImplicitComponents(@NotNull DataComponentGetter pComponentInput) {
         super.applyImplicitComponents(pComponentInput);
         var fill = pComponentInput.getOrDefault(DataComponentRegistry.BLOCK_FILL_CONTENTS, new BlockFillContents(0));
         this.getSourceStorage().setSource(fill.amount());

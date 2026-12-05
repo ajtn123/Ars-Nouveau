@@ -5,10 +5,10 @@ import com.hollingsworth.arsnouveau.api.ritual.ConjureBiomeRitual;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.common.lib.RitualLib;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biomes;
@@ -44,7 +44,7 @@ public class ConjurePlainsRitual extends ConjureBiomeRitual {
     }
 
     @Override
-    public ResourceLocation getRegistryName() {
+    public Identifier getRegistryName() {
         return ArsNouveau.prefix( RitualLib.PLAINS);
     }
 
@@ -64,15 +64,15 @@ public class ConjurePlainsRitual extends ConjureBiomeRitual {
     }
 
     @Override
-    public void write(HolderLookup.Provider provider,  CompoundTag tag) {
-        super.write(provider, tag);
-        tag.putBoolean("isSnowy", isSnowy);
+    public void write(ValueOutput output) {
+        super.write(output);
+        output.putBoolean("isSnowy", isSnowy);
     }
 
     @Override
-    public void read(HolderLookup.Provider provider, CompoundTag tag) {
-        super.read(provider, tag);
-        isSnowy = tag.getBoolean("isSnowy");
+    public void read(ValueInput input) {
+        super.read(input);
+        isSnowy = input.getBooleanOr("isSnowy", false);
         if(isSnowy){
             biome = Biomes.SNOWY_PLAINS;
         }

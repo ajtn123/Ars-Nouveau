@@ -18,7 +18,7 @@ public class ScryRitualRegistry {
 
     public static void reloadScryRitualRecipes(RecipeManager recipeManager){
         RECIPES = new ArrayList<>();
-        List<RecipeHolder<ScryRitualRecipe>> recipes = recipeManager.getAllRecipesFor(RecipeRegistry.SCRY_RITUAL_TYPE.get());
+        List<RecipeHolder<ScryRitualRecipe>> recipes = RecipeLookup.byType(recipeManager, RecipeRegistry.SCRY_RITUAL_TYPE.get());
         RECIPES.addAll(recipes.stream().map(RecipeHolder::value).toList());
     }
 }

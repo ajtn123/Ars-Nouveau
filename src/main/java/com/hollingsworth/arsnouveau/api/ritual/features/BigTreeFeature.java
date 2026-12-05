@@ -27,7 +27,7 @@ public class BigTreeFeature implements IPlaceableFeature {
 
     @Override
     public boolean onPlace(Level level, BlockPos pos, FeaturePlacementRitual placementRitual, RitualBrazierTile brazierTile) {
-        if(level.random.nextFloat() < chance && validPos(level, pos)
+        if(level.getRandom().nextFloat() < chance && validPos(level, pos)
         && validPos(level, pos.north())
         && validPos(level, pos.north().east())
         && validPos(level, pos.east())){
@@ -36,11 +36,11 @@ public class BigTreeFeature implements IPlaceableFeature {
             level.setBlock(pos.north().east(), tree, 2);
             level.setBlock(pos.east(), tree, 2);
             if(level.getBlockState(pos).getBlock() instanceof SaplingBlock saplingBlock){
-                saplingBlock.advanceTree((ServerLevel) level, pos, level.getBlockState(pos), level.random);
+                saplingBlock.advanceTree((ServerLevel) level, pos, level.getBlockState(pos), level.getRandom());
             }
             // Try twice to grow the tree
             if(level.getBlockState(pos).getBlock() instanceof SaplingBlock saplingBlock){
-                saplingBlock.advanceTree((ServerLevel) level, pos, level.getBlockState(pos), level.random);
+                saplingBlock.advanceTree((ServerLevel) level, pos, level.getBlockState(pos), level.getRandom());
             }
             return true;
         }

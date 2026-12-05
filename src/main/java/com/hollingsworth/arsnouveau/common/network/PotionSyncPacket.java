@@ -7,7 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,9 +17,9 @@ public class PotionSyncPacket extends AbstractPacket{
 
     public int entity;
     public int duration;
-    public ResourceLocation effect;
+    public Identifier effect;
 
-    public PotionSyncPacket(int entity, ResourceLocation effect, int duration) {
+    public PotionSyncPacket(int entity, Identifier effect, int duration) {
         this.entity = entity;
         this.effect = effect;
         this.duration = duration;
@@ -33,13 +33,13 @@ public class PotionSyncPacket extends AbstractPacket{
 
     public void toBytes(RegistryFriendlyByteBuf RegistryFriendlyByteBuf) {
         RegistryFriendlyByteBuf.writeInt(this.entity);
-        RegistryFriendlyByteBuf.writeResourceLocation(this.effect);
+        RegistryFriendlyByteBuf.writeIdentifier(this.effect);
         RegistryFriendlyByteBuf.writeInt(this.duration);
     }
 
     public PotionSyncPacket(RegistryFriendlyByteBuf RegistryFriendlyByteBuf) {
         this.entity = RegistryFriendlyByteBuf.readInt();
-        this.effect = RegistryFriendlyByteBuf.readResourceLocation();
+        this.effect = RegistryFriendlyByteBuf.readIdentifier();
         this.duration = RegistryFriendlyByteBuf.readInt();
     }
 
@@ -56,7 +56,7 @@ public class PotionSyncPacket extends AbstractPacket{
         }
     }
 
-    public static ResourceLocation getRegistryName(MobEffect effect) {
+    public static Identifier getRegistryName(MobEffect effect) {
         return BuiltInRegistries.MOB_EFFECT.getKey(effect);
     }
 

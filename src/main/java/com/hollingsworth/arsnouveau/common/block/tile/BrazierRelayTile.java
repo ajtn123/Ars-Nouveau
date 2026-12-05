@@ -38,11 +38,11 @@ public class BrazierRelayTile extends RitualBrazierTile{
 
     @Override
     public void tick() {
-        if (isDecorative && level.isClientSide) {
+        if (isDecorative && level.isClientSide()) {
             makeParticle(color.transition((int) level.getGameTime() * 10), color.transition((int) level.getGameTime() * 10), 5);
         }
 
-        if(!level.isClientSide){
+        if(!level.isClientSide()){
             ticksToLightOff--;
             if(ticksToLightOff <= 0){
                 ticksToLightOff = 0;
@@ -109,9 +109,9 @@ public class BrazierRelayTile extends RitualBrazierTile{
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
         super.loadAdditional(tag, pRegistries);
-        this.ticksToLightOff = tag.getInt("ticksToLightOff");
+        this.ticksToLightOff = tag.getIntOr("ticksToLightOff", 0);
         if (tag.contains("brazierPos")) {
-            this.brazierPos = BlockPos.of(tag.getLong("brazierPos"));
+            this.brazierPos = BlockPos.of(tag.getLongOr("brazierPos", 0L));
         }
     }
 

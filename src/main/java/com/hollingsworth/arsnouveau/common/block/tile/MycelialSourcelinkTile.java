@@ -31,7 +31,7 @@ public class MycelialSourcelinkTile extends SourcelinkTile {
     @Override
     public void tick() {
         super.tick();
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
         if (level.getGameTime() % 40 == 0 && this.canAcceptSource()) {
             for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, new AABB(worldPosition).inflate(1.0))) {
@@ -84,7 +84,7 @@ public class MycelialSourcelinkTile extends SourcelinkTile {
     @Override
     public void doRandomAction() {
         super.doRandomAction();
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
 
         if (progress > 10) {

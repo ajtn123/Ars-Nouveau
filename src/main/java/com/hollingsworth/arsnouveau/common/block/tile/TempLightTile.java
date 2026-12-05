@@ -21,8 +21,8 @@ public class TempLightTile extends LightTile {
     @Override
     public void loadAdditional(@NotNull CompoundTag nbt, HolderLookup.@NotNull Provider pRegistries) {
         super.loadAdditional(nbt, pRegistries);
-        this.age = nbt.getInt("age");
-        this.lengthModifier = nbt.getDouble("modifier");
+        this.age = nbt.getIntOr("age", 0);
+        this.lengthModifier = nbt.getDoubleOr("modifier", 0D);
     }
 
     @Override
@@ -35,7 +35,7 @@ public class TempLightTile extends LightTile {
     @Override
     public void tick(Level level, BlockState state, BlockPos pos) {
         super.tick(level, state, pos);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             age++;
             //15 seconds
             if (age > (20 * 15 + 20 * 5 * lengthModifier)) {

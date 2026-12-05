@@ -3,7 +3,7 @@ package com.hollingsworth.arsnouveau.common.block;
 import com.google.common.collect.ImmutableMap;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -136,7 +136,7 @@ public class MagicFire extends BaseFireBlock {
     }
 
     public void tick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
-        pLevel.scheduleTick(pPos, this, getFireTickDelay(pLevel.random));
+        pLevel.scheduleTick(pPos, this, getFireTickDelay(pLevel.getRandom()));
         if (pLevel.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
             BlockState blockstate = pLevel.getBlockState(pPos.below());
             boolean fireSourceBelow = blockstate.isFireSource(pLevel, pPos, Direction.UP);
@@ -197,7 +197,7 @@ public class MagicFire extends BaseFireBlock {
 
     public void onPlace(BlockState pState, Level pLevel, BlockPos pPos, BlockState pOldState, boolean pIsMoving) {
         super.onPlace(pState, pLevel, pPos, pOldState, pIsMoving);
-        pLevel.scheduleTick(pPos, this, getFireTickDelay(pLevel.random));
+        pLevel.scheduleTick(pPos, this, getFireTickDelay(pLevel.getRandom()));
     }
 
     /**

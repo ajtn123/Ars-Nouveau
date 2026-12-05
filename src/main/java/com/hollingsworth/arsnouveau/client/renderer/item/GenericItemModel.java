@@ -1,8 +1,8 @@
 package com.hollingsworth.arsnouveau.client.renderer.item;
 
 import com.hollingsworth.arsnouveau.common.items.AnimBlockItem;
-import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.GeoModel;
+import net.minecraft.resources.Identifier;
+import com.geckolib.model.GeoModel;
 
 public class GenericItemModel extends GeoModel<AnimBlockItem> {
     GeoModel model;
@@ -12,17 +12,17 @@ public class GenericItemModel extends GeoModel<AnimBlockItem> {
     }
 
     @Override
-    public ResourceLocation getModelResource(AnimBlockItem animBlockItem) {
+    public Identifier getModelResource(AnimBlockItem animBlockItem) {
         return model.getModelResource(null);
     }
 
     @Override
-    public ResourceLocation getTextureResource(AnimBlockItem animBlockItem) {
+    public Identifier getTextureResource(AnimBlockItem animBlockItem) {
         return model.getTextureResource(null);
     }
 
     @Override
-    public ResourceLocation getAnimationResource(AnimBlockItem animBlockItem) {
+    public Identifier getAnimationResource(AnimBlockItem animBlockItem) {
         return model.getAnimationResource(null);
     }
 }

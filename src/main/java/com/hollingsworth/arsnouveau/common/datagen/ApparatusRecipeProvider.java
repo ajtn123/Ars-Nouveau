@@ -14,7 +14,7 @@ import com.hollingsworth.arsnouveau.setup.registry.EnchantmentRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -1107,7 +1107,7 @@ public class ApparatusRecipeProvider extends SimpleDataProvider {
                 .build());
     }
 
-    public PerkItem getPerkItem(ResourceLocation id) {
+    public PerkItem getPerkItem(Identifier id) {
         return PerkRegistry.getPerkItemMap().get(id);
     }
 

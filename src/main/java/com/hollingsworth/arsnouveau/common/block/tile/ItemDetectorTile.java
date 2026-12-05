@@ -48,7 +48,7 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
 
     @Override
     public void tick() {
-        if(level.isClientSide || connectedPos == null || level.getGameTime() % 20 != 0){
+        if(level.isClientSide() || connectedPos == null || level.getGameTime() % 20 != 0){
             return;
         }
         BlockEntity tile = level.getBlockEntity(connectedPos);
@@ -168,13 +168,13 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
     protected void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
         super.loadAdditional(pTag, pRegistries);
         if(pTag.contains("connectedPos")){
-            connectedPos = BlockPos.of(pTag.getLong("connectedPos"));
+            connectedPos = BlockPos.of(pTag.getLongOr("connectedPos", 0L));
         }
-        this.neededCount = pTag.getInt("neededCount");
+        this.neededCount = pTag.getIntOr("neededCount", 0);
         filterStack = ItemStack.parseOptional(pRegistries, pTag.getCompound("filterStack"));
 
-        isPowered = pTag.getBoolean("isPowered");
-        inverted = pTag.getBoolean("inverted");
+        isPowered = pTag.getBooleanOr("isPowered", false);
+        inverted = pTag.getBooleanOr("inverted", false);
     }
 
     @Override

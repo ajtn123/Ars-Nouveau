@@ -74,7 +74,7 @@ public class BonemealGoal extends DistanceRestrictedGoal {
 
     @Override
     public boolean canUse() {
-        return sylph.level.random.nextInt(5) == 0 && sylph.timeSinceBonemeal >= (60 * 20 * 8) && isInRange(sylph.blockPosition());
+        return sylph.level.getRandom().nextInt(5) == 0 && sylph.timeSinceBonemeal >= (60 * 20 * 8) && isInRange(sylph.blockPosition());
     }
 
     @Override

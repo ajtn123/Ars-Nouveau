@@ -8,14 +8,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.Color;
 
 import javax.annotation.Nullable;
@@ -101,7 +101,7 @@ public class SpellBookRenderer extends GeoItemRenderer<SpellBook> {
 
 
         @Override
-    public ResourceLocation getTextureLocation(SpellBook o) {
+    public Identifier getTextureLocation(SpellBook o) {
         String base = "textures/item/spellbook_";
         var dyeColor = currentItemStack.get(DataComponents.BASE_COLOR);
         String color = dyeColor == null ? "purple" : dyeColor.getName();
@@ -109,7 +109,7 @@ public class SpellBookRenderer extends GeoItemRenderer<SpellBook> {
     }
 
     @Override
-    public RenderType getRenderType(SpellBook animatable, ResourceLocation texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
+    public RenderType getRenderType(SpellBook animatable, Identifier texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
         return RenderType.entityTranslucent(texture);
     }
 }

@@ -1,7 +1,7 @@
 package com.hollingsworth.arsnouveau.client.gui;
 
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
@@ -27,7 +27,7 @@ public class ModdedScreen extends Screen {
         this.scaleFactor = 1.0F;
     }
 
-    public void drawTooltip(GuiGraphics stack, int mouseX, int mouseY) {
+    public void drawTooltip(GuiGraphicsExtractor stack, int mouseX, int mouseY) {
         List<Component> tooltip = new ArrayList<>();
         collectTooltips(stack, mouseX, mouseY, tooltip);
         if (!tooltip.isEmpty()) {
@@ -35,7 +35,7 @@ public class ModdedScreen extends Screen {
         }
     }
 
-    public void collectTooltips(GuiGraphics stack, int mouseX, int mouseY, List<Component> tooltip){
+    public void collectTooltips(GuiGraphicsExtractor stack, int mouseX, int mouseY, List<Component> tooltip){
         for(Renderable renderable : renderables){
             if(renderable instanceof AbstractWidget widget && renderable instanceof ITooltipProvider tooltipProvider){
                 if(GuiUtils.isMouseInRelativeRange(mouseX, mouseY, widget)){

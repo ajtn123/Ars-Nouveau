@@ -20,7 +20,7 @@ public class ManaCapEvents {
     @SubscribeEvent
     public static void playerOnTick(PlayerTickEvent.Pre e) {
         Player player = e.getEntity();
-        if (!(player instanceof ServerPlayer serverPlayer) || player.getCommandSenderWorld().getGameTime() % ServerConfig.REGEN_INTERVAL.get() != 0)
+        if (!(player instanceof ServerPlayer serverPlayer) || player.level().getGameTime() % ServerConfig.REGEN_INTERVAL.get() != 0)
             return;
 
         ManaCap mana = CapabilityRegistry.getMana(player);
@@ -94,7 +94,7 @@ public class ManaCapEvents {
     @SubscribeEvent
     public static void onTick(PlayerTickEvent.Post e) {
         var player = e.getEntity();
-        if (player.level.isClientSide)
+        if (player.level.isClientSide())
             return;
         if (player.level.getGameTime() % 600 == 0 && player.getServer() != null) {
             long[] tickTimes = player.getServer().getTickTime(player.level.dimension());

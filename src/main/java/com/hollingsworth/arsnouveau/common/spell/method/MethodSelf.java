@@ -25,7 +25,7 @@ public class MethodSelf extends AbstractCastMethod {
 
     @Override
     public CastResolveType onCast(ItemStack stack, LivingEntity caster, Level world, SpellStats spellStats, SpellContext context, SpellResolver resolver) {
-        resolver.onResolveEffect(caster.getCommandSenderWorld(), new EntityHitResult(caster));
+        resolver.onResolveEffect(caster.level(), new EntityHitResult(caster));
         Networking.sendToNearbyClient(caster.level, caster, new PacketANEffect(PacketANEffect.EffectType.TIMED_HELIX, caster.blockPosition(), context.getColors()));
         return CastResolveType.SUCCESS;
     }

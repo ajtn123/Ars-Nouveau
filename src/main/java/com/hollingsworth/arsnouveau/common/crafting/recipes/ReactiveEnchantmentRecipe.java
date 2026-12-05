@@ -30,8 +30,8 @@ public class ReactiveEnchantmentRecipe extends EnchantmentRecipe {
     }
 
     @Override
-    public @NotNull ItemStack assemble(ApparatusRecipeInput input, HolderLookup.@NotNull Provider lookup) {
-        ItemStack result = super.assemble(input, lookup);
+    public @NotNull ItemStack assemble(ApparatusRecipeInput input) {
+        ItemStack result = super.assemble(input);
         ItemStack parchment = getParchment(input.pedestals());
         AbstractCaster<?> parchmentCaster = SpellCasterRegistry.from(parchment);
         result.set(DataComponentRegistry.REACTIVE_CASTER, new ReactiveCasterData(0, "", false, "", 1)
@@ -59,17 +59,17 @@ public class ReactiveEnchantmentRecipe extends EnchantmentRecipe {
     }
 
     @Override
-    public @NotNull RecipeType<?> getType() {
+    public @NotNull RecipeType<? extends IEnchantingRecipe> getType() {
         return RecipeRegistry.REACTIVE_TYPE.get();
     }
 
     @Override
-    public @NotNull RecipeSerializer<?> getSerializer() {
+    public @NotNull RecipeSerializer<? extends IEnchantingRecipe> getSerializer() {
         return RecipeRegistry.REACTIVE_RECIPE.get();
     }
 
 
-    public static class Serializer implements RecipeSerializer<ReactiveEnchantmentRecipe> {
+    public static final class Serializer {
 
         public static final MapCodec<ReactiveEnchantmentRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.listOf().fieldOf("pedestalItems").forGetter(ReactiveEnchantmentRecipe::pedestalItems),
@@ -78,14 +78,6 @@ public class ReactiveEnchantmentRecipe extends EnchantmentRecipe {
 
         public static final StreamCodec<RegistryFriendlyByteBuf, ReactiveEnchantmentRecipe> STREAM = CheatSerializer.create(CODEC);
 
-        @Override
-        public @NotNull MapCodec<ReactiveEnchantmentRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public @NotNull StreamCodec<RegistryFriendlyByteBuf, ReactiveEnchantmentRecipe> streamCodec() {
-            return STREAM;
-        }
+        public static final RecipeSerializer<ReactiveEnchantmentRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM);
     }
 }

@@ -7,7 +7,7 @@ import com.hollingsworth.arsnouveau.common.items.data.PresentData;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +29,7 @@ public class Present extends ModItem{
     @Override
     public void inventoryTick(@NotNull ItemStack pStack, @NotNull Level pLevel, @NotNull Entity pEntity, int pSlotId, boolean pIsSelected) {
         super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
-        if(pLevel.isClientSide)
+        if(pLevel.isClientSide())
             return;
         if(pEntity instanceof Player player && !pStack.has(DataComponentRegistry.PRESENT)){
             pStack.set(DataComponentRegistry.PRESENT, new PresentData(player.getName().getString(), Optional.of(player.getUUID())));
@@ -37,8 +37,8 @@ public class Present extends ModItem{
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(Level pLevel, @NotNull Player pPlayer, @NotNull InteractionHand pUsedHand) {
-        if(pLevel.isClientSide)
+    public @NotNull InteractionResult use(Level pLevel, @NotNull Player pPlayer, @NotNull InteractionHand pUsedHand) {
+        if(pLevel.isClientSide())
             return super.use(pLevel, pPlayer, pUsedHand);
         PresentData presentData = pPlayer.getItemInHand(pUsedHand).get(DataComponentRegistry.PRESENT);
         if(presentData == null)

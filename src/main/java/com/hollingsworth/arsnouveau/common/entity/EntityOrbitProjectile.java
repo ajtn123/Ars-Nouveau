@@ -158,7 +158,7 @@ public class EntityOrbitProjectile extends EntityProjectileSpell {
 
     @Override
     protected void onHit(@NotNull HitResult result) {
-        if (level.isClientSide || result.getType() == HitResult.Type.MISS)
+        if (level.isClientSide() || result.getType() == HitResult.Type.MISS)
             return;
 
         if (result instanceof EntityHitResult entityHitResult) {
@@ -208,13 +208,13 @@ public class EntityOrbitProjectile extends EntityProjectileSpell {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.ticksLeft = tag.getInt("left");
-        setOffset(tag.getInt("offset"));
-        setAoe(tag.getFloat("aoe"));
-        setAccelerates(tag.getInt("accelerate"));
-        setTotal(tag.getInt("total"));
+        this.ticksLeft = tag.getIntOr("left", 0);
+        setOffset(tag.getIntOr("offset", 0));
+        setAoe(tag.getFloatOr("aoe", 0F));
+        setAccelerates(tag.getIntOr("accelerate", 0));
+        setTotal(tag.getIntOr("total", 0));
         entityData.set(LAST_POS, new Vec3(tag.getDouble("lastX"), tag.getDouble("lastY"), tag.getDouble("lastZ")));
-        tracksGround = tag.getBoolean("canHitOwner");
+        tracksGround = tag.getBooleanOr("canHitOwner", false);
     }
 
     @Override

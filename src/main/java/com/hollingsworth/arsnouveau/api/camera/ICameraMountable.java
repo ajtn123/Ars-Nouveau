@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 public interface ICameraMountable {
 
     default void mountCamera(Level level, BlockPos pos, Player player) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ServerLevel serverLevel = (ServerLevel) level;
             ServerPlayer serverPlayer = (ServerPlayer) player;
             SectionPos chunkPos = SectionPos.of(pos);

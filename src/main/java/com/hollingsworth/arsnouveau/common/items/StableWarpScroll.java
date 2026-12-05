@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -48,7 +47,7 @@ public class StableWarpScroll extends ModItem{
 
     @Override
     public @NotNull InteractionResult useOn(UseOnContext context) {
-        if (!context.getLevel().isClientSide) {
+        if (!context.getLevel().isClientSide()) {
             WarpScrollData scrollData = context.getItemInHand().get(DataComponentRegistry.WARP_SCROLL);
             if(!scrollData.isValid())
                 return InteractionResult.FAIL;
@@ -59,21 +58,21 @@ public class StableWarpScroll extends ModItem{
     }
 
     @Override
-    public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level pLevel, @NotNull Player player, @NotNull InteractionHand pUsedHand) {
+    public @NotNull InteractionResult use(@NotNull Level pLevel, @NotNull Player player, @NotNull InteractionHand pUsedHand) {
         if(pUsedHand != InteractionHand.MAIN_HAND)
-            return InteractionResultHolder.success(player.getItemInHand(pUsedHand));
+            return InteractionResult.SUCCESS.heldItemTransformedTo(player.getItemInHand(pUsedHand));
         ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
         WarpScrollData data = stack.get(DataComponentRegistry.WARP_SCROLL);
 
         if (!(pLevel instanceof ServerLevel serverLevel))
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+            return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
         if (player.isShiftKeyDown() && !data.isValid()) {
-            stack.set(DataComponentRegistry.WARP_SCROLL, new WarpScrollData(Optional.of(player.blockPosition()), player.getCommandSenderWorld().dimension().location().toString(), player.getRotationVector(), true));
+            stack.set(DataComponentRegistry.WARP_SCROLL, new WarpScrollData(Optional.of(player.blockPosition()), player.level().dimension().location().toString(), player.getRotationVector(), true));
             player.sendSystemMessage(Component.translatable("ars_nouveau.warp_scroll.recorded"));
         }else if(player.isShiftKeyDown() && data.isValid()){
             player.sendSystemMessage(Component.translatable("ars_nouveau.warp_scroll.already_recorded"));
         }
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+        return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
     }
 
     @Override

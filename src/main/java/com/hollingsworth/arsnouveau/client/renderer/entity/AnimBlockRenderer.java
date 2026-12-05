@@ -8,32 +8,32 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.cache.model.BakedGeoModel;
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.util.Color;
-import software.bernie.geckolib.util.RenderUtil;
+import com.geckolib.util.RenderUtil;
 
 
 
 public class AnimBlockRenderer<BOBBY extends AnimBlockSummon> extends GeoEntityRenderer<BOBBY> {
     public static MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
-    protected static final ResourceLocation TEXTURE = ArsNouveau.prefix( "textures/entity/anim_block.png");
-    public static final ResourceLocation BASE_MODEL = ArsNouveau.prefix( "geo/animated_block.geo.json");
-    public static final ResourceLocation ANIMATIONS = ArsNouveau.prefix( "animations/animated_block_animations.json");
+    protected static final Identifier TEXTURE = ArsNouveau.prefix( "textures/entity/anim_block.png");
+    public static final Identifier BASE_MODEL = ArsNouveau.prefix( "geo/animated_block.geo.json");
+    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "animations/animated_block_animations.json");
 
     private final BlockRenderDispatcher dispatcher;
     protected MultiBufferSource bufferSource;
@@ -41,22 +41,22 @@ public class AnimBlockRenderer<BOBBY extends AnimBlockSummon> extends GeoEntityR
     public AnimBlockRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new GeoModel<BOBBY>() {
             @Override
-            public ResourceLocation getModelResource(BOBBY object) {
+            public Identifier getModelResource(BOBBY object) {
                 return BASE_MODEL;
             }
 
             @Override
-            public ResourceLocation getTextureResource(BOBBY object) {
+            public Identifier getTextureResource(BOBBY object) {
                 return TEXTURE;
             }
 
             @Override
-            public ResourceLocation getAnimationResource(BOBBY animatable) {
+            public Identifier getAnimationResource(BOBBY animatable) {
                 return ANIMATIONS;
             }
 
             @Override
-            public void setCustomAnimations(BOBBY animatable, long instanceId, AnimationState<BOBBY> customPredicate) {
+            public void setCustomAnimations(BOBBY animatable, long instanceId, AnimationTest<BOBBY> customPredicate) {
                 super.setCustomAnimations(animatable, instanceId, customPredicate);
                 GeoBone head = this.getAnimationProcessor().getBone("block");
                 head.setHidden(!(animatable.getBlockState().getBlock() instanceof MageBlock));

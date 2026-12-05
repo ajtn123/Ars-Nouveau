@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -37,13 +37,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.*;
 
@@ -57,12 +57,12 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
     public static Set<FamiliarEntity> FAMILIAR_SET = Collections.newSetFromMap(new WeakHashMap<>());
 
     public boolean terminatedFamiliar;
-    public ResourceLocation holderID;
+    public Identifier holderID;
     public PersistentFamiliarData persistentData = new PersistentFamiliarData();
 
     public FamiliarEntity(EntityType<? extends PathfinderMob> p_i48575_1_, Level p_i48575_2_) {
         super(p_i48575_1_, p_i48575_2_);
-        if (!level.isClientSide)
+        if (!level.isClientSide())
             FAMILIAR_SET.add(this);
     }
 
@@ -88,7 +88,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
 
     @Override
     public boolean isAlive() {
-        return super.isAlive() && !terminatedFamiliar && (level.isClientSide || FamiliarEntity.FAMILIAR_SET.contains(this));
+        return super.isAlive() && !terminatedFamiliar && (level.isClientSide() || FamiliarEntity.FAMILIAR_SET.contains(this));
     }
 
     @Override
@@ -98,7 +98,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
             this.remove(RemovalReason.DISCARDED);
             FamiliarEntity.FAMILIAR_SET.remove(this);
         }
-        if (level.getGameTime() % 20 == 0 && !level.isClientSide) {
+        if (level.getGameTime() % 20 == 0 && !level.isClientSide()) {
             if (getOwnerID() == null || ((ServerLevel) level).getEntity(getOwnerID()) == null || terminatedFamiliar) {
                 this.remove(RemovalReason.DISCARDED);
                 this.terminatedFamiliar = true;
@@ -129,7 +129,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
         this.targetSelector.addGoal(2, new FamOwnerHurtTargetGoal(this));
     }
 
-    public PlayState walkPredicate(AnimationState<? extends FamiliarEntity> event) {
+    public PlayState walkPredicate(AnimationTest<? extends FamiliarEntity> event) {
         return PlayState.CONTINUE;
     }
 
@@ -137,7 +137,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        controller = new AnimationController<>(this, "walkController", 1, this::walkPredicate);
+        controller = new AnimationController<>("walkController", 1, this::walkPredicate);
         data.add(controller);
     }
 
@@ -147,7 +147,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
     }
 
     public @Nullable LivingEntity getOwner() {
-        if (level.isClientSide || getOwnerID() == null)
+        if (level.isClientSide() || getOwnerID() == null)
             return null;
 
         return (LivingEntity) ((ServerLevel) level).getEntity(getOwnerID());
@@ -169,12 +169,12 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
     }
 
     @Override
-    public ResourceLocation getHolderID() {
+    public Identifier getHolderID() {
         return holderID;
     }
 
     @Override
-    public void setHolderID(ResourceLocation id) {
+    public void setHolderID(Identifier id) {
         this.holderID = id;
     }
 
@@ -221,7 +221,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
 
     @Override
     public boolean onDispel(@Nullable LivingEntity caster) {
-        if (!level().isClientSide && getOwner() != null && getOwner().equals(caster)) {
+        if (!level().isClientSide() && getOwner() != null && getOwner().equals(caster)) {
             this.remove(RemovalReason.DISCARDED);
             ParticleUtil.spawnPoof((ServerLevel) level(), blockPosition());
             return true;
@@ -251,10 +251,10 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
         super.readAdditionalSaveData(tag);
         if (tag.hasUUID("ownerID"))
             setOwnerID(tag.getUUID("ownerID"));
-        terminatedFamiliar = tag.getBoolean("terminated");
-        this.holderID = ResourceLocation.tryParse(tag.getString("holderID"));
-        this.persistentData = deserializePersistentData(tag.getCompound("familiarData"));
-        this.entityData.set(COLOR, tag.getString("color"));
+        terminatedFamiliar = tag.getBooleanOr("terminated", false);
+        this.holderID = Identifier.tryParse(tag.getStringOr("holderID", ""));
+        this.persistentData = deserializePersistentData(tag.getCompoundOrEmpty("familiarData"));
+        this.entityData.set(COLOR, tag.getStringOr("color", ""));
         this.entityData.set(COSMETIC, ItemStack.parseOptional(this.level.registryAccess(), tag.getCompound("cosmetic")));
         syncAfterPersistentFamiliarInit();
     }
@@ -262,7 +262,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
 
     @Override
     public void onFamiliarSpawned(FamiliarSummonEvent event) {
-        if (level.isClientSide)
+        if (level.isClientSide())
             return;
         IFamiliar.super.onFamiliarSpawned(event);
         if (!event.getEntity().equals(this) && event.owner.equals(this.getOwner()))
@@ -332,6 +332,6 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
     /**
      * Use this to return custom texture, return null for default model.
      */
-    public abstract @Nullable ResourceLocation getTexture();
+    public abstract @Nullable Identifier getTexture();
 
 }

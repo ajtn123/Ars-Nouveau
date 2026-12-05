@@ -20,10 +20,10 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager;
+import com.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,7 +61,7 @@ public class BubbleEntity extends Projectile implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if(!level.isClientSide){
+        if(!level.isClientSide()){
             age++;
             if(age > maxAge) {
                 this.pop();
@@ -76,7 +76,7 @@ public class BubbleEntity extends Projectile implements GeoEntity {
         if(entityData.get(HAS_POPPED)){
             poppingTicks++;
         }
-        if(poppingTicks > 5 && !level.isClientSide){
+        if(poppingTicks > 5 && !level.isClientSide()){
             this.remove(RemovalReason.DISCARDED);
         }
 
@@ -108,7 +108,7 @@ public class BubbleEntity extends Projectile implements GeoEntity {
     }
 
     public void pop(){
-        if(this.level.isClientSide)
+        if(this.level.isClientSide())
             return;
         if(this.entityData.get(HAS_POPPED)){
             return;
@@ -210,9 +210,9 @@ public class BubbleEntity extends Projectile implements GeoEntity {
     @Override
     public void load(CompoundTag pCompound) {
         super.load(pCompound);
-        this.maxAge = pCompound.getInt("maxAge");
-        this.damage = pCompound.getFloat("damage");
-        this.age = pCompound.getInt("age");
+        this.maxAge = pCompound.getIntOr("maxAge", 0);
+        this.damage = pCompound.getFloatOr("damage", 0F);
+        this.age = pCompound.getIntOr("age", 0);
     }
 
     @Override

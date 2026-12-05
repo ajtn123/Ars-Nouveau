@@ -109,7 +109,7 @@ public class CraftingManager {
     }
 
     public static CraftingManager fromTag(HolderLookup.Provider provider, CompoundTag tag){
-        CraftingManager craftingManager = tag.getBoolean("isPotion") ? new PotionCraftingManager() : new CraftingManager();
+        CraftingManager craftingManager = tag.getBooleanOr("isPotion", false) ? new PotionCraftingManager() : new CraftingManager();
         craftingManager.read(provider, tag);
         return craftingManager;
     }

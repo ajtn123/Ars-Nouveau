@@ -13,7 +13,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.LayeredDraw;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -39,7 +39,7 @@ public class GuiManaHUD {
         return isMainDisplayable || isOffhandDisplayable || isRegenerating;
     }
 
-    public static void renderOverlay(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+    public static void renderOverlay(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         if (!shouldDisplayBar())
             return;
         PoseStack ms = guiGraphics.pose();
@@ -71,9 +71,9 @@ public class GuiManaHUD {
             int maxWidth = minecraft.font.width(maxMana + "  /  " + maxMana);
             int offset = 67 - maxWidth / 2 + (maxWidth - minecraft.font.width(text));
 
-            guiGraphics.drawString(minecraft.font, text, offset, yOffset - 10, 0xFFFFFF);
+            guiGraphics.text(minecraft.font, text, offset, yOffset - 10, 0xFFFFFF);
             // reserved mana text
-            // guiGraphics.drawString(minecraft.font, String.valueOf((int)(ClientInfo.reservedOverlayMana * maxMana)), offset + 69, yOffset - 20, 0xFFFFFF);
+            // guiGraphics.text(minecraft.font, String.valueOf((int)(ClientInfo.reservedOverlayMana * maxMana)), offset + 69, yOffset - 20, 0xFFFFFF);
         }
 
         guiGraphics.blit(ArsNouveau.prefix( "textures/gui/manabar_gui_border.png"), offsetLeft, yOffset - 17, 0, 18, 108, 20, 256, 256);

@@ -13,7 +13,7 @@ import com.hollingsworth.nuggets.client.gui.GuiHelpers;
 import com.hollingsworth.nuggets.client.gui.NuggetImageButton;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 
@@ -32,7 +32,7 @@ public class GlyphEntry extends TextEntry {
         return (parent, x, y, width, height) -> new GlyphEntry(spellPart, parent, x, y, width, height);
     }
 
-    public int drawTitle(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks){
+    public int drawTitle(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks){
         Font font = Minecraft.getInstance().font;
         DocClientUtils.blit(guiGraphics, DocAssets.HEADER_WITH_ITEM, x, y);
         setTooltipIfHovered(DocClientUtils.renderItemStack(guiGraphics, x + 3, y + 3, mouseX, mouseY, renderStack));
