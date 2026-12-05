@@ -1,7 +1,7 @@
 {
-    "pack": {
-        "description": "Ars Nouveau Resources",
-        "pack_format": 10,
-        "_comment": ""
-    }
+  "pack": {
+    "description": "Ars Nouveau Resources",
+    "min_format": [84, 0],
+    "max_format": [101, 1]
+  }
 }
