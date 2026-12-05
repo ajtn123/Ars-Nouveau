@@ -40,7 +40,7 @@ import org.jetbrains.annotations.NotNull;
 @EventBusSubscriber(value = Dist.CLIENT, modid = ArsNouveau.MODID)
 public class ClientEvents {
 
-    @EventBusSubscriber(value = Dist.CLIENT, modid = ArsNouveau.MODID, bus = EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(value = Dist.CLIENT, modid = ArsNouveau.MODID)
     static class ClientModEvents {
         @SubscribeEvent
         public static void registerTooltipFactory(RegisterClientTooltipComponentFactoriesEvent event) {

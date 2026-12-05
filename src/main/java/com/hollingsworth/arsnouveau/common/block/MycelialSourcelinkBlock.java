@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.common.block.tile.MycelialSourcelinkTile;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -46,8 +47,8 @@ public class MycelialSourcelinkBlock extends SourcelinkBlock {
             Block.box(12, 13, 7, 16, 16, 9),
             Block.box(10, 0, 7, 16, 5, 9)
             ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get()).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
-    public MycelialSourcelinkBlock() {
-        this(TickableModBlock.defaultProperties().noOcclusion());
+    public MycelialSourcelinkBlock(ResourceKey<Block> id) {
+        this(TickableModBlock.defaultProperties().noOcclusion().setId(id));
     }
 
     public MycelialSourcelinkBlock(Properties properties) {

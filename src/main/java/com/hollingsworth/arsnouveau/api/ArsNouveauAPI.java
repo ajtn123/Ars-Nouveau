@@ -33,7 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ArsNouveauAPI {
 
     //This is intended as a dev debug tool, used in mana bars. Do not make into a config option with a PR. A Starkiller will be dispatched if you do.
-    public static boolean ENABLE_DEBUG_NUMBERS = !FMLEnvironment.production;
+    public static boolean ENABLE_DEBUG_NUMBERS = !FMLEnvironment.isProduction();
 
     private ConcurrentHashMap<Identifier, IScryer> scryerMap = new ConcurrentHashMap<>();
 

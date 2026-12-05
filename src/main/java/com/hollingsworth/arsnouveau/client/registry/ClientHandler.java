@@ -65,7 +65,7 @@ import static com.hollingsworth.arsnouveau.client.events.ClientEvents.localize;
 
 
 @SuppressWarnings("unchecked")
-@EventBusSubscriber(value = Dist.CLIENT, modid = ArsNouveau.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(value = Dist.CLIENT, modid = ArsNouveau.MODID)
 public class ClientHandler {
     @SubscribeEvent
     public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {

@@ -20,7 +20,7 @@ public class PerkItem extends ModItem {
     }
 
     public PerkItem(IPerk perk) {
-        super(ItemsRegistry.defaultItemProperties());
+        super(ItemsRegistry.itemProperties(perk.getRegistryName()));
         this.perk = perk;
     }
 

@@ -10,7 +10,7 @@ import org.lwjgl.glfw.GLFW;
 
 
 
-@EventBusSubscriber(modid = ArsNouveau.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = ArsNouveau.MODID, value = Dist.CLIENT)
 public class ModKeyBindings {
 
     public static final String CATEGORY = "key.category.ars_nouveau.general";

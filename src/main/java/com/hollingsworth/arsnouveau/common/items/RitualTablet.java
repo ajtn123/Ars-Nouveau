@@ -24,7 +24,7 @@ public class RitualTablet extends ModItem {
     }
 
     public RitualTablet(AbstractRitual ritual) {
-        super(ItemsRegistry.defaultItemProperties());
+        super(ItemsRegistry.itemProperties(ritual.getRegistryName()));
         this.ritual = ritual;
     }
 

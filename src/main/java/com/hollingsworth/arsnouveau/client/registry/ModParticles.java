@@ -15,7 +15,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import static com.hollingsworth.arsnouveau.ArsNouveau.MODID;
 
 
-@EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
 public class ModParticles {
 
     public static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, MODID);

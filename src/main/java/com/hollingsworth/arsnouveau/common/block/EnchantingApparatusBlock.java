@@ -12,6 +12,7 @@ import com.hollingsworth.arsnouveau.common.network.HighlightAreaPacket;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -36,8 +37,8 @@ import java.util.List;
 
 public class EnchantingApparatusBlock extends TickableModBlock {
 
-    public EnchantingApparatusBlock() {
-        this(TickableModBlock.defaultProperties().noOcclusion());
+    public EnchantingApparatusBlock(ResourceKey<Block> id) {
+        this(TickableModBlock.defaultProperties().noOcclusion().setId(id));
     }
 
     public EnchantingApparatusBlock(Properties properties) {

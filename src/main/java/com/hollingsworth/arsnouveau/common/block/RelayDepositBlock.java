@@ -1,18 +1,16 @@
 package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.common.block.tile.RelayDepositTile;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class RelayDepositBlock extends Relay {
 
-    public RelayDepositBlock(String registryName) {
-        super();
-    }
-
-    public RelayDepositBlock() {
-        super();
+    public RelayDepositBlock(ResourceKey<Block> id) {
+        super(id);
     }
 
     @Override

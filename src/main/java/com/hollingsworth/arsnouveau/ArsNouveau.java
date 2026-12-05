@@ -67,7 +67,7 @@ public class ArsNouveau {
                 ticketHelper.removeAllTickets(uuid);
         }));
     });
-    public static boolean isDebug = false && !FMLEnvironment.production;
+    public static boolean isDebug = false && !FMLEnvironment.isProduction();
     public ArsNouveau(IEventBus modEventBus, ModContainer modContainer){
         NeoForge.EVENT_BUS.addListener(FMLEventHandler::onServerStopped);
         caelusLoaded = ModList.get().isLoaded("caelus");
@@ -80,7 +80,7 @@ public class ArsNouveau {
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SERVER_CONFIG);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.COMMON_CONFIG);
         modContainer.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_CONFIG);
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist().isClient()) {
             NeoForge.EVENT_BUS.register(ClientEventHandler.class);
         }
         modEventBus.addListener(Networking::register);
@@ -105,7 +105,7 @@ public class ArsNouveau {
         }catch (Exception e){
             e.printStackTrace();
         }
-        if(FMLEnvironment.dist.isClient()){
+        if(FMLEnvironment.getDist().isClient()){
             ArsNouveau.proxy = new Supplier<IProxy>() {
                 @Override
                 public IProxy get() {

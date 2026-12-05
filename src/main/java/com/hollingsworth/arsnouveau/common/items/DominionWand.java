@@ -40,8 +40,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DominionWand extends ModItem implements IRadialProvider {
-    public DominionWand() {
-        super(ItemsRegistry.defaultItemProperties().stacksTo(1).component(DataComponentRegistry.DOMINION_WAND, new DominionWandData()));
+    public DominionWand(Properties properties) {
+        super(properties.stacksTo(1).component(DataComponentRegistry.DOMINION_WAND, new DominionWandData()));
     }
 
     @Override

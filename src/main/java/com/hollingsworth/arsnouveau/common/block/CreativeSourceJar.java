@@ -2,6 +2,8 @@ package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.common.block.tile.CreativeSourceJarTile;
 import com.hollingsworth.arsnouveau.common.lib.LibBlockNames;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -15,8 +17,8 @@ import java.util.List;
 
 public class CreativeSourceJar extends SourceJar {
 
-    public CreativeSourceJar() {
-        super(TickableModBlock.defaultProperties().noOcclusion(), LibBlockNames.CREATIVE_SOURCE_JAR);
+    public CreativeSourceJar(ResourceKey<Block> id) {
+        super(TickableModBlock.defaultProperties().noOcclusion().setId(id), LibBlockNames.CREATIVE_SOURCE_JAR);
         registerDefaultState(this.defaultBlockState().setValue(SourceJar.fill, 11));
     }
 

@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -20,8 +21,8 @@ import java.util.stream.Stream;
 
 public class ArcanePlatform extends ArcanePedestal{
 
-    public ArcanePlatform() {
-        super();
+    public ArcanePlatform(ResourceKey<Block> id) {
+        super(id);
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false).setValue(BlockStateProperties.FACING, Direction.NORTH));
     }
 

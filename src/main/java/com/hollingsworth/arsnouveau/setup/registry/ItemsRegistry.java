@@ -28,9 +28,11 @@ import com.hollingsworth.arsnouveau.common.spell.augment.AugmentSplit;
 import com.hollingsworth.arsnouveau.setup.config.Config;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
@@ -41,6 +43,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import static com.hollingsworth.arsnouveau.ArsNouveau.MODID;
@@ -93,7 +96,7 @@ public class ItemsRegistry {
     public static final ItemRegistryWrapper<WarpScroll> WARP_SCROLL = register(LibItemNames.WARP_SCROLL, WarpScroll::new);
     public static final ItemRegistryWrapper<SpellParchment> SPELL_PARCHMENT = register(LibItemNames.SPELL_PARCHMENT, SpellParchment::new);
     public static final ItemRegistryWrapper<BookwyrmCharm> BOOKWYRM_CHARM = register(LibItemNames.BOOKWYRM_CHARM, BookwyrmCharm::new);
-    public static final ItemRegistryWrapper<DominionWand> DOMINION_ROD = register(LibItemNames.DOMINION_WAND, DominionWand::new);
+    public static final ItemRegistryWrapper<DominionWand> DOMINION_ROD = registerKeyed(LibItemNames.DOMINION_WAND, DominionWand::new);
     public static final ItemRegistryWrapper<AbstractManaCurio> AMULET_OF_MANA_BOOST = register(LibItemNames.AMULET_OF_MANA_BOOST, () -> new AbstractManaCurio() {
         @Override
         public int getMaxManaBoost(ItemStack i) {
@@ -113,7 +116,8 @@ public class ItemsRegistry {
     public static final ItemRegistryWrapper<StarbuncleShades> STARBUNCLE_SHADES = register(LibItemNames.STARBUNCLE_SHADES, StarbuncleShades::new);
     public static final ItemRegistryWrapper<WhirlisprigCharm> WHIRLISPRIG_CHARM = register(LibItemNames.WHIRLISPRIG_CHARM, WhirlisprigCharm::new);
     public static final ItemRegistryWrapper<ModItem> WHIRLISPRIG_SHARDS = register(LibItemNames.WHIRLISPRIG_SHARDS, () -> new ModItem().withTooltip("tooltip.whirlisprig_shard").withTooltip(Component.translatable("tooltip.whirlisprig_shard2").withStyle(LORE_STYLE)));
-    public static final ItemRegistryWrapper<ModItem> SOURCE_GEM = register(LibItemNames.SOURCE_GEM, () -> new ModItem().withTooltip(Component.translatable("tooltip.source_gem")));
+    public static final ItemRegistryWrapper<ModItem> SOURCE_GEM = registerKeyed(LibItemNames.SOURCE_GEM,
+            properties -> new ModItem(properties).withTooltip(Component.translatable("tooltip.source_gem")));
     public static final ItemRegistryWrapper<AllowItemScroll> ALLOW_ITEM_SCROLL = register(LibItemNames.ALLOW_ITEM_SCROLL, AllowItemScroll::new);
     public static final ItemRegistryWrapper<DenyItemScroll> DENY_ITEM_SCROLL = register(LibItemNames.DENY_ITEM_SCROLL, DenyItemScroll::new);
     public static final ItemRegistryWrapper<MimicItemScroll> MIMIC_ITEM_SCROLL = register(LibItemNames.MIMIC_ITEM_SCROLL, MimicItemScroll::new);
@@ -235,7 +239,15 @@ public class ItemsRegistry {
     }
 
     public static ItemRegistryWrapper<ModItem> register(String name) {
-        return register(name, ModItem::new);
+        return registerKeyed(name, ModItem::new);
+    }
+
+    public static <T extends Item> ItemRegistryWrapper<T> registerKeyed(String name, Function<Item.Properties, T> factory) {
+        return new ItemRegistryWrapper<>(ITEMS.register(name, id -> factory.apply(itemProperties(id))));
+    }
+
+    public static Item.Properties itemProperties(Identifier id) {
+        return defaultItemProperties().setId(ResourceKey.create(Registries.ITEM, id));
     }
 
     public static void onItemRegistry(RegisterEvent.RegisterHelper<Item> helper) {

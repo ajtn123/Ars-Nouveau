@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.common.block.tile.VolcanicSourcelinkTile;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -43,8 +44,8 @@ public class VolcanicSourcelinkBlock extends SourcelinkBlock {
             Block.box(12, 0, 7, 16, 3, 9)
             ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get()).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
 
-    public VolcanicSourcelinkBlock() {
-        super(defaultProperties().noOcclusion().lightLevel(state -> 15));
+    public VolcanicSourcelinkBlock(ResourceKey<Block> id) {
+        super(defaultProperties().noOcclusion().lightLevel(state -> 15).setId(id));
     }
 
     @Override

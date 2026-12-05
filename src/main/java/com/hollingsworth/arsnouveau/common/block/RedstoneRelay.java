@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.common.block.tile.RedstoneRelayTile;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -20,8 +21,8 @@ public class RedstoneRelay extends TickableModBlock implements EntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
 
-    public RedstoneRelay(){
-        this(defaultProperties().noOcclusion());
+    public RedstoneRelay(ResourceKey<Block> id){
+        this(defaultProperties().noOcclusion().setId(id));
     }
 
     public RedstoneRelay(Properties p_49795_) {

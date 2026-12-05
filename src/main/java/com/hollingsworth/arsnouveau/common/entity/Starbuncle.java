@@ -731,7 +731,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     @SuppressWarnings("all")
     @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, @NotNull DifficultyInstance pDifficulty, @NotNull MobSpawnType pReason, @org.jetbrains.annotations.Nullable SpawnGroupData pSpawnData) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, @NotNull DifficultyInstance pDifficulty, @NotNull EntitySpawnReason pReason, @org.jetbrains.annotations.Nullable SpawnGroupData pSpawnData) {
         RandomSource randomSource = pLevel.getRandom();
         if (randomSource.nextFloat() <= 0.1f && !Rewards.starbuncles.isEmpty()) {
             try {

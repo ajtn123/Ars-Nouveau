@@ -87,7 +87,7 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
 
     @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pSpawnType, @Nullable SpawnGroupData pSpawnGroupData) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, EntitySpawnReason pSpawnType, @Nullable SpawnGroupData pSpawnGroupData) {
         this.populateDefaultEquipmentSlots(getRandom(), pDifficulty);
         this.populateDefaultEquipmentEnchantments(pLevel, getRandom(), pDifficulty);
         return super.finalizeSpawn(pLevel, pDifficulty, pSpawnType, pSpawnGroupData);

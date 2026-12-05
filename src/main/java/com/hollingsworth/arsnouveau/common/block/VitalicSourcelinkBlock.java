@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.common.block.tile.VitalicSourcelinkTile;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -42,8 +43,8 @@ public class VitalicSourcelinkBlock extends SourcelinkBlock {
     }
 
 
-    public VitalicSourcelinkBlock() {
-        this(TickableModBlock.defaultProperties().noOcclusion());
+    public VitalicSourcelinkBlock(ResourceKey<Block> id) {
+        this(TickableModBlock.defaultProperties().noOcclusion().setId(id));
     }
 
     @Override

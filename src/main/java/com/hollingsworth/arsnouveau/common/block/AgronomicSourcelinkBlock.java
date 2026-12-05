@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.common.block.tile.AgronomicSourcelinkTile;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -43,8 +44,8 @@ public class AgronomicSourcelinkBlock extends SourcelinkBlock {
             Block.box(12, 11, 7, 16, 16, 9)
             ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get()).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
 
-    public AgronomicSourcelinkBlock() {
-        super(TickableModBlock.defaultProperties().noOcclusion());
+    public AgronomicSourcelinkBlock(ResourceKey<Block> id) {
+        super(TickableModBlock.defaultProperties().noOcclusion().setId(id));
     }
 
     @Override

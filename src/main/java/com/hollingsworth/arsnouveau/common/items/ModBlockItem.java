@@ -1,21 +1,24 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class ModBlockItem extends BlockItem {
     public List<Component> tooltip = new ArrayList<>();
     public Rarity rarity;
 
     public ModBlockItem(Block pBlock, Properties pProperties) {
-        super(pBlock, pProperties);
+        super(pBlock, BlockRegistry.blockItemProperties(pBlock, pProperties));
     }
 
     public ModBlockItem withTooltip(Component tip) {
@@ -36,10 +39,8 @@ public class ModBlockItem extends BlockItem {
      * allows items to add custom lines of information to the mouseover description
      */
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip2, TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip2, flagIn);
-        if (tooltip != null && !tooltip.isEmpty()) {
-            tooltip2.addAll(tooltip);
-        }
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, lines, flag);
+        tooltip.forEach(lines);
     }
 }

@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.common.block.tile.RelayTile;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -28,8 +29,8 @@ public class Relay extends TickableModBlock implements SimpleWaterloggedBlock {
 
     public static final VoxelShape shape = Block.box(2D, 3.0D, 2.0D, 15, 14, 15);
 
-    public Relay() {
-        this(defaultProperties().lightLevel((blockState) -> 8).noOcclusion());
+    public Relay(ResourceKey<Block> id) {
+        this(defaultProperties().lightLevel((blockState) -> 8).noOcclusion().setId(id));
     }
 
     public Relay(BlockBehaviour.Properties properties) {

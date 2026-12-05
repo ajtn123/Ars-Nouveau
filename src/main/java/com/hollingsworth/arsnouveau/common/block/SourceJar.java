@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile;
 import com.hollingsworth.arsnouveau.common.items.data.BlockFillContents;
 import com.hollingsworth.arsnouveau.common.lib.LibBlockNames;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -44,8 +45,8 @@ public class SourceJar extends SourceBlock implements SimpleWaterloggedBlock {
 
     public static final Property<Integer> fill = IntegerProperty.create("fill", 0, 11);
 
-    public SourceJar() {
-        this(TickableModBlock.defaultProperties().noOcclusion(), LibBlockNames.SOURCE_JAR);
+    public SourceJar(ResourceKey<Block> id) {
+        this(TickableModBlock.defaultProperties().noOcclusion().setId(id), LibBlockNames.SOURCE_JAR);
     }
 
     public SourceJar(Properties properties, String registryName) {

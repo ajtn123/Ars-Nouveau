@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.common.block.tile.AlchemicalSourcelinkTile;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -38,8 +39,8 @@ public class AlchemicalSourcelinkBlock extends SourcelinkBlock {
             Block.box(13, 3, 7, 14, 9, 9)
             ).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get()).reduce((v1, v2) -> Shapes.join(v1, v2, BooleanOp.OR)).get();
 
-    public AlchemicalSourcelinkBlock() {
-        super(TickableModBlock.defaultProperties().noOcclusion());
+    public AlchemicalSourcelinkBlock(ResourceKey<Block> id) {
+        super(TickableModBlock.defaultProperties().noOcclusion().setId(id));
     }
 
     public AlchemicalSourcelinkBlock(Properties properties) {

@@ -95,7 +95,7 @@ public abstract class AbstractSpellPart implements Comparable<AbstractSpellPart>
         for(AbstractAugment augment :  map.keySet()){
             augmentDescriptions.put(augment, Component.translatable("ars_nouveau.augment_desc." + registryName.getPath() + "_" + augment.getRegistryName().getPath()));
         }
-        if(!FMLEnvironment.production){
+        if(!FMLEnvironment.isProduction()){
             for(AbstractAugment augment : compatibleAugments){
                 if(!augmentDescriptions.containsKey(augment)){
                     ArsNouveau.postLoadWarnings.add("Glyph " + registryName + " is missing a description for augment " + augment.getRegistryName());

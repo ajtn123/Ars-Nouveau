@@ -6,7 +6,7 @@ import com.hollingsworth.arsnouveau.common.lib.RitualLib;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.village.VillageSiege;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Zombie;
@@ -22,7 +22,7 @@ public class DenySpawnRitual extends RangeRitual {
     public boolean deniedSpawn;
 
     public boolean denySpawn(FinalizeSpawnEvent checkSpawn){
-        boolean shouldDeny = checkSpawn.getSpawnType() == MobSpawnType.NATURAL
+        boolean shouldDeny = checkSpawn.getSpawnType() == EntitySpawnReason.NATURAL
                 && checkSpawn.getEntity() instanceof Enemy
                 && checkSpawn.getEntity().distanceToSqr(getPos().getX(), getPos().getY(), getPos().getZ()) <= radius * radius;
         if(shouldDeny){

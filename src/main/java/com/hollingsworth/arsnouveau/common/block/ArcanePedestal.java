@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.common.block.tile.ArcanePedestalTile;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -37,8 +38,8 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 
 public class ArcanePedestal extends ModBlock implements EntityBlock, SimpleWaterloggedBlock {
 
-    public ArcanePedestal() {
-        super(ModBlock.defaultProperties().noOcclusion().forceSolidOn());
+    public ArcanePedestal(ResourceKey<Block> id) {
+        super(ModBlock.defaultProperties().noOcclusion().forceSolidOn().setId(id));
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
