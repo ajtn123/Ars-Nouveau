@@ -91,10 +91,22 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+def licenseNotices = copySpec {
+    from(files('license.txt', 'THIRD-PARTY-NOTICES.md')) { into 'META-INF' }
+    from('LICENSES') { into 'META-INF/LICENSES' }
+}
+
+tasks.named('processResources') {
+    with(licenseNotices)
+}
+
+tasks.named('sourcesJar') {
+    with(licenseNotices)
+}
+
 tasks.named('jar', Jar) {
     archiveClassifier = 'unshaded'
     manifest.attributes('Implementation-Version': project.version)
-    from('license.txt') { into 'META-INF' }
 }
 
 tasks.named('shadowJar') {

@@ -6,7 +6,9 @@ For more information or to download: https://www.curseforge.com/minecraft/mc-mod
 
 For developing an addon, consult this example addon project! https://github.com/baileyholl/Ars-Nouveau-Example-Addon
 
-License: This mod is licensed under LGPL V3.
+The upstream Ars Nouveau code is licensed under LGPLv3.
+
+The 26.1.2 port includes GPLv3-licensed MineColonies pathfinding. See [Third-party notices](THIRD-PARTY-NOTICES.md) for the licensing of the combined port.
 Every push to this repository is built and published to the [BlameJared](https://maven.blamejared.com) maven, to use
 these builds in your project, simply add the following code in your build.gradle
 

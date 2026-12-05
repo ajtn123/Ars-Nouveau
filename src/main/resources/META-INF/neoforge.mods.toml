@@ -1,6 +1,6 @@
 modLoader = "javafml"
 loaderVersion = "[11,)"
-license = "LGPL-3.0 with separately licensed components"
+license = "GPL-3.0-only"
 
 [[mods]]
 modId = "ars_nouveau"
