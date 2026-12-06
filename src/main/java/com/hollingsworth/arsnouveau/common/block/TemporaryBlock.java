@@ -55,7 +55,7 @@ public class TemporaryBlock extends MirrorWeave implements EntityBlock, ITickabl
 
     @Override
     public RenderShape getRenderShape(BlockState pState) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     public boolean isSignalSource(BlockState state) {

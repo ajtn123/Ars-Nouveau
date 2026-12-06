@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.item.ICasterTool;
 import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
 import com.hollingsworth.arsnouveau.client.renderer.item.ScryCasterRenderer;
@@ -7,7 +8,7 @@ import com.hollingsworth.arsnouveau.common.block.ScryerCrystal;
 import com.hollingsworth.arsnouveau.common.items.data.ScryPosData;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -59,26 +60,26 @@ public class ScryCaster extends ModItem implements ICasterTool, GeoItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip2, @NotNull TooltipFlag flagIn) {
-        getInformation(stack, context, tooltip2, flagIn);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+        getInformation(stack, context, display, lines, flagIn);
         ScryPosData data = stack.get(DataComponentRegistry.SCRY_DATA);
         var pos = data.pos().orElse(null);
 
         if(pos == null){
-            tooltip2.add(Component.translatable("ars_nouveau.scry_caster.no_pos"));
+            lines.accept(Component.translatable("ars_nouveau.scry_caster.no_pos"));
         }else{
-            tooltip2.add(Component.translatable("ars_nouveau.scryer_scroll.bound", pos.getX() + ", " + pos.getY() + ", " + pos.getZ()));
+            lines.accept(Component.translatable("ars_nouveau.scryer_scroll.bound", pos.getX() + ", " + pos.getY() + ", " + pos.getZ()));
         }
-        super.appendHoverText(stack, context, tooltip2, flagIn);
+        super.appendHoverText(stack, context, display, lines, flagIn);
     }
 
     @Override
     public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
         consumer.accept(new GeoRenderProvider() {
-            private final BlockEntityWithoutLevelRenderer renderer = new ScryCasterRenderer();
+            private final GeoItemRenderer<?> renderer = new ScryCasterRenderer();
 
             @Override
-            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+            public GeoItemRenderer<?> getGeoItemRenderer() {
                 return renderer;
             }
         });

@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.entity.IDispellable;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
@@ -275,7 +277,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
 
     @Override
     public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        if (playerEntity.level.getCapability(Capabilities.ItemHandler.BLOCK, storedPos, null) != null) {
+        if (playerEntity.level.getCapability(Capabilities.Item.BLOCK, storedPos, null) != null) {
             this.entityData.set(HOME, Optional.ofNullable(storedPos));
             PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.alakarkinos.set_home"));
         }
@@ -309,7 +311,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
                 return PlayState.STOP;
             }
             if (event.isMoving() || (level.isClientSide() && PatchouliHandler.isPatchouliWorld())) {
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -320,7 +322,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
                 return PlayState.STOP;
             }
             if (!event.isMoving()) {
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -331,7 +333,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
                 return PlayState.STOP;
             }
             if (this.getMainHandItem().is(ItemTags.DECORATED_POT_SHERDS) || (this.partyCrab && this.jukeboxPos != null && BlockUtil.distanceFrom(position, jukeboxPos) <= 8)) {
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("dance"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("dance"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -339,7 +341,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
 
         controllers.add(new AnimationController<>("blowBubbles", 1, (event) -> {
             if (blowingBubbles()) {
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("bubble_blow"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("bubble_blow"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -358,7 +360,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
     }
 
     @Override
-    public boolean save(CompoundTag pCompound) {
+    public boolean save(ValueOutput pCompound) {
         if (this.entityData.get(HOME).isPresent()) {
             pCompound.putLong("home", this.entityData.get(HOME).get().asLong());
         }
@@ -376,13 +378,13 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
     boolean setBehaviors = false;
 
     @Override
-    public void readAdditionalSaveData(CompoundTag pCompound) {
+    public void readAdditionalSaveData(ValueInput pCompound) {
         super.readAdditionalSaveData(pCompound);
-        if (pCompound.contains("home")) {
+        if (pCompound.keySet().contains("home")) {
             this.entityData.set(HOME, Optional.of(BlockPos.of(pCompound.getLongOr("home", 0L))));
         }
         findBlockCooldown = pCompound.getIntOr("findBlockCooldown", 0);
-        if (pCompound.contains("hatPos")) {
+        if (pCompound.keySet().contains("hatPos")) {
             this.hatPos = BlockPos.of(pCompound.getLongOr("hatPos", 0L));
         }
         this.tamed = pCompound.getBooleanOr("tamed", false);
@@ -393,7 +395,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
             this.reloadGoals();
             setBehaviors = true;
         }
-        if(pCompound.contains("hasHat")){
+        if(pCompound.keySet().contains("hasHat")){
             this.setHat(pCompound.getBooleanOr("hasHat", false));
         }
     }
@@ -433,7 +435,7 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
     }
 
     @Override
-    public boolean hurt(@NotNull DamageSource pSource, float pAmount) {
-        return SummonUtil.canSummonTakeDamage(pSource) && super.hurt(pSource, pAmount);
+    public boolean hurtServer(ServerLevel serverLevel, @NotNull DamageSource pSource, float pAmount) {
+        return SummonUtil.canSummonTakeDamage(pSource) && super.hurtServer(serverLevel, pSource, pAmount);
     }
 }

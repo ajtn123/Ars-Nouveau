@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.GiftStarbuncle;
 import net.minecraft.resources.Identifier;
@@ -13,8 +14,8 @@ import javax.annotation.Nullable;
 
 public class GiftStarbyModel extends GeoModel<GiftStarbuncle> {
     private static final Identifier WILD_TEXTURE = ArsNouveau.prefix( "textures/entity/gift_starby.png");
-    public static final Identifier NORMAL_MODEL = ArsNouveau.prefix( "geo/gift_starby.geo.json");
-    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "animations/starbuncle_animations.json");
+    public static final Identifier NORMAL_MODEL = ArsNouveau.prefix( "gift_starby");
+    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "starbuncle_animations");
 
     @Override
     public void setCustomAnimations(GiftStarbuncle entity, long uniqueID, @Nullable AnimationState customPredicate) {
@@ -31,12 +32,12 @@ public class GiftStarbyModel extends GeoModel<GiftStarbuncle> {
     }
 
     @Override
-    public Identifier getModelResource(GiftStarbuncle drygmy) {
+    public Identifier getModelResource(GeoRenderState state) {
         return NORMAL_MODEL;
     }
 
     @Override
-    public Identifier getTextureResource(GiftStarbuncle drygmy) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return WILD_TEXTURE;
     }
 

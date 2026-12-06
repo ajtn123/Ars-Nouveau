@@ -11,6 +11,11 @@
     {
       "type": "minecraft:single",
       "resource": "ars_nouveau:model/chest/archwood/right"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "ars_nouveau:model/chest/archwood/archwood",
+      "sprite": "ars_nouveau:entity/chest/archwood"
     }
   ]
 }

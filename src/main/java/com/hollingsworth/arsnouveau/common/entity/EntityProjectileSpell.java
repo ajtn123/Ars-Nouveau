@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.block.IPrismaticBlock;
 import com.hollingsworth.arsnouveau.api.event.SpellProjectileHitEvent;
 import com.hollingsworth.arsnouveau.api.spell.SpellResolver;
@@ -157,7 +159,7 @@ public class EntityProjectileSpell extends ColoredProjectile {
 
         if (raytraceresult != null && raytraceresult.getType() != HitResult.Type.MISS && !net.neoforged.neoforge.event.EventHooks.onProjectileImpact(this, raytraceresult)) {
             this.onHit(raytraceresult);
-            this.hasImpulse = true;
+            this.needsSync = true;
         }
         if (raytraceresult != null && raytraceresult.getType() == HitResult.Type.MISS && raytraceresult instanceof BlockHitResult blockHitResult
             && canTraversePortals()) {
@@ -366,7 +368,7 @@ public class EntityProjectileSpell extends ColoredProjectile {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) || entity.getType().is(EntityTags.SPELL_CAN_HIT);
+        return super.canHitEntity(entity) || entity.getType().builtInRegistryHolder().is(EntityTags.SPELL_CAN_HIT);
     }
 
     public void writeSpawnData(FriendlyByteBuf buffer) {
@@ -398,9 +400,9 @@ public class EntityProjectileSpell extends ColoredProjectile {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("pierce")) {
+        if (tag.keySet().contains("pierce")) {
             this.pierceLeft = tag.getIntOr("pierce", 0);
         }
         isNoGravity = tag.getBooleanOr("gravity", false);
@@ -408,7 +410,7 @@ public class EntityProjectileSpell extends ColoredProjectile {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("pierce", this.pierceLeft);
         tag.putBoolean("gravity", isNoGravity);

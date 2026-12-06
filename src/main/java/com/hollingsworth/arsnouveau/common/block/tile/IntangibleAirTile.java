@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
@@ -30,16 +32,16 @@ public class IntangibleAirTile extends ModdedTile implements ITickable {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(tag, pRegistries);
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
         stateID = tag.getIntOr("state_id", 0);
         duration = tag.getIntOr("duration", 0);
         maxLength = tag.getIntOr("max_length", 0);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("state_id", stateID);
         tag.putInt("duration", duration);
         tag.putInt("max_length", maxLength);

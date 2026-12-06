@@ -13,7 +13,7 @@ import org.lwjgl.glfw.GLFW;
 @EventBusSubscriber(modid = ArsNouveau.MODID, value = Dist.CLIENT)
 public class ModKeyBindings {
 
-    public static final String CATEGORY = "key.category.ars_nouveau.general";
+    public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(ArsNouveau.prefix("general"));
 
     public static final KeyMapping OPEN_BOOK = new KeyMapping("key.ars_nouveau.open_book", GLFW.GLFW_KEY_C, CATEGORY);
     public static final KeyMapping OPEN_RADIAL_HUD = new KeyMapping("key.ars_nouveau.selection_hud", GLFW.GLFW_KEY_V, CATEGORY);
@@ -50,6 +50,7 @@ public class ModKeyBindings {
 
     @SubscribeEvent
     public static void registerKeyBindings(RegisterKeyMappingsEvent event) {
+        event.registerCategory(CATEGORY);
         event.register(OPEN_BOOK);
         event.register(OPEN_RADIAL_HUD);
         event.register(NEXT_SLOT);

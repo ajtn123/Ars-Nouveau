@@ -24,7 +24,7 @@ import software.bernie.geckolib.util.Color;
 
 public class SpellCrossbowRenderer extends GeoItemRenderer<SpellCrossbow> {
     public SpellCrossbowRenderer() {
-        super(new ANGeoModel<>("geo/spell_crossbow.geo.json", "textures/item/spell_crossbow.png", "animations/wand_animation.json"));
+        super(new ANGeoModel<>("spell_crossbow", "textures/item/spell_crossbow.png", "wand_animation"));
     }
 
     @Override

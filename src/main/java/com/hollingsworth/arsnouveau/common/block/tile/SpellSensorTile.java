@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.event.SpellCastEvent;
 import com.hollingsworth.arsnouveau.api.event.SpellResolveEvent;
@@ -151,23 +153,23 @@ public class SpellSensorTile extends ModdedTile implements ITickable, IWandable,
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("outputDuration", outputDuration);
         tag.putInt("outputStrength", outputStrength);
         tag.putBoolean("isOnResolve", isOnResolve);
         if(!this.parchment.isEmpty()) {
-            tag.put("parchment", parchment.save(pRegistries));
+            tag.store("parchment", ItemStack.OPTIONAL_CODEC, parchment);
         }
     }
 
     @Override
-    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
+    public void loadAdditional(ValueInput pTag) {
+        super.loadAdditional(pTag);
         this.outputDuration = pTag.getIntOr("outputDuration", 0);
         this.outputStrength = pTag.getIntOr("outputStrength", 0);
         this.isOnResolve = pTag.getBooleanOr("isOnResolve", false);
-        this.parchment = ItemStack.parseOptional(pRegistries, pTag.getCompound("parchment"));
+        this.parchment = pTag.read("parchment", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
     }
 
     @Override

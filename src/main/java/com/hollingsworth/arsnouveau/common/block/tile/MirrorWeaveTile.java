@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.spell.ILightable;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
@@ -49,20 +51,15 @@ public class MirrorWeaveTile extends ModdedTile implements GeoBlockEntity, ILigh
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        tag.put("mimic_state",  NbtUtils.writeBlockState(mimicState));
+    public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
+        tag.store("mimic_state", BlockState.CODEC, mimicState);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
-        if(pTag.contains("mimic_state")) {
-            HolderGetter<Block> holdergetter = this.level != null ? this.level.holderLookup(Registries.BLOCK) : BuiltInRegistries.BLOCK.asLookup();
-            mimicState = NbtUtils.readBlockState(holdergetter, pTag.getCompoundOrEmpty("mimic_state"));
-        }else{
-            mimicState = getDefaultBlockState();
-        }
+    protected void loadAdditional(ValueInput pTag) {
+        super.loadAdditional(pTag);
+        mimicState = pTag.read("mimic_state", BlockState.CODEC).orElseGet(this::getDefaultBlockState);
     }
 
 

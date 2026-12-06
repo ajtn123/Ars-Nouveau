@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -51,7 +51,7 @@ public class RitualOvergrowth extends AbstractRitual {
                 for (BlockPos b : BlockPos.betweenClosed(pos.offset(range, -1, range), pos.offset(-range, 1, -range))) {
                     BlockState state = world.getBlockState(b);
 
-                    if (state.getBlock() instanceof FarmBlock || world.getBlockState(b.above()).getBlock() instanceof BonemealableBlock) {
+                    if (state.getBlock() instanceof FarmlandBlock || world.getBlockState(b.above()).getBlock() instanceof BonemealableBlock) {
                         b = b.above();
                         state = world.getBlockState(b);
                     }

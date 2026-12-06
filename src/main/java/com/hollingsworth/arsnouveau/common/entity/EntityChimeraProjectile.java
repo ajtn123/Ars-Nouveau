@@ -81,7 +81,7 @@ public class EntityChimeraProjectile extends AbstractArrow implements GeoEntity 
             entity.igniteForSeconds(5);
         }
 
-        if (entity.hurt(damagesource, damage)) {
+        if (entity.hurtOrSimulate(damagesource, damage)) {
             if (isEnderman) {
                 return;
             }
@@ -115,7 +115,7 @@ public class EntityChimeraProjectile extends AbstractArrow implements GeoEntity 
                 if (e.getEffect().value().isBeneficial())
                     entity.removeEffect(e.getEffect());
             }
-            entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
+            entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 2));
         }
 
     }

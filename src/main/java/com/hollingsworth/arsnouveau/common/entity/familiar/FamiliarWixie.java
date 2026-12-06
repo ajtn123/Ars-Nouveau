@@ -145,7 +145,7 @@ public class FamiliarWixie extends FlyingFamiliarEntity implements IAnimationLis
         FamiliarWixie wixie;
 
         public static ArrayList<Holder<MobEffect>> effectTable = new ArrayList<>(Arrays.asList(
-                MobEffects.MOVEMENT_SLOWDOWN, MobEffects.WEAKNESS, MobEffects.LEVITATION, MobEffects.POISON
+                MobEffects.SLOWNESS, MobEffects.WEAKNESS, MobEffects.LEVITATION, MobEffects.POISON
         ));
 
         public DebuffTargetGoal(FamiliarWixie wixie) {

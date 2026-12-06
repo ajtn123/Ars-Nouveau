@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.perk.IPerk;
 import com.hollingsworth.arsnouveau.api.perk.PerkSlot;
 import com.hollingsworth.arsnouveau.api.util.PerkUtil;
@@ -158,32 +160,28 @@ public class AlterationTile extends ModdedTile implements GeoBlockEntity, ITicka
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         if(!armorStack.isEmpty()) {
-            Tag armorTag = armorStack.save(pRegistries);
-            tag.put("armorStack", armorTag);
+            tag.store("armorStack", ItemStack.OPTIONAL_CODEC, armorStack);
         }
         tag.putInt("numPerks", perkList.size());
         int count = 0;
         for(ItemStack i : perkList){
-            Tag perkTag = i.save(pRegistries);
-            tag.put("perk" + count, perkTag);
+            tag.store("perk" + count, ItemStack.OPTIONAL_CODEC, i);
             count++;
         }
         tag.putInt("newPerkTimer", newPerkTimer);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(compound, pRegistries);
-        this.armorStack = ItemStack.parseOptional(pRegistries, compound.getCompound("armorStack"));
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
+        this.armorStack = compound.read("armorStack", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         int count = compound.getIntOr("numPerks", 0);
         perkList = new ArrayList<>();
-        for(int i = 0; i < count; i++){
-            CompoundTag perkTag = compound.getCompoundOrEmpty("perk" + i);
-            ItemStack perk = ItemStack.parseOptional(pRegistries, perkTag);
-            perkList.add(perk);
+        for (int i = 0; i < count; i++) {
+            perkList.add(compound.read("perk" + i, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
         }
         this.newPerkTimer = compound.getIntOr("newPerkTimer", 0);
     }

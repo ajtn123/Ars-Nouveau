@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.util.SourceUtil;
 import com.hollingsworth.arsnouveau.common.advancement.ANCriteriaTriggers;
 import com.hollingsworth.arsnouveau.common.items.data.WarpScrollData;
@@ -42,7 +44,7 @@ public class WarpScroll extends ModItem {
         String displayName = stack.get(DataComponents.CUSTOM_NAME) != null ? stack.getHoverName().getString() : null;
         WarpScrollData data = stack.get(DataComponentRegistry.WARP_SCROLL);
         if (data.isValid()
-            && data.canTeleportWithDim(entity.level().dimension().location().toString())
+            && data.canTeleportWithDim(entity.level().dimension().identifier().toString())
             && SourceUtil.hasSourceNearby(entity.blockPosition(), entity.level(), 10, 9000)
             && BlockRegistry.PORTAL_BLOCK.get().trySpawnPortal(entity.level(), entity.blockPosition(), data, displayName)
             && SourceUtil.takeSourceMultipleWithParticles(entity.blockPosition(), entity.level(), 10, 9000) != null) {
@@ -69,7 +71,7 @@ public class WarpScroll extends ModItem {
             return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
 
         if (data.isValid()) {
-            if (!data.canTeleportWithDim(player.level().dimension().location().toString())) {
+            if (!data.canTeleportWithDim(player.level().dimension().identifier().toString())) {
                 player.sendSystemMessage(Component.translatable("ars_nouveau.warp_scroll.wrong_dim"));
                 return InteractionResult.FAIL;
             }
@@ -87,7 +89,7 @@ public class WarpScroll extends ModItem {
         }
         if (player.isShiftKeyDown()) {
             ItemStack newWarpStack = new ItemStack(ItemsRegistry.WARP_SCROLL.get());
-            newWarpStack.set(DataComponentRegistry.WARP_SCROLL, new WarpScrollData(Optional.of(player.blockPosition()), player.level().dimension().location().toString(), player.getRotationVector(), false));
+            newWarpStack.set(DataComponentRegistry.WARP_SCROLL, new WarpScrollData(Optional.of(player.blockPosition()), player.level().dimension().identifier().toString(), player.getRotationVector(), false));
             boolean didAdd;
             if (stack.getCount() == 1) {
                 stack = newWarpStack;
@@ -108,8 +110,8 @@ public class WarpScroll extends ModItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, Item.@NotNull TooltipContext context, @NotNull List<Component> tooltip2, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip2, flagIn);
-        stack.addToTooltip(DataComponentRegistry.WARP_SCROLL, context, tooltip2::add, flagIn);
+    public void appendHoverText(@NotNull ItemStack stack, Item.@NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, lines, flagIn);
+        stack.addToTooltip(DataComponentRegistry.WARP_SCROLL, context, display, lines, flagIn);
     }
 }

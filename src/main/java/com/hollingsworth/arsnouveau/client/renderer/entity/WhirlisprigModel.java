@@ -26,7 +26,7 @@ public class WhirlisprigModel<T extends LivingEntity & GeoAnimatable> extends Ge
 
     @Override
     public Identifier getModelResource(T whirlisprig) {
-        return ArsNouveau.prefix( "geo/whirlisprig.geo.json");
+        return ArsNouveau.prefix( "whirlisprig");
     }
 
     @Override
@@ -36,6 +36,6 @@ public class WhirlisprigModel<T extends LivingEntity & GeoAnimatable> extends Ge
 
     @Override
     public Identifier getAnimationResource(T whirlisprig) {
-        return ArsNouveau.prefix( "animations/whirlisprig_animations.json");
+        return ArsNouveau.prefix( "whirlisprig_animations");
     }
 }

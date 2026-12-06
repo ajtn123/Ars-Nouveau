@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.api.util.NearbyPlayerCache;
@@ -169,14 +171,14 @@ public class EntityFollowProjectile extends ColoredProjectile {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
         this.entityData.set(EntityFollowProjectile.from, NBTUtil.getBlockPos(compound, "from"));
         this.entityData.set(EntityFollowProjectile.to, NBTUtil.getBlockPos(compound, "to"));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (from != null)
             NBTUtil.storeBlockPos(compound, "from", this.entityData.get(EntityFollowProjectile.from));

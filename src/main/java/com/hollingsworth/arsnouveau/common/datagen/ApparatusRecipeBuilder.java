@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.datagen;
 
+import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.google.gson.JsonElement;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.EnchantingApparatusRecipe;
@@ -87,7 +88,7 @@ public class ApparatusRecipeBuilder {
 
 
     public ApparatusRecipeBuilder withPedestalItem(int count, TagKey<Item> ingred) {
-        return this.withPedestalItem(count, Ingredient.of(ingred));
+        return this.withPedestalItem(count, RecipeIngredients.tag(ingred));
     }
 
     public ApparatusRecipeBuilder keepNbtOfReagent(boolean keepEnchantmentsOfReagent) {

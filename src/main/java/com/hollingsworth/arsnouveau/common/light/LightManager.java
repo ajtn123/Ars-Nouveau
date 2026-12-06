@@ -38,7 +38,7 @@ public class LightManager {
     public static void init() {
 
         register(EntityType.PLAYER, (p -> {
-            NonNullList<ItemStack> list = p.inventory.items;
+            NonNullList<ItemStack> list = p.getInventory().getNonEquipmentItems();
             for (int i = 0; i < 9; i++) {
                 ItemStack jar = list.get(i);
                 if (jar.getItem() == ItemsRegistry.JAR_OF_LIGHT.asItem()) {

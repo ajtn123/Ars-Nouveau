@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.item.AbstractSummonCharm;
 import com.hollingsworth.arsnouveau.common.block.tile.SummoningTile;
 import com.hollingsworth.arsnouveau.common.entity.Alakarkinos;
@@ -50,9 +52,9 @@ public class AlakarkinosCharm extends AbstractSummonCharm {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip2, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip2, flagIn);
-        stack.addToTooltip(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, context, tooltip2::add, flagIn);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, lines, flagIn);
+        stack.addToTooltip(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, context, display, lines, flagIn);
     }
 
 }

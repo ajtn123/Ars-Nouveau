@@ -22,7 +22,6 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.EnchantmentAttributeEffect;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.registries.holdersets.AnyHolderSet;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -101,8 +100,8 @@ public class EnchantmentProvider extends DatapackBuiltinEntriesProvider {
 
     public static class EnchantmentTagsProvider extends net.minecraft.data.tags.EnchantmentTagsProvider {
 
-        public EnchantmentTagsProvider(PackOutput pPackOutput, CompletableFuture<HolderLookup.Provider> provider, @Nullable ExistingFileHelper existingFileHelper) {
-            super(pPackOutput, provider, ArsNouveau.MODID, existingFileHelper);
+        public EnchantmentTagsProvider(PackOutput pPackOutput, CompletableFuture<HolderLookup.Provider> provider) {
+            super(pPackOutput, provider, ArsNouveau.MODID);
         }
 
         @Override

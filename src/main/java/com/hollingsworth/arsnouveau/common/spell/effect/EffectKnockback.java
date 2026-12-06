@@ -86,7 +86,7 @@ public class EffectKnockback extends AbstractEffect {
         if (entity instanceof LivingEntity living)
             strength *= 1.0D - living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
         if (strength > 0.0D) {
-            entity.hasImpulse = true;
+            entity.needsSync = true;
             Vec3 vec3 = entity.getDeltaMovement();
             Vec3 vec31 = (new Vec3(xRatio, 0.0D, zRatio)).normalize().scale(strength);
             entity.setDeltaMovement(vec3.x / 2.0D - vec31.x, entity.onGround() ? Math.min(0.4D, vec3.y / 2.0D + strength) : vec3.y, vec3.z / 2.0D - vec31.z);

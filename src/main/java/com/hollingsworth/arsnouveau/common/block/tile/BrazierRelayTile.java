@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.item.inv.InventoryManager;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
@@ -98,8 +100,8 @@ public class BrazierRelayTile extends RitualBrazierTile{
 
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("ticksToLightOff", ticksToLightOff);
         if (this.brazierPos != null) {
             tag.putLong("brazierPos", this.brazierPos.asLong());
@@ -107,10 +109,10 @@ public class BrazierRelayTile extends RitualBrazierTile{
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(tag, pRegistries);
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
         this.ticksToLightOff = tag.getIntOr("ticksToLightOff", 0);
-        if (tag.contains("brazierPos")) {
+        if (tag.keySet().contains("brazierPos")) {
             this.brazierPos = BlockPos.of(tag.getLongOr("brazierPos", 0L));
         }
     }

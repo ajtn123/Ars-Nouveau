@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.item;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
@@ -18,18 +19,18 @@ public class SwordRenderer extends GeoItemRenderer<EnchantersSword> {
     public SwordRenderer() {
         super(new GeoModel<>() {
             @Override
-            public Identifier getModelResource(EnchantersSword wand) {
-                return ArsNouveau.prefix("geo/sword.geo.json");
+            public Identifier getModelResource(GeoRenderState state) {
+                return ArsNouveau.prefix("sword");
             }
 
             @Override
-            public Identifier getTextureResource(EnchantersSword wand) {
+            public Identifier getTextureResource(GeoRenderState state) {
                 return ArsNouveau.prefix("textures/item/enchanters_sword.png");
             }
 
             @Override
             public Identifier getAnimationResource(EnchantersSword wand) {
-                return ArsNouveau.prefix("animations/sword.json");
+                return ArsNouveau.prefix("sword");
             }
         });
     }

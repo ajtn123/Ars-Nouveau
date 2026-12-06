@@ -1,7 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistryWrapper;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.world.level.block.Block;
 import com.geckolib.animatable.client.GeoRenderProvider;
 
@@ -19,13 +19,13 @@ public abstract class RendererBlockItem extends AnimBlockItem {
         this(block.get(), props);
     }
 
-    public abstract Supplier<BlockEntityWithoutLevelRenderer> getRenderer();
+    public abstract Supplier<GeoItemRenderer<?>> getRenderer();
 
     @Override
     public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
         consumer.accept(new GeoRenderProvider() {
             @Override
-            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+            public GeoItemRenderer<?> getGeoItemRenderer() {
                 return getRenderer().get();
             }
         });

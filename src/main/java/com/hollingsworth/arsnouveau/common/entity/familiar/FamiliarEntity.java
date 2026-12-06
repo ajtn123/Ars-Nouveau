@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.entity.familiar;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.UUIDUtil;
 import com.hollingsworth.arsnouveau.api.entity.IDecoratable;
 import com.hollingsworth.arsnouveau.api.entity.IDispellable;
 import com.hollingsworth.arsnouveau.api.event.FamiliarSummonEvent;
@@ -108,7 +111,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
         if (source.is(DamageTypes.DROWN) || source.is(DamageTypes.FLY_INTO_WALL) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.FALL))
             return false;
         if (source.getEntity() == null)
@@ -116,7 +119,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
         if (source.getEntity() == getOwner())
             return false;
 
-        return super.hurt(source, amount);
+        return super.hurtServer(serverLevel, source, amount);
     }
 
     @Override
@@ -230,32 +233,31 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+    public void addAdditionalSaveData(@NotNull ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         if (getOwnerID() != null)
-            tag.putUUID("ownerID", getOwnerID());
+            tag.store("ownerID", UUIDUtil.CODEC, getOwnerID());
         tag.putBoolean("terminated", terminatedFamiliar);
-        tag.put("familiarData", getPersistentFamiliarData().toTag(level));
+        tag.store("familiarData", CompoundTag.CODEC, getPersistentFamiliarData().toTag(level));
         if (holderID != null) {
             tag.putString("holderID", holderID.toString());
         }
         tag.putString("color", this.entityData.get(COLOR));
         if (!this.entityData.get(COSMETIC).isEmpty()) {
-            Tag cosmeticTag = this.entityData.get(COSMETIC).save(level.registryAccess());
-            tag.put("cosmetic", cosmeticTag);
+            tag.store("cosmetic", ItemStack.OPTIONAL_CODEC, this.entityData.get(COSMETIC));
         }
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+    public void readAdditionalSaveData(@NotNull ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.hasUUID("ownerID"))
-            setOwnerID(tag.getUUID("ownerID"));
+        if (tag.read("ownerID", UUIDUtil.CODEC).isPresent())
+            setOwnerID(tag.read("ownerID", UUIDUtil.CODEC).orElse(null));
         terminatedFamiliar = tag.getBooleanOr("terminated", false);
         this.holderID = Identifier.tryParse(tag.getStringOr("holderID", ""));
-        this.persistentData = deserializePersistentData(tag.getCompoundOrEmpty("familiarData"));
+        this.persistentData = deserializePersistentData(tag.read("familiarData", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         this.entityData.set(COLOR, tag.getStringOr("color", ""));
-        this.entityData.set(COSMETIC, ItemStack.parseOptional(this.level.registryAccess(), tag.getCompound("cosmetic")));
+        this.entityData.set(COSMETIC, tag.read("cosmetic", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
         syncAfterPersistentFamiliarInit();
     }
 

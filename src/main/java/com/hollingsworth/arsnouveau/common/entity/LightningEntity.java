@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
 import com.hollingsworth.arsnouveau.setup.registry.ModPotions;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -147,15 +149,15 @@ public class LightningEntity extends LightningBolt {
 
         if (entity instanceof LivingEntity livingEntity) {
             for (ItemStack i : livingEntity.getArmorSlots()) {
-                IEnergyStorage energyStorage = i.getCapability(Capabilities.EnergyStorage.ITEM);
+                IEnergyStorage energyStorage = i.getCapability(Capabilities.Energy.ITEM);
                 if (energyStorage != null) {
                     multiplier++;
                 }
             }
-            IEnergyStorage energyStorage = ((LivingEntity) entity).getMainHandItem().getCapability(Capabilities.EnergyStorage.ITEM);
+            IEnergyStorage energyStorage = ((LivingEntity) entity).getMainHandItem().getCapability(Capabilities.Energy.ITEM);
             if (energyStorage != null)
                 multiplier++;
-            energyStorage = ((LivingEntity) entity).getOffhandItem().getCapability(Capabilities.EnergyStorage.ITEM);
+            energyStorage = ((LivingEntity) entity).getOffhandItem().getCapability(Capabilities.Energy.ITEM);
             if (energyStorage != null)
                 multiplier++;
         }
@@ -176,10 +178,10 @@ public class LightningEntity extends LightningBolt {
     /**
      * (abstract) Protected helper method to read subclass entity data from NBT.
      */
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput compound) {
     }
 
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
     }
 
     @Override

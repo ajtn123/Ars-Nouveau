@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.jei;
 
+import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.registry.RitualRegistry;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.ScryRitualRecipe;
@@ -73,6 +74,6 @@ public class ScryRitualRecipeCategory implements IRecipeCategory<ScryRitualRecip
         }
         ItemStack[] stacks = items.toArray(new ItemStack[]{});
         builder.addSlot(RecipeIngredientRole.OUTPUT, 120-16-6, 4).addIngredients(Ingredient.of(stacks));
-        builder.addSlot(RecipeIngredientRole.INPUT, 6, 4).addIngredients(Ingredient.of(recipe.augment()));
+        builder.addSlot(RecipeIngredientRole.INPUT, 6, 4).addIngredients(RecipeIngredients.tag(recipe.augment()));
     }
 }

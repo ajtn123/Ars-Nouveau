@@ -94,7 +94,7 @@ public class ParticleColor implements IParticleColor, Cloneable {
     }
 
     public ParticleColor(CompoundTag compoundTag){
-        this(compoundTag.getInt("r"), compoundTag.getInt("g"), compoundTag.getInt("b"));
+        this(compoundTag.getIntOr("r", 0), compoundTag.getIntOr("g", 0), compoundTag.getIntOr("b", 0));
     }
 
     public static ParticleColor fromInt(int color) {

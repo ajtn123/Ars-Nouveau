@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.WildenHunter;
 import net.minecraft.resources.Identifier;
@@ -21,17 +22,17 @@ public class WildenHunterModel extends GeoModel<WildenHunter> {
     }
 
     @Override
-    public Identifier getModelResource(WildenHunter hunter) {
-        return ArsNouveau.prefix( "geo/wilden_hunter.geo.json");
+    public Identifier getModelResource(GeoRenderState state) {
+        return ArsNouveau.prefix( "wilden_hunter");
     }
 
     @Override
-    public Identifier getTextureResource(WildenHunter hunter) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return ArsNouveau.prefix( "textures/entity/wilden_hunter.png");
     }
 
     @Override
     public Identifier getAnimationResource(WildenHunter hunter) {
-        return ArsNouveau.prefix( "animations/wilden_hunter_animations.json");
+        return ArsNouveau.prefix( "wilden_hunter_animations");
     }
 }

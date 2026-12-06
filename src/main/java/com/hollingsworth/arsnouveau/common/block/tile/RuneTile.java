@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.UUIDUtil;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
@@ -99,28 +102,28 @@ public class RuneTile extends ModdedTile implements GeoBlockEntity, ITickable, I
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        tag.put("spell", ANCodecs.encode(Spell.CODEC.codec(), spell));
+    public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
+        tag.store("spell", Spell.CODEC.codec(), spell);
         tag.putBoolean("charged", isCharged);
         tag.putBoolean("redstone", disabled);
         tag.putBoolean("temp", isTemporary);
         tag.putInt("cooldown", ticksUntilCharge);
         if (uuid != null)
-            tag.putUUID("uuid", uuid);
+            tag.store("uuid", UUIDUtil.CODEC, uuid);
         tag.putBoolean("sensitive", isSensitive);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(tag, pRegistries);
-        this.spell = ANCodecs.decode(Spell.CODEC.codec(), tag.getCompoundOrEmpty("spell"));
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.spell = tag.read("spell", Spell.CODEC.codec()).orElse(null);
         this.isCharged = tag.getBooleanOr("charged", false);
         this.disabled = tag.getBooleanOr("redstone", false);
         this.isTemporary = tag.getBooleanOr("temp", false);
         this.ticksUntilCharge = tag.getIntOr("cooldown", 0);
-        if (tag.contains("uuid"))
-            this.uuid = tag.getUUID("uuid");
+        if (tag.keySet().contains("uuid"))
+            this.uuid = tag.read("uuid", UUIDUtil.CODEC).orElse(null);
         this.isSensitive = tag.getBooleanOr("sensitive", false);
     }
 

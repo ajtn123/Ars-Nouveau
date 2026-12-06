@@ -152,7 +152,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
         this.xzRestricted = false;
         this.hardXzRestriction = false;
 
-        this.world = new ChunkCache(world, new BlockPos(minX, world.getMinBuildHeight(), minZ), new BlockPos(maxX, world.getMaxBuildHeight(), maxZ), range, world.dimensionType());
+        this.world = new ChunkCache(world, new BlockPos(minX, world.getMinY(), minZ), new BlockPos(maxX, world.getMaxY() + 1, maxZ), range, world.dimensionType());
 
         this.start = new BlockPos(start);
         this.maxRange = range;
@@ -233,7 +233,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
         this.xzRestricted = true;
         this.hardXzRestriction = hardRestriction;
         this.restrictionType = restrictionType;
-        this.world = new ChunkCache(world, new BlockPos(minX, world.getMinBuildHeight(), minZ), new BlockPos(maxX, world.getMaxBuildHeight(), maxZ), range, world.dimensionType());
+        this.world = new ChunkCache(world, new BlockPos(minX, world.getMinY(), minZ), new BlockPos(maxX, world.getMaxY() + 1, maxZ), range, world.dimensionType());
 
         this.start = start;
         this.maxRange = range;
@@ -296,7 +296,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
             bs = down;
             down = level.getBlockState(pos.below());
 
-            if (pos.getY() < entity.level().getMinBuildHeight()) {
+            if (pos.getY() < entity.level().getMinY()) {
                 return entity.blockPosition();
             }
         }
@@ -810,7 +810,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
         //  Can we traverse into this node?  Fix the y up
         final int newY = getGroundHeight(parent, pos);
 
-        if (newY < world.getMinBuildHeight()) {
+        if (newY < world.getMinY()) {
             return false;
         }
 

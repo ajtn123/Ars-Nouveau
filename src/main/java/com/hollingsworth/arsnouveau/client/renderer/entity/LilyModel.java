@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.Lily;
 import net.minecraft.resources.Identifier;
@@ -13,8 +14,8 @@ import javax.annotation.Nullable;
 
 public class LilyModel extends GeoModel<Lily> {
     public static Identifier TEXTURE = ArsNouveau.prefix("textures/entity/lily.png");
-    public static Identifier MODEL = ArsNouveau.prefix("geo/lily.geo.json");
-    public static Identifier ANIMATION = ArsNouveau.prefix("animations/lily_animations.json");
+    public static Identifier MODEL = ArsNouveau.prefix("lily");
+    public static Identifier ANIMATION = ArsNouveau.prefix("lily_animations");
     @Override
     public void setCustomAnimations(Lily entity, long uniqueID, @Nullable AnimationState customPredicate) {
         super.setCustomAnimations(entity, uniqueID, customPredicate);
@@ -25,12 +26,12 @@ public class LilyModel extends GeoModel<Lily> {
     }
 
     @Override
-    public Identifier getModelResource(Lily whirlisprig) {
+    public Identifier getModelResource(GeoRenderState state) {
         return MODEL;
     }
 
     @Override
-    public Identifier getTextureResource(Lily whirlisprig) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return TEXTURE;
     }
 

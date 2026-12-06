@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.spell.SpellResolver;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketANEffect;
@@ -192,7 +194,7 @@ public class EntityOrbitProjectile extends EntityProjectileSpell {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("left", ticksLeft);
         tag.putInt("offset", getOffset());
@@ -206,14 +208,14 @@ public class EntityOrbitProjectile extends EntityProjectileSpell {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
         this.ticksLeft = tag.getIntOr("left", 0);
         setOffset(tag.getIntOr("offset", 0));
         setAoe(tag.getFloatOr("aoe", 0F));
         setAccelerates(tag.getIntOr("accelerate", 0));
         setTotal(tag.getIntOr("total", 0));
-        entityData.set(LAST_POS, new Vec3(tag.getDouble("lastX"), tag.getDouble("lastY"), tag.getDouble("lastZ")));
+        entityData.set(LAST_POS, new Vec3(tag.getDoubleOr("lastX", 0D), tag.getDoubleOr("lastY", 0D), tag.getDoubleOr("lastZ", 0D)));
         tracksGround = tag.getBooleanOr("canHitOwner", false);
     }
 

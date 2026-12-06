@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.hollingsworth.arsnouveau.api.registry.CasterTomeRegistry;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.CasterTomeData;
 import com.mojang.brigadier.CommandDispatcher;
@@ -17,7 +18,7 @@ public class AddTomeCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ars-tome").
-                requires(sender -> sender.hasPermission(2))
+                requires(sender -> sender.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .then(Commands.argument("tome", IdentifierArgument.id())
                         .suggests(sugg)
                         .executes(context -> spawnTome(context.getSource(), String.valueOf(IdentifierArgument.getId(context, "tome"))))));

@@ -1,0 +1,40 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "ars_nouveau:uses",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "ars_nouveau:item/dowsing_rod"
+    },
+    "entries": [
+      {
+        "threshold": 0.25,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:item/dowsing_rod_25"
+        }
+      },
+      {
+        "threshold": 0.5,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:item/dowsing_rod_50"
+        }
+      },
+      {
+        "threshold": 0.75,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:item/dowsing_rod_75"
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:item/dowsing_rod_100"
+        }
+      }
+    ]
+  }
+}

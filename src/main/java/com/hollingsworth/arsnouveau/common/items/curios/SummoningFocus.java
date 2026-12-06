@@ -68,8 +68,8 @@ public class SummoningFocus extends ArsNouveauCurio implements ISpellModifierIte
         if (!event.world.isClientSide() && SummoningFocus.containsThis(event.world, event.summon.getOwner())) {
             event.summon.setTicksLeft(event.summon.getTicksLeft() * 2);
             if (event.summon.getLivingEntity() != null) {
-                event.summon.getLivingEntity().addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 500, 2));
-                event.summon.getLivingEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 500, 1));
+                event.summon.getLivingEntity().addEffect(new MobEffectInstance(MobEffects.STRENGTH, 500, 2));
+                event.summon.getLivingEntity().addEffect(new MobEffectInstance(MobEffects.SPEED, 500, 1));
             }
         }
     }

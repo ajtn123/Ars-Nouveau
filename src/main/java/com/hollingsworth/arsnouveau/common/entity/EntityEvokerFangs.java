@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
@@ -97,18 +100,18 @@ public class EntityEvokerFangs extends EvokerFangs {
     /**
      * (abstract) Protected helper method to read subclass entity data from NBT.
      */
-    protected void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput compound) {
         this.warmupDelayTicks = compound.getIntOr("Warmup", 0);
-        if (compound.hasUUID("OwnerUUID")) {
-            this.casterUuid = compound.getUUID("OwnerUUID");
+        if (compound.read("OwnerUUID", UUIDUtil.CODEC).isPresent()) {
+            this.casterUuid = compound.read("OwnerUUID", UUIDUtil.CODEC).orElse(null);
         }
 
     }
 
-    protected void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput compound) {
         compound.putInt("Warmup", this.warmupDelayTicks);
         if (this.casterUuid != null) {
-            compound.putUUID("OwnerUUID", this.casterUuid);
+            compound.store("OwnerUUID", UUIDUtil.CODEC, this.casterUuid);
         }
 
     }

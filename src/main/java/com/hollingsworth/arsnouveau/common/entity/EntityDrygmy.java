@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
@@ -102,8 +104,8 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
     }
 
     @Override
-    public boolean hurt(DamageSource pSource, float pAmount) {
-        return SummonUtil.canSummonTakeDamage(pSource) && super.hurt(pSource, pAmount);
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource pSource, float pAmount) {
+        return SummonUtil.canSummonTakeDamage(pSource) && super.hurtServer(serverLevel, pSource, pAmount);
     }
 
     @Override
@@ -317,7 +319,7 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         NBTUtil.storeBlockPos(tag, "home", homePos);
         tag.putBoolean("tamed", this.entityData.get(TAMED));
@@ -330,7 +332,7 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
         if (NBTUtil.hasBlockPos(tag, "home"))
             this.homePos = NBTUtil.getBlockPos(tag, "home");
@@ -342,7 +344,7 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
         channelCooldown = tag.getIntOr("cooldown", 0);
         this.tamingTime = tag.getIntOr("taming", 0);
         entityData.set(BEING_TAMED, tag.getBooleanOr("beingTamed", false));
-        if (tag.contains("color"))
+        if (tag.keySet().contains("color"))
             this.entityData.set(COLOR, tag.getStringOr("color", ""));
     }
 

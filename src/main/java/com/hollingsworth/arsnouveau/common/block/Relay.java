@@ -45,7 +45,7 @@ public class Relay extends TickableModBlock implements SimpleWaterloggedBlock {
 
     @Override
     public RenderShape getRenderShape(BlockState p_149645_1_) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     @Override

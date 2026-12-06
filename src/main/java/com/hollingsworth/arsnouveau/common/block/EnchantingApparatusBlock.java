@@ -92,7 +92,7 @@ public class EnchantingApparatusBlock extends TickableModBlock {
                 PortUtil.sendMessage(player, Component.translatable("ars_nouveau.apparatus.nomana"));
             } else {
                 if (tile.attemptCraft(player.getMainHandItem(), player)) {
-                    tile.setStack(player.getInventory().removeItem(player.getInventory().selected, 1));
+                    tile.setStack(player.getInventory().removeItem(player.getInventory().getSelectedSlot(), 1));
                 }
             }
         } else {
@@ -100,7 +100,7 @@ public class EnchantingApparatusBlock extends TickableModBlock {
             world.addFreshEntity(item);
             tile.setStack(ItemStack.EMPTY);
             if (tile.attemptCraft(player.getMainHandItem(), player)) {
-                tile.setStack(player.getInventory().removeItem(player.getInventory().selected, 1));
+                tile.setStack(player.getInventory().removeItem(player.getInventory().getSelectedSlot(), 1));
             }
         }
 
@@ -124,7 +124,7 @@ public class EnchantingApparatusBlock extends TickableModBlock {
 
     @Override
     public RenderShape getRenderShape(BlockState p_149645_1_) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     @Override

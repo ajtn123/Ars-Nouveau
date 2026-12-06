@@ -48,7 +48,7 @@ public class RuneBlock extends TickableModBlock {
     public static VoxelShape shape = Block.box(0.0D, 0.0D, 0.0D, 16D, 0.5D, 16D);
 
     public RuneBlock() {
-        this(defaultProperties().noCollission().noOcclusion().strength(0f, 0f));
+        this(defaultProperties().noCollision().noOcclusion().strength(0f, 0f));
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(FLOOR, true));
     }
 
@@ -165,7 +165,7 @@ public class RuneBlock extends TickableModBlock {
 
     @Override
     public RenderShape getRenderShape(BlockState p_149645_1_) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     @Override

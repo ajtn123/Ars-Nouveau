@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
@@ -256,8 +258,8 @@ public class PotionMelderTile extends ModdedTile implements GeoBlockEntity, ITic
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(nbt, pRegistries);
+    public void loadAdditional(ValueInput nbt) {
+        super.loadAdditional(nbt);
         fromJars = new ArrayList<>();
         this.timeMixing = nbt.getIntOr("mixing", 0);
         this.isMixing = nbt.getBooleanOr("isMixing", false);
@@ -277,8 +279,8 @@ public class PotionMelderTile extends ModdedTile implements GeoBlockEntity, ITic
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(compound, pRegistries);
+    public void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
         compound.putInt("mixing", timeMixing);
         compound.putBoolean("isMixing", isMixing);
         compound.putBoolean("hasMana", hasSource);

@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.WildenChimera;
 import net.minecraft.resources.Identifier;
@@ -14,8 +15,8 @@ import javax.annotation.Nullable;
 public class WildenChimeraModel extends GeoModel<WildenChimera> {
 
     private static final Identifier TEXTURE = ArsNouveau.prefix( "textures/entity/wilden_chimera.png");
-    public static final Identifier NORMAL_MODEL = ArsNouveau.prefix( "geo/wilden_chimera.geo.json");
-    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "animations/wilden_chimera_animations.json");
+    public static final Identifier NORMAL_MODEL = ArsNouveau.prefix( "wilden_chimera");
+    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "wilden_chimera_animations");
 
 
 
@@ -46,12 +47,12 @@ public class WildenChimeraModel extends GeoModel<WildenChimera> {
     }
 
     @Override
-    public Identifier getModelResource(WildenChimera entity) {
+    public Identifier getModelResource(GeoRenderState state) {
         return NORMAL_MODEL;
     }
 
     @Override
-    public Identifier getTextureResource(WildenChimera entity) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return TEXTURE;
     }
 

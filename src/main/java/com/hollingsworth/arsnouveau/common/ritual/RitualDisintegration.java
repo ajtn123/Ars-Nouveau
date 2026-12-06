@@ -43,9 +43,9 @@ public class RitualDisintegration extends AbstractRitual {
         if (!world.isClientSide() && world.getGameTime() % 60 == 0) {
             boolean didWorkOnce = false;
             List<LivingEntity> entityList = world.getEntitiesOfClass(LivingEntity.class, new AABB(getPos()).inflate(5.0),
-                    (m) -> (m.getClassification(false).equals(MobCategory.MONSTER) || m.getType().is(EntityTags.DISINTEGRATION_WHITELIST)) && !(m instanceof Player));
+                    (m) -> (m.getClassification(false).equals(MobCategory.MONSTER) || m.getType().builtInRegistryHolder().is(EntityTags.DISINTEGRATION_WHITELIST)) && !(m instanceof Player));
             for (LivingEntity m : entityList) {
-                if (m.getType().is(EntityTags.DISINTEGRATION_BLACKLIST)) {
+                if (m.getType().builtInRegistryHolder().is(EntityTags.DISINTEGRATION_BLACKLIST)) {
                     continue;
                 }
                 m.remove(Entity.RemovalReason.DISCARDED);

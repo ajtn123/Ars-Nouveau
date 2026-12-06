@@ -1,12 +1,13 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.client.renderer.item.MobJarItemRenderer;
 import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -37,7 +38,7 @@ public class MobJarItem extends BlockItem implements GeoItem {
         consumer.accept(new GeoRenderProvider() {
             final MobJarItemRenderer renderer = new MobJarItemRenderer();
             @Override
-            public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+            public GeoItemRenderer<?> getGeoItemRenderer() {
                 return renderer;
             }
         });
@@ -55,20 +56,20 @@ public class MobJarItem extends BlockItem implements GeoItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext pLevel, @NotNull List<Component> pTooltip, @NotNull TooltipFlag pFlag) {
-        super.appendHoverText(stack, pLevel, pTooltip, pFlag);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext pLevel, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag pFlag) {
+        super.appendHoverText(stack, pLevel, display, lines, pFlag);
         Entity entity = fromItem(stack, ArsNouveau.proxy.getClientWorld());
         if(entity == null)
             return;
-        pTooltip.add(entity.getDisplayName());
+        lines.accept(entity.getDisplayName());
         if (entity.hasCustomName()) {
             MutableComponent name = entity.getType().getDescription().copy();
             name.withStyle(ChatFormatting.GRAY);
-            pTooltip.add(name);
+            lines.accept(name);
         }
-        if (entity.getType().is(EntityTags.DRYGMY_BLACKLIST)) {
+        if (entity.getType().builtInRegistryHolder().is(EntityTags.DRYGMY_BLACKLIST)) {
             Component blacklisted = Component.translatable("ars_nouveau.drygmy.blacklist").withStyle(ChatFormatting.DARK_RED);
-            pTooltip.add(blacklisted);
+            lines.accept(blacklisted);
         }
     }
 

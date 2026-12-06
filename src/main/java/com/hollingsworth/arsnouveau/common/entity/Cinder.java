@@ -45,7 +45,7 @@ public class Cinder extends EnchantedFallingBlock {
 //                if(living == shooter)
 //                    continue;
 //                living.hurt(DamageUtil.source(world, DamageTypesRegistry.COLD_SNAP, shooter == null ? ANFakePlayer.getPlayer(world) : shooter), baseDamage);
-//                living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 3, 1));
+//                living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20 * 3, 1));
 //            }
 
             world.sendParticles(ParticleTypes.SMOKE, position.x, position.y + 0.5, position.z, 10,
@@ -62,7 +62,7 @@ public class Cinder extends EnchantedFallingBlock {
 
     @Override
     protected boolean canHitEntity(@NotNull Entity entity) {
-        return super.canHitEntity(entity) || entity.getType().is(EntityTags.SPELL_CAN_HIT);
+        return super.canHitEntity(entity) || entity.getType().builtInRegistryHolder().is(EntityTags.SPELL_CAN_HIT);
     }
 
     @Override

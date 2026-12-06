@@ -10,7 +10,6 @@ import net.minecraft.data.tags.EntityTypeTagsProvider;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
@@ -18,8 +17,8 @@ import java.util.concurrent.CompletableFuture;
 public class EntityTagProvider extends EntityTypeTagsProvider {
 
 
-    public EntityTagProvider(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pProvider,  @Nullable ExistingFileHelper existingFileHelper) {
-        super(pOutput, pProvider, ArsNouveau.MODID, existingFileHelper);
+    public EntityTagProvider(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pProvider) {
+        super(pOutput, pProvider, ArsNouveau.MODID);
     }
 
     @Override

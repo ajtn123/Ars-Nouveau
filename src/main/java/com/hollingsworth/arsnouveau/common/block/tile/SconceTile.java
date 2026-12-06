@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.entity.IDispellable;
 import com.hollingsworth.arsnouveau.api.registry.ParticleColorRegistry;
 import com.hollingsworth.arsnouveau.api.spell.ILightable;
@@ -41,16 +43,16 @@ public class SconceTile extends ModdedTile implements ILightable, ITickable, IDi
 
 
     @Override
-    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
-        this.color = ParticleColorRegistry.from(pTag.getCompoundOrEmpty("color"));
+    public void loadAdditional(ValueInput pTag) {
+        super.loadAdditional(pTag);
+        this.color = ParticleColorRegistry.from(pTag.read("color", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         lit = pTag.getBooleanOr("lit", false);
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        tag.put("color", color.serialize());
+    public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
+        tag.store("color", CompoundTag.CODEC, color.serialize());
         tag.putBoolean("lit", lit);
     }
 

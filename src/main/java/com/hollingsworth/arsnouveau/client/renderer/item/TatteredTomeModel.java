@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.item;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.items.WornNotebook;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -8,7 +9,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import org.jetbrains.annotations.Nullable;
 
 public class TatteredTomeModel extends TransformAnimatedModel<WornNotebook> {
-    public static final Identifier CLOSED = ArsNouveau.prefix( "geo/spellbook_closed.geo.json");
+    public static final Identifier CLOSED = ArsNouveau.prefix( "spellbook_closed");
 
 
 
@@ -26,13 +27,13 @@ public class TatteredTomeModel extends TransformAnimatedModel<WornNotebook> {
     }
 
     @Override
-    public Identifier getTextureResource(WornNotebook object) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return ArsNouveau.prefix( "textures/item/tattered_tome.png");
     }
 
     @Override
     public Identifier getAnimationResource(WornNotebook animatable) {
-        return ArsNouveau.prefix( "animations/empty.json");
+        return ArsNouveau.prefix( "empty");
     }
 
     @Override

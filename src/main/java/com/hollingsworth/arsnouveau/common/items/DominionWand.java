@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.entity.IDecoratable;
 import com.hollingsworth.arsnouveau.api.item.IRadialProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
@@ -82,7 +84,7 @@ public class DominionWand extends ModItem implements IRadialProvider {
             PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.dominion_wand.stored_entity"));
             return InteractionResult.SUCCESS;
         }
-        Level world = data.storedPos().isPresent() ? playerEntity.getServer().getLevel(data.storedPos().get().dimension()) : playerEntity.level();
+        Level world = data.storedPos().isPresent() ? playerEntity.level().getServer().getLevel(data.storedPos().get().dimension()) : playerEntity.level();
 
         if (data.storedPos().isPresent() && world.getBlockEntity(data.storedPos().get().pos()) instanceof IWandable wandable) {
             wandable.onFinishedConnectionFirst(data.storedPos().orElse(null), data.face().orElse(null), target, playerEntity);
@@ -121,7 +123,7 @@ public class DominionWand extends ModItem implements IRadialProvider {
         Player playerEntity = context.getPlayer();
         ItemStack stack = context.getItemInHand();
         DominionWandData data = stack.getOrDefault(DataComponentRegistry.DOMINION_WAND, new DominionWandData());
-        Level world = data.storedPos().isPresent() ? playerEntity.getServer().getLevel(data.storedPos().get().dimension()) : context.getLevel();
+        Level world = data.storedPos().isPresent() ? playerEntity.level().getServer().getLevel(data.storedPos().get().dimension()) : context.getLevel();
 
         if (playerEntity.isShiftKeyDown() && world.getBlockEntity(pos) instanceof IWandable wandable && !data.hasStoredData()) {
             wandable.onWanded(playerEntity);
@@ -161,21 +163,21 @@ public class DominionWand extends ModItem implements IRadialProvider {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext world, @NotNull List<Component> tooltip, @NotNull TooltipFlag p_77624_4_) {
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext world, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag p_77624_4_) {
         DominionWandData data = stack.getOrDefault(DataComponentRegistry.DOMINION_WAND, new DominionWandData());
         if (data.storedEntityId() == DominionWandData.NULL_ENTITY) {
-            tooltip.add(Component.translatable("ars_nouveau.dominion_wand.no_entity"));
+            lines.accept(Component.translatable("ars_nouveau.dominion_wand.no_entity"));
         } else {
-            tooltip.add(Component.translatable("ars_nouveau.dominion_wand.entity_stored"));
+            lines.accept(Component.translatable("ars_nouveau.dominion_wand.entity_stored"));
         }
 
         if (data.storedPos().isEmpty()) {
-            tooltip.add(Component.translatable("ars_nouveau.dominion_wand.no_location"));
+            lines.accept(Component.translatable("ars_nouveau.dominion_wand.no_location"));
         } else {
-            tooltip.add(Component.translatable("ars_nouveau.dominion_wand.position_stored", getGlobalPosString(data.getValidPos())));
+            lines.accept(Component.translatable("ars_nouveau.dominion_wand.position_stored", getGlobalPosString(data.getValidPos())));
         }
 
-        if (data.strict()) tooltip.add(Component.literal("Side-Sensitive"));
+        if (data.strict()) lines.accept(Component.literal("Side-Sensitive"));
     }
 
     public static String getPosString(BlockPos pos) {

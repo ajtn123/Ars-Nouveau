@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.common.block.tile.IAnimationListener;
 import com.hollingsworth.arsnouveau.common.entity.goal.chimera.WildenSummon;
 import com.hollingsworth.arsnouveau.setup.config.Config;
@@ -189,13 +191,13 @@ public class WildenHunter extends Monster implements GeoEntity, IAnimationListen
     }
 
     @Override
-    public boolean save(CompoundTag pCompound) {
+    public boolean save(ValueOutput pCompound) {
         pCompound.putInt("summonCooldown", summonCooldown);
         return super.save(pCompound);
     }
 
     @Override
-    public void load(CompoundTag pCompound) {
+    public void load(ValueInput pCompound) {
         super.load(pCompound);
         summonCooldown = pCompound.getIntOr("summonCooldown", 0);
     }

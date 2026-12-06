@@ -13,7 +13,7 @@ import com.hollingsworth.arsnouveau.common.lib.LibBlockNames;
 import com.hollingsworth.arsnouveau.common.world.tree.MagicTree;
 import com.hollingsworth.arsnouveau.common.world.tree.SupplierBlockStateProvider;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -61,7 +61,7 @@ public class BlockRegistry {
     public static final Holder<BlockStateProviderType<?>> stateProviderType = BS_PROVIDERS.register(LibBlockNames.STATE_PROVIDER, () -> new BlockStateProviderType<>(SupplierBlockStateProvider.CODEC));
 
     public static BlockBehaviour.Properties LOG_PROP = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F).ignitedByLava().sound(SoundType.WOOD);
-    public static BlockBehaviour.Properties SAP_PROP = BlockBehaviour.Properties.of().noCollission().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY);
+    public static BlockBehaviour.Properties SAP_PROP = BlockBehaviour.Properties.of().noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY);
 
     public static BlockRegistryWrapper<MageBlock> MAGE_BLOCK = registerBlockAndItem(LibBlockNames.MAGE_BLOCK, MageBlock::new);
     public static BlockEntityTypeRegistryWrapper<MageBlockTile> MAGE_BLOCK_TILE = registerTile(LibBlockNames.MAGE_BLOCK, MageBlockTile::new, MAGE_BLOCK);
@@ -76,7 +76,7 @@ public class BlockRegistry {
 
     public static BlockRegistryWrapper<EnchantingApparatusBlock> ENCHANTING_APP_BLOCK = registerKeyedBlockAndItem(LibBlockNames.ENCHANTING_APPARATUS, EnchantingApparatusBlock::new, (reg) -> new RendererBlockItem(reg.get(), defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return GenericTileRenderer.getISTER("enchanting_apparatus");
         }
     });
@@ -88,7 +88,7 @@ public class BlockRegistry {
 
     public static BlockRegistryWrapper<Relay> RELAY = registerKeyedBlockAndItem(LibBlockNames.RELAY, Relay::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return GenericTileRenderer.getISTER("source_relay");
         }
     });
@@ -96,14 +96,14 @@ public class BlockRegistry {
     public static BlockRegistryWrapper<MageBloomCrop> MAGE_BLOOM_CROP = registerBlockAndItem(LibBlockNames.MAGE_BLOOM, MageBloomCrop::new);
     public static BlockRegistryWrapper<ScribesBlock> SCRIBES_BLOCK = registerBlockAndItem(LibBlockNames.SCRIBES_BLOCK, ScribesBlock::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return ScribesRenderer::getISTER;
         }
     });
     public static BlockEntityTypeRegistryWrapper<ScribesTile> SCRIBES_TABLE_TILE = registerTile(LibBlockNames.SCRIBES_BLOCK, ScribesTile::new, SCRIBES_BLOCK);
     public static BlockRegistryWrapper<RuneBlock> RUNE_BLOCK = registerBlockAndItem(LibBlockNames.RUNE, RuneBlock::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return RuneRenderer::getISTER;
         }
     });
@@ -114,28 +114,28 @@ public class BlockRegistry {
 
     public static BlockRegistryWrapper<ImbuementBlock> IMBUEMENT_BLOCK = registerKeyedBlockAndItem(LibBlockNames.IMBUEMENT_CHAMBER, ImbuementBlock::new, (reg) -> new RendererBlockItem(BlockRegistry.IMBUEMENT_BLOCK, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return GenericTileRenderer.getISTER("imbuement_chamber");
         }
     });
     public static BlockEntityTypeRegistryWrapper<ImbuementTile> IMBUEMENT_TILE = registerTile(LibBlockNames.IMBUEMENT_CHAMBER, ImbuementTile::new, IMBUEMENT_BLOCK);
     public static BlockRegistryWrapper<RelaySplitter> RELAY_SPLITTER = registerKeyedBlockAndItem(LibBlockNames.RELAY_SPLITTER, RelaySplitter::new, (reg) -> new RendererBlockItem(BlockRegistry.RELAY_SPLITTER, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return GenericTileRenderer.getISTER("source_splitter");
         }
     });
     public static BlockEntityTypeRegistryWrapper<RelaySplitterTile> RELAY_SPLITTER_TILE = registerTile(LibBlockNames.RELAY_SPLITTER, RelaySplitterTile::new, RELAY_SPLITTER);
     public static BlockRegistryWrapper<ArcaneCore> ARCANE_CORE_BLOCK = registerKeyedBlockAndItem(LibBlockNames.ARCANE_CORE, ArcaneCore::new, (reg) -> new RendererBlockItem(BlockRegistry.ARCANE_CORE_BLOCK, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return ArcaneCoreRenderer::getISTER;
         }
     });
     public static BlockEntityTypeRegistryWrapper<ArcaneCoreTile> ARCANE_CORE_TILE = registerTile(LibBlockNames.ARCANE_CORE, ArcaneCoreTile::new, ARCANE_CORE_BLOCK);
     public static BlockRegistryWrapper<EnchantedSpellTurret> ENCHANTED_SPELL_TURRET = registerBlockAndItem(LibBlockNames.ENCHANTED_SPELL_TURRET, EnchantedSpellTurret::new, (reg) -> new RendererBlockItem(BlockRegistry.ENCHANTED_SPELL_TURRET, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return ReducerTurretRenderer::getISTER;
         }
     });
@@ -145,7 +145,7 @@ public class BlockRegistry {
     public static BlockRegistryWrapper<VolcanicSourcelinkBlock> VOLCANIC_BLOCK = registerKeyedBlockAndItem(LibBlockNames.VOLCANIC_SOURCELINK, VolcanicSourcelinkBlock::new);
     public static BlockEntityTypeRegistryWrapper<VolcanicSourcelinkTile> VOLCANIC_TILE = registerTile(LibBlockNames.VOLCANIC_SOURCELINK, VolcanicSourcelinkTile::new, VOLCANIC_BLOCK);
 
-    public static BlockRegistryWrapper<SourceBerryBush> SOURCEBERRY_BUSH = registerBlockAndItem(LibBlockNames.SOURCEBERRY_BUSH, () -> new SourceBerryBush(BlockBehaviour.Properties.of().randomTicks().noCollission().sound(SoundType.SWEET_BERRY_BUSH)), (reg) -> new BlockItem(reg.get(), defaultItemProperties().food(ItemsRegistry.SOURCE_BERRY_FOOD)));
+    public static BlockRegistryWrapper<SourceBerryBush> SOURCEBERRY_BUSH = registerBlockAndItem(LibBlockNames.SOURCEBERRY_BUSH, () -> new SourceBerryBush(BlockBehaviour.Properties.of().randomTicks().noCollision().sound(SoundType.SWEET_BERRY_BUSH)), (reg) -> new BlockItem(reg.get(), defaultItemProperties().food(ItemsRegistry.SOURCE_BERRY_FOOD)));
     public static BlockRegistryWrapper<WixieCauldron> WIXIE_CAULDRON = registerKeyedBlockAndItem(LibBlockNames.WIXIE_CAULDRON, WixieCauldron::new);
     public static BlockEntityTypeRegistryWrapper<WixieCauldronTile> WIXIE_CAULDRON_TYPE = registerTile(LibBlockNames.WIXIE_CAULDRON, WixieCauldronTile::new, WIXIE_CAULDRON);
     public static BlockRegistryWrapper<CreativeSourceJar> CREATIVE_SOURCE_JAR = registerKeyedBlockAndItem(LibBlockNames.CREATIVE_SOURCE_JAR, CreativeSourceJar::new);
@@ -168,7 +168,7 @@ public class BlockRegistry {
     public static BlockRegistryWrapper<SaplingBlock> FLOURISHING_SAPLING = registerBlockAndItem(LibBlockNames.FLOURISHING_SAPLING, () -> new SaplingBlock(MagicTree.getGrower("flourishing_tree", WorldgenRegistry.CONFIGURED_FLOURISHING_TREE), SAP_PROP));
     public static BlockRegistryWrapper<StrippableLog> FLOURISHING_WOOD = registerBlockAndItem(LibBlockNames.FLOURISHING_WOOD, () -> new StrippableLog(LOG_PROP, BlockRegistry.STRIPPED_AWWOOD_GREEN));
     public static BlockRegistryWrapper<ModBlock> ARCHWOOD_PLANK = registerBlockAndItem(LibBlockNames.ARCHWOOD_PLANK, () -> new ModBlock(LOG_PROP));
-    public static BlockRegistryWrapper<ButtonBlock> ARCHWOOD_BUTTON = registerBlockAndItem(LibBlockNames.ARCHWOOD_BUTTON, () -> new ButtonBlock(BlockSetType.OAK, 30, BlockBehaviour.Properties.of().noCollission().strength(0.5F).sound(SoundType.WOOD)));
+    public static BlockRegistryWrapper<ButtonBlock> ARCHWOOD_BUTTON = registerBlockAndItem(LibBlockNames.ARCHWOOD_BUTTON, () -> new ButtonBlock(BlockSetType.OAK, 30, BlockBehaviour.Properties.of().noCollision().strength(0.5F).sound(SoundType.WOOD)));
     public static BlockRegistryWrapper<StairBlock> ARCHWOOD_STAIRS = registerBlockAndItem(LibBlockNames.ARCHWOOD_STAIRS, () ->  new StairBlock(ARCHWOOD_PLANK.defaultBlockState(), woodProp));
     public static BlockRegistryWrapper<SlabBlock> ARCHWOOD_SLABS = registerBlockAndItem(LibBlockNames.ARCHWOOD_SLABS, () -> new SlabBlock(woodProp));
     public static BlockRegistryWrapper<FenceGateBlock> ARCHWOOD_FENCE_GATE = registerBlockAndItem(LibBlockNames.ARCHWOOD_FENCE_GATE, () -> new FenceGateBlock(WoodType.OAK, woodProp));
@@ -208,7 +208,7 @@ public class BlockRegistry {
     public static BlockRegistryWrapper<ItemGrate> ARCHWOOD_GRATE = registerBlockAndItem(LibBlockNames.ARCHWOOD_GRATE, ItemGrate::new);
     public static BlockRegistryWrapper<SourceLamp> SOURCE_LAMP = registerBlockAndItem(LibBlockNames.SOURCE_LAMP, SourceLamp::new);
 
-    public static BlockRegistryWrapper<MagicFire> MAGIC_FIRE = registerBlockAndItem(LibBlockNames.MAGIC_FIRE, () -> new MagicFire(BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).replaceable().noCollission().instabreak().lightLevel((p_152607_) -> {
+    public static BlockRegistryWrapper<MagicFire> MAGIC_FIRE = registerBlockAndItem(LibBlockNames.MAGIC_FIRE, () -> new MagicFire(BlockBehaviour.Properties.of().mapColor(MapColor.FIRE).replaceable().noCollision().instabreak().lightLevel((p_152607_) -> {
         return 15;
     }).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY), 1.0f));
 
@@ -224,14 +224,14 @@ public class BlockRegistry {
     public static BlockEntityTypeRegistryWrapper<MycelialSourcelinkTile> MYCELIAL_TILE = registerTile(LibBlockNames.MYCELIAL_SOURCELINK, MycelialSourcelinkTile::new, MYCELIAL_BLOCK);
     public static BlockRegistryWrapper<RelayDepositBlock> RELAY_DEPOSIT = registerKeyedBlockAndItem(LibBlockNames.RELAY_DEPOSIT, RelayDepositBlock::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return GenericTileRenderer.getISTER("source_deposit");
         }
     });
     public static BlockEntityTypeRegistryWrapper<RelayDepositTile> RELAY_DEPOSIT_TILE = registerTile(LibBlockNames.RELAY_DEPOSIT, RelayDepositTile::new, RELAY_DEPOSIT);
     public static BlockRegistryWrapper<RelayWarpBlock> RELAY_WARP = registerKeyedBlockAndItem(LibBlockNames.RELAY_WARP, RelayWarpBlock::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return GenericTileRenderer.getISTER("source_warp");
         }
     });
@@ -240,14 +240,14 @@ public class BlockRegistry {
 
     public static BlockRegistryWrapper<BasicSpellTurret> BASIC_SPELL_TURRET = registerBlockAndItem(LibBlockNames.BASIC_SPELL_TURRET, BasicSpellTurret::new, (reg) ->new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return BasicTurretRenderer::getISTER;
         }
     });
     public static BlockEntityTypeRegistryWrapper<BasicSpellTurretTile> BASIC_SPELL_TURRET_TILE = registerTile(LibBlockNames.BASIC_SPELL_TURRET, BasicSpellTurretTile::new, BASIC_SPELL_TURRET);
     public static BlockRegistryWrapper<TimerSpellTurret> TIMER_SPELL_TURRET = registerBlockAndItem(LibBlockNames.TIMER_SPELL_TURRET, TimerSpellTurret::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return TimerTurretRenderer::getISTER;
         }
     });
@@ -257,14 +257,14 @@ public class BlockRegistry {
     public static BlockRegistryWrapper<SpellPrismBlock> SPELL_PRISM = registerBlockAndItem(LibBlockNames.SPELL_PRISM, SpellPrismBlock::new);
     public static BlockRegistryWrapper<WhirlisprigFlower> WHIRLISPRIG_FLOWER = registerKeyedBlockAndItem(LibBlockNames.WHIRLISPRIG_BLOCK, WhirlisprigFlower::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return WhirlisprigFlowerRenderer::getISTER;
         }
     });
     public static BlockEntityTypeRegistryWrapper<WhirlisprigTile> WHIRLISPRIG_TILE = registerTile(LibBlockNames.WHIRLISPRIG_BLOCK, WhirlisprigTile::new, WHIRLISPRIG_FLOWER);
     public static BlockRegistryWrapper<RelayCollectorBlock> RELAY_COLLECTOR = registerKeyedBlockAndItem(LibBlockNames.RELAY_COLLECTOR, RelayCollectorBlock::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return GenericTileRenderer.getISTER("source_collector");
         }
     });
@@ -280,7 +280,7 @@ public class BlockRegistry {
 
     public static BlockRegistryWrapper<ScryersOculus> SCRYERS_OCULUS = registerBlockAndItem(LibBlockNames.SCRYERS_OCULUS, ScryersOculus::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return ScryerOculusRenderer::getISTER;
         }
     }.withTooltip(Component.translatable("ars_nouveau.tooltip.scryers_oculus").withStyle(Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE))));
@@ -296,7 +296,7 @@ public class BlockRegistry {
     public static BlockEntityTypeRegistryWrapper<PotionDiffuserTile> POTION_DIFFUSER_TILE = registerTile(LibBlockNames.POTION_DIFFUSER, PotionDiffuserTile::new, POTION_DIFFUSER);
     public static BlockRegistryWrapper<AlterationTable> ALTERATION_TABLE = registerBlockAndItem(LibBlockNames.ALTERATION_TABLE, AlterationTable::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return AlterationTableRenderer::getISTER;
         }
     });
@@ -306,7 +306,7 @@ public class BlockRegistry {
     public static BlockRegistryWrapper<VoidPrism> VOID_PRISM = registerBlockAndItem(LibBlockNames.VOID_PRISM, VoidPrism::new);
     public static BlockRegistryWrapper<RepositoryBlock> REPOSITORY = registerBlockAndItem(LibBlockNames.REPOSITORY, RepositoryBlock::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return RepositoryRenderer::getISTER;
         }
     });
@@ -320,7 +320,7 @@ public class BlockRegistry {
     public static BlockRegistryWrapper<ModBlock> MAGEBLOOM_BLOCK = registerBlockAndItem(LibBlockNames.MAGEBLOOM_BLOCK, () -> new ModBlock(BlockBehaviour.Properties.of().strength(0.1F).sound(SoundType.WOOL)));
     public static final BlockRegistryWrapper<Block> ROTATING_TURRET = registerBlockAndItem(LibBlockNames.ROTATING_SPELL_TURRET, RotatingSpellTurret::new, (reg) ->  new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return BasicTurretRenderer::getISTER;
         }
     }.withTooltip(Component.translatable("ars_nouveau.turret.tooltip")));
@@ -332,7 +332,7 @@ public class BlockRegistry {
 
     public static final BlockRegistryWrapper<CraftingLecternBlock> CRAFTING_LECTERN = registerKeyedBlockAndItem(LibBlockNames.STORAGE_LECTERN, CraftingLecternBlock::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return LecternRenderer::getISTER;
         }
     });
@@ -349,7 +349,7 @@ public class BlockRegistry {
     public static BlockRegistryWrapper<SpellSensor> SPELL_SENSOR = registerBlockAndItem(LibBlockNames.SPELL_SENSOR, SpellSensor::new);
     public static BlockRegistryWrapper<RedstoneRelay> REDSTONE_RELAY = registerKeyedBlockAndItem(LibBlockNames.REDSTONE_RELAY, RedstoneRelay::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
-        public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
+        public Supplier<GeoItemRenderer<?>> getRenderer() {
             return RedstoneRelayRenderer::getISTER;
         }
     });

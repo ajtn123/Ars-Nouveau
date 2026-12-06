@@ -1,7 +1,7 @@
 package com.hollingsworth.arsnouveau.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 public class ParticleHelixGlow extends ParticleGlow {
     private final float angleOffset; // Adjust this value to control the starting angle of the helix
@@ -9,11 +9,11 @@ public class ParticleHelixGlow extends ParticleGlow {
     float radiusY; // Adjust this value to control the vertical spacing
     float speed; // Adjust this value to control the speed of the helix
 
-    public ParticleHelixGlow(ClientLevel worldIn, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b, float a, float scale, int lifetime, SpriteSet sprite, boolean disableDepthTest, float angle) {
+    public ParticleHelixGlow(ClientLevel worldIn, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b, float a, float scale, int lifetime, TextureAtlasSprite sprite, boolean disableDepthTest, float angle) {
         this(worldIn, x, y, z, vx, vy, vz, r, g, b, a, scale, lifetime, sprite, disableDepthTest, angle, 0.2F, 0.1F, 0.2F);
     }
 
-    public ParticleHelixGlow(ClientLevel worldIn, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b, float a, float scale, int lifetime, SpriteSet sprite, boolean disableDepthTest, float angle, float radius, float radiusY, float speed) {
+    public ParticleHelixGlow(ClientLevel worldIn, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b, float a, float scale, int lifetime, TextureAtlasSprite sprite, boolean disableDepthTest, float angle, float radius, float radiusY, float speed) {
         super(worldIn, x, y, z, vx, vy, vz, r, g, b, a, scale, lifetime, sprite, disableDepthTest);
         this.angleOffset = angle;
         this.radius = radius;

@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
@@ -61,7 +63,7 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
             }
             Networking.sendToNearbyClient(serverWorld, e, new PacketWarpPosition(e.getId(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, rotationVec.x, rotationVec.y));
             serverLevel.sendParticles(ParticleTypes.PORTAL, warpPos.getX(), warpPos.getY() + 1, warpPos.getZ(),
-                    4, (serverWorld.random.nextDouble() - 0.5D) * 2.0D, -serverWorld.random.nextDouble(), (serverWorld.random.nextDouble() - 0.5D) * 2.0D, 0.1f);
+                    4, (serverWorld.getRandom().nextDouble() - 0.5D) * 2.0D, -serverWorld.getRandom().nextDouble(), (serverWorld.getRandom().nextDouble() - 0.5D) * 2.0D, 0.1f);
         }
     }
 
@@ -73,18 +75,18 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
 
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(compound, pRegistries);
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
         this.dimID = compound.getStringOr("dim", "");
         this.warpPos = NBTUtil.getBlockPos(compound, "warp");
-        this.rotationVec = new Vec2(compound.getFloat("xRot"), compound.getFloat("yRot"));
+        this.rotationVec = new Vec2(compound.getFloatOr("xRot", 0F), compound.getFloatOr("yRot", 0F));
         this.displayName = compound.getStringOr("display", "");
         this.isHorizontal = compound.getBooleanOr("horizontal", false);
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(compound, pRegistries);
+    public void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
         if (this.warpPos != null) {
             NBTUtil.storeBlockPos(compound, "warp", this.warpPos);
         }

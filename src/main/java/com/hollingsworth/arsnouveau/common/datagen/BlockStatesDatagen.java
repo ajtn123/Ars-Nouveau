@@ -6,99 +6,99 @@ import com.hollingsworth.arsnouveau.common.lib.LibBlockNames;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.ItemModelGenerators;
+import net.minecraft.client.data.models.ModelProvider;
+import net.minecraft.client.data.models.model.ModelTemplates;
+import net.minecraft.client.data.models.model.TextureMapping;
+import net.minecraft.client.data.models.model.TextureSlot;
+import net.minecraft.client.data.models.model.TexturedModel;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.Item;
+import java.util.stream.Stream;
+
+import static net.minecraft.client.data.models.BlockModelGenerators.plainVariant;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.StairBlock;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 
-public class BlockStatesDatagen extends BlockStateProvider {
+public class BlockStatesDatagen extends ModelProvider {
 
-    public BlockStatesDatagen(PackOutput output, String modid, ExistingFileHelper exFileHelper) {
-        super(output, modid, exFileHelper);
+    public BlockStatesDatagen(PackOutput output) {
+        super(output, ArsNouveau.MODID);
     }
 
     @Override
-    protected void registerStatesAndModels() {
-        registerOnlyState(BlockRegistry.SOURCE_GEM_BLOCK.get(), LibBlockNames.SOURCE_GEM_BLOCK);
-        registerOnlyState(BlockRegistry.RED_SBED.get(), LibBlockNames.RED_SBED);
-        registerOnlyState(BlockRegistry.BLUE_SBED.get(), LibBlockNames.BLUE_SBED);
-        registerOnlyState(BlockRegistry.GREEN_SBED.get(), LibBlockNames.GREEN_SBED);
-        registerOnlyState(BlockRegistry.YELLOW_SBED.get(), LibBlockNames.YELLOW_SBED);
-        registerOnlyState(BlockRegistry.ORANGE_SBED.get(), LibBlockNames.ORANGE_SBED);
-        registerOnlyState(BlockRegistry.PURPLE_SBED.get(), LibBlockNames.PURPLE_SBED);
-        registerOnlyState(BlockRegistry.POTION_DIFFUSER.get(), LibBlockNames.POTION_DIFFUSER);
-        registerOnlyState(BlockRegistry.AGRONOMIC_SOURCELINK.get(), LibBlockNames.AGRONOMIC_SOURCELINK);
-        registerOnlyState(BlockRegistry.ALCHEMICAL_BLOCK.get(), LibBlockNames.ALCHEMICAL_SOURCELINK);
-        registerOnlyState(BlockRegistry.MYCELIAL_BLOCK.get(), LibBlockNames.MYCELIAL_SOURCELINK);
-        registerOnlyState(BlockRegistry.VITALIC_BLOCK.get(), LibBlockNames.VITALIC_SOURCELINK);
-        registerOnlyState(BlockRegistry.VOLCANIC_BLOCK.get(), LibBlockNames.VOLCANIC_SOURCELINK);
-        registerOnlyState(BlockRegistry.CRAB_HAT.get(), LibBlockNames.CRAB_HAT);
+    protected void registerModels(BlockModelGenerators models, ItemModelGenerators items) {
+        registerOnlyState(models, BlockRegistry.SOURCE_GEM_BLOCK.get(), LibBlockNames.SOURCE_GEM_BLOCK);
+        registerOnlyState(models, BlockRegistry.RED_SBED.get(), LibBlockNames.RED_SBED);
+        registerOnlyState(models, BlockRegistry.BLUE_SBED.get(), LibBlockNames.BLUE_SBED);
+        registerOnlyState(models, BlockRegistry.GREEN_SBED.get(), LibBlockNames.GREEN_SBED);
+        registerOnlyState(models, BlockRegistry.YELLOW_SBED.get(), LibBlockNames.YELLOW_SBED);
+        registerOnlyState(models, BlockRegistry.ORANGE_SBED.get(), LibBlockNames.ORANGE_SBED);
+        registerOnlyState(models, BlockRegistry.PURPLE_SBED.get(), LibBlockNames.PURPLE_SBED);
+        registerOnlyState(models, BlockRegistry.POTION_DIFFUSER.get(), LibBlockNames.POTION_DIFFUSER);
+        registerOnlyState(models, BlockRegistry.AGRONOMIC_SOURCELINK.get(), LibBlockNames.AGRONOMIC_SOURCELINK);
+        registerOnlyState(models, BlockRegistry.ALCHEMICAL_BLOCK.get(), LibBlockNames.ALCHEMICAL_SOURCELINK);
+        registerOnlyState(models, BlockRegistry.MYCELIAL_BLOCK.get(), LibBlockNames.MYCELIAL_SOURCELINK);
+        registerOnlyState(models, BlockRegistry.VITALIC_BLOCK.get(), LibBlockNames.VITALIC_SOURCELINK);
+        registerOnlyState(models, BlockRegistry.VOLCANIC_BLOCK.get(), LibBlockNames.VOLCANIC_SOURCELINK);
+        registerOnlyState(models, BlockRegistry.CRAB_HAT.get(), LibBlockNames.CRAB_HAT);
         for (var pot : BlockRegistry.flowerPots.entrySet()){
-            registerOnlyState(pot.getValue(), "pots/" + LibBlockNames.Pot(pot.getKey().get().getPath()));
+            registerOnlyState(models, pot.getValue(), "pots/" + LibBlockNames.Pot(pot.getKey().get().getPath()));
         }
-        registerDoor(BlockRegistry.ARCHWOOD_DOOR.get(), LibBlockNames.ARCHWOOD_DOOR);
+        models.createDoor(BlockRegistry.ARCHWOOD_DOOR.get());
 
-        registerNormalCube(BlockRegistry.VOID_PRISM.get(), LibBlockNames.VOID_PRISM);
+        registerNormalCube(models, BlockRegistry.VOID_PRISM.get(), LibBlockNames.VOID_PRISM);
         for (String s : LibBlockNames.DECORATIVE_SOURCESTONE) {
-            registerNormalCube(BuiltInRegistries.BLOCK.get(ArsNouveau.prefix( s)), s);
+            registerNormalCube(models, BuiltInRegistries.BLOCK.getValue(ArsNouveau.prefix( s)), s);
         }
-        registerNormalCube(BlockRegistry.MAGEBLOOM_BLOCK.get(), LibBlockNames.MAGEBLOOM_BLOCK);
-        registerNormalCube(BlockRegistry.FALSE_WEAVE.get(), LibBlockNames.FALSE_WEAVE);
-        registerNormalCube(BlockRegistry.GHOST_WEAVE.get(), LibBlockNames.GHOST_WEAVE);
-        registerNormalCube(BlockRegistry.MIRROR_WEAVE.get(), LibBlockNames.MIRROR_WEAVE);
+        registerNormalCube(models, BlockRegistry.MAGEBLOOM_BLOCK.get(), LibBlockNames.MAGEBLOOM_BLOCK);
+        registerNormalCube(models, BlockRegistry.FALSE_WEAVE.get(), LibBlockNames.FALSE_WEAVE);
+        registerNormalCube(models, BlockRegistry.GHOST_WEAVE.get(), LibBlockNames.GHOST_WEAVE);
+        registerNormalCube(models, BlockRegistry.MIRROR_WEAVE.get(), LibBlockNames.MIRROR_WEAVE);
 
-        for(String s : LibBlockNames.DECORATIVE_SOURCESTONE){
-            Identifier tex = ArsNouveau.prefix( "block/" + s);
-            Block block = BuiltInRegistries.BLOCK.get(ArsNouveau.prefix( s + "_stairs"));
-            stairsBlock((StairBlock) block, tex);
+        for (String name : LibBlockNames.DECORATIVE_SOURCESTONE) {
+            Block base = BuiltInRegistries.BLOCK.getValue(ArsNouveau.prefix(name));
+            var texture = TextureMapping.getBlockTexture(base);
+            var mapping = new TextureMapping()
+                    .put(TextureSlot.SIDE, texture)
+                    .put(TextureSlot.TOP, texture)
+                    .put(TextureSlot.BOTTOM, texture);
+            Block stair = BuiltInRegistries.BLOCK.getValue(ArsNouveau.prefix(name + "_stairs"));
+            var straight = plainVariant(ModelTemplates.STAIRS_STRAIGHT.create(stair, mapping, models.modelOutput));
+            var inner = plainVariant(ModelTemplates.STAIRS_INNER.create(stair, mapping, models.modelOutput));
+            var outer = plainVariant(ModelTemplates.STAIRS_OUTER.create(stair, mapping, models.modelOutput));
+            models.blockStateOutput.accept(BlockModelGenerators.createStairs(stair, inner, straight, outer));
 
-            Block slab = BuiltInRegistries.BLOCK.get(ArsNouveau.prefix( s + "_slab"));
-            slabBlock((SlabBlock) slab, ArsNouveau.prefix( s), tex);
+            Block slab = BuiltInRegistries.BLOCK.getValue(ArsNouveau.prefix(name + "_slab"));
+            var bottom = plainVariant(ModelTemplates.SLAB_BOTTOM.create(slab, mapping, models.modelOutput));
+            var top = plainVariant(ModelTemplates.SLAB_TOP.create(slab, mapping, models.modelOutput));
+            models.blockStateOutput.accept(BlockModelGenerators.createSlab(slab, bottom, top,
+                    plainVariant(ArsNouveau.prefix("block/" + name))));
         }
     }
 
-
-    private void registerOnlyState(Block block, String registry) {
-        simpleBlock(block, getUncheckedModel(registry));
+    @Override
+    protected Stream<? extends Holder<Block>> getKnownBlocks() {
+        return Stream.empty();
     }
 
-    //waiting for forge PR to fix the datagen
-    private void registerDoor(DoorBlock door, String reg) {
-        doorBlock(door, reg, getBlockLoc(reg + "_bottom"), getBlockLoc(reg + "_top"));
+    @Override
+    protected Stream<? extends Holder<Item>> getKnownItems() {
+        return Stream.empty();
     }
 
+    private void registerOnlyState(BlockModelGenerators models, Block block, String registry) {
+        models.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block,
+                plainVariant(ArsNouveau.prefix("block/" + registry))));
+    }
 
-//
-//    //will it work? idk
-//    public void signBlock(Block sign, String reg) {
-//        ModelFile signModel = models().withExistingParent(reg, Identifier("block/air")).texture("particle", ArsNouveau.prefix( "block/" + reg));
-//        getVariantBuilder(sign).forAllStates(s -> ConfiguredModel.builder().modelFile(signModel).build());
-//    }
-
-    public void registerNormalCube(Block block, String registry) {
-        buildNormalCube(registry);
+    private void registerNormalCube(BlockModelGenerators models, Block block, String registry) {
         if (LibBlockNames.DIRECTIONAL_SOURCESTONE.contains(registry)) {
-            horizontalBlock(block, getUncheckedModel(registry));
+            models.createHorizontallyRotatedBlock(block, TexturedModel.CUBE);
         } else {
-            simpleBlock(block, getUncheckedModel(registry));
+            models.createTrivialBlock(block, TexturedModel.CUBE);
         }
     }
-
-    public static ModelFile getUncheckedModel(String registry) {
-        return new ModelFile.UncheckedModelFile("ars_nouveau:block/" + registry);
-    }
-
-    public void buildNormalCube(String registryName) {
-        this.models().getBuilder(registryName).parent(new ModelFile.UncheckedModelFile("block/cube_all")).texture("all", getBlockLoc(registryName));
-    }
-
-    public Identifier getBlockLoc(String registryName) {
-        return ArsNouveau.prefix( "block" + "/" + registryName);
-    }
-
 }

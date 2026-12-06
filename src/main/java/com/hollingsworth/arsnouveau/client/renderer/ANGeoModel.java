@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import net.minecraft.resources.Identifier;
 import com.geckolib.animatable.GeoAnimatable;
@@ -20,12 +21,12 @@ public class ANGeoModel<T extends GeoAnimatable> extends GeoModel<T> {
     }
 
     @Override
-    public Identifier getModelResource(T t) {
+    public Identifier getModelResource(GeoRenderState state) {
         return modelLocation;
     }
 
     @Override
-    public Identifier getTextureResource(T t) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return textLoc;
     }
 

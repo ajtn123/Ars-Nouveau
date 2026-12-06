@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.datagen;
 
+import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.google.gson.JsonElement;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.DyeRecipe;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
@@ -54,7 +55,7 @@ public class DyeRecipeDatagen extends SimpleDataProvider {
     }
 
     public void addDyeRecipe(ItemLike inputItem) {
-        var dyeRecipe = new DyeRecipe("", CraftingBookCategory.MISC, inputItem.asItem().getDefaultInstance(), NonNullList.of(Ingredient.EMPTY, Ingredient.of(Tags.Items.DYES), Ingredient.of(inputItem)));
+        var dyeRecipe = new DyeRecipe("", CraftingBookCategory.MISC, inputItem.asItem().getDefaultInstance(), NonNullList.of(Ingredient.EMPTY, RecipeIngredients.tag(Tags.Items.DYES), Ingredient.of(inputItem)));
         files.add(new FileObj(resolvePath("data/ars_nouveau/recipe/dye_" + getRegistryName(inputItem.asItem()).getPath() + ".json"), DyeRecipe.CODEC.encodeStart(JsonOps.INSTANCE, dyeRecipe).getOrThrow()));
     }
 

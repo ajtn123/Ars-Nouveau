@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.hollingsworth.arsnouveau.api.entity.IDispellable;
@@ -164,11 +165,11 @@ public class Nook extends TamableAnimal implements GeoEntity, IDispellable, IAdo
     }
 
     @Override
-    public boolean hurt(DamageSource pSource, float pAmount) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource pSource, float pAmount) {
         if(!(pSource.getEntity() instanceof Player)){
             return false;
         }
-        return super.hurt(pSource, pAmount);
+        return super.hurtServer(serverLevel, pSource, pAmount);
     }
 
     /**
@@ -196,21 +197,21 @@ public class Nook extends TamableAnimal implements GeoEntity, IDispellable, IAdo
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
         data.add(new AnimationController("walk", 1, (event) -> {
             if(event.isMoving()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
         data.add(new AnimationController("idle", 1, (event) -> {
             if(!event.isMoving() && !this.isWagging() && !this.isOrderedToSit()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
         data.add(new AnimationController("idle_wag", 1, (event) -> {
             if(!event.isMoving() && this.isWagging()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("idle_wag"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("idle_wag"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -218,7 +219,7 @@ public class Nook extends TamableAnimal implements GeoEntity, IDispellable, IAdo
 
         data.add(new AnimationController("rest", 1, (event) -> {
             if(!event.isMoving() && this.isOrderedToSit()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("sit"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("sit"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -240,7 +241,7 @@ public class Nook extends TamableAnimal implements GeoEntity, IDispellable, IAdo
     }
 
     @Override
-    public void load(CompoundTag pCompound) {
+    public void load(ValueInput pCompound) {
         super.load(pCompound);
         if(!ownerNookMap.containsKey(this.getOwnerUUID())) {
             Nook.ownerNookMap.put(this.getOwnerUUID(), this.getUUID());

@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items.summon_charms;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.common.block.tile.StorageLecternTile;
 import com.hollingsworth.arsnouveau.common.entity.EntityBookwyrm;
 import com.hollingsworth.arsnouveau.common.items.ModItem;
@@ -39,9 +41,9 @@ public class BookwyrmCharm extends ModItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip2, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip2, flagIn);
-        stack.addToTooltip(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, context, tooltip2::add, flagIn);
-        tooltip2.add(Component.translatable("ars_nouveau.tooltip.bookwyrm"));
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, lines, flagIn);
+        stack.addToTooltip(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, context, display, lines, flagIn);
+        lines.accept(Component.translatable("ars_nouveau.tooltip.bookwyrm"));
     }
 }

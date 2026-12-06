@@ -53,7 +53,7 @@ public class EffectInteract extends AbstractEffect {
             InventoryManager manager = spellContext.getCaster().getInvManager();
             player = setupFakeInventory(spellContext, world);
             useOnEntity(player, spellStats, e);
-            for(ItemStack i : player.inventory.items){
+            for(ItemStack i : player.getInventory().getNonEquipmentItems()){
                 manager.insertOrDrop(i, world, e.blockPosition());
             }
         }else {
@@ -174,7 +174,7 @@ public class EffectInteract extends AbstractEffect {
             InventoryManager manager = spellContext.getCaster().getInvManager();
             player = setupFakeInventory(spellContext, world);
             useOnBlock(player, spellStats, blockPos, blockState, world, rayTraceResult);
-            for(ItemStack i : player.inventory.items){
+            for(ItemStack i : player.getInventory().getNonEquipmentItems()){
                 manager.insertOrDrop(i, world, rayTraceResult.getBlockPos());
             }
             for(ItemStack i : player.inventory.offhand){

@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
@@ -45,15 +47,15 @@ public class AnimHeadSummon extends AnimBlockSummon {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag pCompound) {
+    public void addAdditionalSaveData(ValueOutput pCompound) {
         super.addAdditionalSaveData(pCompound);
-        pCompound.put("head_data", head_data);
+        pCompound.store("head_data", CompoundTag.CODEC, head_data);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag pCompound) {
+    public void readAdditionalSaveData(ValueInput pCompound) {
         super.readAdditionalSaveData(pCompound);
-        head_data = pCompound.getCompoundOrEmpty("head_data");
+        head_data = pCompound.read("head_data", CompoundTag.CODEC).orElseGet(CompoundTag::new);
     }
 
     public ItemStack getStack() {

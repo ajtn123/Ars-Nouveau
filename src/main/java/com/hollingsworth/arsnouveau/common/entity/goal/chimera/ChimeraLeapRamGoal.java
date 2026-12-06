@@ -69,7 +69,7 @@ public class ChimeraLeapRamGoal extends Goal {
             }
 
             this.boss.setDeltaMovement(vec31.x * 6f, 1.2d, vec31.z * 6f);
-            boss.hasImpulse = true;
+            boss.needsSync = true;
             isCharging = true;
         }
         if (isCharging) {

@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.item.IScribeable;
 import com.hollingsworth.arsnouveau.common.items.data.VoidJarData;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
@@ -38,7 +40,7 @@ public class VoidJar extends ModItem implements IScribeable {
     }
 
     public static boolean tryVoiding(Player player, ItemStack pickingUp) {
-        NonNullList<ItemStack> list = player.inventory.items;
+        NonNullList<ItemStack> list = player.getInventory().getNonEquipmentItems();
         for (ItemStack jar : list) {
             if (jar.getItem() instanceof VoidJar voidJar) {
                 return voidJar.voidStack(player, jar, pickingUp);
@@ -99,8 +101,8 @@ public class VoidJar extends ModItem implements IScribeable {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull List<Component> tooltip2, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip2, flagIn);
-        stack.addToTooltip(DataComponentRegistry.VOID_JAR, context, tooltip2::add, flagIn);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull Item.TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, lines, flagIn);
+        stack.addToTooltip(DataComponentRegistry.VOID_JAR, context, display, lines, flagIn);
     }
 }

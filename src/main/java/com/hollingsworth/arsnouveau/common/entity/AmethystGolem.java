@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.entity.IDispellable;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
@@ -241,8 +243,8 @@ public class AmethystGolem extends PathfinderMob implements GeoEntity, IDispella
     }
 
     @Override
-    public boolean hurt(DamageSource pSource, float pAmount) {
-        return SummonUtil.canSummonTakeDamage(pSource) && super.hurt(pSource, pAmount);
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource pSource, float pAmount) {
+        return SummonUtil.canSummonTakeDamage(pSource) && super.hurtServer(serverLevel, pSource, pAmount);
     }
 
     @Override
@@ -263,7 +265,7 @@ public class AmethystGolem extends PathfinderMob implements GeoEntity, IDispella
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         NBTUtil.storeBlockPos(tag, "home", getHome());
         tag.putInt("grow", growCooldown);
@@ -272,13 +274,12 @@ public class AmethystGolem extends PathfinderMob implements GeoEntity, IDispella
         tag.putInt("pickup", pickupCooldown);
 
         if (getMainHandItem() != null && !getMainHandItem().isEmpty()) {
-            Tag itemTag = getMainHandItem().save(level.registryAccess());
-            tag.put("held", itemTag);
+            tag.store("held", ItemStack.OPTIONAL_CODEC, getMainHandItem());
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
         if (NBTUtil.hasBlockPos(tag, "home")) {
             setHome(NBTUtil.getBlockPos(tag, "home"));
@@ -288,13 +289,13 @@ public class AmethystGolem extends PathfinderMob implements GeoEntity, IDispella
         this.harvestCooldown = tag.getIntOr("harvest", 0);
         this.pickupCooldown = tag.getIntOr("pickup", 0);
 
-        setHeldStack(ItemStack.parseOptional(level.registryAccess(), tag.getCompound("held")));
+        setHeldStack(tag.read("held", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
         data.add(new AnimationController<>("run_controller", 1, e ->{
-            AnimationController controller = e.getController();
+            AnimationController controller = e.controller();
             if (isStomping()) {
                 controller.setAnimation(RawAnimation.begin().thenPlay("harvest2"));
                 return PlayState.CONTINUE;

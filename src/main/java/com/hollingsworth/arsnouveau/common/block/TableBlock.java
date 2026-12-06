@@ -105,7 +105,7 @@ public abstract class TableBlock extends TickableModBlock{
 
     @Override
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
 }

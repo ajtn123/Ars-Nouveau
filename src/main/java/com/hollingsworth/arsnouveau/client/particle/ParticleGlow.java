@@ -2,11 +2,10 @@ package com.hollingsworth.arsnouveau.client.particle;
 
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.particle.SingleQuadParticle;
 
-public class ParticleGlow extends TextureSheetParticle {
+public class ParticleGlow extends SingleQuadParticle {
     public float colorR = 0;
     public float colorG = 0;
     public float colorB = 0;
@@ -15,8 +14,8 @@ public class ParticleGlow extends TextureSheetParticle {
 
     public boolean disableDepthTest;
 
-    public ParticleGlow(ClientLevel worldIn, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b, float a, float scale, int lifetime, SpriteSet sprite, boolean disableDepthTest) {
-        super(worldIn, x, y, z, 0, 0, 0);
+    public ParticleGlow(ClientLevel worldIn, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b, float a, float scale, int lifetime, TextureAtlasSprite sprite, boolean disableDepthTest) {
+        super(worldIn, x, y, z, 0, 0, 0, sprite);
         this.hasPhysics = false;
 
         this.colorR = r;
@@ -39,18 +38,17 @@ public class ParticleGlow extends TextureSheetParticle {
         this.yd = vy * 2.0f;
         this.zd = vz * 2.0f;
         this.initAlpha = a;
-        this.pickSprite(sprite);
         this.disableDepthTest = disableDepthTest;
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return this.disableDepthTest ? ParticleRenderTypes.EMBER_RENDER_NO_MASK : ParticleRenderTypes.EMBER_RENDER;
+    protected Layer getLayer() {
+        return ParticleRenderTypes.ember(this.disableDepthTest);
     }
 
     @Override
-    public int getLightColor(float pTicks) {
-        return 255;
+    protected int getLightCoords(float pTicks) {
+        return net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
     }
 
 

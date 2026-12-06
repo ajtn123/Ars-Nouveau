@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.perk.PerkAttributes;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
@@ -155,7 +158,7 @@ public class BubbleEntity extends Projectile implements GeoEntity {
     }
 
     @Override
-    public boolean hurt(DamageSource pSource, float pAmount) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource pSource, float pAmount) {
         if(this.getPassengers().isEmpty() || this.getFirstPassenger() instanceof ItemEntity){
             this.pop();
         }
@@ -200,7 +203,7 @@ public class BubbleEntity extends Projectile implements GeoEntity {
     }
 
     @Override
-    public boolean save(CompoundTag pCompound) {
+    public boolean save(ValueOutput pCompound) {
         pCompound.putInt("maxAge", this.maxAge);
         pCompound.putFloat("damage", this.damage);
         pCompound.putInt("age", this.age);
@@ -208,7 +211,7 @@ public class BubbleEntity extends Projectile implements GeoEntity {
     }
 
     @Override
-    public void load(CompoundTag pCompound) {
+    public void load(ValueInput pCompound) {
         super.load(pCompound);
         this.maxAge = pCompound.getIntOr("maxAge", 0);
         this.damage = pCompound.getFloatOr("damage", 0F);

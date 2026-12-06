@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.item;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.common.items.AnimBlockItem;
 import net.minecraft.resources.Identifier;
 import com.geckolib.model.GeoModel;
@@ -12,13 +13,13 @@ public class GenericItemModel extends GeoModel<AnimBlockItem> {
     }
 
     @Override
-    public Identifier getModelResource(AnimBlockItem animBlockItem) {
-        return model.getModelResource(null);
+    public Identifier getModelResource(GeoRenderState state) {
+        return model.getModelResource(state);
     }
 
     @Override
-    public Identifier getTextureResource(AnimBlockItem animBlockItem) {
-        return model.getTextureResource(null);
+    public Identifier getTextureResource(GeoRenderState state) {
+        return model.getTextureResource(state);
     }
 
     @Override

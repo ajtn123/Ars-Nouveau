@@ -87,7 +87,7 @@ public class EffectToss extends AbstractEffect {
             summonStack(shooter, spellContext, spellStats, world, pos, manager);
             return;
         }
-        IItemHandler targetInv = world.getCapability(Capabilities.ItemHandler.BLOCK, rayTraceResult.getBlockPos(), null);
+        IItemHandler targetInv = world.getCapability(Capabilities.Item.BLOCK, rayTraceResult.getBlockPos(), null);
 
         if (targetInv == null) {
             return;

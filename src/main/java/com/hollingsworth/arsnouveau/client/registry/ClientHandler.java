@@ -1,5 +1,17 @@
 package com.hollingsworth.arsnouveau.client.registry;
 
+import com.mojang.serialization.MapCodec;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.color.item.ItemTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperty;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.ItemOwner;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import java.util.List;
+import java.util.function.ToDoubleFunction;
+import java.util.function.ToIntFunction;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.camera.ICameraMountable;
 import com.hollingsworth.arsnouveau.api.registry.PotionProviderRegistry;
@@ -9,7 +21,6 @@ import com.hollingsworth.arsnouveau.client.container.CraftingTerminalScreen;
 import com.hollingsworth.arsnouveau.client.gui.GuiEntityInfoHUD;
 import com.hollingsworth.arsnouveau.client.gui.GuiManaHUD;
 import com.hollingsworth.arsnouveau.client.gui.GuiSpellHUD;
-import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.renderer.entity.*;
 import com.hollingsworth.arsnouveau.client.renderer.entity.familiar.*;
 import com.hollingsworth.arsnouveau.client.renderer.tile.*;
@@ -23,7 +34,6 @@ import com.hollingsworth.arsnouveau.common.entity.familiar.FamiliarStarbuncle;
 import com.hollingsworth.arsnouveau.common.items.data.ArmorPerkHolder;
 import com.hollingsworth.arsnouveau.common.items.data.BlockFillContents;
 import com.hollingsworth.arsnouveau.common.items.data.PotionJarData;
-import com.hollingsworth.arsnouveau.common.lib.LibBlockNames;
 import com.hollingsworth.arsnouveau.common.util.CameraUtil;
 import com.hollingsworth.arsnouveau.common.util.PotionUtil;
 import com.hollingsworth.arsnouveau.setup.registry.*;
@@ -35,13 +45,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.*;
-import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -51,7 +57,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
@@ -231,139 +236,105 @@ public class ClientHandler {
     }
 
     @SubscribeEvent
-    public static void init(final FMLClientSetupEvent evt) {
-
-        evt.enqueueWork(() -> {
-            ItemProperties.register(ItemsRegistry.ENCHANTERS_SHIELD.get(), ArsNouveau.prefix("blocking"), (item, resourceLocation, livingEntity, arg4) -> {
-                return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == item ? 1.0F : 0.0F;
-            });
-            ItemProperties.register(ItemsRegistry.DOWSING_ROD.get(), ArsNouveau.prefix("uses"), new ClampedItemPropertyFunction() {
-                @Override
-                public float unclampedCall(@NotNull ItemStack pStack, @Nullable ClientLevel pLevel, @Nullable LivingEntity pEntity, int pSeed) {
-                    return switch (pStack.getDamageValue()) {
-                        case 1 -> 0.75f;
-                        case 2 -> 0.50f;
-                        case 3 -> 0.25f;
-                        default -> 1.0f;
-                    };
-                }
-            });
-            ItemProperties.register(BlockRegistry.POTION_JAR.asItem(), ArsNouveau.prefix("amount"), (stack, level, entity, seed) -> {
-                int amount = stack.getOrDefault(DataComponentRegistry.POTION_JAR, new PotionJarData(0, PotionContents.EMPTY, false)).fill();
-                return amount / 10000.0f;
-            });
-            ItemProperties.register(BlockRegistry.SOURCE_JAR.asItem(), ArsNouveau.prefix("source"), (stack, level, entity, seed) -> {
-                int amount = BlockFillContents.get(stack);
-                return amount / 10000.0F;
-            });
-        });
+    public static void registerRangeProperties(RegisterRangeSelectItemModelPropertyEvent event) {
+        event.register(ArsNouveau.prefix("uses"), RangeProperty.USES.codec);
+        event.register(ArsNouveau.prefix("source"), RangeProperty.SOURCE.codec);
+        event.register(ArsNouveau.prefix("amount"), RangeProperty.POTION_AMOUNT.codec);
     }
 
     @SubscribeEvent
-    public static void initBlockColors(final RegisterColorHandlersEvent.Block event) {
-        event.register((state, reader, pos, tIndex) ->
-                reader != null && pos != null && reader.getBlockEntity(pos) instanceof PotionJarTile jarTile
-                        ? jarTile.getColor()
-                        : -1, BlockRegistry.POTION_JAR.get());
-
-        event.register((state, reader, pos, tIndex) ->
-                reader != null && pos != null && reader.getBlockEntity(pos) instanceof PotionMelderTile melderTile
-                        ? melderTile.getColor()
-                        : -1, BlockRegistry.POTION_MELDER.get());
-
-        event.register((state, reader, pos, tIndex) ->
-                reader != null && pos != null && reader.getBlockEntity(pos) instanceof MageBlockTile mageBlockTile
-                        ? mageBlockTile.color.getColor() : -1, BlockRegistry.MAGE_BLOCK.get());
+    public static void registerTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
+        event.register(ArsNouveau.prefix("flask_tint"), StackTint.FLASK.codec);
+        event.register(ArsNouveau.prefix("armor_tint"), StackTint.ARMOR.codec);
+        event.register(ArsNouveau.prefix("parchment_tint"), StackTint.PARCHMENT.codec);
+        event.register(ArsNouveau.prefix("potion_jar_tint"), StackTint.POTION_JAR.codec);
     }
 
     @SubscribeEvent
-    public static void initItemColors(final RegisterColorHandlersEvent.Item event) {
-        event.register((stack, color) -> color > 0 ? -1 : colorFromFlask(stack),
-                ItemsRegistry.POTION_FLASK);
+    public static void initBlockColors(RegisterColorHandlersEvent.BlockTintSources event) {
+        event.register(List.of(tileTint(tile -> tile instanceof PotionJarTile jar ? jar.getColor() : -1)), BlockRegistry.POTION_JAR.get());
+        event.register(List.of(tileTint(tile -> tile instanceof PotionMelderTile melder ? melder.getColor() : -1)), BlockRegistry.POTION_MELDER.get());
+        event.register(List.of(tileTint(tile -> tile instanceof MageBlockTile mage ? mage.color.getColor() : -1)), BlockRegistry.MAGE_BLOCK.get());
+    }
 
-        event.register((stack, color) -> color > 0 ? -1 : colorFromFlask(stack),
-                ItemsRegistry.POTION_FLASK_EXTEND_TIME);
-
-        event.register((stack, color) -> color > 0 ? -1 : colorFromFlask(stack),
-                ItemsRegistry.POTION_FLASK_AMPLIFY);
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        new ParticleColor(200, 0, 200).getColor(),
-                BuiltInRegistries.ITEM.get(ArsNouveau.prefix(LibBlockNames.POTION_MELDER_BLOCK)));
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.SORCERER_ROBES);
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.SORCERER_BOOTS);
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.SORCERER_HOOD);
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.SORCERER_LEGGINGS);
-
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.ARCANIST_ROBES);
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.ARCANIST_BOOTS);
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.ARCANIST_HOOD);
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.ARCANIST_LEGGINGS);
-
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.BATTLEMAGE_ROBES);
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.BATTLEMAGE_BOOTS);
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.BATTLEMAGE_HOOD);
-
-        event.register((stack, color) -> color > 0 ? -1 :
-                        colorFromArmor(stack),
-                ItemsRegistry.BATTLEMAGE_LEGGINGS);
-
-        event.register((stack, color) -> {
-            if (color == 1 && SpellCasterRegistry.from(stack) != null) {
-                return FastColor.ABGR32.opaque(SpellCasterRegistry.from(stack).getColor().getColor());
-            }
-            return -1;
-
-        }, ItemsRegistry.SPELL_PARCHMENT);
-
-        event.register((stack, color) -> {
-            var contents = stack.get(DataComponentRegistry.POTION_JAR);
-            if (contents == null) {
+    private static BlockTintSource tileTint(ToIntFunction<BlockEntity> color) {
+        return new BlockTintSource() {
+            @Override
+            public int color(BlockState state) {
                 return -1;
             }
-            return contents.contents().getColor();
-        }, BlockRegistry.POTION_JAR);
 
+            @Override
+            public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+                return ARGB.opaque(color.applyAsInt(level.getBlockEntity(pos)));
+            }
+        };
+    }
+
+    private enum RangeProperty implements RangeSelectItemModelProperty {
+        USES(stack -> switch (stack.getDamageValue()) {
+            case 1 -> 0.75f;
+            case 2 -> 0.50f;
+            case 3 -> 0.25f;
+            default -> 1.0f;
+        }),
+        SOURCE(stack -> BlockFillContents.get(stack) / 10000.0f),
+        POTION_AMOUNT(stack -> stack.getOrDefault(DataComponentRegistry.POTION_JAR,
+                new PotionJarData(0, PotionContents.EMPTY, false)).fill() / 10000.0f);
+
+        private final MapCodec<RangeProperty> codec = MapCodec.unit(this);
+        private final ToDoubleFunction<ItemStack> value;
+
+        RangeProperty(ToDoubleFunction<ItemStack> value) {
+            this.value = value;
+        }
+
+        @Override
+        public float get(ItemStack stack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed) {
+            return (float) value.applyAsDouble(stack);
+        }
+
+        @Override
+        public MapCodec<RangeProperty> type() {
+            return codec;
+        }
+    }
+
+    private enum StackTint implements ItemTintSource {
+        FLASK(ClientHandler::colorFromFlask),
+        ARMOR(ClientHandler::colorFromArmor),
+        PARCHMENT(stack -> {
+            var caster = SpellCasterRegistry.from(stack);
+            return caster == null ? -1 : caster.getColor().getColor();
+        }),
+        POTION_JAR(stack -> {
+            var data = stack.get(DataComponentRegistry.POTION_JAR);
+            return data == null ? -1 : data.contents().getColor();
+        });
+
+        private final MapCodec<StackTint> codec = MapCodec.unit(this);
+        private final ToIntFunction<ItemStack> color;
+
+        StackTint(ToIntFunction<ItemStack> color) {
+            this.color = color;
+        }
+
+        @Override
+        public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
+            return ARGB.opaque(color.applyAsInt(stack));
+        }
+
+        @Override
+        public MapCodec<StackTint> type() {
+            return codec;
+        }
     }
 
     public static int colorFromArmor(ItemStack stack) {
         ArmorPerkHolder holder = PerkUtil.getPerkHolder(stack);
         if (!(holder instanceof ArmorPerkHolder armorPerkHolder))
-            return FastColor.ABGR32.opaque(DyeColor.PURPLE.getTextColor());
-        return FastColor.ABGR32.opaque(DyeColor.byName(armorPerkHolder.getColor(), DyeColor.PURPLE).getTextColor());
+            return ARGB.opaque(DyeColor.PURPLE.getTextColor());
+        return ARGB.opaque(DyeColor.byName(armorPerkHolder.getColor(), DyeColor.PURPLE).getTextColor());
     }
 
     public static int colorFromFlask(ItemStack stack) {

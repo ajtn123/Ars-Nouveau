@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.google.common.collect.ImmutableList;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.mojang.brigadier.CommandDispatcher;
@@ -17,7 +18,7 @@ public class ResetCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ars-reset").
-                requires(sender -> sender.hasPermission(2))
+                requires(sender -> sender.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .executes(context -> resetPlayers(context.getSource(), ImmutableList.of(context.getSource().getEntityOrException())))
                 .then(Commands.argument("targets", EntityArgument.entities())
                         .executes(context -> resetPlayers(context.getSource(), EntityArgument.getEntities(context, "targets")))));

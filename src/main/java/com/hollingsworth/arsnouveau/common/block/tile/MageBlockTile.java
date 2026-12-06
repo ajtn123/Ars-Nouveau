@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.entity.IDispellable;
 import com.hollingsworth.arsnouveau.api.registry.ParticleColorRegistry;
 import com.hollingsworth.arsnouveau.api.util.IWololoable;
@@ -40,19 +42,19 @@ public class MageBlockTile extends ModdedTile implements ITickable, IDispellable
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(compound, pRegistries);
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
         this.age = compound.getIntOr("age", 0);
-        this.color = ParticleColorRegistry.from(compound.getCompoundOrEmpty("lightColor"));
+        this.color = ParticleColorRegistry.from(compound.read("lightColor", CompoundTag.CODEC).orElseGet(CompoundTag::new));
         this.isPermanent = compound.getBooleanOr("permanent", false);
         this.lengthModifier = compound.getDoubleOr("modifier", 0D);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        tag.put("age", IntTag.valueOf(age));
-        tag.put("lightColor", color.serialize());
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
+        tag.putInt("age", age);
+        tag.store("lightColor", CompoundTag.CODEC, color.serialize());
         tag.putBoolean("permanent", isPermanent);
         tag.putDouble("modifier", lengthModifier);
     }

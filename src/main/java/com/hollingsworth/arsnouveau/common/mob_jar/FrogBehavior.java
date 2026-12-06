@@ -50,7 +50,7 @@ public class FrogBehavior extends JarBehavior<Frog> {
             LivingEntity entity = livingEntities.get(tile.getLevel().getRandom().nextInt(livingEntities.size()));
             entity.level.playSound(null, entity, SoundEvents.FROG_TONGUE, SoundSource.NEUTRAL, 2.0F, 1.0F);
             entity.setDeltaMovement(entity.position().vectorTo(frog.position()).normalize().scale(0.75D));
-            entity.hasImpulse = true;
+            entity.needsSync = true;
             data.position = entity.position();
             data.tickCounter = 0;
             data.isEating = true;

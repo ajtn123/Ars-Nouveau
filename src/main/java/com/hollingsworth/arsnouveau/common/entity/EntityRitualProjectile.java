@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleSparkleData;
 import com.hollingsworth.arsnouveau.common.block.tile.RitualBrazierTile;
@@ -49,7 +51,7 @@ public class EntityRitualProjectile extends ColoredProjectile {
             for (double j = 0; j < 3; j++) {
 
                 counter += level.getRandom().nextInt(3);
-                if (counter % (Minecraft.getInstance().options.particles().get().getId() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().getId()) == 0) {
+                if (counter % (Minecraft.getInstance().options.particles().get().ordinal() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().ordinal()) == 0) {
                     level.addParticle(ParticleSparkleData.createData(getParticleColor()),
                             (float) (position().x()) + Math.sin(level.getGameTime() / 3D),
                             (float) (position().y()),
@@ -61,7 +63,7 @@ public class EntityRitualProjectile extends ColoredProjectile {
             for (double j = 0; j < 3; j++) {
 
                 counter += level.getRandom().nextInt(3);
-                if (counter % (Minecraft.getInstance().options.particles().get().getId() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().getId()) == 0) {
+                if (counter % (Minecraft.getInstance().options.particles().get().ordinal() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().ordinal()) == 0) {
                     level.addParticle(ParticleSparkleData.createData(new ParticleColor(2, 0, 144)),
                             (float) (position().x()) - Math.sin(level.getGameTime() / 3D),
                             (float) (position().y()),
@@ -78,17 +80,17 @@ public class EntityRitualProjectile extends ColoredProjectile {
     }
 
     @Override
-    public boolean save(CompoundTag tag) {
+    public boolean save(ValueOutput tag) {
         if (tilePos != null)
-            tag.put("ritpos", NbtUtils.writeBlockPos(tilePos));
+            tag.store("ritpos", BlockPos.CODEC, tilePos);
         return super.save(tag);
     }
 
     @Override
-    public void load(CompoundTag compound) {
+    public void load(ValueInput compound) {
         super.load(compound);
-        if (compound.contains("ritpos")) {
-            tilePos = NbtUtils.readBlockPos(compound, "ritpos").orElse(null);
+        if (compound.keySet().contains("ritpos")) {
+            tilePos = compound.read("ritpos", BlockPos.CODEC).orElse(null);
         }
     }
 }

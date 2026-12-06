@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
@@ -185,48 +187,38 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
     }
 
     @Override
-    public void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
+    public void loadAdditional(ValueInput pTag) {
+        super.loadAdditional(pTag);
         poweredFrom = new ArrayList<>();
         powering = new ArrayList<>();
         currentParent = null;
-        ListTag listTag = pTag.getList("poweredFrom", 10);
-        for(int i = 0; i < listTag.size(); i++){
-            CompoundTag tag = listTag.getCompoundOrEmpty(i);
-            poweredFrom.add(BlockPos.of(tag.getLongOr("pos", 0L)));
+        for (ValueInput child : pTag.childrenListOrEmpty("poweredFrom")) {
+            poweredFrom.add(BlockPos.of(child.getLongOr("pos", 0L)));
         }
-        ListTag poweringTag = pTag.getList("powering", 10);
-        for(int i = 0; i < poweringTag.size(); i++){
-            CompoundTag tag = poweringTag.getCompoundOrEmpty(i);
-            powering.add(BlockPos.of(tag.getLongOr("pos", 0L)));
+        for (ValueInput child : pTag.childrenListOrEmpty("powering")) {
+            powering.add(BlockPos.of(child.getLongOr("pos", 0L)));
         }
 
         localPower = pTag.getIntOr("localPower", 0);
         currentPower = pTag.getIntOr("currentPower", 0);
         powerFromParentRelays = pTag.getIntOr("powerFromParentRelays", 0);
-        if(pTag.contains("currentParent")){
+        if(pTag.keySet().contains("currentParent")){
             currentParent = BlockPos.of(pTag.getLongOr("currentParent", 0L));
         }
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        ListTag listTag = new ListTag();
-        for(BlockPos pos : poweredFrom){
-            CompoundTag posTag = new CompoundTag();
-            posTag.putLong("pos", pos.asLong());
-            listTag.add(posTag);
+    public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
+        ValueOutput.ValueOutputList sources = tag.childrenList("poweredFrom");
+        for (BlockPos pos : poweredFrom) {
+            sources.addChild().putLong("pos", pos.asLong());
         }
-        tag.put("poweredFrom", listTag);
 
-        ListTag poweringTag = new ListTag();
-        for(BlockPos pos : powering){
-            CompoundTag posTag = new CompoundTag();
-            posTag.putLong("pos", pos.asLong());
-            poweringTag.add(posTag);
+        ValueOutput.ValueOutputList targets = tag.childrenList("powering");
+        for (BlockPos pos : powering) {
+            targets.addChild().putLong("pos", pos.asLong());
         }
-        tag.put("powering", poweringTag);
 
         tag.putInt("localPower", localPower);
         tag.putInt("currentPower", currentPower);

@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.registry.ParticleColorRegistry;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.RainbowParticleColor;
@@ -67,22 +69,22 @@ public abstract class ColoredProjectile extends Projectile {
     }
 
     @Override
-    public void load(CompoundTag compound) {
+    public void load(ValueInput compound) {
         super.load(compound);
         this.color = null;
         entityData.set(RED, compound.getIntOr("red", 0));
         entityData.set(GREEN, compound.getIntOr("green", 0));
         entityData.set(BLUE, compound.getIntOr("blue", 0));
-        entityData.set(PARTICLE_TAG, compound.getCompoundOrEmpty("particle"));
+        entityData.set(PARTICLE_TAG, compound.read("particle", CompoundTag.CODEC).orElseGet(CompoundTag::new));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("red", entityData.get(RED));
         compound.putInt("green", entityData.get(GREEN));
         compound.putInt("blue", entityData.get(BLUE));
-        compound.put("particle", entityData.get(PARTICLE_TAG));
+        compound.store("particle", CompoundTag.CODEC, entityData.get(PARTICLE_TAG));
     }
 
     @Override

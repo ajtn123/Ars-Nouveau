@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
 import com.hollingsworth.arsnouveau.api.spell.SpellResolver;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
@@ -212,7 +214,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
             }
 
             if (!this.onGround() && !isConcreteInWater) {
-                if (!this.level.isClientSide() && (this.time > 100 && (blockpos.getY() <= this.level.getMinBuildHeight() || blockpos.getY() > this.level.getMaxBuildHeight()) || this.time > 600)) {
+                if (!this.level.isClientSide() && (this.time > 100 && (blockpos.getY() <= this.level.getMinY() || blockpos.getY() > this.level.getMaxY() + 1) || this.time > 600)) {
                     if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                         this.spawnAtLocation(block);
                     }
@@ -456,27 +458,27 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
         }
     }
 
-    public void addAdditionalSaveData(CompoundTag pCompound) {
+    public void addAdditionalSaveData(ValueOutput pCompound) {
         super.addAdditionalSaveData(pCompound);
-        pCompound.put("BlockState", NbtUtils.writeBlockState(this.blockState));
+        pCompound.store("BlockState", BlockState.CODEC, this.blockState);
         pCompound.putInt("Time", this.time);
         pCompound.putBoolean("DropItem", this.dropItem);
         pCompound.putBoolean("HurtEntities", this.hurtEntities);
         pCompound.putFloat("FallHurtAmount", this.fallDamagePerDistance);
         pCompound.putInt("FallHurtMax", this.fallDamageMax);
         if (this.blockData != null) {
-            pCompound.put("TileEntityData", this.blockData);
+            pCompound.store("TileEntityData", CompoundTag.CODEC, this.blockData);
         }
     }
 
     /**
      * (abstract) Protected helper method to read subclass entity data from NBT.
      */
-    protected void readAdditionalSaveData(@NotNull CompoundTag pCompound) {
+    protected void readAdditionalSaveData(@NotNull ValueInput pCompound) {
         super.readAdditionalSaveData(pCompound);
-        this.blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), pCompound.getCompoundOrEmpty("BlockState"));
+        this.blockState = pCompound.read("BlockState", BlockState.CODEC).orElse(null);
         this.time = pCompound.getIntOr("Time", 0);
-        if (pCompound.contains("HurtEntities", 99)) {
+        if (pCompound.keySet().contains("HurtEntities")) {
             this.hurtEntities = pCompound.getBooleanOr("HurtEntities", false);
             this.fallDamagePerDistance = pCompound.getFloatOr("FallHurtAmount", 0F);
             this.fallDamageMax = pCompound.getIntOr("FallHurtMax", 0);
@@ -484,12 +486,12 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
             this.hurtEntities = true;
         }
 
-        if (pCompound.contains("DropItem", 99)) {
+        if (pCompound.keySet().contains("DropItem")) {
             this.dropItem = pCompound.getBooleanOr("DropItem", false);
         }
 
-        if (pCompound.contains("TileEntityData", 10)) {
-            this.blockData = pCompound.getCompoundOrEmpty("TileEntityData");
+        if (pCompound.keySet().contains("TileEntityData")) {
+            this.blockData = pCompound.read("TileEntityData", CompoundTag.CODEC).orElseGet(CompoundTag::new);
         }
 
         if (this.blockState.isAir()) {

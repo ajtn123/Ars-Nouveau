@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.entity.ChangeableBehavior;
@@ -175,14 +177,14 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
         animatableManager.add(new AnimationController<>("walkController", 1, (event) -> {
             if (event.isMoving() || (level.isClientSide() && PatchouliHandler.isPatchouliWorld())) {
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
         animatableManager.add(new AnimationController<>("danceController", 1, (event) -> {
             if ((!this.isTamed() && getHeldStack().is(Tags.Items.NUGGETS_GOLD)) || (this.partyCarby && this.jukeboxPos != null && BlockUtil.distanceFrom(position, jukeboxPos) <= 8)) {
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("dance"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("dance"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -190,7 +192,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         animatableManager.add(new AnimationController<>("sleepController", 1, (event) -> {
             boolean shouldSleep = canSleep || (this.getVehicle() instanceof Starbuncle vehicle && vehicle.sleeping);
             if (!event.isMoving() && shouldSleep) {
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("resting"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("resting"));
                 sleeping = true;
                 return PlayState.CONTINUE;
             }
@@ -200,7 +202,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         animatableManager.add(new AnimationController<>("idleController", 1, (event) -> {
             boolean shouldSleep = canSleep || (this.getVehicle() instanceof Starbuncle vehicle && vehicle.sleeping);
             if (!event.isMoving() && !shouldSleep) {
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -220,8 +222,8 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     }
 
     @Override
-    public boolean hurt(@NotNull DamageSource pSource, float pAmount) {
-        return SummonUtil.canSummonTakeDamage(pSource) && super.hurt(pSource, pAmount);
+    public boolean hurtServer(ServerLevel serverLevel, @NotNull DamageSource pSource, float pAmount) {
+        return SummonUtil.canSummonTakeDamage(pSource) && super.hurtServer(serverLevel, pSource, pAmount);
     }
 
     public boolean isTamed() {
@@ -579,11 +581,11 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     private boolean setBehaviors;
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+    public void readAdditionalSaveData(@NotNull ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        data = NBTComponent.fromTag(StarbuncleCharmData.CODEC.codec(), tag.contains("starbuncleData") ? tag.getCompound("starbuncleData") : new CompoundTag()).mutable();
+        data = NBTComponent.fromTag(StarbuncleCharmData.CODEC.codec(), tag.keySet().contains("starbuncleData") ? tag.getCompound("starbuncleData") : new CompoundTag()).mutable();
         this.dynamicBehavior = BehaviorRegistry.create(data.behaviorKey, this, data.behaviorTag);
-        setHeldStack(ItemStack.parseOptional(level.registryAccess(), tag.getCompound("held")));
+        setHeldStack(tag.read("held", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
 
         backOff = tag.getIntOr("backoff", 0);
         this.entityData.set(TAMED, tag.getBooleanOr("tamed", false));
@@ -599,13 +601,12 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+    public void addAdditionalSaveData(@NotNull ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         data.behaviorTag = this.dynamicBehavior.toTag(new CompoundTag());
-        tag.put("starbuncleData", data.immutable().toTag(level));
+        tag.store("starbuncleData", CompoundTag.CODEC, data.immutable().toTag(level));
         if (!getHeldStack().isEmpty()) {
-            Tag itemTag = getHeldStack().save(level.registryAccess());
-            tag.put("held", itemTag);
+            tag.store("held", ItemStack.OPTIONAL_CODEC, getHeldStack());
         }
         tag.putInt("backoff", backOff);
         tag.putBoolean("tamed", this.entityData.get(TAMED));
@@ -704,12 +705,12 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
 
     public static Map<String, Identifier> MODELS = new HashMap<>(){
         {
-            put("Gootastic", ArsNouveau.prefix("geo/goobuncle.geo.json"));
-            put("Sir Squirrely", ArsNouveau.prefix("geo/sir_squirrely.geo.json"));
-            put("Zieg", ArsNouveau.prefix("geo/zieg.geo.json"));
-            put("Xacris", ArsNouveau.prefix("geo/xacris.geo.json"));
-            put("starbuncle", ArsNouveau.prefix("geo/starbuncle.geo.json"));
-            put("Xollus", ArsNouveau.prefix("geo/starbuncle_jarva.geo.json"));
+            put("Gootastic", ArsNouveau.prefix("goobuncle"));
+            put("Sir Squirrely", ArsNouveau.prefix("sir_squirrely"));
+            put("Zieg", ArsNouveau.prefix("zieg"));
+            put("Xacris", ArsNouveau.prefix("xacris"));
+            put("starbuncle", ArsNouveau.prefix("starbuncle"));
+            put("Xollus", ArsNouveau.prefix("starbuncle_jarva"));
         }
     };
 

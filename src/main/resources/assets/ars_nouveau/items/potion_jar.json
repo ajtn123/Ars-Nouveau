@@ -1,0 +1,149 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "ars_nouveau:amount",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "ars_nouveau:item/potion_jar",
+      "tints": [
+        {
+          "type": "ars_nouveau:potion_jar_tint"
+        }
+      ]
+    },
+    "entries": [
+      {
+        "threshold": 0.01,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:block/potion_jar/potion_jar_sliver",
+          "tints": [
+            {
+              "type": "ars_nouveau:potion_jar_tint"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 0.1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:block/potion_jar/potion_jar10",
+          "tints": [
+            {
+              "type": "ars_nouveau:potion_jar_tint"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 0.2,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:block/potion_jar/potion_jar20",
+          "tints": [
+            {
+              "type": "ars_nouveau:potion_jar_tint"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 0.3,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:block/potion_jar/potion_jar30",
+          "tints": [
+            {
+              "type": "ars_nouveau:potion_jar_tint"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 0.4,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:block/potion_jar/potion_jar40",
+          "tints": [
+            {
+              "type": "ars_nouveau:potion_jar_tint"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 0.5,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:block/potion_jar/potion_jar50",
+          "tints": [
+            {
+              "type": "ars_nouveau:potion_jar_tint"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 0.6,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:block/potion_jar/potion_jar60",
+          "tints": [
+            {
+              "type": "ars_nouveau:potion_jar_tint"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 0.7,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:block/potion_jar/potion_jar80",
+          "tints": [
+            {
+              "type": "ars_nouveau:potion_jar_tint"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 0.8,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:block/potion_jar/potion_jar80",
+          "tints": [
+            {
+              "type": "ars_nouveau:potion_jar_tint"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 0.9,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:block/potion_jar/potion_jar90",
+          "tints": [
+            {
+              "type": "ars_nouveau:potion_jar_tint"
+            }
+          ]
+        }
+      },
+      {
+        "threshold": 1.0,
+        "model": {
+          "type": "minecraft:model",
+          "model": "ars_nouveau:block/potion_jar/potion_jar100",
+          "tints": [
+            {
+              "type": "ars_nouveau:potion_jar_tint"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

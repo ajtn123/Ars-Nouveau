@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.entity.ISummon;
 import com.hollingsworth.arsnouveau.api.spell.EntitySpellResolver;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
@@ -153,7 +155,7 @@ public class WildenChimera extends Monster implements GeoEntity {
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
         animatableManager.add(new AnimationController<>("walkController", 1, e ->{
             if (!isDefensive() && e.isMoving() && !isFlying() && !isHowling() && !isSwimming() && !isRamPrep() && !isRamming()){
-                e.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
+                e.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
                 return PlayState.CONTINUE;
             }
 
@@ -161,7 +163,7 @@ public class WildenChimera extends Monster implements GeoEntity {
         }));
         crouchController = new AnimationController<>("crouchController", 1, event -> {
             if (isDefensive() && !isFlying() && !this.isHowling()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("defending"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("defending"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -170,36 +172,36 @@ public class WildenChimera extends Monster implements GeoEntity {
         animatableManager.add(crouchController);
         animatableManager.add(new AnimationController<>("idleController", 1, (event ->{
             if(!event.isMoving() && !isDefensive() && !isFlying() && !isHowling() && !isRamPrep() && !isRamming()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         })));
         animatableManager.add(new AnimationController<>("flyController", 1, (event) ->{
             if(isFlying() && !isDiving()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("fly_rising"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("fly_rising"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
         animatableManager.add(new AnimationController<>("diveController", 1, (event) ->{
             if(isDiving()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("dive"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("dive"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
         animatableManager.add(new AnimationController<>("howlController", 1, e ->{
             if (isHowling()) {
-                e.getController().setAnimation(RawAnimation.begin().thenPlay("roar"));
+                e.controller().setAnimation(RawAnimation.begin().thenPlay("roar"));
                 return PlayState.CONTINUE;
             }
-            e.getController().reset();
+            e.controller().reset();
             return PlayState.STOP;
         }));
         animatableManager.add(new AnimationController<>("swimController", 1, e ->{
             if (!isDefensive() && e.isMoving() && !isFlying() && !isHowling() && isSwimming()){
-                e.getController().setAnimation(RawAnimation.begin().thenPlay("swim"));
+                e.controller().setAnimation(RawAnimation.begin().thenPlay("swim"));
                 return PlayState.CONTINUE;
             }
 
@@ -208,7 +210,7 @@ public class WildenChimera extends Monster implements GeoEntity {
         animatableManager.add(new AnimationController<>("ramController", 1, (event -> {
             if(isRamming() && !isRamPrep()){
                 if(!this.hasWings()){
-                    event.getController().setAnimation(RawAnimation.begin().thenPlay("charge"));
+                    event.controller().setAnimation(RawAnimation.begin().thenPlay("charge"));
                 }
                 return PlayState.CONTINUE;
             }
@@ -217,13 +219,13 @@ public class WildenChimera extends Monster implements GeoEntity {
         animatableManager.add(new AnimationController<>("ramPrep", 1, (event -> {
             if(isRamPrep() && !isRamming()){
                 if(this.hasWings()){
-                    event.getController().setAnimation(RawAnimation.begin().thenPlay("wing_charge_prep"));
+                    event.controller().setAnimation(RawAnimation.begin().thenPlay("wing_charge_prep"));
                 }else{
-                    event.getController().setAnimation(RawAnimation.begin().thenPlay("charge_prep"));
+                    event.controller().setAnimation(RawAnimation.begin().thenPlay("charge_prep"));
                 }
                 return PlayState.CONTINUE;
             }
-            event.getController().reset();
+            event.controller().reset();
             return PlayState.STOP;
         })));
     }
@@ -263,8 +265,8 @@ public class WildenChimera extends Monster implements GeoEntity {
         }
 
         if (!level.isClientSide() && this.isInLava() && this.level.getGameTime() % 10 == 0) {
-            this.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20, 4));
-            this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20, 3));
+            this.addEffect(new MobEffectInstance(MobEffects.SPEED, 20, 4));
+            this.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 20, 3));
             this.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20));
             this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20, 3));
 
@@ -437,7 +439,7 @@ public class WildenChimera extends Monster implements GeoEntity {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
         if (source.is(DamageTypes.CACTUS) || source.is(DamageTypes.SWEET_BERRY_BUSH) || source.is(DamageTypes.IN_WALL)  || source.is(DamageTypes.LAVA) || source.is(DamageTypes.DROWN))
             return false;
         if (source.type().msgId().equals("cold"))
@@ -464,7 +466,7 @@ public class WildenChimera extends Monster implements GeoEntity {
             return false;
         var threshold = this.getMaxHealth() / 4;
         var nextMin = this.getMaxHealth() - threshold * (1 + getPhase());
-        boolean res = super.hurt(source, amount);
+        boolean res = super.hurtServer(serverLevel, source, amount);
         if (!this.level.isClientSide() && this.getHealth() <= nextMin && getPhase() < 3) {
             this.setPhaseSwapping(true);
             this.setPhase(this.getPhase() + 1);
@@ -522,7 +524,7 @@ public class WildenChimera extends Monster implements GeoEntity {
         if (instance.getEffect() instanceof SnareEffect)
             return false;
 
-        if (effect == MobEffects.MOVEMENT_SLOWDOWN)
+        if (effect == MobEffects.SLOWNESS)
             instance = new MobEffectInstance(instance.getEffect(), 1, 0);
 
         if (effect == ModPotions.GRAVITY_EFFECT.get())
@@ -646,7 +648,7 @@ public class WildenChimera extends Monster implements GeoEntity {
     }
 
     @Override
-    public void load(CompoundTag tag) {
+    public void load(ValueInput tag) {
         super.load(tag);
         setHorns(tag.getBooleanOr("horns", false));
         setSpikes(tag.getBooleanOr("spikes", false));
@@ -663,7 +665,7 @@ public class WildenChimera extends Monster implements GeoEntity {
     }
 
     @Override
-    public boolean save(CompoundTag tag) {
+    public boolean save(ValueOutput tag) {
         tag.putBoolean("spikes", hasSpikes());
         tag.putBoolean("horns", hasHorns());
         tag.putBoolean("wings", hasWings());

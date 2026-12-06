@@ -82,9 +82,9 @@ public class RitualMobCapture extends AbstractRitual {
     }
 
     public boolean canJar(Entity e){
-        if(e.getType().is(EntityTags.JAR_WHITELIST))
+        if(e.getType().builtInRegistryHolder().is(EntityTags.JAR_WHITELIST))
             return true;
-        if(e.getType().is(EntityTags.JAR_BLACKLIST)){
+        if(e.getType().builtInRegistryHolder().is(EntityTags.JAR_BLACKLIST)){
             return false;
         }
         if(e instanceof PartEntity) {

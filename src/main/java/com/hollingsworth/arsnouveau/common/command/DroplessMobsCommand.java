@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -30,7 +31,7 @@ public class DroplessMobsCommand {
             c.getSource().sendSystemMessage(Component.literal("Listed mobs that produce no drops under naive filtering, open your logs if you want to copy them."));
 
             return 1;
-        }).then(Commands.literal("simulate").requires(c -> c.hasPermission(2)).then(Commands.argument("times", IntegerArgumentType.integer(1)).executes(c -> {
+        }).then(Commands.literal("simulate").requires(c -> c.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)).then(Commands.argument("times", IntegerArgumentType.integer(1)).executes(c -> {
             // This subcommand requires op as with enough simulations and entity types, it can get quite slow.
             int times = IntegerArgumentType.getInteger(c, "times");
             c.getSource().sendSystemMessage(Component.literal(listDroplessEntities(c.getSource().getServer().reloadableRegistries(), c.getSource().getLevel(), times).stream().map(e -> BuiltInRegistries.ENTITY_TYPE.getKey(e).toString()).collect(Collectors.joining(","))));

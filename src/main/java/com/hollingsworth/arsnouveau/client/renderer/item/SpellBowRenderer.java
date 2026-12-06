@@ -24,7 +24,7 @@ import software.bernie.geckolib.util.Color;
 
 public class SpellBowRenderer extends GeoItemRenderer<SpellBow> {
     public SpellBowRenderer() {
-        super(new ANGeoModel<>("geo/spellbow.geo.json", "textures/item/spellbow.png", "animations/wand_animation.json"));
+        super(new ANGeoModel<>("spellbow", "textures/item/spellbow.png", "wand_animation"));
     }
 
     @Override

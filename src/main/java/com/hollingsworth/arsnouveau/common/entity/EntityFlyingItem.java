@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.api.util.NearbyPlayerCache;
@@ -182,7 +184,7 @@ public class EntityFlyingItem extends ColoredProjectile {
             for (double i = 0; i < dist; i++) {
                 double coeff = i / dist;
                 counter += level.getRandom().nextInt(3);
-                if (counter % (Minecraft.getInstance().options.particles().get().getId() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().getId()) == 0) {
+                if (counter % (Minecraft.getInstance().options.particles().get().ordinal() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().ordinal()) == 0) {
                     level.addParticle(GlowParticleData.createData(
                                     new ParticleColor(this.entityData.get(RED), this.entityData.get(GREEN), this.entityData.get(BLUE))),
                             (float) (xo + deltaX * coeff), (float) (yo + deltaY * coeff), (float) (zo + deltaZ * coeff), 0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f));
@@ -214,9 +216,9 @@ public class EntityFlyingItem extends ColoredProjectile {
     }
 
     @Override
-    public void load(CompoundTag compound) {
+    public void load(ValueInput compound) {
         super.load(compound);
-        this.entityData.set(HELD_ITEM, ItemStack.parseOptional(level.registryAccess(), compound.getCompound("item")));
+        this.entityData.set(HELD_ITEM, compound.read("item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
         this.age = compound.getIntOr("age", 0);
         this.entityData.set(DIDOFFSET, compound.getBooleanOr("didoffset", false));
         this.entityData.set(OFFSET, compound.getFloatOr("offset", 0F));
@@ -225,11 +227,10 @@ public class EntityFlyingItem extends ColoredProjectile {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (getStack() != null) {
-            Tag tag = getStack().save(level.registryAccess());
-            compound.put("item", tag);
+            compound.store("item", ItemStack.OPTIONAL_CODEC, getStack());
         }
         compound.putInt("age", age);
         compound.putBoolean("didoffset", this.entityData.get(DIDOFFSET));

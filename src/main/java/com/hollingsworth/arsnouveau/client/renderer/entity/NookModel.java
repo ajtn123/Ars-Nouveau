@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.Nook;
 import net.minecraft.resources.Identifier;
@@ -15,8 +16,8 @@ import javax.annotation.Nullable;
 public class NookModel extends GeoModel<Nook> {
 
     public static Identifier TEXTURE = ArsNouveau.prefix("textures/entity/nook.png");
-    public static Identifier MODEL = ArsNouveau.prefix("geo/nook.geo.json");
-    public static Identifier ANIMATION = ArsNouveau.prefix("animations/nook_animation.json");
+    public static Identifier MODEL = ArsNouveau.prefix("nook");
+    public static Identifier ANIMATION = ArsNouveau.prefix("nook_animation");
 
     @Override
     public void setCustomAnimations(Nook entity, long uniqueID, @Nullable AnimationState customPredicate) {
@@ -34,12 +35,12 @@ public class NookModel extends GeoModel<Nook> {
     }
 
     @Override
-    public Identifier getModelResource(Nook nook) {
+    public Identifier getModelResource(GeoRenderState state) {
         return MODEL;
     }
 
     @Override
-    public Identifier getTextureResource(Nook nook) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return TEXTURE;
     }
 

@@ -24,16 +24,16 @@ public class ShockedEffect extends MobEffect {
     public boolean applyEffectTick(LivingEntity entity, int amp) {
         int multiplier = 0;
         for (ItemStack i : entity.getArmorSlots()) {
-            IEnergyStorage energyStorage = i.getCapability(Capabilities.EnergyStorage.ITEM);
+            IEnergyStorage energyStorage = i.getCapability(Capabilities.Energy.ITEM);
             if (energyStorage != null) {
                 multiplier++;
             }
         }
 
-        IEnergyStorage energyStorage = entity.getMainHandItem().getCapability(Capabilities.EnergyStorage.ITEM);
+        IEnergyStorage energyStorage = entity.getMainHandItem().getCapability(Capabilities.Energy.ITEM);
         if (energyStorage != null)
             multiplier++;
-        energyStorage = entity.getOffhandItem().getCapability(Capabilities.EnergyStorage.ITEM);
+        energyStorage = entity.getOffhandItem().getCapability(Capabilities.Energy.ITEM);
         if (energyStorage != null)
             multiplier++;
         if (multiplier > 0) {

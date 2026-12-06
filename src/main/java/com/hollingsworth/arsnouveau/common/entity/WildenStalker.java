@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.common.entity.goal.stalker.DiveAttackGoal;
 import com.hollingsworth.arsnouveau.common.entity.goal.stalker.FlyHelper;
 import com.hollingsworth.arsnouveau.common.entity.goal.stalker.StartFlightGoal;
@@ -89,10 +92,10 @@ public class WildenStalker extends Monster implements GeoEntity {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entityIn) {
+    public boolean doHurtTarget(ServerLevel serverLevel, Entity entityIn) {
         if (!level.isClientSide() && entityIn instanceof LivingEntity && level.getDifficulty() == Difficulty.HARD)
             ((LivingEntity) entityIn).addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0));
-        return super.doHurtTarget(entityIn);
+        return super.doHurtTarget(serverLevel, entityIn);
     }
 
     @Override
@@ -232,13 +235,13 @@ public class WildenStalker extends Monster implements GeoEntity {
     }
 
     @Override
-    public void load(CompoundTag pCompound) {
+    public void load(ValueInput pCompound) {
         super.load(pCompound);
         setFlying(pCompound.getBooleanOr("isFlying", false));
     }
 
     @Override
-    public boolean save(CompoundTag pCompound) {
+    public boolean save(ValueOutput pCompound) {
         pCompound.putBoolean("isFlying", isFlying());
         return super.save(pCompound);
     }

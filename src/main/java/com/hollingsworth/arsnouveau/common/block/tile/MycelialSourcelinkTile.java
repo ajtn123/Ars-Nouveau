@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -35,10 +36,11 @@ public class MycelialSourcelinkTile extends SourcelinkTile {
             return;
         if (level.getGameTime() % 40 == 0 && this.canAcceptSource()) {
             for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, new AABB(worldPosition).inflate(1.0))) {
-                if (i.getItem().getItem().getFoodProperties(i.getItem(), null) != null) {
+                if (i.getItem().has(net.minecraft.core.component.DataComponents.FOOD)) {
                     int source = getSourceValue(i.getItem());
                     this.addSource(source);
-                    ItemStack containerItem = i.getItem().getCraftingRemainingItem();
+                    ItemStackTemplate container = i.getItem().getItem().getCraftingRemainder(i.getItem());
+                    ItemStack containerItem = container == null ? ItemStack.EMPTY : container.create();
                     i.getItem().shrink(1);
                     if (!containerItem.isEmpty()) {
                         level.addFreshEntity(new ItemEntity(level, i.getX(), i.getY(), i.getZ(), containerItem));
@@ -51,7 +53,8 @@ public class MycelialSourcelinkTile extends SourcelinkTile {
                 int sourceValue = getSourceValue(i.getItem(0));
                 if (sourceValue > 0) {
                     this.addSource(sourceValue);
-                    ItemStack containerItem = i.getItem(0).getCraftingRemainingItem();
+                    ItemStackTemplate container = i.getItem(0).getItem().getCraftingRemainder(i.getItem(0));
+                    ItemStack containerItem = container == null ? ItemStack.EMPTY : container.create();
                     i.removeItem(0, 1);
                     i.setItem(0, containerItem);
                     Networking.sendToNearbyClient(level, getBlockPos(),

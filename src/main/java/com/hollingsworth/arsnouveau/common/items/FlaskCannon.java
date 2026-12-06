@@ -17,7 +17,7 @@ import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.common.util.PotionUtil;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -170,9 +170,9 @@ public abstract class FlaskCannon extends ModItem implements IRadialProvider, Ge
         @Override
         public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
             consumer.accept(new GeoRenderProvider() {
-                private final BlockEntityWithoutLevelRenderer renderer = new FlaskCannonRenderer(new GenericModel<>("splash_flask_cannon", "item").withEmptyAnim());
+                private final GeoItemRenderer<?> renderer = new FlaskCannonRenderer(new GenericModel<>("splash_flask_cannon", "item").withEmptyAnim());
 
-                public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+                public GeoItemRenderer<?> getGeoItemRenderer() {
                     return renderer;
                 }
             });
@@ -199,9 +199,9 @@ public abstract class FlaskCannon extends ModItem implements IRadialProvider, Ge
         @Override
         public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
             consumer.accept(new GeoRenderProvider() {
-                private final BlockEntityWithoutLevelRenderer renderer = new FlaskCannonRenderer(new GenericModel<>("lingering_flask_cannon", "item").withEmptyAnim());
+                private final GeoItemRenderer<?> renderer = new FlaskCannonRenderer(new GenericModel<>("lingering_flask_cannon", "item").withEmptyAnim());
 
-                public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+                public GeoItemRenderer<?> getGeoItemRenderer() {
                     return renderer;
                 }
             });

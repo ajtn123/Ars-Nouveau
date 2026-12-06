@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectRedstone;
@@ -41,7 +43,7 @@ public class TimerSpellTurretTile extends BasicSpellTurretTile implements IWanda
     public void tick() {
         ticksElapsed++;
         if(!level.isClientSide() && ticksPerSignal > 0 && !isOff && ticksElapsed >= ticksPerSignal){
-            getBlockState().tick((ServerLevel) level, getBlockPos(), getLevel().random);
+            getBlockState().tick((ServerLevel) level, getBlockPos(), getLevel().getRandom());
             ticksElapsed = 0;
         }
     }
@@ -97,8 +99,8 @@ public class TimerSpellTurretTile extends BasicSpellTurretTile implements IWanda
 
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(tag, pRegistries);
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
         this.isLocked = tag.getBooleanOr("locked", false);
         this.ticksPerSignal = tag.getIntOr("time", 0);
         this.isOff = tag.getBooleanOr("off", false);
@@ -106,8 +108,8 @@ public class TimerSpellTurretTile extends BasicSpellTurretTile implements IWanda
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putBoolean("locked", isLocked);
         tag.putInt("time", ticksPerSignal);
         tag.putBoolean("off", isOff);

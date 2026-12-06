@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.Alakarkinos;
 import net.minecraft.resources.Identifier;
@@ -7,9 +8,9 @@ import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.model.GeoModel;
 
 public class AlakarkinosModel extends GeoModel<Alakarkinos> {
-    public static Identifier MODEL = ArsNouveau.prefix("geo/alakarkinos.geo.json");
+    public static Identifier MODEL = ArsNouveau.prefix("alakarkinos");
     public static Identifier TEXTURE = ArsNouveau.prefix("textures/entity/alakarkinos.png");
-    public static Identifier ANIMATION = ArsNouveau.prefix("animations/alakarkinos.animation.json");
+    public static Identifier ANIMATION = ArsNouveau.prefix("alakarkinos");
 
 
     @Override
@@ -20,12 +21,12 @@ public class AlakarkinosModel extends GeoModel<Alakarkinos> {
     }
 
     @Override
-    public Identifier getModelResource(Alakarkinos animatable) {
+    public Identifier getModelResource(GeoRenderState state) {
         return MODEL;
     }
 
     @Override
-    public Identifier getTextureResource(Alakarkinos animatable) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return TEXTURE;
     }
 

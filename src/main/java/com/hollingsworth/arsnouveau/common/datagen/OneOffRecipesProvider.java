@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.datagen;
 
 
+import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.BookUpgradeRecipe;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.PotionFlaskRecipe;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
@@ -39,24 +40,24 @@ public class OneOffRecipesProvider extends SimpleDataProvider{
         BookUpgradeRecipe apprentice = new BookUpgradeRecipe("", CraftingBookCategory.MISC, ItemsRegistry.APPRENTICE_SPELLBOOK.get().getDefaultInstance(),
                 NonNullList.copyOf(List.of(
                         Ingredient.of(ItemsRegistry.NOVICE_SPELLBOOK.get().getDefaultInstance()),
-                        Ingredient.of(Tags.Items.OBSIDIANS),
-                        Ingredient.of(Tags.Items.GEMS_DIAMOND),
-                        Ingredient.of(Tags.Items.GEMS_DIAMOND),
-                        Ingredient.of(Tags.Items.GEMS_DIAMOND),
+                        RecipeIngredients.tag(Tags.Items.OBSIDIANS),
+                        RecipeIngredients.tag(Tags.Items.GEMS_DIAMOND),
+                        RecipeIngredients.tag(Tags.Items.GEMS_DIAMOND),
+                        RecipeIngredients.tag(Tags.Items.GEMS_DIAMOND),
                         Ingredient.of(Items.QUARTZ_BLOCK),
                         Ingredient.of(Items.QUARTZ_BLOCK),
-                        Ingredient.of(Tags.Items.RODS_BLAZE),
-                        Ingredient.of(Tags.Items.RODS_BLAZE)
+                        RecipeIngredients.tag(Tags.Items.RODS_BLAZE),
+                        RecipeIngredients.tag(Tags.Items.RODS_BLAZE)
                         )));
 
         BookUpgradeRecipe archmage = new BookUpgradeRecipe("", CraftingBookCategory.MISC, ItemsRegistry.ARCHMAGE_SPELLBOOK.get().getDefaultInstance(),
                 NonNullList.copyOf(List.of(
                         Ingredient.of(ItemsRegistry.APPRENTICE_SPELLBOOK.get().getDefaultInstance()),
-                        Ingredient.of(Tags.Items.ENDER_PEARLS),
-                        Ingredient.of(Tags.Items.ENDER_PEARLS),
-                        Ingredient.of(Tags.Items.ENDER_PEARLS),
-                        Ingredient.of(Tags.Items.GEMS_EMERALD),
-                        Ingredient.of(Tags.Items.GEMS_EMERALD),
+                        RecipeIngredients.tag(Tags.Items.ENDER_PEARLS),
+                        RecipeIngredients.tag(Tags.Items.ENDER_PEARLS),
+                        RecipeIngredients.tag(Tags.Items.ENDER_PEARLS),
+                        RecipeIngredients.tag(Tags.Items.GEMS_EMERALD),
+                        RecipeIngredients.tag(Tags.Items.GEMS_EMERALD),
                         Ingredient.of(Items.TOTEM_OF_UNDYING),
                         Ingredient.of(Items.NETHER_STAR),
                         Ingredient.of(ItemsRegistry.WILDEN_TRIBUTE)

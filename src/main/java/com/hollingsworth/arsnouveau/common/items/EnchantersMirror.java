@@ -10,7 +10,7 @@ import com.hollingsworth.arsnouveau.common.spell.method.MethodSelf;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.config.Config;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -86,11 +86,13 @@ public class EnchantersMirror extends ModItem implements ICasterTool, GeoItem, I
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip2, @NotNull TooltipFlag flagIn) {
-        if (Screen.hasShiftDown() || !Config.GLYPH_TOOLTIPS.get())
-            getInformation(stack, context, tooltip2, flagIn);
-        new SpellStats.Builder().addDurationModifier(1.0).build().addTooltip(tooltip2);
-        super.appendHoverText(stack, context, tooltip2, flagIn);
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull net.minecraft.world.item.component.TooltipDisplay display, @NotNull Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
+        if (net.minecraft.client.Minecraft.getInstance().hasShiftDown() || !Config.GLYPH_TOOLTIPS.get())
+            getInformation(stack, context, tooltip, flagIn);
+        List<Component> stats = new java.util.ArrayList<>();
+        new SpellStats.Builder().addDurationModifier(1.0).build().addTooltip(stats);
+        stats.forEach(tooltip);
+        super.appendHoverText(stack, context, display, tooltip, flagIn);
     }
 
     @Override
@@ -103,10 +105,10 @@ public class EnchantersMirror extends ModItem implements ICasterTool, GeoItem, I
     public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
         consumer.accept(new GeoRenderProvider() {
 
-            private final BlockEntityWithoutLevelRenderer renderer = new MirrorRenderer();
+            private final GeoItemRenderer<?> renderer = new MirrorRenderer();
 
             @Override
-            public @NotNull BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+            public @NotNull GeoItemRenderer<?> getGeoItemRenderer() {
                 return renderer;
             }
         });
@@ -115,7 +117,7 @@ public class EnchantersMirror extends ModItem implements ICasterTool, GeoItem, I
     @Override
     public @NotNull Optional<TooltipComponent> getTooltipImage(@NotNull ItemStack pStack) {
         AbstractCaster<?> caster = getSpellCaster(pStack);
-        if (caster != null && !Screen.hasShiftDown() && Config.GLYPH_TOOLTIPS.get() && !caster.isSpellHidden() && !caster.getSpell().isEmpty())
+        if (caster != null && !net.minecraft.client.Minecraft.getInstance().hasShiftDown() && Config.GLYPH_TOOLTIPS.get() && !caster.isSpellHidden() && !caster.getSpell().isEmpty())
             return Optional.of(new SpellTooltip(caster));
         return Optional.empty();
     }

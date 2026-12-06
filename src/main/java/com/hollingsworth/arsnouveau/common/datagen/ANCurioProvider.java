@@ -4,18 +4,17 @@ import com.hollingsworth.arsnouveau.ArsNouveau;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import top.theillusivec4.curios.api.CuriosDataProvider;
 
 import java.util.concurrent.CompletableFuture;
 
 public class ANCurioProvider extends CuriosDataProvider {
-    public ANCurioProvider(PackOutput output, ExistingFileHelper fileHelper, CompletableFuture<HolderLookup.Provider> registries) {
-        super(ArsNouveau.MODID, output, fileHelper, registries);
+    public ANCurioProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        super(ArsNouveau.MODID, output, registries);
     }
 
     @Override
-    public void generate(HolderLookup.Provider registries, ExistingFileHelper fileHelper) {
+    public void generate(HolderLookup.Provider registries) {
         Identifier curioValidator = Identifier.fromNamespaceAndPath("curios", "tag");
 
         this.createSlot("head").size(1);

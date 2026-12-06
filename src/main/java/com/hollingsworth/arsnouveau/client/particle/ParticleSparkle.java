@@ -1,19 +1,18 @@
 package com.hollingsworth.arsnouveau.client.particle;
 
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.particle.ParticleRenderType;
-import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.particle.SingleQuadParticle;
 
-public class ParticleSparkle extends TextureSheetParticle {
+public class ParticleSparkle extends SingleQuadParticle {
     public float colorR;
     public float colorG;
     public float colorB;
     public float initScale;
     public float initAlpha = 0;
 
-    protected ParticleSparkle(ClientLevel worldIn, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b, float scale, int lifetime, SpriteSet sprite) {
-        super(worldIn, x, y, z, 0, 0, 0);
+    protected ParticleSparkle(ClientLevel worldIn, double x, double y, double z, double vx, double vy, double vz, float r, float g, float b, float scale, int lifetime, TextureAtlasSprite sprite) {
+        super(worldIn, x, y, z, 0, 0, 0, sprite);
         this.colorR = r;
         this.colorG = g;
         this.colorB = b;
@@ -34,18 +33,17 @@ public class ParticleSparkle extends TextureSheetParticle {
         this.xd = ParticleUtil.inRange(-0.01, 0.01);
         this.yd = -0.02;
         this.zd = ParticleUtil.inRange(-0.01, 0.01);
-        this.pickSprite(sprite);
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderTypes.EMBER_RENDER;
+    protected Layer getLayer() {
+        return ParticleRenderTypes.ember(false);
     }
 
 
     @Override
-    public int getLightColor(float pTicks) {
-        return 255;
+    protected int getLightCoords(float pTicks) {
+        return net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
     }
 
 

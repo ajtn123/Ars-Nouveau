@@ -95,7 +95,7 @@ public abstract class StructureRitual extends AbstractRitual {
                 BlockEntity blockentity1 = getWorld().getBlockEntity(translatedPos);
                 if (blockentity1 != null) {
                     if (blockentity1 instanceof RandomizableContainerBlockEntity) {
-                        blockInfo.nbt().putLong("LootTableSeed", getWorld().random.nextLong());
+                        blockInfo.nbt().putLong("LootTableSeed", getWorld().getRandom().nextLong());
                     }
 
                     if(blockInfo.nbt() != null) {

@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.UUIDUtil;
 import com.hollingsworth.arsnouveau.api.entity.ISummon;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
@@ -155,18 +158,18 @@ public class EntityDummy extends PathfinderMob implements ISummon {
 
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("left", ticksLeft);
         writeOwner(tag);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
         this.ticksLeft = tag.getIntOr("left", 0);
         if (getOwnerUUID() != null)
-            setOwnerID(tag.getUUID("owner"));
+            setOwnerID(tag.read("owner", UUIDUtil.CODEC).orElse(null));
     }
 
     @Override

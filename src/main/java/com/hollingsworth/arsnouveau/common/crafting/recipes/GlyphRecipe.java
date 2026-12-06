@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.crafting.recipes;
 
+import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.common.block.tile.ScribesTile;
 import com.hollingsworth.arsnouveau.common.items.Glyph;
@@ -49,7 +50,7 @@ public class GlyphRecipe implements ArsMachineRecipe<ScribesTile> {
 
     public GlyphRecipe withIngredient(TagKey<Item> tag, int count) {
         for (int i = 0; i < count; i++) {
-            withIngredient(Ingredient.of(tag));
+            withIngredient(RecipeIngredients.tag(tag));
         }
         return this;
     }
@@ -68,7 +69,7 @@ public class GlyphRecipe implements ArsMachineRecipe<ScribesTile> {
     }
 
     public GlyphRecipe withStack(ItemStack i) {
-        this.inputs.add(Ingredient.of(i));
+        this.inputs.add(Ingredient.of(i.getItem()));
         return this;
     }
 

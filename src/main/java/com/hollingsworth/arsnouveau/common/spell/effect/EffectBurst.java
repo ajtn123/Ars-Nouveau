@@ -67,7 +67,7 @@ public class EffectBurst extends AbstractEffect {
             }
         } else {
             for (Entity entity : world.getEntities(null, new AABB(center).inflate(radius, radius, radius))) {
-                if ((entity instanceof LivingEntity || entity.getType().is(EntityTags.BURST_WHITELIST)) && sphere.test(BlockUtil.distanceFromCenter(entity.blockPosition(), center))) {
+                if ((entity instanceof LivingEntity || entity.getType().builtInRegistryHolder().is(EntityTags.BURST_WHITELIST)) && sphere.test(BlockUtil.distanceFromCenter(entity.blockPosition(), center))) {
                     SpellResolver resolver1 = resolver.getNewResolver(spellContext.clone().makeChildContext());
                     resolver1.onResolveEffect(world, new EntityHitResult(entity));
                 }

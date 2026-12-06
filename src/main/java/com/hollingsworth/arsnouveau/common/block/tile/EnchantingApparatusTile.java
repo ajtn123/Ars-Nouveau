@@ -230,15 +230,15 @@ public class EnchantingApparatusTile extends SingleItemTile implements Container
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar animatableManager) {
         animatableManager.add(new AnimationController<>("controller", 0, event ->{
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("floating"));
+            event.controller().setAnimation(RawAnimation.begin().thenPlay("floating"));
             return PlayState.CONTINUE;
         }));
         animatableManager.add(new AnimationController<>("craft_controller", 0, event ->{
             if (!this.isCrafting) {
-                event.getController().reset();
+                event.controller().reset();
                 return PlayState.STOP;
             }else{
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("enchanting"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("enchanting"));
             }
             return PlayState.CONTINUE;
         }));

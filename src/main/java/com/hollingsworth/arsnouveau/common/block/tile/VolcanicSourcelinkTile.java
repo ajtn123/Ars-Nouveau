@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -34,7 +35,8 @@ public class VolcanicSourcelinkTile extends SourcelinkTile implements GeoAnimata
                 int source = getSourceValue(i.getItem());
                 if (source > 0 && (canConsumeEntireItem(i.getItem()) || this.getSource() <= 0)) {
                     this.addSource(source);
-                    ItemStack containerItem = i.getItem().getCraftingRemainingItem();
+                    ItemStackTemplate container = i.getItem().getItem().getCraftingRemainder(i.getItem());
+                    ItemStack containerItem = container == null ? ItemStack.EMPTY : container.create();
                     i.getItem().shrink(1);
                     if (!containerItem.isEmpty()) {
                         level.addFreshEntity(new ItemEntity(level, i.getX(), i.getY(), i.getZ(), containerItem));
@@ -48,7 +50,8 @@ public class VolcanicSourcelinkTile extends SourcelinkTile implements GeoAnimata
                 int sourceValue = getSourceValue(i.getItem(0));
                 if (sourceValue > 0 && (canConsumeEntireItem(i.getItem(0)) || this.getSource() <= 0)) {
                     this.addSource(sourceValue);
-                    ItemStack containerItem = i.getItem(0).getCraftingRemainingItem();
+                    ItemStackTemplate container = i.getItem(0).getItem().getCraftingRemainder(i.getItem(0));
+                    ItemStack containerItem = container == null ? ItemStack.EMPTY : container.create();
                     i.removeItem(0, 1);
                     i.setItem(0, containerItem);
                     Networking.sendToNearbyClient(level, getBlockPos(),
@@ -66,7 +69,7 @@ public class VolcanicSourcelinkTile extends SourcelinkTile implements GeoAnimata
     public int getSourceValue(ItemStack i) {
         int source = 0;
         int progress = 0;
-        int burnTime = i.getBurnTime(RecipeType.SMELTING);
+        int burnTime = i.getBurnTime(RecipeType.SMELTING, level.fuelValues());
         if (burnTime > 0) {
             source = burnTime / 12;
             progress = 1;

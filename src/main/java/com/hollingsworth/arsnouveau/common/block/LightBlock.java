@@ -29,7 +29,7 @@ public class LightBlock extends ModBlock implements ITickableBlock, SimpleWaterl
     protected static final VoxelShape SHAPE = Block.box(4.0D, 4.0D, 4.0D, 12.0D, 12.0D, 12.0D);
 
     public LightBlock() {
-        super(defaultProperties().lightLevel((bs)-> bs.getValue(LIGHT_LEVEL) == 0 ? 14 :  bs.getValue(LIGHT_LEVEL)).noCollission().noOcclusion().dynamicShape().strength(0f,0f));
+        super(defaultProperties().lightLevel((bs)-> bs.getValue(LIGHT_LEVEL) == 0 ? 14 :  bs.getValue(LIGHT_LEVEL)).noCollision().noOcclusion().dynamicShape().strength(0f,0f));
         registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false));
     }
 
@@ -45,7 +45,7 @@ public class LightBlock extends ModBlock implements ITickableBlock, SimpleWaterl
 
     @Override
     public RenderShape getRenderShape(BlockState p_149645_1_) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
 

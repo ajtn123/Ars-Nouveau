@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
 import com.hollingsworth.arsnouveau.setup.reward.Rewards;
@@ -29,7 +30,7 @@ public class AdoptCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ars-adopted")
-            .requires(sender -> sender.hasPermission(2))
+            .requires(sender -> sender.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
             .then(
                 Commands.literal("by-name")
                     .then(

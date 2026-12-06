@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "ars_nouveau:item/arcanist_boots",
+    "tints": [
+      {
+        "type": "ars_nouveau:armor_tint"
+      }
+    ]
+  }
+}

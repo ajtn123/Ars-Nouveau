@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.event;
 
+import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ArsNouveauAPI;
 import com.hollingsworth.arsnouveau.api.event.DispelEvent;
@@ -372,7 +373,7 @@ public class EventHandler {
             level1.add((trader, rand) -> itemToEmer(trader, BlockRegistry.SOURCEBERRY_BUSH, 16, 16, 2));
             level1.add((trader, rand) -> itemToEmer(trader, ItemsRegistry.MAGE_FIBER, 16, 16, 2));
 
-            for (ItemStack fruit : Ingredient.of(ItemTagProvider.SHADY_WIZARD_FRUITS).getItems()) {
+            for (ItemStack fruit : RecipeIngredients.tag(ItemTagProvider.SHADY_WIZARD_FRUITS).getItems()) {
                 level1.add((trader, rand) -> itemToEmer(trader, fruit.getItem(), 6, 16, 2));
             }
 
@@ -385,7 +386,7 @@ public class EventHandler {
             level2.add((trader, rand) -> emerToItem(trader, BlockRegistry.FALSE_WEAVE, 1, 8, 2));
             level2.add((trader, rand) -> emerToItem(trader, ItemsRegistry.WARP_SCROLL, 1, 8, 2));
 
-            for (ItemStack wilden : Ingredient.of(ItemTagProvider.WILDEN_DROP_TAG).getItems()) {
+            for (ItemStack wilden : RecipeIngredients.tag(ItemTagProvider.WILDEN_DROP_TAG).getItems()) {
                 level2.add((trader, rand) -> itemToEmer(trader, wilden.getItem(), 4, 8, 12));
             }
 
@@ -395,7 +396,7 @@ public class EventHandler {
                 level3.add((trader, rand) -> emerToItem(trader, tablet, 4, 1, 12));
             }
 
-            for (ItemStack shard : Ingredient.of(ItemTagProvider.SUMMON_SHARDS_TAG).getItems()) {
+            for (ItemStack shard : RecipeIngredients.tag(ItemTagProvider.SUMMON_SHARDS_TAG).getItems()) {
                 level4.add((trader, rand) -> emerToItem(trader, shard.getItem(), 20, 1, 20));
             }
             level5.add((trader, rand) -> emerToItem(trader, ItemsRegistry.SOURCE_BERRY_PIE, 4, 8, 2));

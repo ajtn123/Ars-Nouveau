@@ -13,7 +13,7 @@ import javax.annotation.Nullable;
 
 public class StarbuncleModel extends GeoModel<Starbuncle> {
 
-    public static Identifier ANIMATION = ArsNouveau.prefix("animations/starbuncle_animations.json");
+    public static Identifier ANIMATION = ArsNouveau.prefix("starbuncle_animations");
     @Override
     public void setCustomAnimations(Starbuncle entity, long uniqueID, @Nullable AnimationTest<Starbuncle> customPredicate) {
         super.setCustomAnimations(entity, uniqueID, customPredicate);

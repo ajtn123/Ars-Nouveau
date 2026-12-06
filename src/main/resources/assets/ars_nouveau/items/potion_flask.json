@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "ars_nouveau:item/potion_flask",
+    "tints": [
+      {
+        "type": "ars_nouveau:flask_tint"
+      }
+    ]
+  }
+}

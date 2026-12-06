@@ -23,7 +23,7 @@ public class MagicFindEffect extends MobEffect {
         if (level.isClientSide() || level.getGameTime() % 60 != 0)
             return true;
         for (Entity e : level.getEntities(pLivingEntity, new AABB(pLivingEntity.blockPosition()).inflate(75))) {
-            if (e instanceof LivingEntity living && living.getType().is(EntityTags.MAGIC_FIND)) {
+            if (e instanceof LivingEntity living && living.getType().builtInRegistryHolder().is(EntityTags.MAGIC_FIND)) {
                 living.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60 * 20));
             }
         }

@@ -12,12 +12,15 @@ import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.mojang.logging.LogUtils;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.Level;
@@ -30,7 +33,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 public class MobJarTile extends ModdedTile implements ITickable, IDispellable, ITooltipProvider {
     @Nullable
@@ -62,9 +64,13 @@ public class MobJarTile extends ModdedTile implements ITickable, IDispellable, I
     }
 
     public boolean setEntityData(@NotNull Entity entity){
-        CompoundTag tag = new CompoundTag();
-        if(entity.shouldBeSaved() && entity.save(tag)){
-            this.cachedEntity = EntityType.loadEntityRecursive(tag, level, Function.identity());
+        if (level == null) {
+            return false;
+        }
+        CompoundTag tag = entity.shouldBeSaved() ? encodeEntity(entity) : null;
+        Entity reloaded = tag == null ? null : loadEntityFromTag(level, tag);
+        if (reloaded != null) {
+            this.cachedEntity = reloaded;
             this.cachedEntity.setBoundingBox(new AABB(0,0,0,0,0,0));
             this.cachedEntity.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5);
             this.extraDataTag = null;
@@ -89,8 +95,10 @@ public class MobJarTile extends ModdedTile implements ITickable, IDispellable, I
         CompoundTag tag = new CompoundTag();
         tag.putString("id", EntityType.getKey(e.getType()).toString());
         if (level == null) return;
-        this.cachedEntity = e.getType().create(level);
-        assert cachedEntity != null;
+        this.cachedEntity = e.getType().create(level, EntitySpawnReason.LOAD);
+        if (cachedEntity == null) {
+            throw new IllegalStateException("Cannot create mob jar entity " + EntityType.getKey(e.getType()));
+        }
         this.cachedEntity.setBoundingBox(new AABB(0,0,0,0,0,0));
         this.cachedEntity.setPos(worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5);
         this.extraDataTag = null;
@@ -135,7 +143,7 @@ public class MobJarTile extends ModdedTile implements ITickable, IDispellable, I
         if (entityTag == null || level == null)
             return false;
         Entity entity = loadEntityFromTag(level, entityTag);
-        if(entity == null || entity.getType().is(EntityTags.JAR_RELEASE_BLACKLIST))
+        if(entity == null || entity.getType().builtInRegistryHolder().is(EntityTags.JAR_RELEASE_BLACKLIST))
             return false;
         entity.setPos(getBlockPos().getX() + 0.5, getBlockPos().getY() + 1.0, getBlockPos().getZ() + 0.5);
         level.addFreshEntity(entity);
@@ -160,39 +168,34 @@ public class MobJarTile extends ModdedTile implements ITickable, IDispellable, I
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    public void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
 
         // Check both conditions because the entity may have never been loaded on the server side.
         if(entityTag != null || cachedEntity != null){
             cachedEntity = getEntity();
             if(cachedEntity != null) {
-                tag.put("entityTag", saveEntityToTag(cachedEntity));
-                if(tag.getCompound("entityTag").contains("id")) {
-                    tag.putString("entityId", tag.getCompound("entityTag").getString("id"));
-                }
+                CompoundTag data = saveEntityToTag(cachedEntity);
+                output.store("entityTag", CompoundTag.CODEC, data);
+                data.getString("id").ifPresent(id -> output.putString("entityId", id));
             }
         }
-        if(extraDataTag != null) {
-            tag.put("extraMobData", extraDataTag);
-        }
+        output.storeNullable("extraMobData", CompoundTag.CODEC, extraDataTag);
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag pTag, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
-        if(pTag.contains("entityTag")){
-            this.entityTag = pTag.getCompoundOrEmpty("entityTag");
-            this.cachedEntity = null;
-        }
-        this.extraDataTag = pTag.getCompoundOrEmpty("extraMobData");
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.entityTag = input.read("entityTag", CompoundTag.CODEC).orElse(null);
+        this.cachedEntity = null;
+        this.extraDataTag = input.read("extraMobData", CompoundTag.CODEC).orElse(null);
     }
 
     @Override
-    public void onDataPacket(@NotNull Connection net, @NotNull ClientboundBlockEntityDataPacket pkt, HolderLookup.@NotNull Provider lookupProvider) {
+    public void onDataPacket(@NotNull Connection net, @NotNull ValueInput input) {
         this.cachedEntity = null;
         this.entityTag = null;
-        super.onDataPacket(net, pkt, lookupProvider);
+        super.onDataPacket(net, input);
     }
 
     public void dispatchBehavior(Consumer<JarBehavior<? extends Entity>> consumer){
@@ -204,26 +207,34 @@ public class MobJarTile extends ModdedTile implements ITickable, IDispellable, I
     }
 
     public static Entity loadEntityFromTag(Level level, CompoundTag tag){
-        Entity entity = EntityType.loadEntityRecursive(tag, level, Function.identity());
+        Entity entity = EntityType.loadEntityRecursive(tag, level, EntitySpawnReason.LOAD, loaded -> loaded);
         if(entity == null){
             String id = tag.getStringOr("id", "");
             Optional<EntityType<?>> type = EntityType.byString(id);
             if(type.isPresent()){
-                entity = type.get().create(level);
+                entity = type.get().create(level, EntitySpawnReason.LOAD);
             }
         }
         return entity;
     }
 
     public CompoundTag saveEntityToTag(Entity entity){
-        CompoundTag tag = new CompoundTag();
-        if(entity != null){
-            entity.save(tag);
-            if(tag.isEmpty()){
-                tag.putString("id", EntityType.getKey(entity.getType()).toString());
-            }
+        if (entity == null) {
+            return new CompoundTag();
+        }
+        CompoundTag tag = encodeEntity(entity);
+        if (tag == null) {
+            tag = new CompoundTag();
+            tag.putString("id", EntityType.getKey(entity.getType()).toString());
         }
         return tag;
+    }
+
+    private static @Nullable CompoundTag encodeEntity(Entity entity) {
+        try (var reporter = new ProblemReporter.ScopedCollector(entity.problemPath(), LogUtils.getLogger())) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, entity.registryAccess());
+            return entity.save(output) ? output.buildResult() : null;
+        }
     }
 
     @Override

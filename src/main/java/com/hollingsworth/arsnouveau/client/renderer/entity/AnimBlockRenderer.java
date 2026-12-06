@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.common.block.MageBlock;
@@ -32,8 +33,8 @@ import com.geckolib.util.RenderUtil;
 public class AnimBlockRenderer<BOBBY extends AnimBlockSummon> extends GeoEntityRenderer<BOBBY> {
     public static MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
     protected static final Identifier TEXTURE = ArsNouveau.prefix( "textures/entity/anim_block.png");
-    public static final Identifier BASE_MODEL = ArsNouveau.prefix( "geo/animated_block.geo.json");
-    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "animations/animated_block_animations.json");
+    public static final Identifier BASE_MODEL = ArsNouveau.prefix( "animated_block");
+    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "animated_block_animations");
 
     private final BlockRenderDispatcher dispatcher;
     protected MultiBufferSource bufferSource;
@@ -41,12 +42,12 @@ public class AnimBlockRenderer<BOBBY extends AnimBlockSummon> extends GeoEntityR
     public AnimBlockRenderer(EntityRendererProvider.Context renderManager) {
         super(renderManager, new GeoModel<BOBBY>() {
             @Override
-            public Identifier getModelResource(BOBBY object) {
+            public Identifier getModelResource(GeoRenderState state) {
                 return BASE_MODEL;
             }
 
             @Override
-            public Identifier getTextureResource(BOBBY object) {
+            public Identifier getTextureResource(GeoRenderState state) {
                 return TEXTURE;
             }
 

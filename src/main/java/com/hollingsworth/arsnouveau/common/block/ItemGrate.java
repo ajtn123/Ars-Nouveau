@@ -144,10 +144,10 @@ public class ItemGrate extends ModBlock implements BucketPickup{
     protected VoxelShape getCollisionShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
         if(pContext instanceof EntityCollisionContext entityCollisionContext){
             var entity = entityCollisionContext.getEntity();
-            if(entity == null || entity.getType().is(EntityTags.ITEM_GRATE_COLLIDE)){
+            if(entity == null || entity.getType().builtInRegistryHolder().is(EntityTags.ITEM_GRATE_COLLIDE)){
                 return super.getCollisionShape(pState, pLevel, pPos, pContext);
             }
-            if(entity instanceof ItemEntity || entity instanceof Projectile || entity.getType().is(EntityTags.ITEM_GRATE_PASSABLE)){
+            if(entity instanceof ItemEntity || entity instanceof Projectile || entity.getType().builtInRegistryHolder().is(EntityTags.ITEM_GRATE_PASSABLE)){
                 return Shapes.empty();
             }
         }

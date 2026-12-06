@@ -57,7 +57,7 @@ public class ChangeBiomePacket extends AbstractPacket {
 
         Holder<Biome> biome = world.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(biomeId);
 
-        int minY = QuartPos.fromBlock(world.getMinBuildHeight());
+        int minY = QuartPos.fromBlock(world.getMinY());
         int maxY = minY + QuartPos.fromBlock(world.getHeight()) - 1;
 
         int x = QuartPos.fromBlock(pos.getX());

@@ -128,7 +128,7 @@ public class WorldUtil {
      * @return true if so.
      */
     public static boolean isPastTime(final Level world, final int pastTime) {
-        return world.getDayTime() % 24000 <= pastTime;
+        return world.getOverworldClockTime() % 24000 <= pastTime;
     }
 
 

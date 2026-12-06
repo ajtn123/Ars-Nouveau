@@ -9,7 +9,7 @@ public class WandModel extends GeoModel<Wand> {
 
     @Override
     public Identifier getModelResource(Wand wand) {
-        return ArsNouveau.prefix( "geo/wand.geo.json");
+        return ArsNouveau.prefix( "wand");
     }
 
     @Override
@@ -19,6 +19,6 @@ public class WandModel extends GeoModel<Wand> {
 
     @Override
     public Identifier getAnimationResource(Wand wand) {
-        return ArsNouveau.prefix( "animations/wand_animation.json");
+        return ArsNouveau.prefix( "wand_animation");
     }
 }

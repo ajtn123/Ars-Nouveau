@@ -24,7 +24,7 @@ public class LightEvents {
         if (e.getEntity().level.getGameTime() % 100 == 0 && e.getEntity().getServer() != null && e.getEntity() instanceof ServerPlayer serverPlayer) {
             List<Integer> litID = new ArrayList<>();
             for (ServerPlayer player : serverPlayer.getServer().getPlayerList().getPlayers()) {
-                NonNullList<ItemStack> list = player.inventory.items;
+                NonNullList<ItemStack> list = player.getInventory().getNonEquipmentItems();
                 for (int i = 0; i < 9; i++) {
                     ItemStack jar = list.get(i);
                     if (jar.getItem() == ItemsRegistry.JAR_OF_LIGHT.asItem()) {

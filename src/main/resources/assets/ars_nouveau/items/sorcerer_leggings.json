@@ -1,0 +1,11 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "ars_nouveau:item/sorcerer_leggings",
+    "tints": [
+      {
+        "type": "ars_nouveau:armor_tint"
+      }
+    ]
+  }
+}

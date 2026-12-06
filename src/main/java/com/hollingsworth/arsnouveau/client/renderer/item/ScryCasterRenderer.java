@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.item;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
@@ -19,18 +20,18 @@ public class ScryCasterRenderer extends GeoItemRenderer<ScryCaster> {
     public ScryCasterRenderer() {
         super(new GeoModel<>() {
             @Override
-            public Identifier getModelResource(ScryCaster wand) {
-                return ArsNouveau.prefix("geo/enchanters_eye.geo.json");
+            public Identifier getModelResource(GeoRenderState state) {
+                return ArsNouveau.prefix("enchanters_eye");
             }
 
             @Override
-            public Identifier getTextureResource(ScryCaster wand) {
+            public Identifier getTextureResource(GeoRenderState state) {
                 return ArsNouveau.prefix("textures/item/enchanters_eye.png");
             }
 
             @Override
             public Identifier getAnimationResource(ScryCaster wand) {
-                return ArsNouveau.prefix("animations/enchanters_eye.json");
+                return ArsNouveau.prefix("enchanters_eye");
             }
         });
     }

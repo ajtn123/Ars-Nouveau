@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items.curios;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.mana.IManaDiscountEquipment;
 import com.hollingsworth.arsnouveau.api.spell.Spell;
 import net.minecraft.network.chat.Component;
@@ -29,8 +31,8 @@ public abstract class DiscountRing extends AbstractManaCurio implements IManaDis
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip2, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip2, flagIn);
-        tooltip2.add(Component.translatable("tooltip.discount_item", getManaDiscount(stack)));
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, lines, flagIn);
+        lines.accept(Component.translatable("tooltip.discount_item", getManaDiscount(stack)));
     }
 }

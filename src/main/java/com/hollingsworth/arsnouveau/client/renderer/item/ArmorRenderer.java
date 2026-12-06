@@ -1,52 +1,43 @@
 package com.hollingsworth.arsnouveau.client.renderer.item;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoArmorRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.client.renderer.tile.GenericModel;
 import com.hollingsworth.arsnouveau.common.armor.AnimatedMagicArmor;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.cache.model.GeoBone;
-import com.geckolib.model.GeoModel;
-import com.geckolib.renderer.GeoArmorRenderer;
 
-import java.util.Optional;
+public class ArmorRenderer<R extends HumanoidRenderState & GeoRenderState> extends GeoArmorRenderer<AnimatedMagicArmor, R> {
+    private static final DataTicket<Identifier> DYED_TEXTURE = DataTicket.create("ars_nouveau:dyed_armor_texture", Identifier.class);
 
-public class ArmorRenderer extends GeoArmorRenderer<AnimatedMagicArmor> {
-
-    public ArmorRenderer(GeoModel<AnimatedMagicArmor> modelProvider) {
-        super(modelProvider);
+    public ArmorRenderer(GeoModel<AnimatedMagicArmor> model) {
+        super(model);
     }
 
     @Override
-    public void renderRecursively(PoseStack poseStack, AnimatedMagicArmor animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        if(bone.getName().equalsIgnoreCase("armorRightArmSlim") || bone.getName().equalsIgnoreCase("armorLeftArmSlim")){
-            bone.setHidden(true);
+    public void addRenderData(AnimatedMagicArmor armor, RenderData data, R state, float partialTick) {
+        super.addRenderData(armor, data, state, partialTick);
+        if (getGeoModel() instanceof GenericModel<AnimatedMagicArmor> model) {
+            state.addGeckolibData(DYED_TEXTURE, ArsNouveau.prefix(
+                    "textures/" + model.textPathRoot + "/" + model.name + "_" + armor.getColor(data.itemStack()) + ".png"
+            ));
         }
-        super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 
     @Override
-    public void actuallyRender(PoseStack poseStack, AnimatedMagicArmor animatable, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        Optional<GeoBone> slimRight = model.getBone("armorRightArmSlim");
-        Optional<GeoBone> slimLeft = model.getBone("armorLeftArmSlim");
-        slimRight.ifPresent(geoBone -> geoBone.setHidden(true));
-        slimLeft.ifPresent(geoBone -> geoBone.setHidden(true));
-        model.getBone("armorRightArmSlim").ifPresent(geoBone -> geoBone.setHidden(true));
-        model.getBone("armorLeftArmSlim").ifPresent(geoBone -> geoBone.setHidden(true));
-        super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
+    public Identifier getTextureLocation(R state) {
+        return state.getOrDefaultGeckolibData(DYED_TEXTURE, () -> super.getTextureLocation(state));
     }
 
-
     @Override
-    public Identifier getTextureLocation(AnimatedMagicArmor instance) {
-        if(instance != null && model instanceof GenericModel<AnimatedMagicArmor> genericModel){
-            return ArsNouveau.prefix( "textures/" + genericModel.textPathRoot + "/" + genericModel.name + "_" + instance.getColor(getCurrentStack()) + ".png");
-        }
-
-        return super.getTextureLocation(instance);
+    public void adjustModelBonesForRender(RenderPassInfo<R> pass, BoneSnapshots bones) {
+        super.adjustModelBonesForRender(pass, bones);
+        bones.ifPresent("armorRightArmSlim", bone -> bone.skipRender(true));
+        bones.ifPresent("armorLeftArmSlim", bone -> bone.skipRender(true));
     }
 }

@@ -45,7 +45,7 @@ public class EnchantmentEntry extends PedestalRecipeEntry{
                 ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(enchantedBook.get(DataComponents.ENCHANTMENTS));
                 enchantments.set(enchantment, recipe.enchantLevel - 1);
                 enchantedBook.set(DataComponents.ENCHANTMENTS, enchantments.toImmutable());
-                this.reagentStack = Ingredient.of(enchantedBook);
+                this.reagentStack = net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, enchantedBook);
             }
             this.outputStack = EnchantmentHelper.enchantItem(level.getRandom(), outputBook, recipe.enchantLevel, Stream.of(enchantment));
         }

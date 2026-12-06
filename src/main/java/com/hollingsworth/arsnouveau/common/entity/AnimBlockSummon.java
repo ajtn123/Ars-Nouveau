@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.entity.IDispellable;
 import com.hollingsworth.arsnouveau.api.entity.ISummon;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
@@ -105,9 +107,9 @@ public class AnimBlockSummon extends TamableAnimal implements GeoEntity, ISummon
     }
 
     @Override
-    public boolean doHurtTarget(Entity pEntity) {
+    public boolean doHurtTarget(ServerLevel serverLevel, Entity pEntity) {
         if (getOwner() != null && pEntity.isAlliedTo(getOwner())) return false;
-        boolean result = super.doHurtTarget(pEntity);
+        boolean result = super.doHurtTarget(serverLevel, pEntity);
         if (result) ticksLeft -= 20*20;
         return result;
     }
@@ -239,16 +241,16 @@ public class AnimBlockSummon extends TamableAnimal implements GeoEntity, ISummon
         String spawnAnim = "spawn";
         data.add(new AnimationController<>(spawnAnim, 1, (e) -> {
             if (!entityData.get(CAN_WALK)) {
-                e.getController().setAnimation(RawAnimation.begin().thenPlay(spawnAnim));
+                e.controller().setAnimation(RawAnimation.begin().thenPlay(spawnAnim));
                 return PlayState.CONTINUE;
             }
-            e.getController().reset();
+            e.controller().reset();
             return PlayState.STOP;
         }));
 
         data.add(new AnimationController<>("run", 1, (e) -> {
             if (e.isMoving() && entityData.get(CAN_WALK)) {
-                e.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
+                e.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -292,30 +294,30 @@ public class AnimBlockSummon extends TamableAnimal implements GeoEntity, ISummon
     }
 
     @Override
-    public boolean save(CompoundTag pCompound) {
+    public boolean save(ValueOutput pCompound) {
         pCompound.putInt("color", color);
         return super.save(pCompound);
     }
 
     @Override
-    public void load(CompoundTag pCompound) {
+    public void load(ValueInput pCompound) {
         super.load(pCompound);
         this.getEntityData().set(COLOR, pCompound.getIntOr("color", 0));
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag pCompound) {
+    public void readAdditionalSaveData(ValueInput pCompound) {
         super.readAdditionalSaveData(pCompound);
         this.ticksLeft = pCompound.getIntOr("left", 0);
         this.color = pCompound.getIntOr("color", 0);
         this.blockState = Block.stateById(pCompound.getIntOr("blockState", 0));
         this.getEntityData().set(AGE, pCompound.getIntOr("ticksAlive", 0));
         this.getEntityData().set(CAN_WALK, pCompound.getBooleanOr("canWalk", false));
-        this.dropItem = !pCompound.contains("dropItem") || pCompound.getBoolean("dropItem");
+        this.dropItem = pCompound.getBooleanOr("dropItem", true);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag pCompound) {
+    public void addAdditionalSaveData(ValueOutput pCompound) {
         super.addAdditionalSaveData(pCompound);
         pCompound.putInt("left", ticksLeft);
         pCompound.putInt("color", color);

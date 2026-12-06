@@ -61,13 +61,13 @@ public class ScribesBlock extends TableBlock {
                 ItemEntity item = new ItemEntity(world, player.getX(), player.getY(), player.getZ(), tile.getStack());
                 world.addFreshEntity(item);
                 tile.setStack(ItemStack.EMPTY);
-            } else if (!player.getInventory().getSelected().isEmpty()) {
+            } else if (!player.getInventory().getSelectedItem().isEmpty()) {
                 if (!tile.getStack().isEmpty()) {
                     ItemEntity item = new ItemEntity(world, player.getX(), player.getY(), player.getZ(), tile.getStack());
                     world.addFreshEntity(item);
                 }
 
-                tile.setStack(player.getInventory().removeItem(player.getInventory().selected, 1));
+                tile.setStack(player.getInventory().removeItem(player.getInventory().getSelectedSlot(), 1));
 
             }
             BlockState updateState = world.getBlockState(tile.getBlockPos());

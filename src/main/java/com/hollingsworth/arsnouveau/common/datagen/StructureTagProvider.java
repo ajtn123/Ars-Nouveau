@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
@@ -22,8 +21,8 @@ public class StructureTagProvider extends TagsProvider<Structure> {
     public static final ResourceKey<Structure> STALKER_DEN = register("stalker_wilden_den");
     public static final ResourceKey<Structure> GUARDIAN_DEN = register("guardian_wilden_den");
 
-    public StructureTagProvider(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pProvider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(pOutput, Registries.STRUCTURE, pProvider, ArsNouveau.MODID, existingFileHelper);
+    public StructureTagProvider(PackOutput pOutput, CompletableFuture<HolderLookup.Provider> pProvider) {
+        super(pOutput, Registries.STRUCTURE, pProvider, ArsNouveau.MODID);
     }
 
     @Override

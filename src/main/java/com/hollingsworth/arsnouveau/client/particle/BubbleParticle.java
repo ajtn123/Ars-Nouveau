@@ -5,10 +5,10 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
 
-public class BubbleParticle extends TextureSheetParticle {
+public class BubbleParticle extends SingleQuadParticle {
 
-    protected BubbleParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed) {
-        super(pLevel, pX, pY, pZ);
+    protected BubbleParticle(ClientLevel pLevel, double pX, double pY, double pZ, double pXSpeed, double pYSpeed, double pZSpeed, net.minecraft.client.renderer.texture.TextureAtlasSprite texture) {
+        super(pLevel, pX, pY, pZ, texture);
         this.friction = 0.85F;
         this.setSize(0.02F, 0.02F);
         this.quadSize = this.quadSize * (this.random.nextFloat() * 0.6F + 0.2F);
@@ -20,8 +20,8 @@ public class BubbleParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    protected Layer getLayer() {
+        return Layer.OPAQUE;
     }
 
     public static class Provider implements ParticleProvider<SimpleParticleType> {
@@ -39,12 +39,12 @@ public class BubbleParticle extends TextureSheetParticle {
                 double pZ,
                 double pXSpeed,
                 double pYSpeed,
-                double pZSpeed
+                double pZSpeed,
+                net.minecraft.util.RandomSource random
         ) {
             BubbleParticle bubblecolumnupparticle = new BubbleParticle(
-                    pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed
+                    pLevel, pX, pY, pZ, pXSpeed, pYSpeed, pZSpeed, sprite.get(random)
             );
-            bubblecolumnupparticle.pickSprite(this.sprite);
             return bubblecolumnupparticle;
         }
     }

@@ -40,7 +40,7 @@ public class ImbuementBlock extends TickableModBlock {
 
     @Override
     public RenderShape getRenderShape(BlockState p_149645_1_) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
 
@@ -75,7 +75,7 @@ public class ImbuementBlock extends TickableModBlock {
 
                 tile.stack = ItemStack.EMPTY;
             } else {
-                tile.stack = player.getInventory().removeItem(player.getInventory().selected, 1);
+                tile.stack = player.getInventory().removeItem(player.getInventory().getSelectedSlot(), 1);
                 PortUtil.sendMessageNoSpam(player, recipe.value().getCraftingStartedText(tile));
                 tile.updateBlock();
             }
@@ -84,11 +84,11 @@ public class ImbuementBlock extends TickableModBlock {
             ItemEntity item = new ItemEntity(worldIn, player.getX(), player.getY(), player.getZ(), tile.stack.copy());
             worldIn.addFreshEntity(item);
             tile.stack = ItemStack.EMPTY;
-            tile.stack = player.getInventory().getSelected().copy();
+            tile.stack = player.getInventory().getSelectedItem().copy();
 
             var recipe = tile.getRecipeNow();
             if (recipe != null) {
-                tile.stack = player.getInventory().removeItem(player.getInventory().selected, 1);
+                tile.stack = player.getInventory().removeItem(player.getInventory().getSelectedSlot(), 1);
             } else {
                 tile.stack = ItemStack.EMPTY;
             }

@@ -46,7 +46,7 @@ public class RitualUtil {
         if (level.getBiome(dPos).is(target))
             return;
 
-        int minY = QuartPos.fromBlock(level.getMinBuildHeight());
+        int minY = QuartPos.fromBlock(level.getMinY());
         int maxY = minY + QuartPos.fromBlock(level.getHeight()) - 1;
 
         int x = QuartPos.fromBlock(dPos.getX());

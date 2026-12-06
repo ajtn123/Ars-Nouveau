@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.item.ICasterTool;
 import com.hollingsworth.arsnouveau.api.mana.IManaDiscountEquipment;
 import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
@@ -51,7 +53,7 @@ public class CasterTome extends ModItem implements ICasterTool, IManaDiscountEqu
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip2, @NotNull TooltipFlag flagIn) {
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
         AbstractCaster<?> caster = getSpellCaster(stack);
 
         if (caster != null) {
@@ -59,18 +61,18 @@ public class CasterTome extends ModItem implements ICasterTool, IManaDiscountEqu
             // If the caster is hidden, show the hidden recipe
 
             if (caster.isSpellHidden()) {
-                tooltip2.add(Component.literal(caster.getHiddenRecipe()).withStyle(Style.EMPTY.withFont(Identifier.fromNamespaceAndPath("minecraft", "alt")).withColor(ChatFormatting.GOLD)));
-            } else if (Screen.hasShiftDown() || !Config.GLYPH_TOOLTIPS.get()) {
-                getInformation(stack, context, tooltip2, flagIn);
+                lines.accept(Component.literal(caster.getHiddenRecipe()).withStyle(Style.EMPTY.withFont(Identifier.fromNamespaceAndPath("minecraft", "alt")).withColor(ChatFormatting.GOLD)));
+            } else if (net.minecraft.client.Minecraft.getInstance().hasShiftDown() || !Config.GLYPH_TOOLTIPS.get()) {
+                getInformation(stack, context, display, lines, flagIn);
             }
 
-            if (!Screen.hasShiftDown() && !caster.getFlavorText().isEmpty())
-                tooltip2.add(Component.literal(caster.getFlavorText()).withStyle(Style.EMPTY.withItalic(true).withColor(ChatFormatting.BLUE)));
+            if (!net.minecraft.client.Minecraft.getInstance().hasShiftDown() && !caster.getFlavorText().isEmpty())
+                lines.accept(Component.literal(caster.getFlavorText()).withStyle(Style.EMPTY.withItalic(true).withColor(ChatFormatting.BLUE)));
 
-            tooltip2.add(Component.translatable("tooltip.ars_nouveau.caster_tome"));
+            lines.accept(Component.translatable("tooltip.ars_nouveau.caster_tome"));
 
         }
-        super.appendHoverText(stack, context, tooltip2, flagIn);
+        super.appendHoverText(stack, context, display, lines, flagIn);
     }
 
     @Override
@@ -81,7 +83,7 @@ public class CasterTome extends ModItem implements ICasterTool, IManaDiscountEqu
     @Override
     public @NotNull Optional<TooltipComponent> getTooltipImage(@NotNull ItemStack pStack) {
         AbstractCaster<?> caster = getSpellCaster(pStack);
-        if (caster != null && !Screen.hasShiftDown() && Config.GLYPH_TOOLTIPS.get() && !caster.isSpellHidden() && !caster.getSpell().isEmpty())
+        if (caster != null && !net.minecraft.client.Minecraft.getInstance().hasShiftDown() && Config.GLYPH_TOOLTIPS.get() && !caster.isSpellHidden() && !caster.getSpell().isEmpty())
             return Optional.of(new SpellTooltip(caster));
         return Optional.empty();
     }

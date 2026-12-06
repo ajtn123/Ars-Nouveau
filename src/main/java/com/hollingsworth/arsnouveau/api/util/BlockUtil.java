@@ -338,7 +338,7 @@ public class BlockUtil {
             }
         }
 
-        player.getInventory().items.set(player.getInventory().selected, mainhand);
+        player.getInventory().items.set(player.getInventory().getSelectedSlot(), mainhand);
 
         if (!bypassTool && (state.getDestroySpeed(level, pos) < 0 || !state.canHarvestBlock(level, pos, player ))) {
             return false;

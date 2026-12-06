@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.item.ICosmeticItem;
 import com.hollingsworth.arsnouveau.common.entity.familiar.FamiliarWixie;
@@ -33,17 +34,17 @@ public class WixieModel<T extends LivingEntity & GeoAnimatable> extends GeoModel
     }
 
     @Override
-    public Identifier getModelResource(T entityWixie) {
-        return ArsNouveau.prefix( "geo/wixie.geo.json");
+    public Identifier getModelResource(GeoRenderState state) {
+        return ArsNouveau.prefix( "wixie");
     }
 
     @Override
-    public Identifier getTextureResource(T entityWixie) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return WILD_TEXTURE;
     }
 
     @Override
     public Identifier getAnimationResource(T entityWixie) {
-        return ArsNouveau.prefix( "animations/wixie_animations.json");
+        return ArsNouveau.prefix( "wixie_animations");
     }
 }

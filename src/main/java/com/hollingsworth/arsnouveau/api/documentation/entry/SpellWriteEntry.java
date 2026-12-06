@@ -42,7 +42,7 @@ public class SpellWriteEntry extends PedestalRecipeEntry{
                 if(ingredient.test(new ItemStack(ItemsRegistry.SPELL_PARCHMENT))){
                     ItemStack replacementParchment = new ItemStack(ItemsRegistry.SPELL_PARCHMENT);
                     replacementParchment.set(DataComponentRegistry.SPELL_CASTER, new SpellCaster(0, "", false, "", 1).setSpell(new Spell().add(MethodTouch.INSTANCE).add(EffectLight.INSTANCE)));
-                    ingredients1.add(Ingredient.of(replacementParchment));
+                    ingredients1.add(net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, replacementParchment));
                 }else{
                     ingredients1.add(ingredient);
                 }

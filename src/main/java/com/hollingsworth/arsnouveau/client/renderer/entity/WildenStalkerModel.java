@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.WildenStalker;
 import net.minecraft.resources.Identifier;
@@ -29,18 +30,18 @@ public class WildenStalkerModel extends GeoModel<WildenStalker> {
     }
 
     @Override
-    public Identifier getModelResource(WildenStalker wildenStalker) {
-        return ArsNouveau.prefix( "geo/wilden_stalker.geo.json");
+    public Identifier getModelResource(GeoRenderState state) {
+        return ArsNouveau.prefix( "wilden_stalker");
     }
 
     @Override
-    public Identifier getTextureResource(WildenStalker wildenStalker) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return ArsNouveau.prefix( "textures/entity/wilden_stalker.png");
     }
 
     @Override
     public Identifier getAnimationResource(WildenStalker wildenStalker) {
-        return ArsNouveau.prefix( "animations/wilden_stalker_animations.json");
+        return ArsNouveau.prefix( "wilden_stalker_animations");
     }
 
 }

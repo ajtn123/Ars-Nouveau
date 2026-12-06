@@ -4,11 +4,13 @@ import com.google.common.collect.Maps;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import net.minecraft.advancements.*;
 import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.common.extensions.IAdvancementBuilderExtension;
 
@@ -63,11 +65,14 @@ public class ANAdvancementBuilder implements IAdvancementBuilderExtension {
     }
 
     public ANAdvancementBuilder display(ItemStack pStack, Component pTitle, Component pDescription, @Nullable Identifier pBackground, AdvancementType pFrame, boolean pShowToast, boolean pAnnounceToChat, boolean pHidden) {
-        return this.display(new DisplayInfo(pStack, pTitle, pDescription, Optional.ofNullable(pBackground), pFrame, pShowToast, pAnnounceToChat, pHidden));
+        Optional<ClientAsset.ResourceTexture> background = Optional.ofNullable(pBackground)
+                .map(texture -> new ClientAsset.ResourceTexture(texture.withPath(path -> path
+                        .replaceFirst("^textures/", "").replaceFirst("\\.png$", ""))));
+        return this.display(new DisplayInfo(ItemStackTemplate.fromNonEmptyStack(pStack), pTitle, pDescription, background, pFrame, pShowToast, pAnnounceToChat, pHidden));
     }
 
     public ANAdvancementBuilder display(ItemLike pItem, Component pTitle, Component pDescription, @Nullable Identifier pBackground, AdvancementType pFrame, boolean pShowToast, boolean pAnnounceToChat, boolean pHidden) {
-        return this.display(new DisplayInfo(new ItemStack(pItem.asItem()), pTitle, pDescription, Optional.ofNullable(pBackground), pFrame, pShowToast, pAnnounceToChat, pHidden));
+        return this.display(new ItemStack(pItem), pTitle, pDescription, pBackground, pFrame, pShowToast, pAnnounceToChat, pHidden);
     }
 
     public ANAdvancementBuilder display(DisplayInfo pDisplay) {
@@ -77,7 +82,7 @@ public class ANAdvancementBuilder implements IAdvancementBuilderExtension {
 
     // The following displays cannot be used for roots.
     public ANAdvancementBuilder display(ItemStack pItem, AdvancementType pFrame) {
-        return this.display(new DisplayInfo(pItem, this.getComponent("title"), this.getComponent("desc"), Optional.empty(), pFrame, true, true, false));
+        return this.display(pItem, this.getComponent("title"), this.getComponent("desc"), null, pFrame, true, true, false);
     }
 
     public ANAdvancementBuilder display(ItemLike pItem, AdvancementType pFrame) {
@@ -86,7 +91,7 @@ public class ANAdvancementBuilder implements IAdvancementBuilderExtension {
 
     // The following displays cannot be used for roots.
     public ANAdvancementBuilder display(ItemStack pItem, AdvancementType pFrame, boolean hidden) {
-        return this.display(new DisplayInfo(pItem, this.getComponent("title"), this.getComponent("desc"), Optional.empty(), pFrame, true, true, hidden));
+        return this.display(pItem, this.getComponent("title"), this.getComponent("desc"), null, pFrame, true, true, hidden);
     }
 
     public ANAdvancementBuilder display(ItemLike pItem, AdvancementType pFrame, boolean hidden) {

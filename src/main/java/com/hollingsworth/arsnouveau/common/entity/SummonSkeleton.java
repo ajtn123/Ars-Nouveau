@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.UUIDUtil;
 import com.hollingsworth.arsnouveau.api.entity.ISummon;
 import com.hollingsworth.arsnouveau.common.entity.goal.FollowSummonerGoal;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
@@ -163,11 +166,11 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
     }
 
     @Override
-    public boolean hurt(DamageSource pSource, float pAmount) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource pSource, float pAmount) {
         if (pSource.is(DamageTypes.MOB_ATTACK) && pSource.getEntity() instanceof ISummon summon){
             if (summon.getOwnerUUID() != null && summon.getOwnerUUID().equals(this.getOwnerUUID())) return false;
         }
-        return super.hurt(pSource, pAmount);
+        return super.hurtServer(serverLevel, pSource, pAmount);
     }
 
     /**
@@ -232,21 +235,21 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
      * (abstract) Protected helper method to read subclass entity data from NBT.
      */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    public void readAdditionalSaveData(ValueInput compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("BoundX")) {
-            this.boundOrigin = new BlockPos(compound.getInt("BoundX"), compound.getInt("BoundY"), compound.getInt("BoundZ"));
+        if (compound.keySet().contains("BoundX")) {
+            this.boundOrigin = new BlockPos(compound.getIntOr("BoundX", 0), compound.getIntOr("BoundY", 0), compound.getIntOr("BoundZ", 0));
         }
 
-        if (compound.contains("LifeTicks")) {
+        if (compound.keySet().contains("LifeTicks")) {
             this.setLimitedLife(compound.getIntOr("LifeTicks", 0));
         }
         UUID s;
-        if (compound.contains("OwnerUUID", 8)) {
-            s = compound.getUUID("OwnerUUID");
+        if (compound.keySet().contains("OwnerUUID")) {
+            s = compound.read("OwnerUUID", UUIDUtil.CODEC).orElse(null);
         } else {
             String s1 = compound.getStringOr("Owner", "");
-            s = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), s1);
+            s = OldUsersConverter.convertMobOwnerIfNecessary(this.level().getServer(), s1);
         }
 
         if (s != null) {
@@ -280,7 +283,7 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    public void addAdditionalSaveData(ValueOutput compound) {
         super.addAdditionalSaveData(compound);
         if (this.boundOrigin != null) {
             compound.putInt("BoundX", this.boundOrigin.getX());
@@ -292,9 +295,9 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
             compound.putInt("LifeTicks", this.limitedLifeTicks);
         }
         if (this.getOwnerUUID() == null) {
-            compound.putUUID("OwnerUUID", Util.NIL_UUID);
+            compound.store("OwnerUUID", UUIDUtil.CODEC, Util.NIL_UUID);
         } else {
-            compound.putUUID("OwnerUUID", this.getOwnerUUID());
+            compound.store("OwnerUUID", UUIDUtil.CODEC, this.getOwnerUUID());
         }
 
     }

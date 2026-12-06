@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.event.EventQueue;
 import com.hollingsworth.arsnouveau.common.event.timed.BuildPortalEvent;
 import com.hollingsworth.arsnouveau.common.items.data.WarpScrollData;
@@ -67,7 +69,7 @@ public class StableWarpScroll extends ModItem{
         if (!(pLevel instanceof ServerLevel serverLevel))
             return InteractionResult.SUCCESS.heldItemTransformedTo(stack);
         if (player.isShiftKeyDown() && !data.isValid()) {
-            stack.set(DataComponentRegistry.WARP_SCROLL, new WarpScrollData(Optional.of(player.blockPosition()), player.level().dimension().location().toString(), player.getRotationVector(), true));
+            stack.set(DataComponentRegistry.WARP_SCROLL, new WarpScrollData(Optional.of(player.blockPosition()), player.level().dimension().identifier().toString(), player.getRotationVector(), true));
             player.sendSystemMessage(Component.translatable("ars_nouveau.warp_scroll.recorded"));
         }else if(player.isShiftKeyDown() && data.isValid()){
             player.sendSystemMessage(Component.translatable("ars_nouveau.warp_scroll.already_recorded"));
@@ -76,8 +78,8 @@ public class StableWarpScroll extends ModItem{
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, Item.@NotNull TooltipContext context, @NotNull List<Component> tooltip2, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, tooltip2, flagIn);
-        stack.addToTooltip(DataComponentRegistry.WARP_SCROLL, context, tooltip2::add, flagIn);
+    public void appendHoverText(@NotNull ItemStack stack, Item.@NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+        super.appendHoverText(stack, context, display, lines, flagIn);
+        stack.addToTooltip(DataComponentRegistry.WARP_SCROLL, context, display, lines, flagIn);
     }
 }

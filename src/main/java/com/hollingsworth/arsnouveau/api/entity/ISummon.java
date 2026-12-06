@@ -1,13 +1,13 @@
 package com.hollingsworth.arsnouveau.api.entity;
 
 import com.hollingsworth.arsnouveau.api.event.SummonEvent;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.NeoForge;
 import javax.annotation.Nullable;
 import java.util.UUID;
@@ -27,17 +27,20 @@ public interface ISummon extends OwnableEntity {
 
     void setOwnerID(UUID uuid);
 
+    @Nullable UUID getOwnerUUID();
+
+    @Override
+    default @Nullable EntityReference<LivingEntity> getOwnerReference() {
+        UUID owner = getOwnerUUID();
+        return owner == null ? null : EntityReference.of(owner);
+    }
+
     default void onSummonDeath(Level world, @Nullable DamageSource source, boolean didExpire) {
         NeoForge.EVENT_BUS.post(new SummonEvent.Death(world, this, source, didExpire));
     }
 
-    default void writeOwner(CompoundTag tag) {
-        if (getOwnerUUID() != null)
-            tag.putUUID("owner", getOwnerUUID());
-    }
-
-    default @Nullable Entity readOwner(ServerLevel world, CompoundTag tag) {
-        return tag.contains("owner") ? world.getEntity(tag.getUUID("owner")) : null;
+    default void writeOwner(ValueOutput output) {
+        output.storeNullable("owner", UUIDUtil.CODEC, getOwnerUUID());
     }
 
     /*

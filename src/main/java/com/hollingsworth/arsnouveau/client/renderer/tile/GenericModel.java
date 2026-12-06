@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import net.minecraft.resources.Identifier;
 import com.geckolib.animatable.GeoAnimatable;
@@ -16,9 +17,9 @@ public class GenericModel<T extends GeoAnimatable> extends GeoModel<T> {
     public String name;
 
     public GenericModel(String name) {
-        this.modelLocation = ArsNouveau.prefix( "geo/" + name + ".geo.json");
+        this.modelLocation = ArsNouveau.prefix( name);
         this.textLoc = ArsNouveau.prefix( "textures/" + textPathRoot + "/" + name + ".png");
-        this.animationLoc = ArsNouveau.prefix( "animations/" + name + "_animations.json");
+        this.animationLoc = ArsNouveau.prefix( name + "_animations");
         this.name = name;
     }
 
@@ -29,17 +30,17 @@ public class GenericModel<T extends GeoAnimatable> extends GeoModel<T> {
     }
 
     public GenericModel withEmptyAnim(){
-        this.animationLoc = ArsNouveau.prefix( "animations/empty.json");
+        this.animationLoc = ArsNouveau.prefix( "empty");
         return this;
     }
 
     @Override
-    public Identifier getModelResource(T GeoAnimatable) {
+    public Identifier getModelResource(GeoRenderState state) {
         return modelLocation;
     }
 
     @Override
-    public Identifier getTextureResource(T GeoAnimatable) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return textLoc;
     }
 

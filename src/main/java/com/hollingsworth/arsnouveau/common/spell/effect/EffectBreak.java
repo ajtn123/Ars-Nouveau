@@ -53,7 +53,7 @@ public class EffectBreak extends AbstractEffect {
         BlockPos pos = rayTraceResult.getBlockPos();
         BlockState state;
 
-        MobEffectInstance miningFatigue = shooter.getEffect(MobEffects.DIG_SLOWDOWN);
+        MobEffectInstance miningFatigue = shooter.getEffect(MobEffects.MINING_FATIGUE);
         if (miningFatigue != null)
             spellStats.setAmpMultiplier(spellStats.getAmpMultiplier() - miningFatigue.getAmplifier());
 

@@ -14,20 +14,21 @@ import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.MaterialRegistry;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import org.jetbrains.annotations.Nullable;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.animatable.client.GeoRenderProvider;
@@ -37,46 +38,39 @@ import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.GeoArmorRenderer;
 import com.geckolib.util.GeckoLibUtil;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class AnimatedMagicArmor extends ArmorItem implements IDyeable, GeoItem {
+@EventBusSubscriber(modid = ArsNouveau.MODID)
+public class AnimatedMagicArmor extends Item implements IDyeable, GeoItem {
     public GeoModel<AnimatedMagicArmor> model;
+    private final ArmorType type;
 
-    public AnimatedMagicArmor(Holder<ArmorMaterial> materialIn, ArmorItem.Type slot, Properties builder, GeoModel<AnimatedMagicArmor> model) {
-        super(materialIn, slot, builder);
+    public AnimatedMagicArmor(ArmorMaterial material, ArmorType slot, Properties properties, GeoModel<AnimatedMagicArmor> model) {
+        super(properties.humanoidArmor(material, slot));
+        this.type = slot;
         this.model = model;
     }
 
-    public AnimatedMagicArmor(Holder<ArmorMaterial> materialIn, ArmorItem.Type slot, GeoModel<AnimatedMagicArmor> model) {
-        this(materialIn, slot, ItemsRegistry.defaultItemProperties().stacksTo(1).component(DataComponentRegistry.ARMOR_PERKS, new ArmorPerkHolder()), model);
+    public AnimatedMagicArmor(ArmorMaterial material, ArmorType slot, GeoModel<AnimatedMagicArmor> model) {
+        this(material, slot, ItemsRegistry.defaultItemProperties()
+                .component(DataComponentRegistry.ARMOR_PERKS, new ArmorPerkHolder()), model);
     }
 
-    public static AnimatedMagicArmor light(ArmorItem.Type slot) {
+    public static AnimatedMagicArmor light(ArmorType slot) {
         return new AnimatedMagicArmor(MaterialRegistry.LIGHT, slot,
-                ItemsRegistry.defaultItemProperties()
-                        .stacksTo(1)
-                        .component(DataComponentRegistry.ARMOR_PERKS, new ArmorPerkHolder())
-                        .durability(slot.getDurability(20)), new GenericModel<AnimatedMagicArmor>("light_armor", "item/light_armor").withEmptyAnim());
+                new GenericModel<AnimatedMagicArmor>("light_armor", "item/light_armor").withEmptyAnim());
     }
 
-    public static AnimatedMagicArmor medium(ArmorItem.Type slot) {
-        return new AnimatedMagicArmor(MaterialRegistry.MEDIUM, slot,ItemsRegistry.defaultItemProperties()
-                .stacksTo(1)
-                .component(DataComponentRegistry.ARMOR_PERKS, new ArmorPerkHolder())
-                .durability(slot.getDurability(25)), new GenericModel<AnimatedMagicArmor>("medium_armor", "item/medium_armor").withEmptyAnim());
+    public static AnimatedMagicArmor medium(ArmorType slot) {
+        return new AnimatedMagicArmor(MaterialRegistry.MEDIUM, slot,
+                new GenericModel<AnimatedMagicArmor>("medium_armor", "item/medium_armor").withEmptyAnim());
     }
 
-    public static AnimatedMagicArmor heavy(ArmorItem.Type slot) {
-        return new AnimatedMagicArmor(MaterialRegistry.HEAVY, slot,ItemsRegistry.defaultItemProperties()
-                .stacksTo(1)
-                .component(DataComponentRegistry.ARMOR_PERKS, new ArmorPerkHolder())
-                .durability(slot.getDurability(35)), new GenericModel<AnimatedMagicArmor>("heavy_armor", "item/heavy_armor").withEmptyAnim());
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack pStack) {
-        return true;
+    public static AnimatedMagicArmor heavy(ArmorType slot) {
+        return new AnimatedMagicArmor(MaterialRegistry.HEAVY, slot,
+                new GenericModel<AnimatedMagicArmor>("heavy_armor", "item/heavy_armor").withEmptyAnim());
     }
 
     @Override
@@ -84,48 +78,59 @@ public class AnimatedMagicArmor extends ArmorItem implements IDyeable, GeoItem {
     }
 
     @Override
-    public void inventoryTick(@NotNull ItemStack stack, @NotNull Level world, @NotNull Entity player, int slotId, boolean pIsSelected) {
-        super.inventoryTick(stack, world, player, slotId, pIsSelected);
-        if(slotId >= Inventory.INVENTORY_SIZE && slotId < Inventory.INVENTORY_SIZE + 4){
-            if (world.isClientSide())
-                return;
-            if(player instanceof LivingEntity livingEntity) {
-                RepairingPerk.attemptRepair(stack, livingEntity);
-                var perkHolder = PerkUtil.getPerkHolder(stack);
-                if (perkHolder == null)
-                    return;
-                for (PerkInstance instance : perkHolder.getPerkInstances(stack)) {
-                    if (instance.getPerk() instanceof ITickablePerk tickablePerk) {
-                        tickablePerk.tick(stack, world, livingEntity, instance);
-                    }
-                }
-            }
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, level, owner, slot);
+        if (slot != type.getSlot() || !(owner instanceof LivingEntity living)) {
+            return;
         }
-    }
-
-    @Override
-    public @NotNull ItemAttributeModifiers getDefaultAttributeModifiers(@NotNull ItemStack stack) {
-        var modifiers = super.getDefaultAttributeModifiers(stack);
+        RepairingPerk.attemptRepair(stack, living);
         var perkHolder = PerkUtil.getPerkHolder(stack);
-        if (perkHolder != null) {
-
-            for (PerkInstance instance : perkHolder.getPerkInstances(stack)) {
-                modifiers = instance.getPerk().applyAttributeModifiers(modifiers, stack, instance.getSlot().value(), EquipmentSlotGroup.bySlot(this.type.getSlot()));
-            }
-
-            modifiers = modifiers.withModifierAdded(PerkAttributes.MAX_MANA, new AttributeModifier(ArsNouveau.prefix("max_mana_armor_" + this.type.getName()), 30 * (perkHolder.getTier() + 1), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(this.type.getSlot()));
-            modifiers = modifiers.withModifierAdded(PerkAttributes.MANA_REGEN_BONUS, new AttributeModifier(ArsNouveau.prefix("mana_regen_armor_" + this.type.getName()), perkHolder.getTier() + 1, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.bySlot(this.type.getSlot()));
+        if (perkHolder == null) {
+            return;
         }
-        return modifiers;
+        for (PerkInstance instance : perkHolder.getPerkInstances(stack)) {
+            if (instance.getPerk() instanceof ITickablePerk tickablePerk) {
+                tickablePerk.tick(stack, level, living, instance);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void addPerkAttributes(ItemAttributeModifierEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (!(stack.getItem() instanceof AnimatedMagicArmor armor)) {
+            return;
+        }
+        var perkHolder = PerkUtil.getPerkHolder(stack);
+        if (perkHolder == null) {
+            return;
+        }
+
+        EquipmentSlotGroup slotGroup = EquipmentSlotGroup.bySlot(armor.type.getSlot());
+        ItemAttributeModifiers additional = ItemAttributeModifiers.EMPTY;
+        for (PerkInstance instance : perkHolder.getPerkInstances(stack)) {
+            additional = instance.getPerk().applyAttributeModifiers(additional, stack, instance.getSlot().value(), slotGroup);
+        }
+        for (ItemAttributeModifiers.Entry entry : additional.modifiers()) {
+            event.replaceModifier(entry.attribute(), entry.modifier(), entry.slot());
+        }
+        event.replaceModifier(PerkAttributes.MAX_MANA,
+                new AttributeModifier(ArsNouveau.prefix("max_mana_armor_" + armor.type.getName()),
+                        30 * (perkHolder.getTier() + 1), AttributeModifier.Operation.ADD_VALUE), slotGroup);
+        event.replaceModifier(PerkAttributes.MANA_REGEN_BONUS,
+                new AttributeModifier(ArsNouveau.prefix("mana_regen_armor_" + armor.type.getName()),
+                        perkHolder.getTier() + 1, AttributeModifier.Operation.ADD_VALUE), slotGroup);
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext world, @NotNull List<Component> tooltip, @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, world, tooltip, flag);
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
         var data = stack.get(DataComponentRegistry.ARMOR_PERKS);
         if (data != null) {
-            tooltip.add(Component.translatable("ars_nouveau.tier", data.getTier() + 1).withStyle(ChatFormatting.GOLD));
-            data.appendPerkTooltip(tooltip, stack);
+            tooltip.accept(Component.translatable("ars_nouveau.tier", data.getTier() + 1).withStyle(ChatFormatting.GOLD));
+            List<Component> perks = new ArrayList<>();
+            data.appendPerkTooltip(perks, stack);
+            perks.forEach(tooltip);
         }
     }
 
@@ -154,12 +159,12 @@ public class AnimatedMagicArmor extends ArmorItem implements IDyeable, GeoItem {
     public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
         GeoItem.super.createGeoRenderer(consumer);
         consumer.accept(new GeoRenderProvider() {
-            private GeoArmorRenderer<?> renderer;
+            private GeoArmorRenderer<?, ?> renderer;
 
             @Override
-            public @Nullable <T extends LivingEntity> HumanoidModel<?> getGeoArmorRenderer(@Nullable T livingEntity, ItemStack itemStack, @Nullable EquipmentSlot equipmentSlot, @Nullable HumanoidModel<T> original) {
+            public GeoArmorRenderer<?, ?> getGeoArmorRenderer(ItemStack itemStack, EquipmentSlot equipmentSlot) {
                 if(renderer == null){
-                    renderer = new ArmorRenderer(getArmorModel());
+                    renderer = new ArmorRenderer<>(getArmorModel());
                 }
                 return this.renderer;
             }
@@ -169,16 +174,6 @@ public class AnimatedMagicArmor extends ArmorItem implements IDyeable, GeoItem {
     public GeoModel<AnimatedMagicArmor> getArmorModel() {
         return model;
     }
-
-    /*
-     * Needed to avoid file not found errors since Geckolib doesn't redirect to the correct texture
-     */
-    @Override
-    public @Nullable Identifier getArmorTexture(@NotNull ItemStack stack, @NotNull Entity entity, @NotNull EquipmentSlot slot, ArmorMaterial.@NotNull Layer layer, boolean innerModel) {
-        GenericModel<AnimatedMagicArmor> genericModel = (GenericModel<AnimatedMagicArmor>) model;
-        return ArsNouveau.prefix( "textures/" + genericModel.textPathRoot + "/" + genericModel.name + "_" + this.getColor(stack) + ".png");
-    }
-
 
     public String getColor(ItemStack object) {
         var perkHolder = PerkUtil.getPerkHolder(object);

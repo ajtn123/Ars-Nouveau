@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.command;
 
+import net.minecraft.server.permissions.Permissions;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.registry.GlyphRegistry;
 import com.hollingsworth.arsnouveau.api.spell.AbstractAugment;
@@ -33,7 +34,7 @@ public class DataDumpCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ars-data")
-                .requires(sender -> sender.hasPermission(2)) // Op required
+                .requires(sender -> sender.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) // Op required
                 .then(Commands.literal("dump")
                         .then(Commands.literal("augment-compatibility-csv")
                                 .executes(DataDumpCommand::dumpAugmentCompat)))

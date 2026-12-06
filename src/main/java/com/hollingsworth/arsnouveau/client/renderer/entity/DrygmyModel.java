@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,8 +16,8 @@ import javax.annotation.Nullable;
 public class DrygmyModel<T extends LivingEntity & GeoAnimatable> extends GeoModel<T> {
 
     private static final Identifier WILD_TEXTURE = ArsNouveau.prefix( "textures/entity/drygmy.png");
-    public static final Identifier NORMAL_MODEL = ArsNouveau.prefix( "geo/drygmy.geo.json");
-    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "animations/drygmy_animations.json");
+    public static final Identifier NORMAL_MODEL = ArsNouveau.prefix( "drygmy");
+    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "drygmy_animations");
 
     @Override
     public void setCustomAnimations(T entity, long uniqueID, @Nullable AnimationTest<T> customPredicate) {
@@ -28,12 +29,12 @@ public class DrygmyModel<T extends LivingEntity & GeoAnimatable> extends GeoMode
     }
 
     @Override
-    public Identifier getModelResource(T drygmy) {
+    public Identifier getModelResource(GeoRenderState state) {
         return NORMAL_MODEL;
     }
 
     @Override
-    public Identifier getTextureResource(T drygmy) {
+    public Identifier getTextureResource(GeoRenderState state) {
         return WILD_TEXTURE;
     }
 

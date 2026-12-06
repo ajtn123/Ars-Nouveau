@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.core.UUIDUtil;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.spell.EntitySpellResolver;
@@ -90,17 +93,17 @@ public class BasicSpellTurretTile extends ModdedTile implements ITooltipProvider
     }
 
     @Override
-    protected void saveAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(pTag, pRegistries);
-        pTag.put("spell_caster", ANCodecs.encode(SpellCaster.CODEC.codec(), spellCaster));
-        if (uuid != null) pTag.putUUID("uuid", uuid);
+    protected void saveAdditional(ValueOutput pTag) {
+        super.saveAdditional(pTag);
+        pTag.store("spell_caster", SpellCaster.CODEC.codec(), spellCaster);
+        if (uuid != null) pTag.store("uuid", UUIDUtil.CODEC, uuid);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
-        this.spellCaster = ANCodecs.decode(SpellCaster.CODEC.codec(), pTag.get("spell_caster"));
-        if (pTag.contains("uuid")) uuid = pTag.getUUID("uuid");
+    protected void loadAdditional(ValueInput pTag) {
+        super.loadAdditional(pTag);
+        this.spellCaster = pTag.read("spell_caster", SpellCaster.CODEC.codec()).orElse(null);
+        if (pTag.keySet().contains("uuid")) uuid = pTag.read("uuid", UUIDUtil.CODEC).orElse(null);
     }
 
     @Override

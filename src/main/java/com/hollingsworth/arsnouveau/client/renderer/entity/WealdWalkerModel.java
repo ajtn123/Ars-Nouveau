@@ -38,7 +38,7 @@ public class WealdWalkerModel<W extends WealdWalker> extends GeoModel<W> {
 
     @Override
     public Identifier getModelResource(WealdWalker walker) {
-        return walker.isBaby() ? ArsNouveau.prefix( "geo/" + type + "_waddler.geo.json") : ArsNouveau.prefix( "geo/" + type + "_walker.geo.json");
+        return walker.isBaby() ? ArsNouveau.prefix( type + "_waddler.geo.json") : ArsNouveau.prefix( type + "_walker.geo.json");
     }
 
     @Override
@@ -48,6 +48,6 @@ public class WealdWalkerModel<W extends WealdWalker> extends GeoModel<W> {
 
     @Override
     public Identifier getAnimationResource(WealdWalker walker) {
-        return walker.isBaby() ? ArsNouveau.prefix( "animations/weald_waddler_animations.json") : ArsNouveau.prefix( "animations/weald_walker_animations.json");
+        return walker.isBaby() ? ArsNouveau.prefix( "weald_waddler_animations") : ArsNouveau.prefix( "weald_walker_animations");
     }
 }

@@ -96,9 +96,11 @@ public interface ICasterTool extends IScribeable, IDisplayMana, ISpellHotkeyList
         return spell.isValid();
     }
 
-    default void getInformation(ItemStack stack, Item.TooltipContext context, List<Component> tooltip2, TooltipFlag flagIn) {
+    default void getInformation(ItemStack stack, Item.TooltipContext context,
+                                net.minecraft.world.item.component.TooltipDisplay display,
+                                java.util.function.Consumer<Component> tooltip, TooltipFlag flagIn) {
         AbstractCaster<?> caster = getSpellCaster(stack);
         if (caster == null) return;
-        stack.addToTooltip(caster.getComponentType(), context, tooltip2::add, flagIn);
+        stack.addToTooltip(caster.getComponentType(), context, display, tooltip, flagIn);
     }
 }

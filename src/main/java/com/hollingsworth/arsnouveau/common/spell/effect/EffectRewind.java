@@ -39,7 +39,7 @@ public class EffectRewind extends AbstractEffect {
         super.onResolveEntity(rayTraceResult, world, shooter, spellStats, spellContext, resolver);
         int ticksToRewind = getRewindTicks(spellStats);
         Entity entity = rayTraceResult.getEntity();
-        if(!entity.getType().is(EntityTags.REWIND_BLACKLIST) && entity instanceof IRewindable rewindable && !rewindable.isRewinding()){
+        if(!entity.getType().builtInRegistryHolder().is(EntityTags.REWIND_BLACKLIST) && entity instanceof IRewindable rewindable && !rewindable.isRewinding()){
             var delayEvent = new DelayedSpellEvent(ticksToRewind, rayTraceResult, world, resolver);
             spellContext.delay(delayEvent);
             EventQueue.getServerInstance().addEvent(new RewindEvent(entity, world.getGameTime(), ticksToRewind, spellContext));
@@ -81,7 +81,7 @@ public class EffectRewind extends AbstractEffect {
         if(entity.level.isClientSide() && !(entity instanceof Player)){
             return false;
         }
-        if(!EffectRewind.INSTANCE.isEnabled() || entity.getType().is(EntityTags.REWIND_BLACKLIST)){
+        if(!EffectRewind.INSTANCE.isEnabled() || entity.getType().builtInRegistryHolder().is(EntityTags.REWIND_BLACKLIST)){
             return false;
         }
         return !rewindable.isRewinding();

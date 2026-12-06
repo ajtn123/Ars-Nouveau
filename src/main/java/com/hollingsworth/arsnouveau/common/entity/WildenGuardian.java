@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.entity.goal.ConditionalMeleeGoal;
@@ -100,11 +103,11 @@ public class WildenGuardian extends Monster implements GeoEntity {
     }
 
     @Override
-    public boolean hurt(DamageSource pSource, float pAmount) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource pSource, float pAmount) {
         if(pSource.is(DamageTypes.DROWN)){
             return false;
         }
-        return super.hurt(pSource, pAmount);
+        return super.hurtServer(serverLevel, pSource, pAmount);
     }
 
     @Override
@@ -200,14 +203,14 @@ public class WildenGuardian extends Monster implements GeoEntity {
     }
 
     @Override
-    public boolean save(CompoundTag compound) {
+    public boolean save(ValueOutput compound) {
         compound.putInt("armorCooldown", armorCooldown);
         compound.putInt("armorTimeRemaining", armorTimeRemaining);
         return super.save(compound);
     }
 
     @Override
-    public void load(CompoundTag compound) {
+    public void load(ValueInput compound) {
         super.load(compound);
         armorCooldown = compound.getIntOr("armorCooldown", 0);
         armorTimeRemaining = compound.getIntOr("armorTimeRemaining", 0);

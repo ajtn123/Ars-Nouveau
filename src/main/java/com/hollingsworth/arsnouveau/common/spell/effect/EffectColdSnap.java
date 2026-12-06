@@ -129,7 +129,7 @@ public class EffectColdSnap extends AbstractEffect implements IDamageEffect {
     }
 
     public boolean canDamage(LivingEntity livingEntity) {
-        return livingEntity.isInWaterOrRain() || livingEntity.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) || livingEntity.getPercentFrozen() > 0.0;
+        return livingEntity.isInWaterOrRain() || livingEntity.hasEffect(MobEffects.SLOWNESS) || livingEntity.getPercentFrozen() > 0.0;
     }
 
     public void damage(Vec3 vec, ServerLevel world, LivingEntity shooter, LivingEntity livingEntity, SpellStats stats, SpellContext context, SpellResolver resolver, int snareTime, float damage) {

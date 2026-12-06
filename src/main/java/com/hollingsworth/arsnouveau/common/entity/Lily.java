@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueInput;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.hollingsworth.arsnouveau.api.entity.IDispellable;
@@ -159,11 +160,11 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
     }
 
     @Override
-    public boolean hurt(DamageSource pSource, float pAmount) {
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource pSource, float pAmount) {
         if(!(pSource.getEntity() instanceof Player)){
             return false;
         }
-        return super.hurt(pSource, pAmount);
+        return super.hurtServer(serverLevel, pSource, pAmount);
     }
 
     /**
@@ -191,21 +192,21 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
         data.add(new AnimationController("walk", 1, (event) -> {
             if(event.isMoving()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("run"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
         data.add(new AnimationController("idle", 1, (event) -> {
             if(!event.isMoving() && !this.isWagging()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("idle"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
         }));
         data.add(new AnimationController("idle_wag", 1, (event) -> {
             if(!event.isMoving() && this.isWagging()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("idle_wagging"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("idle_wagging"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -213,7 +214,7 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
 
         data.add(new AnimationController("rest", 1, (event) -> {
             if(!event.isMoving() && this.isOrderedToSit() && !this.isWagging()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("resting"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("resting"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -221,7 +222,7 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
 
         data.add(new AnimationController("rest_wag", 1, (event) -> {
             if(!event.isMoving() && this.isOrderedToSit() && this.isWagging()){
-                event.getController().setAnimation(RawAnimation.begin().thenPlay("resting_wagging"));
+                event.controller().setAnimation(RawAnimation.begin().thenPlay("resting_wagging"));
                 return PlayState.CONTINUE;
             }
             return PlayState.STOP;
@@ -244,7 +245,7 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
     }
 
     @Override
-    public void load(CompoundTag pCompound) {
+    public void load(ValueInput pCompound) {
         super.load(pCompound);
         if(!ownerLilyMap.containsKey(this.getOwnerUUID())) {
             Lily.ownerLilyMap.put(this.getOwnerUUID(), this.getUUID());

@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
 import com.hollingsworth.arsnouveau.api.util.NBTUtil;
@@ -97,28 +99,28 @@ public class PotionDiffuserTile extends ModdedTile implements ITickable, IWandab
     }
 
     @Override
-    protected void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
+    protected void loadAdditional(ValueInput pTag) {
+        super.loadAdditional(pTag);
 
         boundPos = NBTUtil.getNullablePos(pTag, "boundPos");
 
         isOff = pTag.getBooleanOr("isOff", false);
         ticksToConsume = pTag.getIntOr("ticksToConsume", 0);
-        if(pTag.contains("lastConsumedPotion")){
-            lastConsumedPotion = ANCodecs.decode(pRegistries, PotionContents.CODEC, pTag.getCompoundOrEmpty("lastConsumedPotion"));
+        if(pTag.keySet().contains("lastConsumedPotion")){
+            lastConsumedPotion = pTag.read("lastConsumedPotion", PotionContents.CODEC).orElse(null);
         }
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         if(boundPos != null){
             NBTUtil.storeBlockPos(tag, "boundPos", boundPos);
         }
         tag.putBoolean("isOff", isOff);
         tag.putInt("ticksToConsume", ticksToConsume);
         if(lastConsumedPotion != null){
-            tag.put("lastConsumedPotion", ANCodecs.encode(pRegistries, PotionContents.CODEC, lastConsumedPotion));
+            tag.store("lastConsumedPotion", PotionContents.CODEC, lastConsumedPotion);
         }
     }
 

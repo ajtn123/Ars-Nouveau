@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.client.particle.ParticleLineData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
@@ -116,7 +118,7 @@ public class EntityWallSpell extends EntityProjectileSpell {
                 aabb = aabb.inflate(0, 0, growthFactor);
             }
             for (Entity entity : level.getEntities(null, aabb)) {
-                if (entity.equals(this) || entity.getType().is(EntityTags.LINGERING_BLACKLIST)) {
+                if (entity.equals(this) || entity.getType().builtInRegistryHolder().is(EntityTags.LINGERING_BLACKLIST)) {
                     continue;
                 }
                 Optional<EntityHit> hit = hitEntities.stream().filter(e -> e.entity.refersTo(entity)).findFirst();
@@ -247,7 +249,7 @@ public class EntityWallSpell extends EntityProjectileSpell {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("sensitive", isSensitive());
         tag.putString("direction", getDirection().name());
@@ -255,7 +257,7 @@ public class EntityWallSpell extends EntityProjectileSpell {
     }
 
     @Override
-    public void load(CompoundTag compound) {
+    public void load(ValueInput compound) {
         super.load(compound);
         setSensitive(compound.getBooleanOr("sensitive", false));
         setDirection(Direction.valueOf(compound.getStringOr("direction", "")));

@@ -3,9 +3,11 @@ package com.hollingsworth.arsnouveau.api.util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -32,6 +34,34 @@ public class NBTUtil {
         return tag;
     }
 
+    public static void storeBlockPos(ValueOutput output, String prefix, @Nullable BlockPos pos) {
+        if (pos != null) {
+            storeVec(output, prefix, Vec3.atLowerCornerOf(pos));
+        }
+    }
+
+    public static void storeVec(ValueOutput output, String prefix, Vec3 vec) {
+        output.putDouble(prefix + "_x", vec.x);
+        output.putDouble(prefix + "_y", vec.y);
+        output.putDouble(prefix + "_z", vec.z);
+    }
+
+    public static Vec3 getVec(ValueInput input, String prefix) {
+        return new Vec3(input.getDoubleOr(prefix + "_x", 0), input.getDoubleOr(prefix + "_y", 0), input.getDoubleOr(prefix + "_z", 0));
+    }
+
+    public static BlockPos getBlockPos(ValueInput input, String prefix) {
+        return BlockPos.containing(getVec(input, prefix));
+    }
+
+    public static boolean hasBlockPos(ValueInput input, String prefix) {
+        return input.keySet().contains(prefix + "_x");
+    }
+
+    public static @Nullable BlockPos getNullablePos(ValueInput input, String prefix) {
+        return hasBlockPos(input, prefix) ? getBlockPos(input, prefix) : null;
+    }
+
     public static CompoundTag removeBlockPos(CompoundTag tag, String prefix) {
         tag.remove(prefix + "_x");
         tag.remove(prefix + "_y");
@@ -48,7 +78,7 @@ public class NBTUtil {
 
     @Deprecated
     public static BlockPos getBlockPos(CompoundTag tag, String prefix) {
-        return BlockPos.containing(tag.getDouble(prefix + "_x"), tag.getDouble(prefix + "_y"), tag.getDouble(prefix + "_z"));
+        return BlockPos.containing(getVec(tag, prefix));
     }
 
     public static BlockPos getPos(int[] arr){
@@ -59,13 +89,13 @@ public class NBTUtil {
         if(tag == null){
             return null;
         }
-        return new Vec3(tag.getDouble(prefix + "_x"), tag.getDouble(prefix + "_y"), tag.getDouble(prefix + "_z"));
+        return new Vec3(tag.getDoubleOr(prefix + "_x", 0), tag.getDoubleOr(prefix + "_y", 0), tag.getDoubleOr(prefix + "_z", 0));
     }
 
     public static @Nullable BlockPos getNullablePos(CompoundTag tag, String prefix) {
         if(!tag.contains(prefix + "_x"))
             return null;
-        return BlockPos.containing(tag.getDouble(prefix + "_x"), tag.getDouble(prefix + "_y"), tag.getDouble(prefix + "_z"));
+        return getBlockPos(tag, prefix);
     }
 
 
@@ -83,7 +113,8 @@ public class NBTUtil {
             int numItems = itemsTag.getIntOr("itemsSize", 0);
             for (int i = 0; i < numItems; i++) {
                 String key = prefix + "_" + i;
-                stacks.add(ItemStack.parseOptional(pRegistries, itemsTag.getCompound(key)));
+                stacks.add(itemsTag.read(key, ItemStack.OPTIONAL_CODEC,
+                        pRegistries.createSerializationContext(NbtOps.INSTANCE)).orElse(ItemStack.EMPTY));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -96,8 +127,7 @@ public class NBTUtil {
         items = items.stream().filter(stack -> !stack.isEmpty()).collect(Collectors.toList());
         for (int i = 0; i < items.size(); i++) {
             ItemStack stack = items.get(i);
-            Tag itemTag = stack.save(pRegistries);
-            allItemsTag.put(prefix + "_" + i, itemTag);
+            allItemsTag.store(prefix + "_" + i, ItemStack.CODEC, pRegistries.createSerializationContext(NbtOps.INSTANCE), stack);
         }
         allItemsTag.putInt("itemsSize", items.size());
         tag.put(prefix + "_tag", allItemsTag);
@@ -109,7 +139,7 @@ public class NBTUtil {
         if (tag == null)
             return strings;
 
-        for (String s : tag.getAllKeys()) {
+        for (String s : tag.keySet()) {
             if (s.contains(prefix)) {
                 strings.add(tag.getStringOr(s, ""));
             }

@@ -65,7 +65,7 @@ public class SpawnLootState extends CrabState{
         EntityFlyingItem.spawn(alakarkinos.getHome(), (ServerLevel) alakarkinos.level, hatPos, alakarkinos.getHome().above())
                 .setStack(loot)
                 .getEntityData().set(EntityFlyingItem.IS_BUBBLE, true);
-        IItemHandler handler = alakarkinos.level.getCapability(Capabilities.ItemHandler.BLOCK, alakarkinos.getHome(), null);
+        IItemHandler handler = alakarkinos.level.getCapability(Capabilities.Item.BLOCK, alakarkinos.getHome(), null);
         ItemHandlerHelper.insertItemStacked(handler, loot, false);
         return new DecideCrabActionState(alakarkinos);
     }

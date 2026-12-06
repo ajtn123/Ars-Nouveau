@@ -22,11 +22,11 @@ import org.jetbrains.annotations.Nullable;
 public class IntangibleAirBlock extends TickableModBlock implements LiquidBlockContainer {
 
     public IntangibleAirBlock() {
-        super(Block.Properties.of().noCollission().noLootTable().pushReaction(PushReaction.BLOCK).mapColor(MapColor.NONE));
+        super(Block.Properties.of().noCollision().noLootTable().pushReaction(PushReaction.BLOCK).mapColor(MapColor.NONE));
     }
 
     public RenderShape getRenderShape(BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+        return RenderShape.INVISIBLE;
     }
 
     @Override

@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
@@ -248,7 +250,7 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
             if(!this.isRemoved() && !this.isTamed()) {
                 Whirlisprig.WHIRLI_MAP.addEntity(level, this.getUUID());
             }
-            if (level.getGameTime() % 20 == 0 && this.blockPosition().getY() < this.level.getMinBuildHeight()) {
+            if (level.getGameTime() % 20 == 0 && this.blockPosition().getY() < this.level.getMinY()) {
                 this.remove(RemovalReason.DISCARDED);
                 return;
             }
@@ -306,8 +308,8 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
     }
 
     @Override
-    public boolean hurt(DamageSource pSource, float pAmount) {
-        return SummonUtil.canSummonTakeDamage(pSource) && super.hurt(pSource, pAmount);
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource pSource, float pAmount) {
+        return SummonUtil.canSummonTakeDamage(pSource) && super.hurtServer(serverLevel, pSource, pAmount);
     }
 
     @Override
@@ -391,10 +393,10 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("summoner_x"))
-            flowerPos = new BlockPos(tag.getInt("summoner_x"), tag.getInt("summoner_y"), tag.getInt("summoner_z"));
+        if (tag.keySet().contains("summoner_x"))
+            flowerPos = new BlockPos(tag.getIntOr("summoner_x", 0), tag.getIntOr("summoner_y", 0), tag.getIntOr("summoner_z", 0));
         timeSinceBonemeal = tag.getIntOr("bonemeal", 0);
         this.entityData.set(TAMED, tag.getBooleanOr("tamed", false));
         this.entityData.set(Whirlisprig.MOOD_SCORE, tag.getIntOr("score", 0));
@@ -413,7 +415,7 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         if (flowerPos != null) {
             tag.putInt("summoner_x", flowerPos.getX());

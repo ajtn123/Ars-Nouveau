@@ -1,6 +1,5 @@
 {
   "credit": "Made with Blockbench",
-  "parent": "builtin/entity",
   "texture_size": [
     32,
     32
@@ -103,13 +102,5 @@
         1.75
       ]
     }
-  },
-  "overrides": [
-        {
-            "predicate": {
-                "ars_nouveau:blocking": 1
-            },
-            "model": "ars_nouveau:item/shield_blocking"
-        }
-    ]
+  }
 }
