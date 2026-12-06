@@ -3,7 +3,6 @@ package com.hollingsworth.arsnouveau.common.block.tile;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.DropDistribution;
-import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.api.util.SourceUtil;
 import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
@@ -14,8 +13,6 @@ import com.hollingsworth.arsnouveau.common.entity.Whirlisprig;
 import com.hollingsworth.arsnouveau.setup.config.Config;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -26,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.animatable.GeoBlockEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -223,24 +222,25 @@ public class WhirlisprigTile extends SummoningTile implements GeoBlockEntity {
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("moodScore", moodScore);
         tag.putInt("diversityScore", diversityScore);
         tag.putInt("progress", progress);
         tag.putInt("evalTicks", ticksToNextEval);
-        if (ignoreItems != null && !ignoreItems.isEmpty())
-            NBTUtil.writeItems(pRegistries, tag, "ignored_", ignoreItems);
+        if (ignoreItems != null && !ignoreItems.isEmpty()) {
+            tag.store("ignoredItems", ItemStack.CODEC.listOf(), ignoreItems);
+        }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(compound, pRegistries);
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
         moodScore = compound.getIntOr("moodScore", 0);
         diversityScore = compound.getIntOr("diversityScore", 0);
         progress = compound.getIntOr("progress", 0);
         ticksToNextEval = compound.getIntOr("evalTicks", 0);
-        ignoreItems = NBTUtil.readItems(pRegistries, compound, "ignored_");
+        ignoreItems = new ArrayList<>(compound.read("ignoredItems", ItemStack.CODEC.listOf()).orElseGet(List::of));
     }
 
     @Override

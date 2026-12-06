@@ -2,15 +2,17 @@ package com.hollingsworth.arsnouveau.api;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.recipe.PotionIngredient;
+import com.hollingsworth.arsnouveau.api.registry.RecipeLookup;
 import com.hollingsworth.arsnouveau.api.scrying.IScryer;
 import com.hollingsworth.arsnouveau.api.spell.ISpellValidator;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.IEnchantingRecipe;
 import com.hollingsworth.arsnouveau.common.spell.validation.StandardSpellValidator;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -59,10 +61,9 @@ public class ArsNouveauAPI {
 
     public List<RecipeHolder<? extends IEnchantingRecipe>> getEnchantingApparatusRecipes(Level world) {
         List<RecipeHolder<? extends IEnchantingRecipe>> recipes = new ArrayList<>(enchantingApparatusRecipes);
-        RecipeManager manager = world.getRecipeManager();
         List<RecipeHolder<? extends IEnchantingRecipe>> recipesByType = new ArrayList<>(); // todo lazy init enchanting types
         for (RecipeType<? extends IEnchantingRecipe> type : enchantingRecipeTypes) {
-            recipesByType.addAll(manager.getAllRecipesFor(type));
+            recipesByType.addAll(RecipeLookup.byType(world, type));
         }
         recipes.addAll(recipesByType);
         return recipes;
@@ -78,7 +79,7 @@ public class ArsNouveauAPI {
                 brewingRecipes.add(new BrewingRecipe(
                         PotionIngredient.fromPotion(mix.from()),
                         mix.ingredient(),
-                        PotionIngredient.fromPotion(mix.to()).getItems()[0]
+                        PotionContents.createItemStack(Items.POTION, mix.to())
                 ));
             }
         }

@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.common.block.tile.ItemDetectorTile;
 import com.hollingsworth.arsnouveau.common.items.DominionWand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -29,8 +30,8 @@ public class ItemDetector extends TickableModBlock{
         super(properties);
     }
 
-    public ItemDetector() {
-        super(defaultProperties().noOcclusion());
+    public ItemDetector(ResourceKey<Block> id) {
+        this(defaultProperties().noOcclusion().setId(id));
     }
 
     @Nullable
@@ -68,6 +69,12 @@ public class ItemDetector extends TickableModBlock{
         }
     }
 
+    @Override
+    public boolean isSignalSource(BlockState state) {
+        return true;
+    }
+
+    @Override
     public int getSignal(BlockState pBlockState, BlockGetter pBlockAccess, BlockPos pPos, Direction pSide) {
         if(pBlockAccess.getBlockEntity(pPos) instanceof ItemDetectorTile detectorTile){
             return detectorTile.getPoweredState() ? 15 : 0;

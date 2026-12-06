@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau.common.block.tile;
 
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
+import com.hollingsworth.arsnouveau.api.item.inv.ItemTransfer;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.client.particle.ColorPos;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
@@ -13,17 +14,15 @@ import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,25 +50,25 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
         if(level.isClientSide() || connectedPos == null || level.getGameTime() % 20 != 0){
             return;
         }
-        BlockEntity tile = level.getBlockEntity(connectedPos);
-        if(tile == null){
+        if (level.getBlockEntity(connectedPos) == null) {
             return;
         }
-        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, connectedPos, null);
+        var handler = level.getCapability(Capabilities.Item.BLOCK, connectedPos, null);
         if(handler == null){
             return;
         }
-        int found = 0;
-        for(int i = 0; i < handler.getSlots(); i++){
-            ItemStack ghostStack = handler.getStackInSlot(i);
-            ItemStack extractedStack = handler.extractItem(i, ghostStack.getCount(), true);
-            // This falls back to the getStack count if we attempted to extract beyond the max count.
-            // This is a workaround for inventories that support > max stack count, as you can only extract the max stack count at a time.
-            // and getStackInSlot will return counts for items that wouldn't necessarily be extractable.
-            if(ghostStack.getCount() > extractedStack.getCount() && extractedStack.getMaxStackSize() == extractedStack.getCount()){
-                found += getCountForStack(ghostStack);
-            }else{
-                found += getCountForStack(extractedStack);
+        long found = 0;
+        for (int slot = 0; slot < handler.size(); slot++) {
+            var resource = handler.getResource(slot);
+            if (filterStack.isEmpty()) {
+                // Empty-filter mode counts slots the detector cannot extract from.
+                found += ItemTransfer.countExtractable(handler, slot, resource, 1) == 0 ? 1 : 0;
+            } else if (!resource.isEmpty() && getCountForStack(resource.toStack()) != 0) {
+                int stackLimit = resource.getMaxStackSize();
+                int extracted = ItemTransfer.countExtractable(handler, slot, resource, stackLimit);
+                // A full extractable stack also counts bulk storage behind that slot.
+                long amount = extracted == stackLimit ? handler.getAmountAsLong(slot) : extracted;
+                found += Math.min(amount, (long) neededCount + 1);
             }
             if(found > neededCount){
                 setReachedCount(true);
@@ -106,10 +105,7 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
     }
 
     public void addCount(int count){
-        neededCount += count;
-        if(neededCount < 0){
-            neededCount = 0;
-        }
+        neededCount = (int) Math.clamp((long) neededCount + count, 0, Integer.MAX_VALUE);
         updateBlock();
     }
 
@@ -121,7 +117,7 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
     @Override
     public void onFinishedConnectionLast(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
         if(storedPos != null){
-            if(level.getBlockEntity(storedPos) == null || level.getCapability(Capabilities.ItemHandler.BLOCK, storedPos, null) == null){
+            if(level.getBlockEntity(storedPos) == null || level.getCapability(Capabilities.Item.BLOCK, storedPos, null) == null){
                 return;
             }
             if(BlockUtil.distanceFrom(storedPos, worldPosition) > 30){
@@ -151,27 +147,25 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         if(connectedPos != null){
             tag.putLong("connectedPos", connectedPos.asLong());
         }
         tag.putInt("neededCount", neededCount);
         if(!filterStack.isEmpty()){
-            tag.put("filterStack", filterStack.save(pRegistries));
+            tag.store("filterStack", ItemStack.CODEC, filterStack);
         }
         tag.putBoolean("isPowered", isPowered);
         tag.putBoolean("inverted", inverted);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag pTag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(pTag, pRegistries);
-        if(pTag.contains("connectedPos")){
-            connectedPos = BlockPos.of(pTag.getLongOr("connectedPos", 0L));
-        }
-        this.neededCount = pTag.getIntOr("neededCount", 0);
-        filterStack = ItemStack.parseOptional(pRegistries, pTag.getCompound("filterStack"));
+    protected void loadAdditional(ValueInput pTag) {
+        super.loadAdditional(pTag);
+        connectedPos = pTag.getLong("connectedPos").map(BlockPos::of).orElse(null);
+        this.neededCount = Math.max(0, pTag.getIntOr("neededCount", 0));
+        filterStack = pTag.read("filterStack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
 
         isPowered = pTag.getBooleanOr("isPowered", false);
         inverted = pTag.getBooleanOr("inverted", false);

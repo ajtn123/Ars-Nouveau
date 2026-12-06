@@ -6,6 +6,7 @@ import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -50,8 +52,8 @@ public class WixieCauldron extends SummonBlock {
 
     public static final BooleanProperty FILLED = BooleanProperty.create("filled");
 
-    public WixieCauldron() {
-        super(defaultProperties().noOcclusion());
+    public WixieCauldron(ResourceKey<Block> id) {
+        super(defaultProperties().noOcclusion().setId(id));
         registerDefaultState(defaultBlockState().setValue(CONVERTED, false).setValue(FILLED, false));
     }
 
@@ -87,8 +89,8 @@ public class WixieCauldron extends SummonBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
-        super.neighborChanged(state, world, pos, blockIn, fromPos, isMoving);
+    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, Orientation orientation, boolean isMoving) {
+        super.neighborChanged(state, world, pos, blockIn, orientation, isMoving);
         if (!world.isClientSide() && world.getBlockEntity(pos) instanceof WixieCauldronTile cauldronTile) {
             cauldronTile.isOff = world.hasNeighborSignal(pos);
             cauldronTile.updateBlock();

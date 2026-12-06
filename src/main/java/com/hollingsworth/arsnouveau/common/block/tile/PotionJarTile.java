@@ -4,16 +4,13 @@ import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
 import com.hollingsworth.arsnouveau.common.block.SourceJar;
 import com.hollingsworth.arsnouveau.common.items.data.PotionJarData;
-import com.hollingsworth.arsnouveau.common.util.ANCodecs;
 import com.hollingsworth.arsnouveau.common.util.PotionUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentGetter;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +19,8 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -66,8 +65,8 @@ public class PotionJarTile extends ModdedTile implements ITooltipProvider, IWand
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-        super.handleUpdateTag(tag, lookupProvider);
+    public void handleUpdateTag(ValueInput tag) {
+        super.handleUpdateTag(tag);
         level.sendBlockUpdated(worldPosition, level.getBlockState(worldPosition),  level.getBlockState(worldPosition), 8);
     }
 
@@ -115,7 +114,7 @@ public class PotionJarTile extends ModdedTile implements ITooltipProvider, IWand
         if(!data.equals(PotionContents.EMPTY)) {
             ItemStack potion = new ItemStack(Items.POTION);
             potion.set(DataComponents.POTION_CONTENTS, data);
-            tooltip.add(Component.translatable(potion.getDescriptionId()));
+            tooltip.add(potion.getHoverName());
         }
         PotionContents.addPotionTooltip(data.getAllEffects(), tooltip::add, 1.0F, 20.0f);
         tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness", (getAmount() * 100) / this.getMaxFill()));
@@ -124,18 +123,17 @@ public class PotionJarTile extends ModdedTile implements ITooltipProvider, IWand
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(tag, pRegistries);
-        if(tag.contains("potionData"))
-            this.data = ANCodecs.decode(pRegistries, PotionContents.CODEC, tag.get("potionData"));
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        this.data = tag.read("potionData", PotionContents.CODEC).orElse(PotionContents.EMPTY);
         this.isLocked = tag.getBooleanOr("locked", false);
         this.currentFill = tag.getIntOr("currentFill", 0);
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        tag.put("potionData", ANCodecs.encode(pRegistries, PotionContents.CODEC, this.data));
+    public void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
+        tag.store("potionData", PotionContents.CODEC, this.data);
         tag.putBoolean("locked", this.isLocked);
         tag.putInt("currentFill", this.currentFill);
 

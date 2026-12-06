@@ -26,7 +26,7 @@ public class SingleRecipe {
         List<ItemStack> items = new ArrayList<>();
         for (Ingredient i : recipeIngredients) {
             boolean foundStack = false;
-            for (ItemStack stack : i.getItems()) {
+            for (ItemStack stack : i.items().map(item -> new ItemStack(item.value())).toList()) {
                 // If our inventory has the item, decrease the effective count
                 if (inventory.containsKey(stack.getItem()) && map.get(stack.getItem()) > 0) {
                     map.put(stack.getItem(), map.get(stack.getItem()) - 1);

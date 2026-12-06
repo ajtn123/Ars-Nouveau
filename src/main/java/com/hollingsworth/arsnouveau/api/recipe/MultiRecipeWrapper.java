@@ -4,12 +4,14 @@ import com.hollingsworth.arsnouveau.api.ArsNouveauAPI;
 import com.hollingsworth.arsnouveau.common.block.tile.WixieCauldronTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.brewing.BrewingRecipe;
 import org.jetbrains.annotations.Nullable;
@@ -36,30 +38,33 @@ public class MultiRecipeWrapper implements IRecipeWrapper{
             for (BrewingRecipe r : ArsNouveauAPI.getInstance().getAllPotionRecipes(level)) {
                 if (ItemStack.matches(stack, r.getOutput())) {
                     List<Ingredient> list = new ArrayList<>();
-                    list.add(PotionIngredient.getIngredient(r.getInput().getItems()[0]));
+                    list.add(r.getInput());
                     list.add(r.getIngredient());
                     wrapper.addRecipe(list, r.getOutput(), null);
                 }
             }
-        } else {
+        } else if (level instanceof ServerLevel serverLevel) {
             if(RECIPE_CACHE.containsKey(stack.getItem())){
                 return RECIPE_CACHE.get(stack.getItem());
             }
-            for (RecipeHolder<?> rh : level.getServer().getRecipeManager().getRecipes()) {
-                Recipe<?> r = rh.value();
-                if (r.getResultItem(level.registryAccess()) == null || r.getResultItem(level.registryAccess()).getItem() != stack.getItem())
-                    continue;
-
-                if (r instanceof ShapedRecipe) {
-                    ShapedHelper helper = new ShapedHelper((ShapedRecipe) r);
-                    for (List<Ingredient> iList : helper.getPossibleRecipes()) {
-                        wrapper.addRecipe(iList, r.getResultItem(level.registryAccess()), r);
+            var displayContext = SlotDisplayContext.fromLevel(level);
+            for (RecipeHolder<CraftingRecipe> holder : serverLevel.recipeAccess().recipeMap().byType(RecipeType.CRAFTING)) {
+                CraftingRecipe recipe = holder.value();
+                if (recipe instanceof ShapedRecipe shaped) {
+                    ItemStack output = shaped.display().stream()
+                            .flatMap(display -> display.result().resolveForStacks(displayContext).stream())
+                            .findFirst().orElse(ItemStack.EMPTY);
+                    if (output.is(stack.getItem())) {
+                        for (List<Ingredient> ingredients : new ShapedHelper(shaped).possibleRecipes) {
+                            wrapper.addRecipe(ingredients, output, recipe);
+                        }
+                    }
+                } else if (recipe instanceof ShapelessRecipe shapeless && shapeless.result() != null) {
+                    ItemStack output = shapeless.result().create();
+                    if (output.is(stack.getItem())) {
+                        wrapper.addRecipe(shapeless.placementInfo().ingredients(), output, recipe);
                     }
                 }
-
-                if (r instanceof ShapelessRecipe)
-                    wrapper.addRecipe(r.getIngredients(), r.getResultItem(level.registryAccess()), r);
-
             }
             RECIPE_CACHE.put(stack.getItem(), wrapper);
         }
@@ -87,11 +92,14 @@ public class MultiRecipeWrapper implements IRecipeWrapper{
         Map<Item, Integer> map = new HashMap<>(inventory);
 
         List<ItemStack> items = new ArrayList<>();
-        for (Ingredient i : recipe.recipeIngredients) {
+        var displayContext = SlotDisplayContext.fromLevel(world);
+        for (int index = 0; index < recipe.recipeIngredients.size(); index++) {
+            Ingredient ingredient = recipe.recipeIngredients.get(index);
+            boolean liquidInput = recipe.iRecipe == null && index == 0;
             boolean foundStack = false;
-            for (ItemStack stack : i.getItems()) {
+            for (ItemStack stack : ingredient.display().resolveForStacks(displayContext)) {
                 // Return success if we could consume this potion as a liquid from a jar
-                if (stack.getItem() == Items.POTION) {
+                if (liquidInput) {
                     PotionContents potionContents = stack.get(DataComponents.POTION_CONTENTS);
                     if (potionContents == null) continue;
 
@@ -99,6 +107,7 @@ public class MultiRecipeWrapper implements IRecipeWrapper{
                         foundStack = true;
                         break;
                     }
+                    continue;
                 }
                 // If our inventory has the item, decrease the effective count
                 if (inventory.containsKey(stack.getItem()) && map.get(stack.getItem()) > 0) {

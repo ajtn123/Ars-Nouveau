@@ -16,7 +16,6 @@ import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -39,6 +38,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.Tags;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.animatable.GeoEntity;
@@ -78,13 +79,13 @@ public class EntityWixie extends AbstractFlyingCreature implements GeoEntity, IA
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    public int getBaseExperienceReward(ServerLevel world) {
         return 0;
     }
 
     @Override
-    public boolean hurt(DamageSource pSource, float pAmount) {
-        return SummonUtil.canSummonTakeDamage(pSource) && super.hurt(pSource, pAmount);
+    public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
+        return SummonUtil.canSummonTakeDamage(source) && super.hurtServer(world, source, amount);
     }
 
     AnimationController<?> summonController;
@@ -169,7 +170,7 @@ public class EntityWixie extends AbstractFlyingCreature implements GeoEntity, IA
         FlyingPathNavigation flyingpathnavigator = new FlyingPathNavigation(this, world);
         flyingpathnavigator.setCanOpenDoors(false);
         flyingpathnavigator.setCanFloat(true);
-        flyingpathnavigator.setCanPassDoors(true);
+        flyingpathnavigator.getNodeEvaluator().setCanPassDoors(true);
         return flyingpathnavigator;
     }
 
@@ -180,17 +181,16 @@ public class EntityWixie extends AbstractFlyingCreature implements GeoEntity, IA
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("summoner_x"))
-            cauldronPos = new BlockPos(tag.getInt("summoner_x"), tag.getInt("summoner_y"), tag.getInt("summoner_z"));
-        if (tag.contains("color"))
-            this.entityData.set(COLOR, tag.getStringOr("color", ""));
-
+        cauldronPos = tag.getInt("summoner_x")
+                .map(x -> new BlockPos(x, tag.getIntOr("summoner_y", 0), tag.getIntOr("summoner_z", 0)))
+                .orElse(null);
+        tag.getString("color").ifPresent(color -> this.entityData.set(COLOR, color));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         if (cauldronPos != null) {
             tag.putInt("summoner_x", cauldronPos.getX());

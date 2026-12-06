@@ -15,8 +15,6 @@ import com.hollingsworth.arsnouveau.setup.config.Config;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +26,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -159,12 +159,12 @@ public class DrygmyTile extends SummoningTile implements ITooltipProvider, IWand
         }
         // Create the loot table and exp count
         for (LivingEntity entity : getNearbyEntities()) {
-            if (entity.getType().is(EntityTags.DRYGMY_BLACKLIST)) {
+            if (entity.getType().builtInRegistryHolder().is(EntityTags.DRYGMY_BLACKLIST)) {
                 continue;
             }
 
             var key = entity.getLootTable();
-            LootTable loottable = serverLevel.getServer().reloadableRegistries().getLootTable(key);
+            LootTable loottable = key.map(serverLevel.getServer().reloadableRegistries()::getLootTable).orElse(LootTable.EMPTY);
 
             LootParams.Builder lootcontext$builder = (new LootParams.Builder((ServerLevel) this.level))
                     .withParameter(LootContextParams.THIS_ENTITY, entity).withParameter(LootContextParams.ORIGIN, entity.position())
@@ -223,17 +223,17 @@ public class DrygmyTile extends SummoningTile implements ITooltipProvider, IWand
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(compound, pRegistries);
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
         this.progress = compound.getIntOr("progress", 0);
         this.bonus = compound.getIntOr("bonus", 0);
         this.needsMana = compound.getBooleanOr("needsMana", false);
-        this.includeEntities = !compound.contains("includeEntities") || compound.getBoolean("includeEntities");
+        this.includeEntities = compound.getBooleanOr("includeEntities", true);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putInt("progress", progress);
         tag.putInt("bonus", bonus);
         tag.putBoolean("needsMana", needsMana);

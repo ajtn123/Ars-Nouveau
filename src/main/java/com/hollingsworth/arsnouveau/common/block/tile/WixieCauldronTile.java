@@ -2,11 +2,11 @@ package com.hollingsworth.arsnouveau.common.block.tile;
 
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
+import com.hollingsworth.arsnouveau.api.item.inv.ItemTransfer;
 import com.hollingsworth.arsnouveau.api.recipe.CraftingManager;
 import com.hollingsworth.arsnouveau.api.recipe.IRecipeWrapper;
 import com.hollingsworth.arsnouveau.api.recipe.MultiRecipeWrapper;
 import com.hollingsworth.arsnouveau.api.recipe.PotionCraftingManager;
-import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.api.util.SourceUtil;
 import com.hollingsworth.arsnouveau.client.particle.ColorPos;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
@@ -19,12 +19,7 @@ import com.hollingsworth.arsnouveau.common.util.PotionUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -37,14 +32,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
-import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -100,8 +94,7 @@ public class WixieCauldronTile extends SummoningTile implements ITooltipProvider
         if(storedPos == null)
             return;
 
-        IItemHandler itemHandler = level.getCapability(Capabilities.ItemHandler.BLOCK, storedPos, null);
-        if(itemHandler == null){
+        if (level.getCapability(Capabilities.Item.BLOCK, storedPos, null) == null) {
             return;
         }
         storedPos = storedPos.immutable();
@@ -163,21 +156,22 @@ public class WixieCauldronTile extends SummoningTile implements ITooltipProvider
         IRecipeWrapper.InstructionsForRecipe instructions = recipeWrapper.canCraft(count, level, worldPosition);
         if(instructions == null)
             return;
-        if (!recipeWrapper.isEmpty() && instructions.recipe().recipeIngredients.get(0).getCustomIngredient() instanceof DataComponentIngredient custom) {
-            Ingredient itemIngred = instructions.recipe().recipeIngredients.get(1);
-            List<ItemStack> needed = new ArrayList<>(Arrays.asList(itemIngred.getItems()));
-            PotionContents potionNeeded = custom.getItems().toList().get(0).get(DataComponents.POTION_CONTENTS);
+        if (instructions.recipe().iRecipe == null) {
+            PotionContents potionNeeded = instructions.recipe().recipeIngredients.getFirst().display()
+                    .resolveForStacks(SlotDisplayContext.fromLevel(level)).stream()
+                    .map(stack -> stack.get(DataComponents.POTION_CONTENTS)).filter(Objects::nonNull)
+                    .filter(contents -> contents.is(Potions.WATER) || findNeededPotion(contents, 300, level, worldPosition) != null)
+                    .findFirst().orElse(null);
             PotionContents potionOutput = PotionUtil.getContents(instructions.recipe().outputStack);
-            boolean foundInput = potionNeeded.is(Potions.WATER) || findNeededPotion(potionNeeded, 300, level, worldPosition) != null;
             boolean foundRoomForOutput = findPotionStorage(level, worldPosition, potionOutput) != null;
-            if(!foundRoomForOutput || !foundInput){
+            if (!foundRoomForOutput || potionNeeded == null) {
                 return;
             }
-            craftManager = new PotionCraftingManager(potionNeeded, needed, potionOutput);
-            //BrewingRecipe
+            craftManager = new PotionCraftingManager(potionNeeded, instructions.itemsNeeded(), potionOutput);
         } else {
             craftManager = new CraftingManager(instructions.recipe().outputStack.copy(), instructions.itemsNeeded());
         }
+        isCraftingPotion = craftManager instanceof PotionCraftingManager;
         onCraftStart();
         level.sendBlockUpdated(worldPosition, level.getBlockState(worldPosition), level.getBlockState(worldPosition), 3);
         stackBeingCrafted = nextStack.copy();
@@ -203,13 +197,15 @@ public class WixieCauldronTile extends SummoningTile implements ITooltipProvider
     public void givePotion() {
         if(craftManager instanceof PotionCraftingManager potionCraftingManager) {
             potionCraftingManager.setObtainedPotion(true);
-            level.sendBlockUpdated(worldPosition, level.getBlockState(worldPosition), level.getBlockState(worldPosition), 3);
+            updateBlock();
         }
     }
 
     public boolean giveItem(ItemStack stack) {
         boolean res = craftManager.giveItem(stack.getItem());
-        level.sendBlockUpdated(worldPosition, level.getBlockState(worldPosition), level.getBlockState(worldPosition), 3);
+        if (res) {
+            updateBlock();
+        }
         return res;
     }
 
@@ -270,87 +266,56 @@ public class WixieCauldronTile extends SummoningTile implements ITooltipProvider
     }
 
     private Map<Item, Integer> getInventoryCount() {
-        List<BlockPos> stale = new ArrayList<>();
         Map<Item, Integer> itemsAvailable = new HashMap<>();
-        if (boundedInvs.isEmpty())
-            return itemsAvailable;
-        for (BlockPos p : getInventories()) {
-            BlockEntity blockEntity = level.getBlockEntity(p);
-            if(blockEntity == null) {
-                stale.add(p);
-                continue;
-            }
-            IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, p, null);
-            if(handler == null) {
-                stale.add(p);
+        for (BlockPos pos : getInventories()) {
+            var handler = level.getCapability(Capabilities.Item.BLOCK, pos, null);
+            if (handler == null) {
                 continue;
             }
 
-            for (int i = 0; i < handler.getSlots(); i++) {
-                ItemStack stack = handler.getStackInSlot(i);
-                //noinspection ConstantValue
-                if (stack == null) {
-                    System.out.println("======");
-                    System.out.println("A MOD IS RETURNING A NULL STACK. THIS IS NOT ALLOWED YOU NERD. TELL THIS MOD AUTHOR TO FIX IT");
-                    System.out.println(blockEntity.toString());
-                    System.out.println("AT POS " + p.toString());
-                    continue;
+            for (int slot = 0; slot < handler.size(); slot++) {
+                var resource = handler.getResource(slot);
+                int amount = ItemTransfer.countExtractable(handler, slot, resource, handler.getAmountAsInt(slot));
+                if (amount > 0) {
+                    itemsAvailable.merge(resource.getItem(), amount, (a, b) -> (int) Math.min((long) a + b, Integer.MAX_VALUE));
                 }
-                if (!itemsAvailable.containsKey(stack.getItem())) {
-                    itemsAvailable.put(stack.getItem(), stack.getCount());
-                    continue;
-                }
-                itemsAvailable.put(stack.getItem(), itemsAvailable.get(stack.getItem()) + stack.getCount());
             }
         }
         return itemsAvailable;
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(compound, pRegistries);
-        stackBeingCrafted = ItemStack.EMPTY;
-        if (compound.contains("currentCraft")) {
-            this.stackBeingCrafted = ItemStack.parseOptional(pRegistries, compound.getCompound("currentCraft"));
-        }
-        craftManager = CraftingManager.fromTag(pRegistries, compound);
+    protected void loadAdditional(ValueInput compound) {
+        super.loadAdditional(compound);
+        stackBeingCrafted = compound.read("currentCraft", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        craftManager = CraftingManager.fromTag(compound);
         this.entityID = compound.getIntOr("entityid", 0);
         this.hasSource = compound.getBooleanOr("hasmana", false);
         this.isCraftingPotion = compound.getBooleanOr("isPotion", false);
         needsPotionStorage = compound.getBooleanOr("storage", false);
         craftingIndex = compound.getIntOr("craftingIndex", 0);
-        boundedInvs = new ArrayList<>();
-        if(compound.contains("boundedInvs")){
-            ListTag list = compound.getList("boundedInvs", NBTUtil.INT_LIST_TAG_TYPE);
-            for(int i = 0; i < list.size(); i++){
-                BlockPos pos = NBTUtil.getPos(list.getIntArray(i));
-                boundedInvs.add(pos);
-            }
-        }
+        boundedInvs = new ArrayList<>(compound.listOrEmpty("boundedInvs", BlockPos.CODEC).stream().toList());
         craftCooldown = compound.getIntOr("craftCooldown", 0);
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(compound, pRegistries);
+    public void saveAdditional(ValueOutput compound) {
+        super.saveAdditional(compound);
 
         if (!stackBeingCrafted.isEmpty()) {
-            Tag itemTag = stackBeingCrafted.save(pRegistries);
-            compound.put("currentCraft", itemTag);
+            compound.store("currentCraft", ItemStack.CODEC, stackBeingCrafted);
         }
-        if (craftManager != null)
-            craftManager.write(pRegistries, compound);
+        if (craftManager != null) {
+            craftManager.write(compound);
+        }
 
         compound.putInt("entityid", entityID);
         compound.putBoolean("hasmana", hasSource);
-        compound.putBoolean("isPotion", isCraftingPotion);
+        compound.putBoolean("isPotion", craftManager instanceof PotionCraftingManager);
         compound.putBoolean("storage", needsPotionStorage);
         compound.putInt("craftingIndex", craftingIndex);
-        ListTag boundedList = new ListTag();
-        for(BlockPos pos : boundedInvs){
-            boundedList.add(NbtUtils.writeBlockPos(pos));
-        }
-        compound.put("boundedInvs", boundedList);
+        var boundedList = compound.list("boundedInvs", BlockPos.CODEC);
+        boundedInvs.forEach(boundedList::add);
         compound.putInt("craftCooldown", craftCooldown);
     }
 
@@ -372,16 +337,16 @@ public class WixieCauldronTile extends SummoningTile implements ITooltipProvider
         if (!stackBeingCrafted.isEmpty() && this.craftManager != null && !(this.craftManager instanceof PotionCraftingManager)) {
             tooltip.add(Component.literal(
                     Component.translatable("ars_nouveau.wixie.crafting").getString() +
-                            Component.translatable(stackBeingCrafted.getDescriptionId()).getString())
+                            stackBeingCrafted.getHoverName().getString())
             );
             if(stackBeingCrafted.getItem() == Items.POTION){
-                PotionUtil.getContents(stackBeingCrafted).addPotionTooltip(tooltip::add, 1.0f, 20f);
+                PotionContents.addPotionTooltip(PotionUtil.getContents(stackBeingCrafted).getAllEffects(), tooltip::add, 1.0f, 20f);
             }
         } else if (this.craftManager instanceof PotionCraftingManager potionCraftingManager) {
             ItemStack potionStack = new ItemStack(Items.POTION);
             potionStack.set(DataComponents.POTION_CONTENTS, potionCraftingManager.potionOut);
             tooltip.add(Component.literal(Component.translatable("ars_nouveau.wixie.crafting").getString() + potionStack.getHoverName().getString()));
-            potionCraftingManager.potionOut.addPotionTooltip(tooltip::add, 1.0f, 20f);
+            PotionContents.addPotionTooltip(potionCraftingManager.potionOut.getAllEffects(), tooltip::add, 1.0f, 20f);
         }
 
         if (!hasSource) {
@@ -391,10 +356,10 @@ public class WixieCauldronTile extends SummoningTile implements ITooltipProvider
             ItemStack neededStack = this.craftManager.neededItems.get(0);
             tooltip.add(Component.literal(
                     Component.translatable("ars_nouveau.wixie.needs").getString() +
-                            Component.translatable(neededStack.getDescriptionId()).getString()).withStyle(ChatFormatting.GOLD));
+                            neededStack.getHoverName().getString()).withStyle(ChatFormatting.GOLD));
             if(neededStack.getItem() == Items.POTION){
                 PotionContents contents = PotionUtil.getContents(neededStack);
-                contents.addPotionTooltip(tooltip::add, 1.0f, 20f);
+                PotionContents.addPotionTooltip(contents.getAllEffects(), tooltip::add, 1.0f, 20f);
             }
         }
         if (this.craftManager instanceof PotionCraftingManager potionCraftingManager && potionCraftingManager.needsPotion()) {

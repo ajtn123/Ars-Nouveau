@@ -8,20 +8,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -40,7 +40,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
@@ -51,8 +51,8 @@ public class PotionJar extends ModBlock implements SimpleWaterloggedBlock, Entit
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
-    public PotionJar(){
-        this(ModBlock.defaultProperties().noOcclusion());
+    public PotionJar(ResourceKey<Block> id){
+        this(ModBlock.defaultProperties().noOcclusion().setId(id));
     }
 
     @Override
@@ -61,7 +61,7 @@ public class PotionJar extends ModBlock implements SimpleWaterloggedBlock, Entit
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos, Direction direction) {
         PotionJarTile tile = (PotionJarTile) worldIn.getBlockEntity(pos);
         if (tile == null || tile.getAmount() <= 0) return 0;
         int step = (tile.getMaxFill() - 1) / 14;
@@ -89,15 +89,13 @@ public class PotionJar extends ModBlock implements SimpleWaterloggedBlock, Entit
             return super.useItemOn(stack, state, worldIn, pos, player, handIn, hit);
         }else if (stack.getItem() == Items.GLASS_BOTTLE && tile.getAmount() >= 100) {
             ItemStack potionStack = new ItemStack(Items.POTION);
-            PotionContents contents = tile.getData();
-            potionStack.set(DataComponents.POTION_CONTENTS, new PotionContents(contents.potion(), contents.customColor(), contents.customEffects()));
+            potionStack.set(DataComponents.POTION_CONTENTS, tile.getData());
             if(ItemUtil.shrinkHandAndAddStack(potionStack, handIn, player)){
                 tile.remove(100);
             }
         }else if(stack.getItem() == Items.ARROW && tile.getAmount() >= 10){
             ItemStack potionStack = new ItemStack(Items.TIPPED_ARROW);
-            PotionContents contents = tile.getData();
-            potionStack.set(DataComponents.POTION_CONTENTS, new PotionContents(contents.potion(), contents.customColor(), contents.customEffects()));
+            potionStack.set(DataComponents.POTION_CONTENTS, tile.getData());
             if(ItemUtil.shrinkHandAndAddStack(potionStack, handIn, player)) {
                 tile.remove(10);
             }
@@ -121,8 +119,7 @@ public class PotionJar extends ModBlock implements SimpleWaterloggedBlock, Entit
         return new PotionJarTile(pos, state);
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext pContext, List<Component> tooltip, TooltipFlag pTooltipFlag) {
+    public static void appendItemTooltip(ItemStack stack, Consumer<Component> tooltip, float tickRate) {
         var potion = stack.get(DataComponentRegistry.POTION_JAR);
         if(potion == null)
             return;
@@ -131,10 +128,10 @@ public class PotionJar extends ModBlock implements SimpleWaterloggedBlock, Entit
         if(!data.equals(PotionContents.EMPTY)) {
             ItemStack potionItem = new ItemStack(Items.POTION);
             potionItem.set(DataComponents.POTION_CONTENTS, data);
-            tooltip.add(Component.translatable(potionItem.getDescriptionId()));
+            tooltip.accept(potionItem.getHoverName());
         }
-        PotionContents.addPotionTooltip(data.getAllEffects(), tooltip::add, 1.0F, 20.0f);
-        tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness", (fill * 100) / 10000));
+        PotionContents.addPotionTooltip(data.getAllEffects(), tooltip, 1.0F, tickRate);
+        tooltip.accept(Component.translatable("ars_nouveau.source_jar.fullness", (fill * 100) / 10000));
     }
 
     @Override
@@ -159,11 +156,12 @@ public class PotionJar extends ModBlock implements SimpleWaterloggedBlock, Entit
     }
 
     @Override
-    public BlockState updateShape(BlockState stateIn, Direction side, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos) {
-        if (stateIn.getValue(WATERLOGGED)) {
-            worldIn.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
+    public BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+                                  Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
-        return stateIn;
+        return state;
     }
 
     @Override

@@ -2,10 +2,10 @@ package com.hollingsworth.arsnouveau.common.entity.goal.wixie;
 
 import com.hollingsworth.arsnouveau.api.event.EventQueue;
 import com.hollingsworth.arsnouveau.api.event.FlyingItemEvent;
+import com.hollingsworth.arsnouveau.api.item.inv.ItemTransfer;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.NearbyPlayerCache;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
-import com.hollingsworth.arsnouveau.common.block.tile.StorageLecternTile;
 import com.hollingsworth.arsnouveau.common.block.tile.WixieCauldronTile;
 import com.hollingsworth.arsnouveau.common.entity.EntityFlyingItem;
 import com.hollingsworth.arsnouveau.common.entity.EntityWixie;
@@ -14,20 +14,21 @@ import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketAnimEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
 
 public class FindNextItemGoal extends ExtendedRangeGoal {
     EntityWixie wixie;
     BlockPos movePos;
-    ItemStack getStack;
     boolean found;
 
     public FindNextItemGoal(EntityWixie wixie) {
@@ -41,45 +42,36 @@ public class FindNextItemGoal extends ExtendedRangeGoal {
         super.start();
         movePos = null;
         Level world = wixie.level();
-        WixieCauldronTile tile = (WixieCauldronTile) world.getBlockEntity(wixie.cauldronPos);
-        if (tile == null || tile.getInventories() == null) {
+        if (!(world.getBlockEntity(wixie.cauldronPos) instanceof WixieCauldronTile tile)) {
             found = true;
             return;
         }
-        getStack = tile.craftManager.getNextItem();
+        ItemStack getStack = tile.craftManager.getNextItem();
         if (getStack.isEmpty()) {
             found = true;
             return;
         }
-        Set<Item> itemSet = new HashSet<>();
-        itemSet.add(getStack.getItem());
-        for (BlockPos b : tile.getInventories()) {
-            BlockEntity blockEntity = world.getBlockEntity(b);
-            if(blockEntity == null)
-                continue;
-            IItemHandler itemHandler = world.getCapability(Capabilities.ItemHandler.BLOCK, b, null);
-            if (itemHandler == null)
-                continue;
-            for(int i = 0; i < itemHandler.getSlots(); i++){
-                ItemStack stack = itemHandler.getStackInSlot(i);
-                if(stack.getItem() == getStack.getItem()){
-                    movePos = b.immutable();
-                    this.startDistance = BlockUtil.distanceFrom(wixie.position, movePos);
-                    break;
+        found = true;
+        for (LinkedInventory inventory : linkedInventories(tile)) {
+            var handler = inventory.handler();
+            for (int slot = 0; slot < handler.size(); slot++) {
+                var resource = handler.getResource(slot);
+                if (resource.getItem() == getStack.getItem() && ItemTransfer.countExtractable(handler, slot, resource, 1) == 1) {
+                    movePos = inventory.pos();
+                    this.startDistance = BlockUtil.distanceFrom(wixie.position(), movePos);
+                    found = false;
+                    return;
                 }
             }
-            if(movePos != null){
-                break;
-            }
         }
-        found = false;
+        wixie.inventoryBackoff = 60;
     }
 
     @Override
     public boolean canUse() {
         if (wixie.cauldronPos == null)
             return false;
-        BlockEntity tileEntity = wixie.level.getBlockEntity(wixie.cauldronPos);
+        BlockEntity tileEntity = wixie.level().getBlockEntity(wixie.cauldronPos);
         if (!(tileEntity instanceof WixieCauldronTile cauldronTile))
             return false;
 
@@ -102,52 +94,8 @@ public class FindNextItemGoal extends ExtendedRangeGoal {
 
         if (!found && movePos != null && BlockUtil.distanceFrom(wixie.position(), Vec3.atCenterOf(movePos)) < 1.3 + this.extendedRange) {
 
-            WixieCauldronTile tile = (WixieCauldronTile) wixie.level().getBlockEntity(wixie.cauldronPos);
-            Level world = wixie.level();
-            if (tile == null) {
-                found = true;
-                return;
-            }
-            List<ItemStack> neededStacks = new ArrayList<>(tile.craftManager.neededItems);
-            boolean anyFound = false;
-            int spawnDelay = 0;
-            List<StorageLecternTile.HandlerPos> handlers = new ArrayList<>();
-            for (BlockPos b : tile.getInventories()) {
-                BlockEntity blockEntity = world.getBlockEntity(b);
-                if(blockEntity == null)
-                    continue;
-                IItemHandler itemHandler = world.getCapability(Capabilities.ItemHandler.BLOCK, b, null);
-                if (itemHandler == null)
-                    continue;
-               handlers.add(new StorageLecternTile.HandlerPos(b.immutable(), itemHandler));
-            }
-            for(ItemStack needed : neededStacks) {
-                for (StorageLecternTile.HandlerPos handler : handlers) {
-                    if(tile.craftManager.neededItems.isEmpty()){
-                        found = true;
-                        return;
-                    }
-                    IItemHandler itemHandler = handler.handler();
-                    for (int j = 0; j < itemHandler.getSlots(); j++) {
-                        ItemStack slotStack = itemHandler.getStackInSlot(j);
-                        if (slotStack.getItem() == needed.getItem()) {
-                            // Extract from the same slot multiple times
-                            int size = slotStack.getCount();
-                            int numNeeded = (int) tile.craftManager.neededItems.stream().filter(stack -> stack.getItem() == slotStack.getItem()).count();
-                            int canExtract = Math.min(size, numNeeded);
-                            for(int count = 0; count < canExtract; count++) {
-                                ItemStack stackToGive = itemHandler.extractItem(j, 1, false);
-                                spawnFlyingItem((ServerLevel) tile.getLevel(), tile.getBlockPos(), handler.pos(), stackToGive, 1 + 3 * spawnDelay++);
-                                tile.giveItem(stackToGive);
-                                if (!anyFound) {
-                                    Networking.sendToNearbyClient(world, wixie, new PacketAnimEntity(wixie.getId(), EntityWixie.Animations.SUMMON_ITEM.ordinal()));
-                                    wixie.inventoryBackoff = 60;
-                                    anyFound = true;
-                                }
-                            }
-                        }
-                    }
-                }
+            if (wixie.level() instanceof ServerLevel world && world.getBlockEntity(wixie.cauldronPos) instanceof WixieCauldronTile tile) {
+                collectIngredients(world, tile);
             }
             found = true;
             return;
@@ -156,6 +104,48 @@ public class FindNextItemGoal extends ExtendedRangeGoal {
         if (movePos != null && !found) {
             setPath(movePos.getX(), movePos.getY() + 1, movePos.getZ(), 1.2D);
         }
+    }
+
+    private void collectIngredients(ServerLevel world, WixieCauldronTile tile) {
+        List<LinkedInventory> inventories = linkedInventories(tile);
+        int collected = 0;
+        ingredients:
+        for (ItemStack needed : List.copyOf(tile.craftManager.neededItems)) {
+            for (LinkedInventory inventory : inventories) {
+                var handler = inventory.handler();
+                for (int slot = 0; slot < handler.size(); slot++) {
+                    var resource = handler.getResource(slot);
+                    if (resource.getItem() != needed.getItem()) {
+                        continue;
+                    }
+                    ItemStack taken = ItemTransfer.takeOne(handler, slot, resource,
+                            stack -> tile.craftManager.giveItem(stack.getItem()));
+                    if (!taken.isEmpty()) {
+                        spawnFlyingItem(world, tile.getBlockPos(), inventory.pos(), taken, 1 + 3 * collected++);
+                        continue ingredients;
+                    }
+                }
+            }
+        }
+        if (collected > 0) {
+            tile.updateBlock();
+            Networking.sendToNearbyClient(world, wixie, new PacketAnimEntity(wixie.getId(), EntityWixie.Animations.SUMMON_ITEM.ordinal()));
+        }
+        wixie.inventoryBackoff = 60;
+    }
+
+    private static List<LinkedInventory> linkedInventories(WixieCauldronTile tile) {
+        List<LinkedInventory> inventories = new ArrayList<>();
+        for (BlockPos pos : tile.getInventories()) {
+            var handler = tile.getLevel().getCapability(Capabilities.Item.BLOCK, pos, null);
+            if (handler != null) {
+                inventories.add(new LinkedInventory(pos, handler));
+            }
+        }
+        return inventories;
+    }
+
+    private record LinkedInventory(BlockPos pos, ResourceHandler<ItemResource> handler) {
     }
 
     public void spawnFlyingItem(ServerLevel level, BlockPos worldPosition, BlockPos from, ItemStack stack, int delay) {

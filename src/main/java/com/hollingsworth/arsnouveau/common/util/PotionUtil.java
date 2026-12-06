@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.api.potion.IPotionProvider;
 import com.hollingsworth.arsnouveau.api.registry.PotionProviderRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -54,18 +55,21 @@ public class PotionUtil {
     }
 
     public static void applyContents(PotionContents contents, @NotNull LivingEntity target, @Nullable LivingEntity source, @Nullable LivingEntity indirect){
-        contents.forEachEffect(instance ->  {
+        if (!(target.level() instanceof ServerLevel level)) {
+            return;
+        }
+        contents.forEachEffect(instance -> {
             if (instance.getEffect().value().isInstantenous()) {
-                instance.getEffect().value().applyInstantenousEffect(source, indirect, target, instance.getAmplifier(), 1.0);
+                instance.getEffect().value().applyInstantenousEffect(level, source, indirect, target, instance.getAmplifier(), 1.0);
             } else {
                 target.addEffect(instance);
             }
-        });
+        }, 1.0F);
     }
 
     public static PotionContents merge(PotionContents contents1, PotionContents contents2){
         if(arePotionContentsEqual(contents1, contents2))
-            return new PotionContents(contents1.potion(), contents1.customColor(), contents1.customEffects());
+            return contents1;
         Set<MobEffectInstance> set = new HashSet<>();
         for(MobEffectInstance effect : contents1.getAllEffects()){
             set.add(new MobEffectInstance(effect));
@@ -76,6 +80,6 @@ public class PotionUtil {
         if(contents1.potion().isPresent()) {
             contents1.potion().get().value().getEffects().forEach(set::remove);
         }
-        return new PotionContents(contents1.potion(), contents1.customColor(), new ArrayList<>(set));
+        return new PotionContents(contents1.potion(), contents1.customColor(), new ArrayList<>(set), contents1.customName());
     }
 }

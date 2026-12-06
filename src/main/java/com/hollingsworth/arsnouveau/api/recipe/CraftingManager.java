@@ -1,15 +1,14 @@
 package com.hollingsworth.arsnouveau.api.recipe;
 
-import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.common.block.tile.WixieCauldronTile;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,14 +30,15 @@ public class CraftingManager {
     public CraftingManager(ItemStack outputStack, List<ItemStack> neededItems) {
         this.remainingItems = getContainerItems(neededItems);
         this.outputStack = outputStack;
-        this.neededItems = neededItems;
+        this.neededItems = new ArrayList<>(neededItems);
     }
 
     List<ItemStack> getContainerItems(List<ItemStack> items) {
         List<ItemStack> remaining = new ArrayList<>();
         for(ItemStack item : items) {
-            if (item.hasCraftingRemainingItem()) {
-                remaining.add(item.getCraftingRemainingItem());
+            ItemStackTemplate remainder = item.getCraftingRemainder();
+            if (remainder != null) {
+                remaining.add(remainder.create());
             }
         }
 
@@ -92,25 +92,45 @@ public class CraftingManager {
         this.craftCompleted = true;
     }
 
-    public void write(HolderLookup.Provider provider, CompoundTag tag) {
+    public void write(ValueOutput tag) {
         if(!outputStack.isEmpty()) {
-            Tag stack = outputStack.save(provider);
-            tag.put("output_stack", stack);
+            tag.store("output_stack", ItemStack.CODEC, outputStack);
         }
-        NBTUtil.writeItems(provider, tag, "progress", neededItems);
-        NBTUtil.writeItems(provider, tag, "refund", remainingItems);
+        writeItems(tag, "progress", neededItems);
+        writeItems(tag, "refund", remainingItems);
         tag.putBoolean("completed", craftCompleted);
     }
 
-    public void read(HolderLookup.Provider provider, CompoundTag tag){
-        outputStack = ItemStack.parseOptional(provider, tag.getCompound("output_stack"));
-        neededItems = NBTUtil.readItems(provider, tag, "progress");
-        remainingItems = NBTUtil.readItems(provider, tag, "refund");
+    public void read(ValueInput tag) {
+        outputStack = tag.read("output_stack", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        neededItems = readItems(tag, "progress");
+        remainingItems = readItems(tag, "refund");
+        craftCompleted = tag.getBooleanOr("completed", false);
     }
 
-    public static CraftingManager fromTag(HolderLookup.Provider provider, CompoundTag tag){
+    public static CraftingManager fromTag(ValueInput tag) {
         CraftingManager craftingManager = tag.getBooleanOr("isPotion", false) ? new PotionCraftingManager() : new CraftingManager();
-        craftingManager.read(provider, tag);
+        craftingManager.read(tag);
         return craftingManager;
+    }
+
+    private static List<ItemStack> readItems(ValueInput tag, String prefix) {
+        List<ItemStack> items = new ArrayList<>();
+        ValueInput entries = tag.childOrEmpty(prefix + "_tag");
+        for (int index = 0; index < entries.getIntOr("itemsSize", 0); index++) {
+            entries.read(prefix + "_" + index, ItemStack.CODEC).ifPresent(items::add);
+        }
+        return items;
+    }
+
+    private static void writeItems(ValueOutput tag, String prefix, List<ItemStack> items) {
+        ValueOutput entries = tag.child(prefix + "_tag");
+        int index = 0;
+        for (ItemStack item : items) {
+            if (!item.isEmpty()) {
+                entries.store(prefix + "_" + index++, ItemStack.CODEC, item);
+            }
+        }
+        entries.putInt("itemsSize", index);
     }
 }
