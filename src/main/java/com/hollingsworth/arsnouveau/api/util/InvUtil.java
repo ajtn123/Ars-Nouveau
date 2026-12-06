@@ -13,6 +13,8 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -29,36 +31,45 @@ public class InvUtil {
             if (adjacentInvTile == null || adjacentInvTile.isRemoved())
                 continue;
 
-            IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, relativePos, level.getBlockState(relativePos), adjacentInvTile, d.getOpposite());
+            var handler = level.getCapability(Capabilities.Item.BLOCK, relativePos, level.getBlockState(relativePos), adjacentInvTile, d.getOpposite());
             if(handler == null)
                 continue;
-            inventories.add(new FilterableItemHandler(handler, filtersOnTile(adjacentInvTile)));
+            IItemHandler legacy = IItemHandler.of(handler);
+            inventories.add(new FilterableItemHandler(legacy, filtersOnTile(adjacentInvTile, legacy)));
         }
         return inventories;
     }
 
     public static List<Function<ItemStack, ItemScroll.SortPref>> filtersOnTile(@Nullable BlockEntity thisTile){
-        if(thisTile == null || thisTile.isRemoved()){
+        if (thisTile == null || thisTile.isRemoved() || thisTile.getLevel() == null) {
             return new ArrayList<>();
         }
-        Level level = thisTile.getLevel();
-        BlockPos pos = thisTile.getBlockPos();
+        var handler = thisTile.getLevel().getCapability(Capabilities.Item.BLOCK, thisTile.getBlockPos(), null);
+        return handler == null ? new ArrayList<>() : filtersOnTile(thisTile, IItemHandler.of(handler));
+    }
+
+    public static List<Function<ItemStack, ItemScroll.SortPref>> filtersOnTile(BlockEntity tile, IItemHandler inventory) {
+        return filtersOnBlock(tile.getLevel(), tile.getBlockPos(), inventory);
+    }
+
+    public static List<Function<ItemStack, ItemScroll.SortPref>> filtersOnBlock(
+            Level level, BlockPos pos, ResourceHandler<ItemResource> inventory) {
+        return filtersOnBlock(level, pos, IItemHandler.of(inventory));
+    }
+
+    private static List<Function<ItemStack, ItemScroll.SortPref>> filtersOnBlock(Level level, BlockPos pos, IItemHandler inventory) {
         List<Function<ItemStack, ItemScroll.SortPref>> filters = new ArrayList<>();
-        IItemHandler inv = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, level.getBlockState(pos), thisTile, null);
-        if(inv == null)
-            return filters;
 
         // Get all item frames attached to the tile
         for (ItemFrame i : level.getEntitiesOfClass(ItemFrame.class, new AABB(pos).inflate(1))) {
             // Check if these frames are attached to the tile
-            BlockEntity tileOnFrame = level.getBlockEntity(i.blockPosition().relative(i.getDirection().getOpposite()));
             ItemStack stackInFrame = i.getItem();
-            if (tileOnFrame == null || !tileOnFrame.equals(thisTile) || i.getItem().isEmpty() || stackInFrame.isEmpty()) {
+            if (!i.blockPosition().relative(i.getDirection().getOpposite()).equals(pos) || stackInFrame.isEmpty()) {
                 continue;
             }
 
             if (stackInFrame.getItem() instanceof ItemScroll scrollItem) {
-                filters.add(stackToStore -> scrollItem.getSortPref(stackToStore, stackInFrame, inv));
+                filters.add(stackToStore -> scrollItem.getSortPref(stackToStore, stackInFrame, inventory));
             } else {
                 filters.add(stackToStore -> stackToStore.getItem() == stackInFrame.getItem() ? ItemScroll.SortPref.HIGHEST : ItemScroll.SortPref.INVALID);
             }

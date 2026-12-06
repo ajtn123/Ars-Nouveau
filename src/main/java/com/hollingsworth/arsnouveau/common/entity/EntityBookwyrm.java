@@ -18,8 +18,6 @@ import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -44,6 +42,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
 import com.geckolib.animatable.GeoEntity;
@@ -57,7 +57,7 @@ import com.geckolib.util.GeckoLibUtil;
 import javax.annotation.Nullable;
 import java.util.*;
 
-public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipProvider, IWandable, GeoEntity, ICharmSerializable {
+public class EntityBookwyrm extends AbstractFlyingCreature implements IDispellable, ITooltipProvider, IWandable, GeoEntity, ICharmSerializable {
 
     public static final EntityDataAccessor<ItemStack> HELD_ITEM = SynchedEntityData.defineId(EntityBookwyrm.class, EntityDataSerializers.ITEM_STACK);
     public static final EntityDataAccessor<String> COLOR = SynchedEntityData.defineId(EntityBookwyrm.class, EntityDataSerializers.STRING);
@@ -66,7 +66,7 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
     public int backoffTicks;
     public boolean playerTooFar;
 
-    public EntityBookwyrm(EntityType<? extends FlyingMob> p_i48568_1_, Level p_i48568_2_) {
+    public EntityBookwyrm(EntityType<? extends EntityBookwyrm> p_i48568_1_, Level p_i48568_2_) {
         super(p_i48568_1_, p_i48568_2_);
         this.moveControl = new FlyingMoveControl(this, 10, true);
     }
@@ -111,7 +111,7 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
         }
 
         if (level.getGameTime() % 20 == 0) {
-            if (!(level.getBlockEntity(lecternPos) instanceof StorageLecternTile)) {
+            if (level.hasChunkAt(lecternPos) && !(level.getBlockEntity(lecternPos) instanceof StorageLecternTile)) {
                 if (!level.isClientSide()) {
                     this.hurt(level.damageSources().playerAttack(ANFakePlayer.getPlayer((ServerLevel) level)), 99);
                 }
@@ -145,10 +145,10 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
     protected void pushEntities() {}
 
     @Override
-    public boolean hurt(@NotNull DamageSource source, float p_70097_2_) {
+    public boolean hurtServer(ServerLevel world, @NotNull DamageSource source, float amount) {
         if (!SummonUtil.canSummonTakeDamage(source))
             return false;
-        return super.hurt(source, p_70097_2_);
+        return super.hurtServer(world, source, amount);
     }
 
     @Override
@@ -156,7 +156,7 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
         FlyingPathNavigation flyingpathnavigator = new FlyingPathNavigation(this, world);
         flyingpathnavigator.setCanOpenDoors(false);
         flyingpathnavigator.setCanFloat(true);
-        flyingpathnavigator.setCanPassDoors(true);
+        flyingpathnavigator.getNodeEvaluator().setCanPassDoors(true);
         return flyingpathnavigator;
     }
 
@@ -205,10 +205,9 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
     }
 
     @Override
-    public void remove(RemovalReason pReason) {
-        super.remove(pReason);
-        StorageLecternTile tile = getTile();
-        if(tile != null){
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (reason.shouldDestroy() && !level().isClientSide() && getTile() instanceof StorageLecternTile tile) {
             tile.removeBookwyrm(this);
         }
     }
@@ -219,43 +218,40 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
+    public void addAdditionalSaveData(ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         if (lecternPos != null) {
             tag.putLong("lectern", lecternPos.asLong());
         }
 
         if (!getHeldStack().isEmpty()) {
-            Tag itemTag = getHeldStack().save(registryAccess());
-            tag.put("held", itemTag);
+            tag.store("held", ItemStack.CODEC, getHeldStack());
         }
         tag.putInt("backoff", backoffTicks);
         tag.putString("color", this.entityData.get(COLOR));
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
+    public void readAdditionalSaveData(ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("lectern")){
-            lecternPos = BlockPos.of(tag.getLongOr("lectern", 0L));
-        }
-        setHeldStack(ItemStack.parseOptional(registryAccess(), tag.getCompound("held")));
+        lecternPos = tag.getLong("lectern").map(BlockPos::of).orElse(null);
+        setHeldStack(tag.read("held", ItemStack.CODEC).orElse(ItemStack.EMPTY));
 
         this.backoffTicks = tag.getIntOr("backoff", 0);
-        if (tag.contains("color"))
-            this.entityData.set(COLOR, tag.getString("color"));
+        tag.getString("color").ifPresent(color -> this.entityData.set(COLOR, color));
 
     }
 
 
     public @Nullable StorageLecternTile getTile() {
-        return lecternPos == null || !(level.getBlockEntity(lecternPos) instanceof StorageLecternTile) ? null : (StorageLecternTile) level.getBlockEntity(lecternPos);
+        return lecternPos != null && level().hasChunkAt(lecternPos)
+                && level().getBlockEntity(lecternPos) instanceof StorageLecternTile tile ? tile : null;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
         data.add(new AnimationController<>("walkController", 1, event ->{
-            event.getController().setAnimation(RawAnimation.begin().thenPlay("fly"));
+            event.controller().setAnimation(RawAnimation.begin().thenPlay("fly"));
             return PlayState.CONTINUE;
         }));
     }
@@ -268,7 +264,7 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    public int getBaseExperienceReward(ServerLevel world) {
         return 0;
     }
 

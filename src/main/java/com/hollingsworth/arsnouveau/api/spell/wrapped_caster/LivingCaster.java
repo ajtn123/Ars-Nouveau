@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -38,9 +39,9 @@ public class LivingCaster implements IWrappedCaster {
     @Override
     public @NotNull List<FilterableItemHandler> getInventory() {
         List<FilterableItemHandler> filterableItemHandlers = new ArrayList<>();
-        var cap = livingEntity.getCapability(Capabilities.ItemHandler.ENTITY);
+        var cap = livingEntity.getCapability(Capabilities.Item.ENTITY);
         if(cap != null){
-            filterableItemHandlers.add(new FilterableItemHandler(cap));
+            filterableItemHandlers.add(new FilterableItemHandler(IItemHandler.of(cap)));
         }
         return filterableItemHandlers;
     }

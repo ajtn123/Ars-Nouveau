@@ -1,21 +1,18 @@
 package com.hollingsworth.arsnouveau.client.container;
 
-import com.google.common.collect.Lists;
 import com.hollingsworth.arsnouveau.common.block.tile.CraftingLecternTile;
 import com.hollingsworth.arsnouveau.setup.registry.MenuRegistry;
-import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.StackedContents;
+import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,20 +49,6 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 	private final CraftingContainer craftMatrix;
 	private final ResultContainer craftResult;
 	private ActiveResultSlot craftingResultSlot;
-	private final List<ContainerListener> listeners = Lists.newArrayList();
-
-	@Override
-	public void addSlotListener(ContainerListener listener) {
-		super.addSlotListener(listener);
-		listeners.add(listener);
-	}
-
-	@Override
-	public void removeSlotListener(ContainerListener listener) {
-		super.removeSlotListener(listener);
-		listeners.remove(listener);
-	}
-
 	public CraftingTerminalMenu(int id, Inventory inv, CraftingLecternTile te) {
 		super(MenuRegistry.STORAGE.get(), id, inv, te);
 		craftMatrix = te.getCraftingInv(inv.player);
@@ -97,11 +80,11 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 		this.addSlot(craftingResultSlot = new ActiveResultSlot(pinv.player, craftMatrix, craftResult, 0, x + 130, y + 37) {
 			@Override
 			public void onTake(Player thePlayer, ItemStack stack) {
-				if (thePlayer.level.isClientSide())
+				if (thePlayer.level().isClientSide())
 					return;
 				this.checkTakeAchievements(stack);
-				if (!pinv.player.level().isClientSide()) {
-					((CraftingLecternTile) te).craft(thePlayer, tabs.get(thePlayer.getUUID()));
+				if (te instanceof CraftingLecternTile lectern) {
+					lectern.craft(thePlayer, tabs.get(thePlayer.getUUID()));
 				}
 			}
 		});
@@ -142,14 +125,14 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 			if (index == 0) {
 				if(te == null)return ItemStack.EMPTY;
 				((CraftingLecternTile) te).craftShift(playerIn, tabs.get(playerIn.getUUID()));
-				if (!playerIn.level.isClientSide())
+				if (!playerIn.level().isClientSide())
 					broadcastChanges();
 				return ItemStack.EMPTY;
 			} else if (index > 0 && index < 10) {
 				if(te == null)return ItemStack.EMPTY;
 				ItemStack stack = te.pushStack(itemstack, tabs.get(playerIn.getUUID()));
 				slot.set(stack);
-				if (!playerIn.level.isClientSide())
+				if (!playerIn.level().isClientSide())
 					broadcastChanges();
 			}
 			slot.onTake(playerIn, itemstack1);
@@ -158,17 +141,7 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 	}
 
 	public void onCraftMatrixChanged() {
-		for (int i = 0; i < slots.size(); ++i) {
-			Slot slot = slots.get(i);
-
-			if (slot instanceof SlotCrafting || slot == craftingResultSlot) {
-				for (ContainerListener listener : listeners) {
-					if (listener instanceof ServerPlayer) {
-						((ServerPlayer) listener).connection.send(new ClientboundContainerSetSlotPacket(containerId, incrementStateId(), i, slot.getItem()));
-					}
-				}
-			}
-		}
+		broadcastChanges();
 	}
 
 	@Override
@@ -180,133 +153,42 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 	}
 
 	@Override
-	public void fillCraftSlotsStackedContents(StackedContents itemHelperIn) {
+	public void fillCraftSlotsStackedContents(StackedItemContents itemHelperIn) {
 		this.craftMatrix.fillStackedContents(itemHelperIn);
 	}
 
-	@Override
-	public void clearCraftingContent() {
-		this.craftMatrix.clearContent();
-		this.craftResult.clearContent();
-	}
-
-	@Override
-	public boolean recipeMatches(RecipeHolder pRecipe) {
-		return pRecipe.value().matches(this.craftMatrix.asCraftInput(), this.pinv.player.level);
-	}
-
-	@Override
-	public int getResultSlotIndex() {
-		return 0;
-	}
-
-	@Override
-	public int getGridWidth() {
-		return this.craftMatrix.getWidth();
-	}
-
-	@Override
-	public int getGridHeight() {
-		return this.craftMatrix.getHeight();
-	}
-
-	@Override
-	public int getSize() {
-		return 10;
-	}
-
-	@Override
-	public List<RecipeBookCategories> getRecipeBookCategories() {
-		return Lists.newArrayList(RecipeBookCategories.CRAFTING_SEARCH, RecipeBookCategories.CRAFTING_EQUIPMENT, RecipeBookCategories.CRAFTING_BUILDING_BLOCKS, RecipeBookCategories.CRAFTING_MISC, RecipeBookCategories.CRAFTING_REDSTONE);
-	}
-
-	public class TerminalRecipeItemHelper extends StackedContents {
+	public class TerminalRecipeItemHelper extends StackedItemContents {
 		@Override
 		public void clear() {
 			super.clear();
-			itemList.forEach(e -> {
-				accountSimpleStack(e.getActualStack());
-			});
+			itemList.forEach(entry -> accountSimpleStack(entry.getStack()
+					.copyWithCount((int) Math.min(entry.getQuantity(), entry.getMaxStackSize()))));
 		}
 	}
 
 	@Override
-	public void handlePlacement(boolean pPlaceAll, RecipeHolder<?> pRecipe, ServerPlayer pPlayer) {
-		//todo: reenable recipe placement
-//		(new ServerPlaceRecipe<RecipeInput, Recipe>(this) {
-//			{
-//				stackedContents = new TerminalRecipeItemHelper();
-//			}
-//
-//
-//			@Override
-//			public void addItemToSlot(Object p_346420_, int pSlot, int pMaxAmount, int p_135418_, int p_135419_) {
-//				Slot slot = this.menu.getSlot(pSlot);
-//				ItemStack itemstack = StackedContents.fromStackingIndex((Integer) pIngredients.next());
-//				if (!itemstack.isEmpty()) {
-//					for(int i = 0; i < pMaxAmount; ++i) {
-//						this.moveItemToGrid(slot, itemstack);
-//					}
-//				}
-//			}
-//
-//			@Override
-//			protected void moveItemToGrid(Slot slotToFill, ItemStack ingredientIn) {
-//				int i = this.inventory.findSlotMatchingUnusedItem(ingredientIn);
-//				if (i != -1) {
-//					ItemStack itemstack = this.inventory.getItem(i).copy();
-//					if (!itemstack.isEmpty()) {
-//						if (itemstack.getCount() > 1) {
-//							this.inventory.removeItem(i, 1);
-//						} else {
-//							this.inventory.removeItemNoUpdate(i);
-//						}
-//
-//						itemstack.setCount(1);
-//						if (slotToFill.getItem().isEmpty()) {
-//							slotToFill.set(itemstack);
-//						} else {
-//							slotToFill.getItem().grow(1);
-//						}
-//
-//					}
-//				} else if(te != null) {
-//					StoredItemStack st = te.pullStack(new StoredItemStack(ingredientIn), 1, selectedTab);
-//					if(st != null) {
-//						if (slotToFill.getItem().isEmpty()) {
-//							slotToFill.set(st.getActualStack());
-//						} else {
-//							slotToFill.getItem().grow(1);
-//						}
-//					}
-//				}
-//			}
-//
-//			@Override
-//			protected void clearGrid() {
-//				((CraftingLecternTile) te).clear(selectedTab);
-//				this.menu.clearCraftingContent();
-//			}
-//		}).recipeClicked(pPlaceAll, pRecipe, pPlayer);
-	}
-
-	@Override
 	public void receive(ServerPlayer sender, HolderLookup.Provider reg, CompoundTag message) {
+		if (sender.isSpectator() || !(te instanceof CraftingLecternTile lectern)) {
+			return;
+		}
 		super.receive(sender, reg, message);
 		if(message.contains("i")) {
 			ItemStack[][] stacks = new ItemStack[9][];
-			ListTag list = message.getList("i", 10);
+			ListTag list = message.getListOrEmpty("i");
+			var ops = reg.createSerializationContext(NbtOps.INSTANCE);
 			for (int i = 0;i < list.size();i++) {
 				CompoundTag nbttagcompound = list.getCompoundOrEmpty(i);
-				byte slot = nbttagcompound.getByteOr("s", (byte) 0);
-				byte l = nbttagcompound.getByteOr("l", (byte) 0);
-				stacks[slot] = new ItemStack[l];
-				for (int j = 0;j < l;j++) {
-					CompoundTag tag = nbttagcompound.getCompoundOrEmpty("i" + j);
-					stacks[slot][j] = ItemStack.parseOptional(reg, tag);
+				int slot = nbttagcompound.getByteOr("s", (byte) -1);
+				int size = nbttagcompound.getByteOr("l", (byte) 0);
+				if (slot < 0 || slot >= stacks.length || size < 0) {
+					continue;
+				}
+				stacks[slot] = new ItemStack[size];
+				for (int j = 0; j < size; j++) {
+					stacks[slot][j] = nbttagcompound.read("i" + j, ItemStack.CODEC, ops).orElse(ItemStack.EMPTY);
 				}
 			}
-			((CraftingLecternTile) te).transferToGrid(pinv.player, stacks, tabs.get(sender.getUUID()));
+			lectern.transferToGrid(sender, stacks, tabs.get(sender.getUUID()));
 		}
 	}
 

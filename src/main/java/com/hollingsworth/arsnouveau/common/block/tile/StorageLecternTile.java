@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
 import com.google.common.collect.EvictingQueue;
+import com.google.common.math.LongMath;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
 import com.hollingsworth.arsnouveau.api.item.inv.*;
@@ -15,18 +16,14 @@ import com.hollingsworth.arsnouveau.common.block.ITickable;
 import com.hollingsworth.arsnouveau.common.datagen.BlockTagProvider;
 import com.hollingsworth.arsnouveau.common.entity.EntityBookwyrm;
 import com.hollingsworth.arsnouveau.common.entity.goal.bookwyrm.TransferTask;
-import com.hollingsworth.arsnouveau.common.util.ANCodecs;
+import com.hollingsworth.arsnouveau.common.items.ItemScroll;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.config.Config;
 import com.hollingsworth.arsnouveau.setup.config.ServerConfig;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -43,21 +40,31 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.ICapabilityProvider;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
+import net.neoforged.neoforge.transfer.EmptyResourceHandler;
+import net.neoforged.neoforge.transfer.RangedResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
 
-public class StorageLecternTile extends ModdedTile implements MenuProvider, ITickable, IWandable, ITooltipProvider, ICapabilityProvider<CraftingLecternTile, Direction, IItemHandler> {
+public class StorageLecternTile extends ModdedTile implements MenuProvider, ITickable, IWandable, ITooltipProvider {
     public Map<String, InventoryManager> tabManagerMap = new HashMap<>();
     public Map<String, Map<StoredItemStack, Long>> itemsByTab = new HashMap<>();
     public Map<Item, Long> itemCounts = new HashMap<>();
     public Map<UUID, String> searches = new HashMap<>();
     public boolean updateItems;
     public List<BlockPos> connectedInventories = new ArrayList<>();
+    private final Map<BlockPos, Direction> connectedSides = new HashMap<>();
     public List<String> tabNames = new ArrayList<>();
     public List<HandlerPos> handlerPosList = new ArrayList<>();
 
@@ -70,7 +77,31 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
     public static final String TAB_ALL = "8f6fe318-4ca6-4b29-ab63-15ec5289f5c9";
 
     public Queue<TransferTask> transferTasks = EvictingQueue.create(10);
-    IItemHandler lecternInvWrapper;
+    private final ResourceHandler<ItemResource> itemNetwork = new DelegatingResourceHandler<>(this::resolveItemNetwork) {
+        @Override
+        protected int convertIndex(int index) {
+            return index;
+        }
+    };
+    private final List<TransferTask> pendingInsertions = new ArrayList<>();
+    private final SnapshotJournal<Integer> insertionJournal = new SnapshotJournal<>() {
+        @Override
+        protected Integer createSnapshot() {
+            return pendingInsertions.size();
+        }
+
+        @Override
+        protected void revertToSnapshot(Integer size) {
+            pendingInsertions.subList(size, pendingInsertions.size()).clear();
+        }
+
+        @Override
+        protected void onRootCommit(Integer originalSize) {
+            updateItems = true;
+            pendingInsertions.forEach(StorageLecternTile.this::addTransferTask);
+            pendingInsertions.clear();
+        }
+    };
 
 
     public StorageLecternTile(BlockPos pos, BlockState state) {
@@ -82,6 +113,10 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
     }
 
     public InventoryManager getInvManager(@Nullable String tab) {
+        if (level instanceof ServerLevel && (updateItems || !tabManagerMap.containsKey(TAB_ALL))) {
+            updateItems();
+            updateItems = false;
+        }
         if (tab == null || tab.isEmpty())
             return tabManagerMap.getOrDefault(TAB_ALL, new InventoryManager());
         return tabManagerMap.getOrDefault(tab, tabManagerMap.getOrDefault(TAB_ALL, new InventoryManager()));
@@ -171,19 +206,13 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
 
 
     public @Nullable TransferTask getTransferTask() {
-        List<TransferTask> staleTasks = new ArrayList<>();
-        TransferTask task = null;
-        for (TransferTask transferTask : transferTasks) {
-            // Remove tasks older than 10 seconds
-            if (level.getGameTime() - transferTask.gameTime > 200) {
-                staleTasks.add(transferTask);
+        TransferTask task;
+        while ((task = transferTasks.poll()) != null) {
+            if (level.getGameTime() - task.gameTime <= 200) {
+                return task;
             }
-            task = transferTask;
-            staleTasks.add(transferTask);
-            break;
         }
-        transferTasks.removeAll(staleTasks);
-        return task;
+        return null;
     }
 
 
@@ -236,7 +265,7 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
             return;
         }
 
-        IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, storedPos, side);
+        var handler = level.getCapability(Capabilities.Item.BLOCK, storedPos, side);
         if (handler == null) {
             PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.storage.no_tile"));
             return;
@@ -252,12 +281,17 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
         if (this.connectedInventories.contains(storedPos)) {
             PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.storage.removed"));
             this.connectedInventories.remove(storedPos);
+            this.connectedSides.remove(storedPos);
         } else {
             if (this.connectedInventories.size() >= this.getMaxConnectedInventories()) {
                 PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.storage.too_many"));
                 return;
             }
-            this.connectedInventories.add(storedPos.immutable());
+            BlockPos inventoryPos = storedPos.immutable();
+            this.connectedInventories.add(inventoryPos);
+            if (side != null) {
+                this.connectedSides.put(inventoryPos, side);
+            }
             PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.storage.from_set"));
         }
         this.mainLecternPos = null;
@@ -279,7 +313,9 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
             return;
         }
         this.mainLecternPos = storedPos.immutable();
-        this.connectedInventories = new ArrayList<>();
+        this.connectedInventories.clear();
+        this.connectedSides.clear();
+        updateItems = true;
         PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.storage.lectern_chained", storedPos.getX(), storedPos.getY(), storedPos.getZ()));
         updateBlock();
     }
@@ -336,58 +372,52 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
         this.handlerPosList = new ArrayList<>();
         Map<String, List<FilterableItemHandler>> mappedFilterables = new HashMap<>();
         itemsByTab.put(TAB_ALL, new HashMap<>());
+        mappedFilterables.put(TAB_ALL, new ArrayList<>());
         for (BlockPos pos : connectedInventories) {
+            var resourceHandler = resolveInventory(pos);
+            if (resourceHandler == null) {
+                continue;
+            }
             BlockEntity invTile = level.getBlockEntity(pos);
-            if (invTile == null) {
-                continue;
-            }
-            IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
-            if (handler == null) {
-                continue;
-            }
-            StorageItemHandler storageItemHandler = new StorageItemHandler(handler, InvUtil.filtersOnTile(invTile));
+            IItemHandler handler = IItemHandler.of(resourceHandler);
+            StorageItemHandler storageItemHandler = new StorageItemHandler(handler, InvUtil.filtersOnBlock(level, pos, resourceHandler));
             mappedFilterables.computeIfAbsent(TAB_ALL, s -> new ArrayList<>()).add(storageItemHandler);
             handlerPosList.add(new HandlerPos(pos, handler));
-            if (invTile instanceof Nameable nameable && nameable.hasCustomName()) {
-                String tabName = nameable.getCustomName().getString();
+            String tabName = invTile instanceof Nameable nameable && nameable.hasCustomName()
+                    ? nameable.getCustomName().getString() : TAB_ALL;
+            if (!TAB_ALL.equals(tabName)) {
                 mappedFilterables.computeIfAbsent(tabName, s -> new ArrayList<>()).add(storageItemHandler);
             }
-        }
-        for (String tabName : mappedFilterables.keySet()) {
-            itemsByTab.put(tabName, new HashMap<>());
-            for (FilterableItemHandler filterableItemHandler : mappedFilterables.get(tabName)) {
-                IItemHandler handler = filterableItemHandler.getHandler();
-                for (int i = 0; i < handler.getSlots(); i++) {
-                    ItemStack stack = handler.getStackInSlot(i);
-                    if (stack.isEmpty())
-                        continue;
-                    StoredItemStack storedItemStack = new StoredItemStack(stack);
-                    itemsByTab.get(tabName).merge(storedItemStack, storedItemStack.getQuantity(), Long::sum);
+            Map<StoredItemStack, Long> namedTab = itemsByTab.computeIfAbsent(tabName, key -> new HashMap<>());
+            Map<StoredItemStack, Long> allItems = itemsByTab.get(TAB_ALL);
+            for (int slot = 0; slot < resourceHandler.size(); slot++) {
+                ItemResource resource = resourceHandler.getResource(slot);
+                long amount = resourceHandler.getAmountAsLong(slot);
+                if (!resource.isEmpty() && amount > 0) {
+                    StoredItemStack stack = new StoredItemStack(resource.toStack(), amount);
+                    allItems.merge(stack, amount, LongMath::saturatedAdd);
+                    if (namedTab != allItems) {
+                        namedTab.merge(stack, amount, LongMath::saturatedAdd);
+                    }
                 }
             }
-            tabManagerMap.put(tabName, new InventoryManager(mappedFilterables.get(tabName)));
         }
+        mappedFilterables.forEach((tab, filterables) -> tabManagerMap.put(tab, new InventoryManager(filterables)));
         itemCounts = new HashMap<>();
-        Map<StoredItemStack, Long> allItems = itemsByTab.get(TAB_ALL);
-        for (StoredItemStack stack : allItems.keySet()) {
-            itemCounts.put(stack.getStack().getItem(), allItems.get(stack));
-        }
+        itemsByTab.get(TAB_ALL).forEach((stack, amount) ->
+                itemCounts.merge(stack.getStack().getItem(), amount, LongMath::saturatedAdd));
     }
 
     public List<EntityBookwyrm> getBookwyrmEntities() {
         List<EntityBookwyrm> bookwyrmEntities = new ArrayList<>();
-        List<UUID> staleUUIDs = new ArrayList<>();
         for (UUID uuid : bookwyrmUUIDs) {
             if (level instanceof ServerLevel serverLevel) {
                 Entity entity = serverLevel.getEntity(uuid);
                 if (entity instanceof EntityBookwyrm bookwyrm) {
                     bookwyrmEntities.add(bookwyrm);
-                } else {
-                    staleUUIDs.add(uuid);
                 }
             }
         }
-        bookwyrmUUIDs.removeAll(staleUUIDs);
         return bookwyrmEntities;
     }
 
@@ -401,25 +431,19 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
 			if(level.getBlockState(pos).is(BlockTagProvider.AUTOPULL_DISABLED)){
 				continue;
 			}
-			BlockEntity tile = this.level.getBlockEntity(pos);
-			if(tile == null || mainLectern.connectedInventories.contains(pos))
+			if (level.getBlockEntity(pos) instanceof StorageLecternTile || mainLectern.connectedInventories.contains(pos))
 				continue;
-			IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
+			var handler = level.getCapability(Capabilities.Item.BLOCK, pos, dir.getOpposite());
 			if(handler == null)
 				continue;
-			for(int i = 0; i < handler.getSlots(); i++){
-				ItemStack stack = handler.getStackInSlot(i);
-				if(stack.isEmpty())
+			for (int slot = 0; slot < handler.size(); slot++) {
+				ItemResource resource = handler.getResource(slot);
+				if (resource.isEmpty())
 					continue;
-				ItemStack extractedStack = handler.extractItem(i, stack.getMaxStackSize(), false);
-				ItemStack remaining = mainLectern.pushStack(extractedStack, null);
-				if(!remaining.isEmpty()){
-					ItemStack remainder = handler.insertItem(i, remaining, false);
-					if(!remainder.isEmpty()){
-						Containers.dropItemStack(level, worldPosition.getX() + .5f, worldPosition.getY() + .5f, worldPosition.getZ() + .5f, remainder);
-					}
+				var source = RangedResourceHandler.ofSingleIndex(handler, slot);
+				if (ResourceHandlerUtil.moveFirst(source, mainLectern.itemNetwork, resource::equals, resource.getMaxStackSize(), null) != null) {
+					return;
 				}
-				return;
 			}
 		}
 		backoffTicks = 100 + level.getRandom().nextInt(20);
@@ -447,7 +471,9 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
     }
 
     public @Nullable StorageLecternTile getMainLectern(List<BlockPos> visitedPos) {
-
+        if (level == null || isRemoved()) {
+            return null;
+        }
         if (mainLecternPos == null)
             return this;
         if (visitedPos.contains(mainLecternPos))
@@ -481,51 +507,37 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
     }
 
     @Override
-    public void saveAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.saveAdditional(compound, pRegistries);
-        compound.put("settings", ANCodecs.encode(SortSettings.CODEC, sortSettings));
-        ListTag list = new ListTag();
+    public void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.store("settings", SortSettings.CODEC, sortSettings);
+        var inventories = output.childrenList("invs");
         for (BlockPos pos : connectedInventories) {
-            CompoundTag c = new CompoundTag();
-            c.putInt("x", pos.getX());
-            c.putInt("y", pos.getY());
-            c.putInt("z", pos.getZ());
-            list.add(c);
+            ValueOutput inventory = inventories.addChild();
+            inventory.putInt("x", pos.getX());
+            inventory.putInt("y", pos.getY());
+            inventory.putInt("z", pos.getZ());
+            inventory.storeNullable("side", Direction.CODEC, connectedSides.get(pos));
         }
-        compound.put("invs", list);
         if (mainLecternPos != null) {
-            compound.putLong("mainLecternPos", mainLecternPos.asLong());
+            output.putLong("mainLecternPos", mainLecternPos.asLong());
         }
-        ListTag bookwyrmList = new ListTag();
-        for (UUID uuid : bookwyrmUUIDs) {
-            bookwyrmList.add(NbtUtils.createUUID(uuid));
-        }
-        compound.put("bookwyrmUUIDs", bookwyrmList);
+        var bookwyrms = output.list("bookwyrmUUIDs", UUIDUtil.CODEC);
+        bookwyrmUUIDs.forEach(bookwyrms::add);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-        super.loadAdditional(compound, pRegistries);
-        if (compound.contains("settings")) {
-            sortSettings = ANCodecs.decode(SortSettings.CODEC, compound.getCompoundOrEmpty("settings"));
-        }
-        ListTag list = compound.getList("invs", 10);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        sortSettings = input.read("settings", SortSettings.CODEC).orElseGet(SortSettings::new);
         connectedInventories.clear();
-        for (int i = 0; i < list.size(); i++) {
-            CompoundTag c = list.getCompoundOrEmpty(i);
-            connectedInventories.add(new BlockPos(c.getInt("x"), c.getInt("y"), c.getInt("z")));
+        connectedSides.clear();
+        for (ValueInput inventory : input.childrenListOrEmpty("invs")) {
+            BlockPos pos = new BlockPos(inventory.getIntOr("x", 0), inventory.getIntOr("y", 0), inventory.getIntOr("z", 0));
+            connectedInventories.add(pos);
+            inventory.read("side", Direction.CODEC).ifPresent(side -> connectedSides.put(pos, side));
         }
-        mainLecternPos = null;
-        if (compound.contains("mainLecternPos")) {
-            mainLecternPos = BlockPos.of(compound.getLongOr("mainLecternPos", 0L));
-        }
-        bookwyrmUUIDs.clear();
-        if (compound.contains("bookwyrmUUIDs")) {
-            ListTag bookwyrmList = compound.getList("bookwyrmUUIDs", 11);
-            for (Tag tag : bookwyrmList) {
-                bookwyrmUUIDs.add(NbtUtils.loadUUID(tag));
-            }
-        }
+        mainLecternPos = input.getLong("mainLecternPos").map(BlockPos::of).orElse(null);
+        bookwyrmUUIDs = new ArrayList<>(input.listOrEmpty("bookwyrmUUIDs", UUIDUtil.CODEC).stream().toList());
         updateItems = true;
     }
 
@@ -547,29 +559,41 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
         }
     }
 
-    @Override
-    public @Nullable IItemHandler getCapability(CraftingLecternTile object, Direction context) {
-        StorageLecternTile lecternTile = object.getMainLectern();
-        if (lecternTile == null) {
-            this.lecternInvWrapper = new LecternInvWrapper(this);
-            return this.lecternInvWrapper;
+    public ResourceHandler<ItemResource> getItemNetwork() {
+        return itemNetwork;
+    }
+
+    private ResourceHandler<ItemResource> resolveItemNetwork() {
+        StorageLecternTile main = getMainLectern();
+        if (main == null) {
+            return EmptyResourceHandler.instance();
         }
-        List<IItemHandler> modifiables = new ArrayList<>();
-        for (BlockPos pos : lecternTile.connectedInventories) {
-            if (pos.equals(this.getBlockPos())) {
-                continue;
-            }
-            BlockEntity invTile = lecternTile.level.getBlockEntity(pos);
-            if (invTile != null) {
-                IItemHandler lih = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
-                if (lih == null) {
-                    continue;
-                }
-                modifiables.add(lih);
+        List<LecternInvWrapper.LinkedInventory> inventories = new ArrayList<>();
+        for (BlockPos pos : main.connectedInventories) {
+            var handler = main.resolveInventory(pos);
+            if (handler != null) {
+                inventories.add(new LecternInvWrapper.LinkedInventory(pos, handler, stack -> {
+                    var filters = InvUtil.filtersOnBlock(main.level, pos, handler);
+                    var preference = FilterableItemHandler.getHighestPreference(stack, filters);
+                    return preference == ItemScroll.SortPref.INVALID ? LecternInvWrapper.DENIED : preference.ordinal();
+                }));
             }
         }
-        lecternTile.lecternInvWrapper = new LecternInvWrapper(this, modifiables.toArray(new IItemHandler[0]));
-        return lecternTile.lecternInvWrapper;
+        return new LecternInvWrapper(inventories, main::recordInsertion);
+    }
+
+    private @Nullable ResourceHandler<ItemResource> resolveInventory(BlockPos pos) {
+        if (!level.hasChunkAt(pos) || level.getBlockEntity(pos) instanceof StorageLecternTile) {
+            return null;
+        }
+        return level.getCapability(Capabilities.Item.BLOCK, pos, connectedSides.get(pos));
+    }
+
+    private void recordInsertion(BlockPos pos, ItemStack stack, TransactionContext transaction) {
+        insertionJournal.updateSnapshots(transaction);
+        if (canCreateTasks) {
+            pendingInsertions.add(new TransferTask(getBlockPos().above(), pos.above(), stack, level.getGameTime()));
+        }
     }
 
     public record HandlerPos(BlockPos pos, IItemHandler handler) {

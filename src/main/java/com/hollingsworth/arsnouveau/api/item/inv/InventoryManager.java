@@ -187,16 +187,18 @@ public class InventoryManager {
             if (!(ItemStack.isSameItem(stack, desiredStack) && ItemStack.isSameItemSameComponents(stack, desiredStack))) {
                 continue;
             }
-            int toExtract = Math.min(stack.getCount(), remaining);
-            remaining -= toExtract;
-            if (merged.isEmpty()) {
-                merged = stack.copy();
-                merged.setCount(toExtract);
-            } else {
-                merged.grow(toExtract);
+            ExtractedStack extracted = ExtractedStack.from(itemHandler, i, Math.min(stack.getCount(), remaining));
+            if (extracted.isEmpty()) {
+                continue;
             }
-            // actually extracts the stack
-            extractedStacks.add(ExtractedStack.from(filterableItemHandler.getHandler(), i, toExtract));
+            int taken = extracted.getStack().getCount();
+            remaining -= taken;
+            if (merged.isEmpty()) {
+                merged = extracted.getStack().copy();
+            } else {
+                merged.grow(taken);
+            }
+            extractedStacks.add(extracted);
             if (remaining <= 0)
                 break;
         }

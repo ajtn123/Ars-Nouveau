@@ -330,7 +330,7 @@ public class BlockRegistry {
     public static final BlockRegistryWrapper<MagelightTorch> MAGELIGHT_TORCH = registerBlockAndItem(LibBlockNames.MAGELIGHT_TORCH, MagelightTorch::new);
     public static final BlockRegistryWrapper<BrazierRelay> BRAZIER_RELAY = registerKeyedBlockAndItem(LibBlockNames.BRAZIER_RELAY, BrazierRelay::new);
 
-    public static final BlockRegistryWrapper<CraftingLecternBlock> CRAFTING_LECTERN = registerBlockAndItem(LibBlockNames.STORAGE_LECTERN, CraftingLecternBlock::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
+    public static final BlockRegistryWrapper<CraftingLecternBlock> CRAFTING_LECTERN = registerKeyedBlockAndItem(LibBlockNames.STORAGE_LECTERN, CraftingLecternBlock::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
         public Supplier<BlockEntityWithoutLevelRenderer> getRenderer() {
             return LecternRenderer::getISTER;

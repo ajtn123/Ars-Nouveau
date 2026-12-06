@@ -4,24 +4,25 @@ import com.hollingsworth.arsnouveau.client.container.CraftingTerminalMenu;
 import com.hollingsworth.arsnouveau.client.container.StoredItemStack;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.event.EventHooks;
 import org.jetbrains.annotations.Nullable;
 import com.geckolib.animatable.GeoBlockEntity;
@@ -54,7 +55,7 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 			return ItemStack.EMPTY;
 		}
 	};
-	private CraftingRecipe currentRecipe;
+	private final RecipeManager.CachedCheck<CraftingInput, CraftingRecipe> craftingCheck = RecipeManager.createCheck(RecipeType.CRAFTING);
 	private final TransientCustomContainer legacyCraftMatrix = new TransientCustomContainer(craftingContainer.apply(null), 3, 3);
 	public final Map<UUID, TransientCustomContainer> craftingMatrices = new HashMap<>();
 	private final Map<UUID, ResultContainer> craftingResults = new HashMap<>();
@@ -66,78 +67,70 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 	}
 
 	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level instanceof ServerLevel world) {
+			Containers.dropContents(world, pos, legacyCraftMatrix);
+			for (TransientCustomContainer matrix : craftingMatrices.values()) {
+				Containers.dropContents(world, pos, matrix);
+			}
+			world.updateNeighbourForOutputSignal(pos, state.getBlock());
+		}
+	}
+
+	@Override
 	public AbstractContainerMenu createMenu(int id, Inventory plInv, Player arg2) {
+		onCraftingMatrixChanged(arg2.getUUID());
 		return new CraftingTerminalMenu(id, plInv, this);
 	}
 
-	private ListTag getCraftMatrixTag(TransientCustomContainer craftingMatrix, HolderLookup.Provider pRegistries) {
-		ListTag listTag = new ListTag();
-		for(int i = 0; i < craftingMatrix.getContainerSize(); ++i) {
+	private void saveCraftMatrix(ValueOutput output, TransientCustomContainer craftingMatrix) {
+		var slots = output.childrenList("CraftingTable");
+		for (int i = 0; i < craftingMatrix.getContainerSize(); ++i) {
 			ItemStack itemstack = craftingMatrix.getItem(i);
 			if (!itemstack.isEmpty()) {
-				CompoundTag compoundTag = new CompoundTag();
-				compoundTag.putInt("Slot", i);
-				compoundTag.put("item", itemstack.save(pRegistries));
-				listTag.add(compoundTag);
+				ValueOutput slot = slots.addChild();
+				slot.putInt("Slot", i);
+				slot.store("item", ItemStack.CODEC, itemstack);
 			}
 		}
-		return listTag;
 	}
 
 	@Override
-	public void saveAdditional(CompoundTag tag, HolderLookup.Provider pRegistries) {
-		super.saveAdditional(tag, pRegistries);
+	public void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
 
 		if (legacyCraftMatrix != null && !legacyCraftMatrix.isEmpty()) {
-			tag.put("CraftingTable", getCraftMatrixTag(legacyCraftMatrix, pRegistries));
+			saveCraftMatrix(output, legacyCraftMatrix);
 		}
 
-		ListTag matrices = new ListTag();
+		var matrices = output.childrenList("CraftingMatrices");
 		for (Map.Entry<UUID, TransientCustomContainer> entry : craftingMatrices.entrySet()) {
-			UUID uuid = entry.getKey();
-			CompoundTag matrix = new CompoundTag();
-
-			matrix.putUUID("UUID", uuid);
-			matrix.put("CraftingTable", getCraftMatrixTag(entry.getValue(), pRegistries));
-			matrices.add(matrix);
+			ValueOutput matrix = matrices.addChild();
+			matrix.store("UUID", UUIDUtil.CODEC, entry.getKey());
+			saveCraftMatrix(matrix, entry.getValue());
 		}
-
-		tag.put("CraftingMatrices", matrices);
 	}
 
-	private boolean reading;
 	@Override
-	protected void loadAdditional(CompoundTag compound, HolderLookup.Provider pRegistries) {
-		super.loadAdditional(compound, pRegistries);
-		reading = true;
+	protected void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
+		for (ValueInput matrix : input.childrenListOrEmpty("CraftingMatrices")) {
+			matrix.read("UUID", UUIDUtil.CODEC).ifPresent(uuid -> loadCraftMatrix(matrix, getCraftingInv(uuid)));
+		}
+		loadCraftMatrix(input, legacyCraftMatrix);
+	}
 
-		ListTag matrices = compound.getList("CraftingMatrices", Tag.TAG_COMPOUND);
-
-		for (int i = 0; i < matrices.size(); i++) {
-			CompoundTag entry = matrices.getCompoundOrEmpty(i);
-			UUID uuid = entry.getUUID("UUID");
-			TransientCustomContainer container = getCraftingInv(uuid);
-
-			ListTag table = entry.getList("CraftingTable", Tag.TAG_COMPOUND);
-			for (int j = 0; j < table.size(); j++) {
-				CompoundTag itemSlot = table.getCompoundOrEmpty(j);
-				int slot = itemSlot.getIntOr("Slot", 0);
-				if (slot >= 0 && slot < container.getContainerSize()) {
-					container.setItem(slot, ItemStack.parseOptional(pRegistries, itemSlot.getCompound("item")));
-				}
+	private void loadCraftMatrix(ValueInput input, TransientCustomContainer matrix) {
+		for (int index = 0; index < matrix.getContainerSize(); index++) {
+			matrix.setItemNoUpdate(index, ItemStack.EMPTY);
+		}
+		for (ValueInput entry : input.childrenListOrEmpty("CraftingTable")) {
+			int index = entry.getIntOr("Slot", -1);
+			if (index >= 0 && index < matrix.getContainerSize()) {
+				matrix.setItemNoUpdate(index, entry.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
 			}
 		}
-
-		ListTag listTag = compound.getList("CraftingTable", 10);
-		for(int i = 0; i < listTag.size(); ++i) {
-			CompoundTag compoundTag = listTag.getCompoundOrEmpty(i);
-			int j = compoundTag.getIntOr("Slot", 0);
-			if (j >= 0 && j < legacyCraftMatrix.getContainerSize()) {
-				legacyCraftMatrix.setItem(j, ItemStack.parseOptional(pRegistries, compoundTag.getCompound("item")));
-			}
-		}
-
-		reading = false;
 	}
 
 	public TransientCustomContainer getCraftingInv(Player player) {
@@ -159,8 +152,8 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 	}
 
 	public TransientCustomContainer getCraftingInv(UUID uuid) {
-		NonNullList<ItemStack> initialInventory = getInitialInventory(3, 3);
-		return craftingMatrices.computeIfAbsent(uuid, (key) -> new TransientCustomContainer(craftingContainer.apply(uuid), 3, 3, initialInventory));
+		return craftingMatrices.computeIfAbsent(uuid,
+				(key) -> new TransientCustomContainer(craftingContainer.apply(uuid), 3, 3, getInitialInventory(3, 3)));
 	}
 
 	public ResultContainer getCraftResult(Player player) {
@@ -178,14 +171,18 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 		List<ItemStack> craftedItemsList = new ArrayList<>();
 		int amountCrafted = 0;
 		ItemStack crafted = craftResult.getItem(0);
+		if (crafted.isEmpty()) {
+			return;
+		}
 		do {
 			craft(player, tab);
 			craftedItemsList.add(crafted.copy());
 			amountCrafted += crafted.getCount();
-		} while(ItemStack.isSameItem(crafted, craftResult.getItem(0)) && (amountCrafted+crafted.getCount()) <= crafted.getMaxStackSize());
+		} while (ItemStack.matches(crafted, craftResult.getItem(0)) && amountCrafted + crafted.getCount() <= crafted.getMaxStackSize());
 
 		for (ItemStack craftedItem : craftedItemsList) {
-			if (!player.getInventory().add(craftedItem.copy())) {
+			player.getInventory().add(craftedItem);
+			if (!craftedItem.isEmpty()) {
 				ItemStack is = pushStack(craftedItem, tab);
 				if(!is.isEmpty()) {
 					Containers.dropItemStack(level, player.getX(), player.getY(), player.getZ(), is);
@@ -193,24 +190,34 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 			}
 		}
 
-		crafted.onCraftedBy(player.level, player, amountCrafted);
+		crafted.onCraftedBy(player, amountCrafted);
 		var copyStack = crafted.copy();
 		copyStack.setCount(amountCrafted);
 		EventHooks.firePlayerCraftingEvent(player, copyStack, craftMatrix);
 	}
 
 	public void craft(Player thePlayer, @Nullable String tab) {
+		if (!(level instanceof ServerLevel world)) {
+			return;
+		}
 		TransientCustomContainer craftMatrix = getCraftingInv(thePlayer);
 
-		if(currentRecipe == null) {
+		var positioned = craftMatrix.asPositionedCraftInput();
+		var input = positioned.input();
+		var recipe = craftingCheck.getRecipeFor(input, world).orElse(null);
+		if (recipe == null) {
 			return;
 		}
 		boolean playerInvUpdate = false;
-		List<ItemStack> remainingItems = currentRecipe.getRemainingItems(craftMatrix.asCraftInput());
+		List<ItemStack> remainingItems = recipe.value().getRemainingItems(input);
 		for (int i = 0; i < 9; ++i) {
 			ItemStack currentStack = craftMatrix.getItem(i);
 			ItemStack oldItem = currentStack.copy();
-			ItemStack rem = remainingItems.size() > i ? remainingItems.get(i) : ItemStack.EMPTY;
+			int column = i % craftMatrix.getWidth() - positioned.left();
+			int row = i / craftMatrix.getWidth() - positioned.top();
+			int remainderIndex = row * input.width() + column;
+			ItemStack rem = column >= 0 && column < input.width() && row >= 0 && row < input.height()
+					&& remainderIndex < remainingItems.size() ? remainingItems.get(remainderIndex) : ItemStack.EMPTY;
 			if (!currentStack.isEmpty()) {
 				craftMatrix.removeItemNoUpdate(i, 1);
 				currentStack = craftMatrix.getItem(i);
@@ -220,7 +227,7 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 				if(is == null) {
 					for(int j = 0;j<thePlayer.getInventory().getContainerSize();j++) {
 						ItemStack st = thePlayer.getInventory().getItem(j);
-						if(ItemStack.isSameItem(oldItem, st) && ItemStack.matches(oldItem, st)) {
+						if (ItemStack.isSameItemSameComponents(oldItem, st)) {
 							st = thePlayer.getInventory().removeItem(j, 1);
 							if(!st.isEmpty()) {
 								is = new StoredItemStack(st, 1);
@@ -242,7 +249,8 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 				craftMatrix.setItemNoUpdate(i, rem);
 				continue;
 			}
-			if (ItemStack.isSameItem(currentStack, rem) && ItemStack.matches(currentStack, rem)) {
+			if (ItemStack.isSameItemSameComponents(currentStack, rem)
+					&& currentStack.getCount() + rem.getCount() <= currentStack.getMaxStackSize()) {
 				rem.grow(currentStack.getCount());
 				craftMatrix.setItemNoUpdate(i, rem);
 				continue;
@@ -268,26 +276,16 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 	}
 
 	protected void onCraftingMatrixChanged(UUID uuid) {
+		if (!(level instanceof ServerLevel world)) {
+			return;
+		}
 		ResultContainer craftResult = getCraftResult(uuid);
 		TransientCustomContainer craftMatrix = getCraftingInv(uuid);
-
-		if (currentRecipe == null || !currentRecipe.matches(craftMatrix.asCraftInput(), level)) {
-			var holder = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftMatrix.asCraftInput(), level).orElse(null);
-			currentRecipe = holder == null ? null : holder.value();
-
-		}
-
-		if (currentRecipe == null) {
-			craftResult.setItem(0, ItemStack.EMPTY);
-		} else {
-			craftResult.setItem(0, currentRecipe.assemble(craftMatrix.asCraftInput(), level.registryAccess()));
-		}
+		CraftingInput input = craftMatrix.asCraftInput();
+		craftResult.setItem(0, craftingCheck.getRecipeFor(input, world).map(holder -> holder.value().assemble(input)).orElse(ItemStack.EMPTY));
 
 		craftingListeners.forEach(CraftingTerminalMenu::onCraftMatrixChanged);
-
-		if (!reading) {
-			setChanged();
-		}
+		setChanged();
 	}
 
 	public void clear(Player player, @Nullable String tab) {
@@ -354,7 +352,7 @@ public class CraftingLecternTile extends StorageLecternTile implements GeoBlockE
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar data) {
 		data.add(new AnimationController<>("controller", 1, (event -> {
-			event.getController().setAnimation(RawAnimation.begin().thenPlay("ledger_float"));
+			event.controller().setAnimation(RawAnimation.begin().thenPlay("ledger_float"));
 			return PlayState.CONTINUE;
 		})));
 	}

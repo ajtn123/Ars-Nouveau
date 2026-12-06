@@ -65,6 +65,10 @@ public class FilterableItemHandler {
      * Invalid overrules all other preferences, as the user does NOT want that item to be inserted.
      */
     public ItemScroll.SortPref getHighestPreference(ItemStack stack){
+        return getHighestPreference(stack, filters);
+    }
+
+    public static ItemScroll.SortPref getHighestPreference(ItemStack stack, List<Function<ItemStack, ItemScroll.SortPref>> filters) {
         ItemScroll.SortPref pref = ItemScroll.SortPref.LOW;
         for(Function<ItemStack, ItemScroll.SortPref> filter : filters){
             ItemScroll.SortPref newPref = filter.apply(stack);
