@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
@@ -29,9 +30,9 @@ public abstract class AbstractSupplierBlockStateProvider extends BlockStateProvi
     protected abstract BlockStateProviderType<?> type();
 
     @Override
-    public BlockState getState(RandomSource randomIn, BlockPos blockPosIn) {
+    public BlockState getState(WorldGenLevel level, RandomSource random, BlockPos pos) {
         if (state == null) {
-            Block block = BuiltInRegistries.BLOCK.get(key);
+            Block block = BuiltInRegistries.BLOCK.getValue(key);
             state = block.defaultBlockState();
         }
 

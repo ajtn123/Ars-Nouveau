@@ -1,7 +1,6 @@
 package com.hollingsworth.arsnouveau.api;
 
 import com.mojang.authlib.GameProfile;
-import net.minecraft.network.Connection;
 import io.netty.channel.ChannelFutureListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -33,7 +32,7 @@ public class ANFakePlayer extends FakePlayer {
         return uuid != null ? FakePlayerFactory.get(level, new GameProfile(uuid, "")) : ANFakePlayer.getPlayer(level);
     }
 
-    private static final Connection NETWORK_MANAGER = new Connection(PacketFlow.CLIENTBOUND);
+    private static final net.minecraft.network.Connection NETWORK_MANAGER = new net.minecraft.network.Connection(PacketFlow.CLIENTBOUND);
 
 
     public static final GameProfile PROFILE =

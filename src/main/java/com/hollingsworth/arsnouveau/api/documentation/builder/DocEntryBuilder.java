@@ -116,7 +116,7 @@ public class DocEntryBuilder {
 
     public DocEntryBuilder withLocalizedText(ItemLike itemLike){
         textCounter++;
-        pages.add(TextEntry.create(Component.translatable("ars_nouveau.page" + textCounter + "." + this.textKey), itemLike.asItem().getDescription(), itemLike.asItem().getDefaultInstance()));
+        pages.add(TextEntry.create(Component.translatable("ars_nouveau.page" + textCounter + "." + this.textKey), itemLike.asItem().getDefaultInstance().getHoverName(), itemLike.asItem().getDefaultInstance()));
         return this;
     }
 

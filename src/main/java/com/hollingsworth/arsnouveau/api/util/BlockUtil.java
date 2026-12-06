@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.api.util;
 
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.mojang.authlib.GameProfile;
@@ -92,7 +93,7 @@ public class BlockUtil {
         if (!(world instanceof ServerLevel serverLevel))
             return false;
         Player playerEntity = ANFakePlayer.getOrFakePlayer(serverLevel, caster);
-        if (ANEventBus.post(new BlockEvent.BreakEvent(world, pos, world.getBlockState(pos), playerEntity)))
+        if (ANEventBus.post(new BreakBlockEvent(world, pos, world.getBlockState(pos), playerEntity)))
             return false;
         world.getBlockState(pos).getBlock().playerWillDestroy(world, pos, world.getBlockState(pos), playerEntity);
         return world.destroyBlock(pos, dropBlock);
@@ -103,7 +104,7 @@ public class BlockUtil {
             return false;
 
         Player playerEntity = ANFakePlayer.getOrFakePlayer(serverLevel, caster);
-        return !ANEventBus.post(new BlockEvent.BreakEvent(world, pos, world.getBlockState(pos), playerEntity));
+        return !ANEventBus.post(new BreakBlockEvent(world, pos, world.getBlockState(pos), playerEntity));
     }
 
     public static void safelyUpdateState(Level world, BlockPos pos, BlockState state) {
@@ -125,7 +126,7 @@ public class BlockUtil {
             return false;
 
         Player playerEntity = ANFakePlayer.getOrFakePlayer(serverLevel, caster);
-        if (ANEventBus.post(new BlockEvent.BreakEvent(world, pos, world.getBlockState(pos), playerEntity)))
+        if (ANEventBus.post(new BreakBlockEvent(world, pos, world.getBlockState(pos), playerEntity)))
             return false;
 
         return destroyBlockWithoutSound(world, pos, dropBlock, playerEntity);

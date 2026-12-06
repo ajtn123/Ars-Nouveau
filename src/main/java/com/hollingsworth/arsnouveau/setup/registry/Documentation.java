@@ -206,7 +206,7 @@ public class Documentation {
                 .withCraftingPages(ItemsRegistry.RING_OF_POTENTIAL));
 
         var magebloom = addPage(new DocEntryBuilder(RESOURCES, BlockRegistry.MAGE_BLOOM_CROP)
-                .withPage(TextEntry.create(Component.translatable("ars_nouveau.page.magebloom_crop"), BlockRegistry.MAGE_BLOOM_CROP.asItem().getDescription(), BlockRegistry.MAGE_BLOOM_CROP.asItem().getDefaultInstance()))
+                .withPage(TextEntry.create(Component.translatable("ars_nouveau.page.magebloom_crop"), BlockRegistry.MAGE_BLOOM_CROP.asItem().getDefaultInstance().getHoverName(), BlockRegistry.MAGE_BLOOM_CROP.asItem().getDefaultInstance()))
                 .withCraftingPages(BlockRegistry.MAGE_BLOOM_CROP)
                 .withCraftingPages(ItemsRegistry.MAGE_FIBER, BlockRegistry.MAGEBLOOM_BLOCK));
 
@@ -790,7 +790,7 @@ public class Documentation {
 
     public static DocEntry addBasicItem(ItemLike item, DocCategory category, int order) {
         ItemStack stack = new ItemStack(item);
-        return addPage(new DocEntryBuilder(category, stack.getDescriptionId())
+        return addPage(new DocEntryBuilder(category, stack.getItem().getDescriptionId())
                 .withIcon(item)
                 .withSortNum(order)
                 .withPage(TextEntry.create(Component.translatable("ars_nouveau.page." + getRegistryName(item.asItem()).getPath()), stack.getItem().getDescription(), stack)).withCraftingPages(item));

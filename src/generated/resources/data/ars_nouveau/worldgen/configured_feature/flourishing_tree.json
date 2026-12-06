@@ -2,12 +2,6 @@
   "type": "minecraft:tree",
   "config": {
     "decorators": [],
-    "dirt_provider": {
-      "type": "minecraft:simple_state_provider",
-      "state": {
-        "Name": "minecraft:dirt"
-      }
-    },
     "foliage_placer": {
       "type": "minecraft:blob_foliage_placer",
       "height": 0,
@@ -26,7 +20,6 @@
       "type": "ars_nouveau:an_stateprovider",
       "key": "green_archwood_leaves"
     },
-    "force_dirt": false,
     "ignore_vines": false,
     "minimum_size": {
       "type": "minecraft:two_layers_feature_size",

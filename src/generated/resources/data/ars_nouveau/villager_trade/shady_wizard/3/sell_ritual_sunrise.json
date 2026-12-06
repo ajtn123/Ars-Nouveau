@@ -1,0 +1,23 @@
+{
+  "given_item_modifiers": [
+    {
+      "function": "minecraft:filtered",
+      "item_filter": {
+        "items": "#ars_nouveau:ritual_trade_blacklist"
+      },
+      "on_pass": {
+        "function": "minecraft:discard"
+      }
+    }
+  ],
+  "gives": {
+    "id": "ars_nouveau:ritual_sunrise"
+  },
+  "max_uses": 1,
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 4,
+    "id": "minecraft:emerald"
+  },
+  "xp": 12
+}
