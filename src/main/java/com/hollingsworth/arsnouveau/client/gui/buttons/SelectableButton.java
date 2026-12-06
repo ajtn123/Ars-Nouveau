@@ -16,8 +16,8 @@ public class SelectableButton extends GuiImageButton {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
         this.image = isSelected ? secondImage : originalImage;
-        super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
+        super.extractContents(graphics, pMouseX, pMouseY, pPartialTick);
     }
 }

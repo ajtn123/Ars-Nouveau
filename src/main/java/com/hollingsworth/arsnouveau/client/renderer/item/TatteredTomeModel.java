@@ -3,7 +3,6 @@ package com.hollingsworth.arsnouveau.client.renderer.item;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.items.WornNotebook;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.jetbrains.annotations.Nullable;
@@ -17,12 +16,7 @@ public class TatteredTomeModel extends TransformAnimatedModel<WornNotebook> {
     }
 
     @Override
-    public Identifier getModelResource(WornNotebook object) {
-        return getModelResource(object, null);
-    }
-
-    @Override
-    public Identifier getModelResource(WornNotebook object, @Nullable ItemDisplayContext transformType) {
+    protected Identifier modelFor(@Nullable ItemDisplayContext transformType) {
         return CLOSED;
     }
 
@@ -36,8 +30,4 @@ public class TatteredTomeModel extends TransformAnimatedModel<WornNotebook> {
         return ArsNouveau.prefix( "empty");
     }
 
-    @Override
-    public RenderType getRenderType(WornNotebook animatable, Identifier texture) {
-        return RenderType.entityCutoutNoCull(texture);
-    }
 }

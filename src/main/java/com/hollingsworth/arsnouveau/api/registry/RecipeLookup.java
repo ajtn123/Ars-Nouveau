@@ -45,6 +45,17 @@ public final class RecipeLookup {
         return List.copyOf(clientRecipes.byType(type));
     }
 
+    public static List<RecipeHolder<?>> clientRecipes() {
+        return List.copyOf(clientRecipes.values());
+    }
+
+    public static <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> find(Level level, RecipeType<T> type, I input) {
+        if (level instanceof ServerLevel serverLevel) {
+            return serverLevel.recipeAccess().getRecipeFor(type, input, serverLevel);
+        }
+        return clientRecipes.getRecipesFor(type, input, level).findFirst();
+    }
+
     @SuppressWarnings("unchecked")
     public static <T extends Recipe<?>> List<RecipeHolder<T>> byType(RecipeManager manager, RecipeType<T> type) {
         return manager.getRecipes().stream()

@@ -7,9 +7,10 @@
 | React Native easing functions in `EasingManager` | Facebook, Inc. and its affiliates | [MIT license](LICENSES/ReactNative-Easing-MIT.txt) |
 | `EasingManager.findIntervalBorderIndex` | Boris Chumichev | [MIT license](LICENSES/bisection-MIT.txt) |
 | LambDynamicLights integration | LambdAurora | [MIT license](LICENSES/LambDynamicLights-MIT.txt) |
+| Documentation GUI helpers adapted from Nuggets 1.1.0.48 | BaileyH. Adapted for Minecraft 26.1.2 by GTOCEuM. | [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/legalcode) |
 
 ## Distribution of the combined port
 
 The combined port is distributed under [GPLv3](LICENSES/GPL-3.0.txt). Ars Nouveau's original [LGPLv3 notice](license.txt) and the licenses above accompany the distribution.
 
-The corresponding source for a binary release is the exact release revision of the [GTOCEuM Ars Nouveau fork](https://github.com/ajtn123/Ars-Nouveau), including the build and resource-conversion scripts.
+The corresponding source for a binary release is the exact release revision of the [GTOCEuM Ars Nouveau fork](https://github.com/ajtn123/Ars-Nouveau), including the build files and converted resources.

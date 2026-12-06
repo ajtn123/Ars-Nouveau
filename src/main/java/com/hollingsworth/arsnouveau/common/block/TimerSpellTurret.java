@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.world.level.redstone.Orientation;
 import com.hollingsworth.arsnouveau.api.item.ICasterTool;
 import com.hollingsworth.arsnouveau.common.block.tile.TimerSpellTurretTile;
 import net.minecraft.core.BlockPos;
@@ -54,7 +55,7 @@ public class TimerSpellTurret extends BasicSpellTurret {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level world, @NotNull BlockPos pos, @NotNull Block blockIn, @NotNull BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(BlockState state, Level world, @NotNull BlockPos pos, @NotNull Block blockIn, @org.jetbrains.annotations.Nullable Orientation orientation, boolean isMoving) {
         if (!world.isClientSide() && world.getBlockEntity(pos) instanceof TimerSpellTurretTile tile) {
             tile.isOff = world.hasNeighborSignal(pos);
             tile.updateBlock();

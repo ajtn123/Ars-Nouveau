@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.world.level.redstone.Orientation;
 import com.hollingsworth.arsnouveau.common.block.tile.RedstoneRelayTile;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
@@ -49,8 +50,8 @@ public class RedstoneRelay extends TickableModBlock implements EntityBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos, boolean pIsMoving) {
-        super.neighborChanged(pState, pLevel, pPos, pBlock, pFromPos, pIsMoving);
+    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, @org.jetbrains.annotations.Nullable Orientation orientation, boolean pIsMoving) {
+        super.neighborChanged(pState, pLevel, pPos, pBlock, orientation, pIsMoving);
         updatePower(pLevel, pPos, pState);
     }
 

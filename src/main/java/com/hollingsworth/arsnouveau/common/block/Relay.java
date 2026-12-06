@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.world.level.redstone.Orientation;
 import com.hollingsworth.arsnouveau.common.block.tile.RelayTile;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.BlockPos;
@@ -49,8 +50,8 @@ public class Relay extends TickableModBlock implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
-        super.neighborChanged(state, world, pos, blockIn, fromPos, isMoving);
+    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, @org.jetbrains.annotations.Nullable Orientation orientation, boolean isMoving) {
+        super.neighborChanged(state, world, pos, blockIn, orientation, isMoving);
         if (!world.isClientSide() && world.getBlockEntity(pos) instanceof RelayTile relayTile) {
             relayTile.disabled = world.hasNeighborSignal(pos);
             relayTile.updateBlock();

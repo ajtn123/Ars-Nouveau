@@ -5,7 +5,7 @@ import com.hollingsworth.arsnouveau.api.documentation.DocClientUtils;
 import com.hollingsworth.arsnouveau.api.documentation.SinglePageCtor;
 import com.hollingsworth.arsnouveau.api.documentation.SinglePageWidget;
 import com.hollingsworth.arsnouveau.client.gui.documentation.BaseDocScreen;
-import com.hollingsworth.nuggets.client.gui.NuggetMultilLineLabel;
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.NuggetMultilLineLabel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -70,7 +70,7 @@ public class TextEntry extends SinglePageWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
         boolean hasTitle = title != null;
         Font font = Minecraft.getInstance().font;
         int yOffset = 0;

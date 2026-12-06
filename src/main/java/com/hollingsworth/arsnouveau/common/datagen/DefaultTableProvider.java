@@ -1,6 +1,9 @@
 package com.hollingsworth.arsnouveau.common.datagen;
 
 
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.storage.loot.LootContext;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -36,7 +39,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.ValidationContext;
+import net.minecraft.world.level.storage.loot.ValidationContextSource;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.functions.*;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -142,13 +145,13 @@ public class DefaultTableProvider extends LootTableProvider {
             LootPool.Builder pedestal = LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
                     .add(LootItem.lootTableItem(BlockRegistry.ARCANE_PEDESTAL)
-                            .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY)));
+                            .apply(CopyNameFunction.copyName(LootContext.BlockEntityTarget.BLOCK_ENTITY)));
             add(BlockRegistry.ARCANE_PEDESTAL.get(), LootTable.lootTable().withPool(pedestal));
 
             LootPool.Builder platform = LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
                     .add(LootItem.lootTableItem(BlockRegistry.ARCANE_PLATFORM)
-                            .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY)));
+                            .apply(CopyNameFunction.copyName(LootContext.BlockEntityTarget.BLOCK_ENTITY)));
             add(BlockRegistry.ARCANE_PLATFORM.get(), LootTable.lootTable().withPool(platform));
 
             registerDropSelf(BlockRegistry.RELAY);
@@ -173,9 +176,9 @@ public class DefaultTableProvider extends LootTableProvider {
             registerDropSelf(BlockRegistry.POTION_DIFFUSER);
             for (String s : LibBlockNames.DECORATIVE_SOURCESTONE) {
                 registerDropSelf(BlockRegistry.getBlock(s));
-                Block block = BuiltInRegistries.BLOCK.get(ArsNouveau.prefix( s + "_stairs"));
+                Block block = BuiltInRegistries.BLOCK.getValue(ArsNouveau.prefix( s + "_stairs"));
                 registerDropSelf(block);
-                Block slab = BuiltInRegistries.BLOCK.get(ArsNouveau.prefix( s + "_slab"));
+                Block slab = BuiltInRegistries.BLOCK.getValue(ArsNouveau.prefix( s + "_slab"));
                 registerDropSelf(slab);
 
             }
@@ -196,8 +199,8 @@ public class DefaultTableProvider extends LootTableProvider {
             LootPool.Builder potionJarBuilder = LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
                     .add(LootItem.lootTableItem(BlockRegistry.POTION_JAR)
-                            .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
-                            .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponentRegistry.POTION_JAR.get()))
+                            .apply(CopyNameFunction.copyName(LootContext.BlockEntityTarget.BLOCK_ENTITY))
+                            .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(DataComponentRegistry.POTION_JAR.get()))
                     );
             add(BlockRegistry.POTION_JAR.get(), LootTable.lootTable().withPool(potionJarBuilder));
             add(BlockRegistry.BASTION_POD.get(), LootTable.lootTable().withPool(POD_BUILDER(BlockRegistry.BASTION_POD.asItem(), BlockRegistry.BASTION_POD.get())));
@@ -208,15 +211,15 @@ public class DefaultTableProvider extends LootTableProvider {
             LootPool.Builder mobJarBuilder = LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
                     .add(LootItem.lootTableItem(BlockRegistry.MOB_JAR)
-                            .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
-                            .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponentRegistry.MOB_JAR.get()))
+                            .apply(CopyNameFunction.copyName(LootContext.BlockEntityTarget.BLOCK_ENTITY))
+                            .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(DataComponentRegistry.MOB_JAR.get()))
                     );
             add(BlockRegistry.MOB_JAR.get(), LootTable.lootTable().withPool(mobJarBuilder));
             //CustomName
             LootPool.Builder repository = LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
                     .add(LootItem.lootTableItem(BlockRegistry.REPOSITORY)
-                            .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY)));
+                            .apply(CopyNameFunction.copyName(LootContext.BlockEntityTarget.BLOCK_ENTITY)));
             add(BlockRegistry.REPOSITORY.get(), LootTable.lootTable().withPool(repository));
             registerDropSelf(BlockRegistry.SOURCESTONE_SCONCE_BLOCK.get());
             registerDropSelf(BlockRegistry.POLISHED_SCONCE_BLOCK.get());
@@ -312,8 +315,8 @@ public class DefaultTableProvider extends LootTableProvider {
             LootPool.Builder builder = LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
                     .add(LootItem.lootTableItem(block)
-                            .apply(CopyNameFunction.copyName(CopyNameFunction.NameSource.BLOCK_ENTITY))
-                            .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponentRegistry.BLOCK_FILL_CONTENTS.get()))
+                            .apply(CopyNameFunction.copyName(LootContext.BlockEntityTarget.BLOCK_ENTITY))
+                            .apply(CopyComponentsFunction.copyComponentsFromBlockEntity(LootContextParams.BLOCK_ENTITY).include(DataComponentRegistry.BLOCK_FILL_CONTENTS.get()))
                     );
             return LootTable.lootTable().withPool(builder);
         }
@@ -324,29 +327,6 @@ public class DefaultTableProvider extends LootTableProvider {
                     .add(applyExplosionDecay(p_124291_, LootItem.lootTableItem(p_124291_).apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))
                             .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(p_124291_).setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SlabBlock.TYPE, SlabType.DOUBLE))))))));
 
-        }
-
-        // Override and ignore the missing loot table error
-
-
-        @Override
-        public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> pGenerator) {
-            this.generate();
-            Set<ResourceKey<LootTable>> set = new HashSet<>();
-
-            for (Block block : list) {
-                if (block.isEnabled(this.enabledFeatures)) {
-                    ResourceKey<LootTable> resourcelocation = block.getLootTable();
-                    if (resourcelocation != BuiltInLootTables.EMPTY && set.add(resourcelocation)) {
-                        LootTable.Builder loottable$builder = this.map.remove(resourcelocation);
-                        if (loottable$builder == null) {
-                            continue;
-                        }
-
-                        pGenerator.accept(resourcelocation, loottable$builder);
-                    }
-                }
-            }
         }
 
         protected <T extends Comparable<T> & StringRepresentable> void registerBedCondition(Block block, Property<T> prop, T isValue) {
@@ -381,17 +361,15 @@ public class DefaultTableProvider extends LootTableProvider {
 
         @Override
         protected Iterable<Block> getKnownBlocks() {
-            return BuiltInRegistries.BLOCK.stream().filter(block -> BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(ArsNouveau.MODID)).collect(Collectors.toList());
+            return list;
         }
 
     }
 
 
     public static class EntityLootTable extends EntityLootSubProvider {
-        private final Map<EntityType<?>, Map<ResourceKey<LootTable>, LootTable.Builder>> map = Maps.newHashMap();
-
         protected EntityLootTable(HolderLookup.Provider pRegistries){
-            super(FeatureFlags.REGISTRY.allFlags(), pRegistries);
+            super(FeatureFlags.REGISTRY.allFlags(), FeatureFlagSet.of(), pRegistries);
         }
 
         @Override
@@ -417,55 +395,13 @@ public class DefaultTableProvider extends LootTableProvider {
         }
 
         @Override
-        protected void add(EntityType<?> pEntityType, LootTable.Builder pBuilder) {
-            super.add(pEntityType, pBuilder);
-            this.map.put(pEntityType, ImmutableMap.of(pEntityType.getDefaultLootTable(), pBuilder));
-        }
-
-        @Override
-        protected void add(EntityType<?> pEntityType, ResourceKey<LootTable> pLootTableLocation, LootTable.Builder pBuilder) {
-            super.add(pEntityType, pLootTableLocation, pBuilder);
-            this.map.computeIfAbsent(pEntityType, (p_249004_) -> {
-                return Maps.newHashMap();
-            }).put(pLootTableLocation, pBuilder);
-        }
-
-        @Override
-        public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> pGenerator) {
-            this.generate();
-            Set<ResourceKey<LootTable>> set = Sets.newHashSet();
-            this.getKnownEntityTypes().map(EntityType::builtInRegistryHolder).forEach((p_249003_) -> {
-                EntityType<?> entitytype = p_249003_.value();
-                if (canHaveLootTable(entitytype)) {
-                    Map<ResourceKey<LootTable>, LootTable.Builder> map = this.map.remove(entitytype);
-                    ResourceKey<LootTable> resourcelocation = entitytype.getDefaultLootTable();
-                    if (map != null) {
-                        map.forEach((p_250376_, p_250972_) -> {
-                            if (!set.add(p_250376_)) {
-                                throw new IllegalStateException(String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", p_250376_, p_249003_.key().identifier()));
-                            } else {
-                                pGenerator.accept(p_250376_, p_250972_);
-                            }
-                        });
-                    }
-                } else {
-                    Map<ResourceKey<LootTable>, LootTable.Builder> map1 = this.map.remove(entitytype);
-                    if (map1 != null) {
-                        throw new IllegalStateException(String.format(Locale.ROOT, "Weird loottables '%s' for '%s', not a LivingEntity so should not have loot", map1.keySet().stream().map(ResourceKey::toString).collect(Collectors.joining(",")), p_249003_.key().identifier()));
-                    }
-                }
-
-            });
-        }
-
-        @Override
         protected Stream<EntityType<?>> getKnownEntityTypes() {
             return BuiltInRegistries.ENTITY_TYPE.stream().filter(block -> BuiltInRegistries.ENTITY_TYPE.getKey(block).getNamespace().equals(ArsNouveau.MODID)).toList().stream();
         }
     }
 
     @Override
-    protected void validate(WritableRegistry<LootTable> writableregistry, ValidationContext validationcontext, ProblemReporter.Collector problemreporter$collector) {
+    protected void validate(WritableRegistry<LootTable> writableregistry, ValidationContextSource validationcontext, ProblemReporter.Collector problemreporter$collector) {
 
     }
 }

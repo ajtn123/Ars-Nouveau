@@ -137,7 +137,7 @@ public class MagicFire extends BaseFireBlock {
 
     public void tick(BlockState pState, ServerLevel pLevel, BlockPos pPos, RandomSource pRandom) {
         pLevel.scheduleTick(pPos, this, getFireTickDelay(pLevel.getRandom()));
-        if (pLevel.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
+        if (pLevel.canSpreadFireAround(pPos)) {
             BlockState blockstate = pLevel.getBlockState(pPos.below());
             boolean fireSourceBelow = blockstate.isFireSource(pLevel, pPos, Direction.UP);
             int age = pState.getValue(AGE);

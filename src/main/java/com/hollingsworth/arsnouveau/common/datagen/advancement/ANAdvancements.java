@@ -52,7 +52,7 @@ public class ANAdvancements implements AdvancementSubProvider {
         saveBasicItem(ItemsRegistry.SHAPERS_FOCUS, novice);
 
 
-        builder("eat_bombegranate").display(BlockRegistry.BOMBEGRANTE_POD, AdvancementType.TASK, true).addCriterion(ConsumeItemTrigger.TriggerInstance.usedItem(BlockRegistry.BOMBEGRANTE_POD)).parent(root).save(con);
+        builder("eat_bombegranate").display(BlockRegistry.BOMBEGRANTE_POD.asItem(), AdvancementType.TASK, true).addCriterion(ConsumeItemTrigger.TriggerInstance.usedItem(net.minecraft.core.registries.BuiltInRegistries.ITEM, BlockRegistry.BOMBEGRANTE_POD)).parent(root).save(con);
 
         AdvancementHolder rituals = saveBasicItem(BlockRegistry.RITUAL_BLOCK, root);
         saveBasicItem(ItemsRegistry.AMETHYST_GOLEM_CHARM, rituals);

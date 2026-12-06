@@ -69,8 +69,8 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
             if (chunk != null) {
                 ChunkPos pos = chunk.getPos();
 
-                if (newStorage.inRange(pos.x, pos.z))
-                    newStorage.replace(newStorage.getIndex(pos.x, pos.z), chunk);
+                if (newStorage.inRange(pos.x(), pos.z()))
+                    newStorage.replace(newStorage.getIndex(pos.x(), pos.z()), chunk);
             }
         }
 
@@ -82,15 +82,15 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
      */
     @Inject(method = "drop", at = @At(value = "HEAD"))
     public void an$onDrop(ChunkPos pos, CallbackInfo ci) {
-        int x = pos.x;
-        int z = pos.z;
+        int x = pos.x();
+        int z = pos.z();
         ClientChunkCache.Storage cameraStorage = CameraController.getCameraStorage();
 
         if (cameraStorage.inRange(x, z)) {
             int i = cameraStorage.getIndex(x, z);
             LevelChunk chunk = cameraStorage.getChunk(i);
 
-            if (chunk != null && chunk.getPos().x == x && chunk.getPos().z == z) {
+            if (chunk != null && chunk.getPos().x() == x && chunk.getPos().z() == z) {
                 NeoForge.EVENT_BUS.post(new ChunkEvent.Unload(chunk));
                 cameraStorage.replace(i, chunk, null);
 
@@ -135,7 +135,7 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
         if (CameraUtil.isPlayerMountedOnCamera(Minecraft.getInstance().player) && CameraController.getCameraStorage().inRange(x, z)) {
             LevelChunk chunk = CameraController.getCameraStorage().getChunk(CameraController.getCameraStorage().getIndex(x, z));
 
-            if (chunk != null && chunk.getPos().x == x && chunk.getPos().z == z)
+            if (chunk != null && chunk.getPos().x() == x && chunk.getPos().z() == z)
                 callback.setReturnValue(chunk);
         }
     }

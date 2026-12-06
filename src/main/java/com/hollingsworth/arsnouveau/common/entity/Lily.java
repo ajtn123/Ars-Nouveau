@@ -237,18 +237,23 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
 
     @Override
     public boolean onDispel(@NotNull LivingEntity caster) {
-        if(caster.getUUID().equals(this.getOwnerUUID())) {
+        if(caster.getUUID().equals(this.ownerId())) {
             this.remove(RemovalReason.DISCARDED);
             return true;
         }
         return false;
     }
 
+    private UUID ownerId() {
+        var reference = getOwnerReference();
+        return reference == null ? null : reference.getUUID();
+    }
+
     @Override
     public void load(ValueInput pCompound) {
         super.load(pCompound);
-        if(!ownerLilyMap.containsKey(this.getOwnerUUID())) {
-            Lily.ownerLilyMap.put(this.getOwnerUUID(), this.getUUID());
+        if (this.ownerId() != null && !ownerLilyMap.containsKey(this.ownerId())) {
+            Lily.ownerLilyMap.put(this.ownerId(), this.getUUID());
         }
     }
 }

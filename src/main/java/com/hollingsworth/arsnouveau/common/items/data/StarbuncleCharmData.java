@@ -107,7 +107,7 @@ public class StarbuncleCharmData implements NBTComponent<StarbuncleCharmData>, T
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext context, Consumer<Component> tooltip2, TooltipFlag pTooltipFlag) {
+    public void addToTooltip(Item.TooltipContext context, Consumer<Component> tooltip2, TooltipFlag pTooltipFlag, net.minecraft.core.component.DataComponentGetter components) {
         if (!name.isEmpty()) {
             tooltip2.accept(name.get());
         }

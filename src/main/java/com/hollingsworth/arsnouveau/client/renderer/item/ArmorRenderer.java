@@ -31,7 +31,7 @@ public class ArmorRenderer<R extends HumanoidRenderState & GeoRenderState> exten
 
     @Override
     public Identifier getTextureLocation(R state) {
-        return state.getOrDefaultGeckolibData(DYED_TEXTURE, () -> super.getTextureLocation(state));
+        return state.getOrDefaultGeckolibData(DYED_TEXTURE, (java.util.function.Supplier<Identifier>) () -> super.getTextureLocation(state));
     }
 
     @Override

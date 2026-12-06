@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.patchouli.component;
 
+import com.hollingsworth.arsnouveau.api.registry.RecipeLookup;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.annotations.SerializedName;
 import com.hollingsworth.arsnouveau.api.ArsNouveauAPI;
@@ -39,10 +40,10 @@ public class RotatingItemListComponent extends RotatingItemListComponentBase {
 
         Map<Identifier, ? extends Recipe<?>> map;
         if ("enchanting_apparatus".equals(recipeType)) {
-            RecipeHolder<EnchantingApparatusRecipe> holder = world.getRecipeManager().getAllRecipesFor(RecipeRegistry.APPARATUS_TYPE.get()).stream().filter(f -> f.id().toString().equals(recipeName)).findFirst().orElse(null);
+            RecipeHolder<EnchantingApparatusRecipe> holder = RecipeLookup.byType(world, RecipeRegistry.APPARATUS_TYPE.get()).stream().filter(f -> f.id().identifier().toString().equals(recipeName)).findFirst().orElse(null);
             var recipe =  holder != null ? holder.value() : null;
             for(RecipeType<? extends IEnchantingRecipe>  type : ArsNouveauAPI.getInstance().getEnchantingRecipeTypes()) {
-                RecipeHolder<? extends IEnchantingRecipe> recipe1 = world.getRecipeManager().getAllRecipesFor(type).stream().filter(f -> f.id().toString().equals(recipeName)).findFirst().orElse(null);
+                RecipeHolder<? extends IEnchantingRecipe> recipe1 = RecipeLookup.byType(world, type).stream().filter(f -> f.id().identifier().toString().equals(recipeName)).findFirst().orElse(null);
                 if(recipe1 != null && recipe1.value() instanceof EnchantingApparatusRecipe enchantingApparatusRecipe){
                     recipe = enchantingApparatusRecipe;
                     break;
@@ -50,11 +51,11 @@ public class RotatingItemListComponent extends RotatingItemListComponentBase {
             }
             return recipe == null ? ImmutableList.of() : recipe.pedestalItems();
         } else if ("imbuement_chamber".equals(recipeType)) {
-            RecipeHolder<ImbuementRecipe> holder = world.getRecipeManager().getAllRecipesFor(RecipeRegistry.IMBUEMENT_TYPE.get()).stream().filter(f -> f.id().toString().equals(recipeName)).findFirst().orElse(null);
+            RecipeHolder<ImbuementRecipe> holder = RecipeLookup.byType(world, RecipeRegistry.IMBUEMENT_TYPE.get()).stream().filter(f -> f.id().identifier().toString().equals(recipeName)).findFirst().orElse(null);
             var recipe = holder != null ? holder.value() : null;
             for (RecipeType<? extends IImbuementRecipe> type : ImbuementRecipeRegistry.INSTANCE.getRecipeTypes()) {
                 RecipeType<IImbuementRecipe> imbuementRecipeType = (RecipeType<IImbuementRecipe>) type;
-                RecipeHolder<IImbuementRecipe> recipe1 = world.getRecipeManager().getAllRecipesFor(imbuementRecipeType).stream().filter(f -> f.id().toString().equals(recipeName)).findFirst().orElse(null);
+                RecipeHolder<IImbuementRecipe> recipe1 = RecipeLookup.byType(world, imbuementRecipeType).stream().filter(f -> f.id().identifier().toString().equals(recipeName)).findFirst().orElse(null);
                 if (recipe1 != null && recipe1.value() instanceof ImbuementRecipe imbuementRecipe){
                     recipe = imbuementRecipe;
                     break;
@@ -62,7 +63,7 @@ public class RotatingItemListComponent extends RotatingItemListComponentBase {
             }
             return recipe == null ? ImmutableList.of() : recipe.pedestalItems;
         } else if ("glyph_recipe".equals(recipeType)) {
-            RecipeHolder<? extends GlyphRecipe> recipe = (RecipeHolder<? extends GlyphRecipe>) world.getRecipeManager().byKey(Identifier.tryParse(recipeName)).orElse(null);
+            RecipeHolder<? extends GlyphRecipe> recipe = (RecipeHolder<? extends GlyphRecipe>) RecipeLookup.byKey(world, Identifier.tryParse(recipeName)).orElse(null);
             return recipe == null ? ImmutableList.of() : recipe.value().inputs;
         } else {
             throw new IllegalArgumentException("Type must be 'enchanting_apparatus', 'glyph_recipe', or 'imbuement_chamber'!");

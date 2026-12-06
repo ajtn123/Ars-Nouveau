@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.gui.book;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.client.gui.BookSlider;
 import com.hollingsworth.arsnouveau.client.gui.buttons.ANButton;
@@ -143,7 +144,7 @@ public class GuiColorScreen extends BaseBook {
     @Override
     public void drawBackgroundElements(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackgroundElements(graphics, mouseX, mouseY, partialTicks);
-        graphics.blit(ArsNouveau.prefix( "textures/gui/slider_gilding.png"), 22, 47, 0, 0, 112, 104, 112, 104);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix( "textures/gui/slider_gilding.png"), 22, 47, 0, 0, 112, 104, 112, 104);
         int color = -8355712;
         graphics.text(font, Component.translatable("ars_nouveau.color_gui.title").getString(), 51, 24, color, false);
         graphics.text(font, Component.translatable("ars_nouveau.color_gui.presets").getString(), 159, 24, color, false);

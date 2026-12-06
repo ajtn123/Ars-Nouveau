@@ -2,8 +2,8 @@ package com.hollingsworth.arsnouveau.client.gui.documentation;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.documentation.DocClientUtils;
-import com.hollingsworth.nuggets.client.gui.NuggetImageButton;
-import com.hollingsworth.nuggets.client.gui.NuggetMultilLineLabel;
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.NuggetImageButton;
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.NuggetMultilLineLabel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -24,8 +24,8 @@ public class DocSectionButton extends NuggetImageButton {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
+    protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+        super.extractContents(graphics, pMouseX, pMouseY, pPartialTick);
         graphics.item(renderItem, x + 3, y + 3);
         DocClientUtils.drawHeader(message, graphics, x + 68, y);
     }

@@ -4,31 +4,21 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.GiftStarbuncle;
 import net.minecraft.resources.Identifier;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.cache.model.GeoBone;
 import com.geckolib.constant.DataTickets;
-import com.geckolib.model.GeoModel;
-import software.bernie.geckolib.model.data.EntityModelData;
 
-import javax.annotation.Nullable;
 
-public class GiftStarbyModel extends GeoModel<GiftStarbuncle> {
+public class GiftStarbyModel extends ArsEntityModel<GiftStarbuncle> {
     private static final Identifier WILD_TEXTURE = ArsNouveau.prefix( "textures/entity/gift_starby.png");
     public static final Identifier NORMAL_MODEL = ArsNouveau.prefix( "gift_starby");
     public static final Identifier ANIMATIONS = ArsNouveau.prefix( "starbuncle_animations");
 
     @Override
-    public void setCustomAnimations(GiftStarbuncle entity, long uniqueID, @Nullable AnimationState customPredicate) {
-        super.setCustomAnimations(entity, uniqueID, customPredicate);
+    protected void capturePose(GiftStarbuncle entity, GeoRenderState state, BonePose pose) {
         if (entity.isTaming())
             return;
 
-        if (customPredicate == null)
-            return;
-        GeoBone head = this.getAnimationProcessor().getBone("head");
-        EntityModelData extraData = (EntityModelData) customPredicate.getExtraData().get(DataTickets.ENTITY_MODEL_DATA);
-        head.setRotX(extraData.headPitch() * 0.017453292F);
-        head.setRotY(extraData.netHeadYaw() * 0.017453292F);
+        pose.rotateX("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) * 0.017453292F);
+        pose.rotateY("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0f) * 0.017453292F);
     }
 
     @Override

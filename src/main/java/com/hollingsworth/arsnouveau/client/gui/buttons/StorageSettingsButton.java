@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.gui.buttons;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
@@ -10,10 +11,10 @@ public class StorageSettingsButton extends StateButton{
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float pt) {
+    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float pt) {
         if(this.visible){
-            graphics.blit(ArsNouveau.prefix( "textures/gui/storage_tab1.png"), x, y, 0, 0, 22, 13, 22, 13);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix( "textures/gui/storage_tab1.png"), x, y, 0, 0, 22, 13, 22, 13);
         }
-        super.renderWidget(graphics, mouseX, mouseY, pt);
+        super.extractContents(graphics, mouseX, mouseY, pt);
     }
 }

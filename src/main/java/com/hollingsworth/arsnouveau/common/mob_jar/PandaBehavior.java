@@ -33,7 +33,7 @@ public class PandaBehavior extends JarBehavior<Panda> {
 
     public void afterSneeze(Panda panda, MobJarTile tile){
         panda.playSound(SoundEvents.PANDA_SNEEZE, 1.0F, 1.0F);
-        if (!panda.level.isClientSide() && panda.getRandom().nextInt(700) == 0 && panda.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+        if (panda.level() instanceof net.minecraft.server.level.ServerLevel server && panda.getRandom().nextInt(700) == 0 && server.getGameRules().get(GameRules.MOB_DROPS)) {
 
             ItemEntity itementity = new ItemEntity(tile.getLevel(), tile.getX(), tile.getY() + 1, tile.getZ(), Items.SLIME_BALL.getDefaultInstance());
             itementity.setDefaultPickUpDelay();

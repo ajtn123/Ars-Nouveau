@@ -233,18 +233,23 @@ public class Nook extends TamableAnimal implements GeoEntity, IDispellable, IAdo
 
     @Override
     public boolean onDispel(@NotNull LivingEntity caster) {
-        if(caster.getUUID().equals(this.getOwnerUUID())) {
+        if(caster.getUUID().equals(this.ownerId())) {
             this.remove(RemovalReason.DISCARDED);
             return true;
         }
         return false;
     }
 
+    private UUID ownerId() {
+        var reference = getOwnerReference();
+        return reference == null ? null : reference.getUUID();
+    }
+
     @Override
     public void load(ValueInput pCompound) {
         super.load(pCompound);
-        if(!ownerNookMap.containsKey(this.getOwnerUUID())) {
-            Nook.ownerNookMap.put(this.getOwnerUUID(), this.getUUID());
+        if (this.ownerId() != null && !ownerNookMap.containsKey(this.ownerId())) {
+            Nook.ownerNookMap.put(this.ownerId(), this.getUUID());
         }
     }
 }

@@ -1,13 +1,10 @@
 package com.hollingsworth.arsnouveau.common.potions;
 
-import net.minecraft.nbt.CompoundTag;
+import com.hollingsworth.arsnouveau.api.util.EquipmentUtil;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public class ShockedEffect extends MobEffect {
 
@@ -21,28 +18,10 @@ public class ShockedEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity entity, int amp) {
-        int multiplier = 0;
-        for (ItemStack i : entity.getArmorSlots()) {
-            IEnergyStorage energyStorage = i.getCapability(Capabilities.Energy.ITEM);
-            if (energyStorage != null) {
-                multiplier++;
-            }
-        }
-
-        IEnergyStorage energyStorage = entity.getMainHandItem().getCapability(Capabilities.Energy.ITEM);
-        if (energyStorage != null)
-            multiplier++;
-        energyStorage = entity.getOffhandItem().getCapability(Capabilities.Energy.ITEM);
-        if (energyStorage != null)
-            multiplier++;
+    public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        int multiplier = EquipmentUtil.countEnergyItems(entity);
         if (multiplier > 0) {
-            int numTicks = 0;
-            if (entity instanceof Player) {
-                CompoundTag tag = entity.getPersistentData().getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
-            }
-            entity.hurt(entity.level.damageSources().lightningBolt(), 20 * multiplier * (amp + 1));
-
+            entity.hurtServer(level, level.damageSources().lightningBolt(), 20 * multiplier * (amplifier + 1));
         }
         return true;
     }

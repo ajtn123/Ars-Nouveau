@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.world.level.redstone.Orientation;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
 import com.hollingsworth.arsnouveau.common.mixin.BlockBehaviourAccessor;
@@ -116,8 +117,8 @@ public class ItemGrate extends ModBlock implements BucketPickup{
     }
 
     @Override
-    protected void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pNeighborBlock, BlockPos pNeighborPos, boolean pMovedByPiston) {
-        super.neighborChanged(pState, pLevel, pPos, pNeighborBlock, pNeighborPos, pMovedByPiston);
+    protected void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pNeighborBlock, @org.jetbrains.annotations.Nullable Orientation orientation, boolean pMovedByPiston) {
+        super.neighborChanged(pState, pLevel, pPos, pNeighborBlock, orientation, pMovedByPiston);
         if(!pLevel.isClientSide() && pLevel.getBlockState(pPos.above()).getFluidState().isSource()){
             pLevel.scheduleTick(pPos, this, 10);
         }

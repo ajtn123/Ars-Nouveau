@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.client.gui.radial_menu;
 
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.client.registry.ModKeyBindings;
 import com.hollingsworth.arsnouveau.setup.config.Config;
@@ -60,7 +62,7 @@ public class GuiRadialMenu<T> extends Screen {
 
             Options settings = Minecraft.getInstance().options;
             Input eInput = event.getInput();
-            long window = Minecraft.getInstance().getWindow().getWindow();
+            long window = Minecraft.getInstance().getWindow().handle();
             eInput.up = InputConstants.isKeyDown(window, settings.keyUp.getKey().getValue());
             eInput.down = InputConstants.isKeyDown(window, settings.keyDown.getKey().getValue());
             eInput.left = InputConstants.isKeyDown(window, settings.keyLeft.getKey().getValue());
@@ -85,7 +87,7 @@ public class GuiRadialMenu<T> extends Screen {
 
         if(holdToOpenGUI){
             int openRadialKey = ModKeyBindings.OPEN_RADIAL_HUD.getKey().getValue();
-            boolean radialKeyIsDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), openRadialKey);
+            boolean radialKeyIsDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), openRadialKey);
             if(!radialKeyIsDown){
                 if (this.selectedItem != -1) {
                     radialMenu.setCurrentSlot(selectedItem);
@@ -96,8 +98,8 @@ public class GuiRadialMenu<T> extends Screen {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         PoseStack ms = graphics.pose();
         float openAnimation = closing ? 1.0f - totalTime / OPEN_ANIMATION_LENGTH : totalTime / OPEN_ANIMATION_LENGTH;
 
@@ -164,7 +166,7 @@ public class GuiRadialMenu<T> extends Screen {
         if (hasMouseOver && mousedOverSlot != -1) {
             int adjusted = ((mousedOverSlot + (numberOfSlices / 2 + 1)) % numberOfSlices) - 1;
             adjusted = adjusted == -1 ? numberOfSlices - 1 : adjusted;
-            graphics.drawCenteredString(font, radialMenuSlots.get(adjusted).slotName(), width / 2, (height - font.lineHeight) / 2, 16777215);
+            graphics.centeredText(font, radialMenuSlots.get(adjusted).slotName(), width / 2, (height - font.lineHeight) / 2, (16777215 | 0xFF000000));
         }
 
         ms.popPose();
@@ -235,24 +237,29 @@ public class GuiRadialMenu<T> extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int key, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
+        int key = event.key();
         int adjustedKey = key - 48;
         if (adjustedKey >= 0 && adjustedKey < radialMenuSlots.size()) {
             selectedItem = adjustedKey == 0 ? radialMenuSlots.size() : adjustedKey;
             selectedItem = selectedItem - 1; // Offset by 1 because 0 based indexing but users see 1 indexed
-            mouseClicked(0, 0, 0);
+            confirmSelection();
             return true;
         }
-        return super.keyPressed(key, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
-    public boolean mouseClicked(double p_mouseClicked_1_, double p_mouseClicked_3_, int p_mouseClicked_5_) {
-        if (this.selectedItem != -1) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        confirmSelection();
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    public void confirmSelection() {
+        if (selectedItem != -1) {
             radialMenu.setCurrentSlot(selectedItem);
             minecraft.player.closeContainer();
         }
-        return super.mouseClicked(p_mouseClicked_1_, p_mouseClicked_3_, p_mouseClicked_5_);
     }
 
     public void drawSlice(

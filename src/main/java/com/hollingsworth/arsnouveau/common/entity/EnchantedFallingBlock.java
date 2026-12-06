@@ -215,7 +215,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
 
             if (!this.onGround() && !isConcreteInWater) {
                 if (!this.level.isClientSide() && (this.time > 100 && (blockpos.getY() <= this.level.getMinY() || blockpos.getY() > this.level.getMaxY() + 1) || this.time > 600)) {
-                    if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                    if (this.dropItem && canDropItem()) {
                         this.spawnAtLocation(block);
                     }
 
@@ -286,7 +286,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
                 }
 
                 return blockpos;
-            } else if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+            } else if (this.dropItem && canDropItem()) {
                 this.discard();
                 this.callOnBrokenAfterFall(block, blockpos);
                 ItemStack itemstack = new ItemStack(block);
@@ -300,7 +300,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
             }
         } else {
             this.discard();
-            if (this.dropItem && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+            if (this.dropItem && canDropItem()) {
                 this.callOnBrokenAfterFall(block, blockpos);
                 ItemStack itemstack = new ItemStack(block);
                 //todo: restore player head
@@ -547,6 +547,10 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return GeckoLibUtil.createInstanceCache(this);
+    }
+
+    private boolean canDropItem() {
+        return level() instanceof ServerLevel server && server.getGameRules().get(GameRules.ENTITY_DROPS);
     }
 
 }

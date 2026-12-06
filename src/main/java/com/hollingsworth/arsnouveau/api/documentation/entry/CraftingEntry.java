@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.api.documentation.entry;
 
+import com.hollingsworth.arsnouveau.api.registry.RecipeLookup;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
 import com.hollingsworth.arsnouveau.api.documentation.DocClientUtils;
@@ -48,15 +49,14 @@ public class CraftingEntry extends SinglePageWidget {
 
     public static SinglePageCtor create(ItemLike item1, ItemLike item2){
         Level level = ArsNouveau.proxy.getClientWorld();
-        RecipeManager manager = level.getRecipeManager();
-        RecipeHolder<CraftingRecipe> recipe1 = manager.byKeyTyped(RecipeType.CRAFTING,  RegistryHelper.getRegistryName(item1.asItem()));
-        RecipeHolder<CraftingRecipe> recipe2 = manager.byKeyTyped(RecipeType.CRAFTING,  RegistryHelper.getRegistryName(item2.asItem()));
+        RecipeHolder<CraftingRecipe> recipe1 = RecipeLookup.byKey(level, RecipeType.CRAFTING,  RegistryHelper.getRegistryName(item1.asItem())).orElse(null);
+        RecipeHolder<CraftingRecipe> recipe2 = RecipeLookup.byKey(level, RecipeType.CRAFTING,  RegistryHelper.getRegistryName(item2.asItem())).orElse(null);
         return (parent, x, y, width, height) -> new CraftingEntry(recipe1, recipe2, null, parent, x, y, width, height);
     }
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
 
         DocClientUtils.drawHeader(Component.translatable("block.minecraft.crafting_table"), guiGraphics, x, y, width, mouseX, mouseY, partialTick);
         if(recipe1 == null && recipe2 == null){

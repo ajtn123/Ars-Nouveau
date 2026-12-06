@@ -36,7 +36,7 @@ public class PerkItem extends ModItem {
         if (perk == null)
             return;
 
-        if (InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), Minecraft.getInstance().options.keyShift.getKey().getValue())) {
+        if (InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), Minecraft.getInstance().options.keyShift.getKey().getValue())) {
             lines.accept(Component.translatable(perk.getDescriptionKey()));
         } else {
             lines.accept(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()));

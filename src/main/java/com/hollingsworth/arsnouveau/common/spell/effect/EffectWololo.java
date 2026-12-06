@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.spell.effect;
 
+import com.hollingsworth.arsnouveau.api.util.EquipmentUtil;
+import com.hollingsworth.arsnouveau.api.registry.RecipeLookup;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.item.inv.InteractType;
 import com.hollingsworth.arsnouveau.api.item.inv.InventoryManager;
@@ -79,7 +81,7 @@ public class EffectWololo extends AbstractEffect {
             if (living instanceof Sheep sheep)
                 sheep.setColor(dye.getDyeColor());
             else if (spellStats.isSensitive() || living instanceof ArmorStand) {
-                for (ItemStack armorStack : living.getArmorSlots()) {
+                for (ItemStack armorStack : EquipmentUtil.armorItems(living)) {
                     if (!armorStack.isEmpty()) {
                         var dyeComponent = armorStack.get(DataComponents.DYED_COLOR);
                         if (dyeComponent != null) {
@@ -159,7 +161,7 @@ public class EffectWololo extends AbstractEffect {
             recipeCache.add(recipe.get());
             return recipe.get().assemble(craftingcontainer.asCraftInput(), world.registryAccess());
         }
-        return world.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingcontainer.asCraftInput(), world).map(craftingRecipe -> craftingRecipe.value().assemble(craftingcontainer.asCraftInput(), world.registryAccess())).orElse(ItemStack.EMPTY);
+        return RecipeLookup.find(world, RecipeType.CRAFTING, craftingcontainer.asCraftInput()).map(craftingRecipe -> craftingRecipe.value().assemble(craftingcontainer.asCraftInput(), world.registryAccess())).orElse(ItemStack.EMPTY);
     }
 
     private static CraftingContainer makeContainer(DyeItem targetColor, ItemLike blockToDye) {

@@ -1,18 +1,14 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.WealdWalker;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.cache.model.GeoBone;
 import com.geckolib.constant.DataTickets;
-import com.geckolib.model.GeoModel;
-import software.bernie.geckolib.model.data.EntityModelData;
 
-import javax.annotation.Nullable;
 
-public class WealdWalkerModel<W extends WealdWalker> extends GeoModel<W> {
+public class WealdWalkerModel<W extends WealdWalker> extends ArsEntityModel<W> {
     String type;
 
     public WealdWalkerModel(String type) {
@@ -21,29 +17,25 @@ public class WealdWalkerModel<W extends WealdWalker> extends GeoModel<W> {
     }
 
     @Override
-    public void setCustomAnimations(W entity, long uniqueID, @Nullable AnimationTest<W> customPredicate) {
-        super.setCustomAnimations(entity, uniqueID, customPredicate);
-
-        GeoBone head = this.getAnimationProcessor().getBone("head");
-        EntityModelData extraData = (EntityModelData) customPredicate.getExtraData().get(DataTickets.ENTITY_MODEL_DATA);
-        head.setRotX(extraData.headPitch() * 0.010453292F);
-        head.setRotY(extraData.netHeadYaw() * 0.015453292F);
+    protected void capturePose(W entity, GeoRenderState state, BonePose pose) {
+        state.addGeckolibData(MODEL_LOCATION, ArsNouveau.prefix(type + (entity.isBaby() ? "_waddler" : "_walker")));
+        state.addGeckolibData(TEXTURE_LOCATION, ArsNouveau.prefix("textures/entity/" + type + (entity.isBaby() ? "_waddler.png" : "_walker.png")));
+        pose.rotateX("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) * 0.010453292F);
+        pose.rotateY("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0f) * 0.015453292F);
         if (entity.getEntityData().get(WealdWalker.CASTING)) {
-            GeoBone frontLeftLeg = this.getAnimationProcessor().getBone("leg_right");
-            GeoBone frontRightLeg = this.getAnimationProcessor().getBone("leg_left");
-            frontLeftLeg.setRotX(Mth.cos(entity.walkAnimation.position() * 0.6662F) * 1.4F * entity.walkAnimation.speed());
-            frontRightLeg.setRotX(Mth.cos(entity.walkAnimation.position() * 0.6662F + (float) Math.PI) * 1.4F * entity.walkAnimation.speed());
+            pose.rotateX("leg_right", Mth.cos(entity.walkAnimation.position() * 0.6662F) * 1.4F * entity.walkAnimation.speed());
+            pose.rotateX("leg_left", Mth.cos(entity.walkAnimation.position() * 0.6662F + (float) Math.PI) * 1.4F * entity.walkAnimation.speed());
         }
     }
 
     @Override
-    public Identifier getModelResource(WealdWalker walker) {
-        return walker.isBaby() ? ArsNouveau.prefix( type + "_waddler.geo.json") : ArsNouveau.prefix( type + "_walker.geo.json");
+    public Identifier getModelResource(GeoRenderState state) {
+        return state.getGeckolibData(MODEL_LOCATION);
     }
 
     @Override
-    public Identifier getTextureResource(WealdWalker walker) {
-        return walker.isBaby() ? ArsNouveau.prefix( "textures/entity/" + type + "_waddler.png") : ArsNouveau.prefix( "textures/entity/" + type + "_walker.png");
+    public Identifier getTextureResource(GeoRenderState state) {
+        return state.getGeckolibData(TEXTURE_LOCATION);
     }
 
     @Override

@@ -1,115 +1,50 @@
 package com.hollingsworth.arsnouveau.client.renderer.item;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.items.SpellBook;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemDisplayContext;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.model.GeoModel;
-import com.geckolib.renderer.GeoItemRenderer;
-import software.bernie.geckolib.util.Color;
-
-import javax.annotation.Nullable;
+import net.minecraft.world.item.DyeColor;
 
 public class SpellBookRenderer extends GeoItemRenderer<SpellBook> {
-    public GeoModel<SpellBook> closedModel;
-
+    private static final DataTicket<Integer> TIER = DataTicket.create("ars_nouveau:spell_book_tier", Integer.class);
+    private static final DataTicket<Identifier> TEXTURE = DataTicket.create("ars_nouveau:spell_book_texture", Identifier.class);
 
     public SpellBookRenderer() {
         super(new SpellBookModel(SpellBookModel.OPEN));
-        this.closedModel = new SpellBookModel(SpellBookModel.CLOSED);
     }
 
     @Override
-    public void actuallyRender(PoseStack poseStack, SpellBook animatable, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int packedColor) {
-        model.getBone("tier3").ifPresent(bone -> bone.setHidden(animatable.tier.value < 3));
-        model.getBone("tier1").ifPresent(bone -> bone.setHidden(animatable.tier.value != 1));
-        model.getBone("tier2").ifPresent(bone -> bone.setHidden(animatable.tier.value != 2));
-        super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, packedColor);
+    public void addRenderData(SpellBook book, RenderData data, GeoRenderState state, float partialTick) {
+        super.addRenderData(book, data, state, partialTick);
+        state.addGeckolibData(TIER, book.getTier().value);
+        DyeColor dye = data.itemStack().getOrDefault(DataComponents.BASE_COLOR, DyeColor.PURPLE);
+        state.addGeckolibData(TEXTURE, ArsNouveau.prefix("textures/item/spellbook_" + dye.getName() + ".png"));
     }
 
     @Override
-    protected void renderInGui(ItemDisplayContext transformType, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, float partialTick) {
-        if (this.useEntityGuiLighting) {
-            Lighting.setupForEntityInInventory();
-        } else {
-            Lighting.setupForFlatItems();
-        }
-        int color = getRenderColor(animatable, partialTick, packedLight).argbInt();
-
-        MultiBufferSource.BufferSource var10000;
-        if (bufferSource instanceof MultiBufferSource.BufferSource bufferSource2) {
-            var10000 = bufferSource2;
-        } else {
-            var10000 = Minecraft.getInstance().renderBuffers().bufferSource();
-        }
-        MultiBufferSource.BufferSource defaultBufferSource = var10000;
-        RenderType renderType = this.getRenderType(this.animatable, this.getTextureLocation(this.animatable), defaultBufferSource, partialTick);
-        VertexConsumer buffer = ItemRenderer.getFoilBufferDirect(bufferSource, renderType, true, this.currentItemStack != null && this.currentItemStack.hasFoil());
-
-        poseStack.pushPose();
-        this.defaultRenderGui(poseStack, this.animatable, defaultBufferSource, renderType, buffer, 0.0F, partialTick, packedLight, packedOverlay, color);
-        defaultBufferSource.endBatch();
-        RenderSystem.enableDepthTest();
-        Lighting.setupFor3DItems();
-        poseStack.popPose();
+    public void adjustModelBonesForRender(RenderPassInfo<GeoRenderState> pass, BoneSnapshots bones) {
+        super.adjustModelBonesForRender(pass, bones);
+        int tier = pass.getOrDefaultGeckolibData(TIER, 1);
+        bones.ifPresent("tier1", bone -> bone.skipRender(tier != 1));
+        bones.ifPresent("tier2", bone -> bone.skipRender(tier != 2));
+        bones.ifPresent("tier3", bone -> bone.skipRender(tier < 3));
     }
 
     @Override
-    public void defaultRender(PoseStack poseStack, SpellBook animatable, MultiBufferSource bufferSource, @Nullable RenderType renderType, @Nullable VertexConsumer buffer, float yaw, float partialTick, int packedLight) {
-        super.defaultRender(poseStack, animatable, bufferSource, renderType, buffer, yaw, partialTick, packedLight);
-    }
-
-
-    public void defaultRenderGui(PoseStack poseStack, SpellBook animatable, MultiBufferSource bufferSource, @Nullable RenderType renderType, @Nullable VertexConsumer buffer, float yaw, float partialTick, int packedLight, int packedOverlay, int packedColor) {
-        poseStack.pushPose();
-        Color renderColor = this.getRenderColor(animatable, partialTick, packedLight);
-        float red = renderColor.getRedFloat();
-        float green = renderColor.getGreenFloat();
-        float blue = renderColor.getBlueFloat();
-        float alpha = renderColor.getAlphaFloat();
-        BakedGeoModel model = closedModel.getBakedModel(closedModel.getModelResource(animatable));
-        if (renderType == null) {
-            renderType = this.getRenderType(animatable, this.getTextureLocation(animatable), bufferSource, partialTick);
-        }
-
-        if (buffer == null) {
-            buffer = bufferSource.getBuffer(renderType);
-        }
-
-        this.preRender(poseStack, animatable, model, bufferSource, buffer, false, partialTick, packedLight, packedOverlay, packedColor);
-        if (this.firePreRenderEvent(poseStack, model, bufferSource, partialTick, packedLight)) {
-            this.preApplyRenderLayers(poseStack, animatable, model, renderType, bufferSource, buffer, (float)packedLight, packedLight, packedOverlay);
-            this.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer, false, partialTick, packedLight, packedOverlay, packedColor);
-            this.applyRenderLayers(poseStack, animatable, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
-            this.postRender(poseStack, animatable, model, bufferSource, buffer, false, partialTick, packedLight, packedOverlay, packedColor);
-            this.firePostRenderEvent(poseStack, model, bufferSource, partialTick, packedLight);
-        }
-
-        poseStack.popPose();
-        this.renderFinal(poseStack, animatable, model, bufferSource, buffer, partialTick, packedLight, packedOverlay, packedColor);
-    }
-
-
-        @Override
-    public Identifier getTextureLocation(SpellBook o) {
-        String base = "textures/item/spellbook_";
-        var dyeColor = currentItemStack.get(DataComponents.BASE_COLOR);
-        String color = dyeColor == null ? "purple" : dyeColor.getName();
-        return ArsNouveau.prefix( base + color + ".png");
+    public Identifier getTextureLocation(GeoRenderState state) {
+        return state.getOrDefaultGeckolibData(TEXTURE, (java.util.function.Supplier<Identifier>) () -> super.getTextureLocation(state));
     }
 
     @Override
-    public RenderType getRenderType(SpellBook animatable, Identifier texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.entityTranslucent(texture);
+    public RenderType getRenderType(GeoRenderState state, Identifier texture) {
+        return RenderTypes.entityTranslucent(texture);
     }
 }

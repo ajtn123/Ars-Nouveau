@@ -28,7 +28,7 @@ public record SpellTooltip(AbstractCaster<?> spellcaster, boolean showName) impl
         }
 
         @Override
-        public int getHeight() {
+        public int getHeight(Font font) {
 
             return (showName ? 28 : 20) +  (spellCaster.getSpell().size() / 10) * 16;
         }
@@ -39,16 +39,16 @@ public record SpellTooltip(AbstractCaster<?> spellcaster, boolean showName) impl
         }
 
         @Override
-        public void renderText(@NotNull Font pFont, int pX, int pY, @NotNull Matrix4f pMatrix, MultiBufferSource.@NotNull BufferSource pBufferSource) {
+        public void extractText(@NotNull GuiGraphicsExtractor graphics, @NotNull Font pFont, int pX, int pY) {
 
             if (showName) {
-                pFont.drawInBatch(Component.literal(spellCaster.getSpellName()), (float) (pX + 4), (float) pY, -1, true, pMatrix, pBufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
+                graphics.text(pFont, Component.literal(spellCaster.getSpellName()), pX + 4, pY, -1);
             }
 
         }
 
         @Override
-        public void renderImage(@NotNull Font pFont, int pX, int pY, @NotNull GuiGraphicsExtractor pGuiGraphics) {
+        public void extractImage(@NotNull Font pFont, int pX, int pY, int width, int height, @NotNull GuiGraphicsExtractor pGuiGraphics) {
             var spell = spellCaster.getSpell();
             for (int i = 0; i <  spell.size(); i++) {
                 int yOffset = i / 10;

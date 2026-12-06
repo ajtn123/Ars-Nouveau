@@ -56,6 +56,6 @@ public class EnchantmentEntry extends PedestalRecipeEntry{
     }
 
     public static SinglePageCtor create(Identifier enchantmentRecipe){
-        return (parent, x, y, width, height) -> new EnchantmentEntry(parent.recipeManager().byKeyTyped(RecipeRegistry.ENCHANTMENT_TYPE.get(), enchantmentRecipe), parent, x, y, width, height);
+        return (parent, x, y, width, height) -> new EnchantmentEntry(parent.findRecipe(RecipeRegistry.ENCHANTMENT_TYPE.get(), enchantmentRecipe), parent, x, y, width, height);
     }
 }

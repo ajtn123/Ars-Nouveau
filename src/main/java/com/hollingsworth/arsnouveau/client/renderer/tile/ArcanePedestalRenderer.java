@@ -1,59 +1,34 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
-import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.common.block.tile.ArcanePedestalTile;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 
-public class ArcanePedestalRenderer implements BlockEntityRenderer<ArcanePedestalTile> {
-    private final EntityRenderDispatcher entityRenderer;
-
-    public ArcanePedestalRenderer(BlockEntityRendererProvider.Context pContext) {
-        entityRenderer = pContext.getEntityRenderer();
+public class ArcanePedestalRenderer extends DisplayedItemRenderer<ArcanePedestalTile> {
+    public ArcanePedestalRenderer(BlockEntityRendererProvider.Context context) {
+        super(context, 3);
     }
 
     @Override
-    public void render(ArcanePedestalTile tileEntityIn, float pPartialTick, PoseStack matrixStack, MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay) {
+    protected ItemStack displayStack(ArcanePedestalTile tile) {
+        return tile.getStack();
+    }
 
-        if (tileEntityIn.getStack() == null || tileEntityIn.getStack().isEmpty()) return;
-
-        float yOffset = 0.5f;
-        float xOffset = 0.5f;
-        float zOffset = 0.5f;
-
-        matrixStack.pushPose();
-
-        if (tileEntityIn.getBlockState().hasProperty(BlockStateProperties.FACING)) {
-            switch (tileEntityIn.getBlockState().getValue(BlockStateProperties.FACING)) {
-                case DOWN -> yOffset = 0.4f;
-                case WEST -> xOffset = 0.45f;
-                case EAST -> xOffset = 0.55f;
-                case SOUTH -> zOffset = 0.55f;
-                case NORTH -> zOffset = 0.45f;
-                default -> yOffset = 0.6f;
-            }
-        } else {
-            yOffset = 1.1f;
+    @Override
+    protected Vec3 offset(ArcanePedestalTile tile) {
+        var state = tile.getBlockState();
+        if (!state.hasProperty(BlockStateProperties.FACING)) {
+            return new Vec3(0.5, 1.1, 0.5);
         }
-        matrixStack.translate(xOffset, yOffset, zOffset);
-        matrixStack.scale(0.5f, 0.5f, 0.5f);
-        matrixStack.mulPose(Axis.YP.rotationDegrees((pPartialTick + (float) ClientInfo.ticksInGame) * 3f));
-        Minecraft.getInstance().getItemRenderer().renderStatic(tileEntityIn.getStack(),
-                ItemDisplayContext.FIXED,
-                pPackedLight,
-                pPackedOverlay,
-                matrixStack,
-                pBufferSource,
-                tileEntityIn.getLevel(),
-                (int) tileEntityIn.getBlockPos().asLong());
-
-        matrixStack.popPose();
+        return switch (state.getValue(BlockStateProperties.FACING)) {
+            case DOWN -> new Vec3(0.5, 0.4, 0.5);
+            case WEST -> new Vec3(0.45, 0.5, 0.5);
+            case EAST -> new Vec3(0.55, 0.5, 0.5);
+            case SOUTH -> new Vec3(0.5, 0.5, 0.55);
+            case NORTH -> new Vec3(0.5, 0.5, 0.45);
+            case UP -> new Vec3(0.5, 0.6, 0.5);
+        };
     }
 }

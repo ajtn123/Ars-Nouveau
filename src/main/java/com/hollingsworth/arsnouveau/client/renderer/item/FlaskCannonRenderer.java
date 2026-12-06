@@ -1,66 +1,58 @@
 package com.hollingsworth.arsnouveau.client.renderer.item;
 
-import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
 import com.hollingsworth.arsnouveau.common.items.FlaskCannon;
 import com.hollingsworth.arsnouveau.common.items.data.PotionLauncherData;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.Nullable;
-import com.geckolib.cache.model.GeoBone;
-import com.geckolib.model.GeoModel;
-import com.geckolib.renderer.GeoItemRenderer;
+import net.minecraft.util.ARGB;
 
+import java.util.List;
+import java.util.Map;
 
 public class FlaskCannonRenderer extends GeoItemRenderer<FlaskCannon> {
+    private static final List<String> LEVELS = List.of("1", "25", "50", "75", "full");
+    private static final DataTicket<Fill> FILL = DataTicket.create("ars_nouveau:flask_cannon_fill", Fill.class);
 
-
-    public FlaskCannonRenderer(GeoModel<FlaskCannon> modelProvider) {
-        super(modelProvider);
-    }
-
-    public FlaskCannonRenderer(BlockEntityRenderDispatcher dispatcher, EntityModelSet modelSet, GeoModel<FlaskCannon> modelProvider) {
-        super(dispatcher, modelSet, modelProvider);
+    public FlaskCannonRenderer(GeoModel<FlaskCannon> model) {
+        super(model);
+        withRenderLayer(new BoneTintLayer<>(this, state -> {
+            var fill = state.getGeckolibData(FILL);
+            return fill == null ? Map.of() : Map.of(fill.bone(), fill.color());
+        }));
     }
 
     @Override
-    public void renderRecursively(PoseStack poseStack, FlaskCannon animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int packedColor) {
-        if(currentItemStack == null) {
-            super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, packedColor);
-            return;
-        }
-        PotionLauncherData flask = currentItemStack.getOrDefault(DataComponentRegistry.POTION_LAUNCHER, new PotionLauncherData());
-        int amountLeft = flask.amountLeft(Minecraft.getInstance().player);
-        if(bone == null)
-            return;
-        if(bone.getName().equalsIgnoreCase("full")){
-            bone.setHidden(amountLeft < 8);
-        }else if(bone.getName().equalsIgnoreCase("75")){
-            bone.setHidden(!(amountLeft == 7 || amountLeft == 6));
-        }else if(bone.getName().equalsIgnoreCase("50")){
-            bone.setHidden(!(amountLeft == 5 || amountLeft == 4));
-        }else if(bone.getName().equalsIgnoreCase("25")){
-            bone.setHidden(!(amountLeft == 3 || amountLeft == 2));
-        }else if(bone.getName().equalsIgnoreCase("1")){
-            bone.setHidden(amountLeft != 1);
-        }
-
-        if(bone.getName().equals("potion_levels") || (bone.getParent() != null && bone.getParent().getName().equals("potion_levels"))) {
-            ParticleColor color = ParticleColor.fromInt(flask.renderData().getColor());
-            super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color.getColor());
-        }else{
-            super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, packedColor);
+    public void addRenderData(FlaskCannon cannon, RenderData data, GeoRenderState state, float partialTick) {
+        super.addRenderData(cannon, data, state, partialTick);
+        var flask = data.itemStack().getOrDefault(DataComponentRegistry.POTION_LAUNCHER, new PotionLauncherData());
+        var player = Minecraft.getInstance().player;
+        int amount = player == null ? 0 : flask.amountLeft(player);
+        if (amount > 0) {
+            int index = Math.min(amount / 2, LEVELS.size() - 1);
+            state.addGeckolibData(FILL, new Fill(LEVELS.get(index), ARGB.opaque(flask.renderData().getColor())));
         }
     }
 
     @Override
-    public RenderType getRenderType(FlaskCannon animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.entityCutoutNoCull(texture);
+    public void adjustModelBonesForRender(RenderPassInfo<GeoRenderState> pass, BoneSnapshots bones) {
+        super.adjustModelBonesForRender(pass, bones);
+        // The tint layer submits the single visible fill level.
+        LEVELS.forEach(name -> bones.ifPresent(name, bone -> bone.skipRender(true)));
     }
+
+    @Override
+    public RenderType getRenderType(GeoRenderState state, Identifier texture) {
+        return RenderTypes.entityCutout(texture);
+    }
+
+    private record Fill(String bone, int color) {}
 }

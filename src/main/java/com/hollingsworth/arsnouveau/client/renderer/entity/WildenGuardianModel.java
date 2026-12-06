@@ -4,13 +4,9 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.WildenGuardian;
 import net.minecraft.resources.Identifier;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.cache.model.GeoBone;
 import com.geckolib.constant.DataTickets;
-import com.geckolib.model.GeoModel;
-import software.bernie.geckolib.model.data.EntityModelData;
 
-public class WildenGuardianModel extends GeoModel<WildenGuardian> {
+public class WildenGuardianModel extends ArsEntityModel<WildenGuardian> {
 
     public static final Identifier WARDER_NEUTRAL = ArsNouveau.prefix( "wilden_guardian");
     public static final Identifier TEXT = ArsNouveau.prefix( "textures/entity/wilden_guardian.png");
@@ -18,24 +14,21 @@ public class WildenGuardianModel extends GeoModel<WildenGuardian> {
 
 
     @Override
-    public void setCustomAnimations(WildenGuardian entity, long uniqueID, AnimationTest<WildenGuardian> customPredicate) {
-        super.setCustomAnimations(entity, uniqueID, customPredicate);
-        GeoBone head = this.getAnimationProcessor().getBone("head");
-        EntityModelData extraData = (EntityModelData) customPredicate.getExtraData().get(DataTickets.ENTITY_MODEL_DATA);
-        head.setRotX(extraData.headPitch() * 0.017453292F);
-        head.setRotY(extraData.netHeadYaw() * 0.017453292F);
+    protected void capturePose(WildenGuardian entity, GeoRenderState state, BonePose pose) {
+        pose.rotateX("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) * 0.017453292F);
+        pose.rotateY("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0f) * 0.017453292F);
 
-        this.getBone("body_spines_retracted").get().setHidden(entity.isArmored());
-        this.getBone("left_arm_spines_retracted").get().setHidden(entity.isArmored());
-        this.getBone("right_arm_spines_retracted").get().setHidden(entity.isArmored());
-        this.getBone("right_leg_spines_retracted").get().setHidden(entity.isArmored());
-        this.getBone("left_leg_spines_retracted").get().setHidden(entity.isArmored());
+        pose.hide("body_spines_retracted", entity.isArmored());
+        pose.hide("left_arm_spines_retracted", entity.isArmored());
+        pose.hide("right_arm_spines_retracted", entity.isArmored());
+        pose.hide("right_leg_spines_retracted", entity.isArmored());
+        pose.hide("left_leg_spines_retracted", entity.isArmored());
 
-        this.getBone("body_spines_extended").get().setHidden(!entity.isArmored());
-        this.getBone("left_arm_spines_extended").get().setHidden(!entity.isArmored());
-        this.getBone("right_arm_spines_extended").get().setHidden(!entity.isArmored());
-        this.getBone("right_leg_spines_extended").get().setHidden(!entity.isArmored());
-        this.getBone("left_leg_spines_extended").get().setHidden(!entity.isArmored());
+        pose.hide("body_spines_extended", !entity.isArmored());
+        pose.hide("left_arm_spines_extended", !entity.isArmored());
+        pose.hide("right_arm_spines_extended", !entity.isArmored());
+        pose.hide("right_leg_spines_extended", !entity.isArmored());
+        pose.hide("left_leg_spines_extended", !entity.isArmored());
     }
 
     @Override

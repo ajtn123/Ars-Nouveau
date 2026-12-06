@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.event.EventQueue;
@@ -37,8 +38,8 @@ public class StableWarpScroll extends ModItem{
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
-        super.inventoryTick(stack, level, entity, slotId, isSelected);
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @org.jetbrains.annotations.Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, level, entity, slot);
         // A hack to fix the crossDim flag on existing warp scrolls
         // TODO: 1.22 - remove this tick and set the flag or check the stack elsewhere
         WarpScrollData data = stack.get(DataComponentRegistry.WARP_SCROLL);

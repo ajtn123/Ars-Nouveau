@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.loot.DungeonLootEnhancerModifier;
@@ -29,8 +31,8 @@ public class Present extends ModItem{
     }
 
     @Override
-    public void inventoryTick(@NotNull ItemStack pStack, @NotNull Level pLevel, @NotNull Entity pEntity, int pSlotId, boolean pIsSelected) {
-        super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
+    public void inventoryTick(@NotNull ItemStack pStack, ServerLevel pLevel, @NotNull Entity pEntity, @org.jetbrains.annotations.Nullable EquipmentSlot slot) {
+        super.inventoryTick(pStack, pLevel, pEntity, slot);
         if(pLevel.isClientSide())
             return;
         if(pEntity instanceof Player player && !pStack.has(DataComponentRegistry.PRESENT)){

@@ -188,7 +188,7 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
         super.registerGoals();
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, new GoBackHomeGoal(this, this::getHome, 10, () -> this.getTarget() == null || this.isBaby()));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, false, (entity) -> {
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, false, (entity, level) -> {
             if (entity instanceof TamableAnimal tamableAnimal && tamableAnimal.isTame()) {
                 return false;
             }

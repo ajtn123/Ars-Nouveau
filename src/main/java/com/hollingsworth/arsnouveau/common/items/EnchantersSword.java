@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.item.ICasterTool;
@@ -30,8 +31,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
@@ -50,19 +51,19 @@ import java.util.function.Consumer;
 
 import static com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry.defaultItemProperties;
 
-public class EnchantersSword extends SwordItem implements ICasterTool, GeoItem, IManaDiscountEquipment {
+public class EnchantersSword extends Item implements ICasterTool, GeoItem, IManaDiscountEquipment {
 
-    public EnchantersSword(Tier iItemTier, int baseDamage, float baseAttackSpeed) {
-        this(iItemTier, baseDamage, baseAttackSpeed, defaultItemProperties().stacksTo(1));
+    public EnchantersSword(ToolMaterial material, int baseDamage, float baseAttackSpeed) {
+        this(material, baseDamage, baseAttackSpeed, defaultItemProperties().stacksTo(1));
     }
 
-    public EnchantersSword(Tier iItemTier, int baseDamage, float baseAttackSpeed, Properties properties) {
-        super(iItemTier, properties.component(DataComponents.TOOL, createToolProperties())
+    public EnchantersSword(ToolMaterial material, int baseDamage, float baseAttackSpeed, Properties properties) {
+        super(properties.sword(material, baseDamage, baseAttackSpeed)
                 .attributes(ItemAttributeModifiers.builder()
                         .add(
                                 Attributes.ATTACK_DAMAGE,
                                 new AttributeModifier(
-                                        BASE_ATTACK_DAMAGE_ID, (double)((float)baseDamage + iItemTier.getAttackDamageBonus()), AttributeModifier.Operation.ADD_VALUE
+                                        BASE_ATTACK_DAMAGE_ID, (double)((float)baseDamage + material.attackDamageBonus()), AttributeModifier.Operation.ADD_VALUE
                                 ),
                                 EquipmentSlotGroup.MAINHAND
                         )
@@ -77,8 +78,8 @@ public class EnchantersSword extends SwordItem implements ICasterTool, GeoItem, 
     }
 
     @Override
-    public void inventoryTick(@NotNull ItemStack stack, @NotNull Level world, @NotNull Entity entity, int p_77663_4_, boolean p_77663_5_) {
-        super.inventoryTick(stack, world, entity, p_77663_4_, p_77663_5_);
+    public void inventoryTick(@NotNull ItemStack stack, ServerLevel world, @NotNull Entity entity, @org.jetbrains.annotations.Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, world, entity, slot);
         if(entity instanceof Player player)
             RepairingPerk.attemptRepair(stack, player);
     }
@@ -102,14 +103,16 @@ public class EnchantersSword extends SwordItem implements ICasterTool, GeoItem, 
     }
 
     @Override
-    public boolean hurtEnemy(@NotNull ItemStack stack, LivingEntity target, @NotNull LivingEntity entity) {
+    public void hurtEnemy(@NotNull ItemStack stack, LivingEntity target, @NotNull LivingEntity entity) {
+        if (!(entity.level() instanceof ServerLevel level)) {
+            return;
+        }
         AbstractCaster<?> caster = getSpellCaster(stack);
         IWrappedCaster wrappedCaster = entity instanceof  Player player ? new PlayerCaster(player) : new LivingCaster(entity);
-        SpellContext context = new SpellContext(entity.level, caster.modifySpellBeforeCasting((ServerLevel) target.level, entity, InteractionHand.MAIN_HAND, caster.getSpell()), entity, wrappedCaster, stack);
+        SpellContext context = new SpellContext(entity.level, caster.modifySpellBeforeCasting(level, entity, InteractionHand.MAIN_HAND, caster.getSpell()), entity, wrappedCaster, stack);
         SpellResolver resolver = entity instanceof Player ? new SpellResolver(context) : new EntitySpellResolver(context);
         EntityHitResult entityRes = new EntityHitResult(target);
         resolver.onCastOnEntity(stack, entityRes.getEntity(), InteractionHand.MAIN_HAND);
-        return super.hurtEnemy(stack, target, entity);
     }
 
     @Override

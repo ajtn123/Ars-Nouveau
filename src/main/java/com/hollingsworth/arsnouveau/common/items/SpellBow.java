@@ -122,16 +122,16 @@ public class SpellBow extends BowItem implements GeoItem, ICasterTool, IManaDisc
     }
 
     @Override
-    public void releaseUsing(@NotNull ItemStack bowStack, @NotNull Level worldIn, @NotNull LivingEntity entityLiving, int timeLeft) {
+    public boolean releaseUsing(@NotNull ItemStack bowStack, @NotNull Level worldIn, @NotNull LivingEntity entityLiving, int timeLeft) {
         //Copied from BowItem, so we can spawn arrows in case there are no items.
         if (!(entityLiving instanceof Player playerentity))
-            return;
+            return false;
         boolean isInfinity = playerentity.abilities.instabuild || bowStack.getEnchantmentLevel(HolderHelper.unwrap(worldIn, Enchantments.INFINITY)) > 0;
         ItemStack arrowStack = findAmmo(playerentity, bowStack);
 
         int useTime = this.getUseDuration(bowStack, entityLiving) - timeLeft;
         useTime = net.neoforged.neoforge.event.EventHooks.onArrowLoose(bowStack, worldIn, playerentity, useTime, !arrowStack.isEmpty() || isInfinity);
-        if (useTime < 0) return;
+        if (useTime < 0) return false;
         boolean canFire = false;
         if (!arrowStack.isEmpty() || isInfinity) {
             if (arrowStack.isEmpty()) {
@@ -147,7 +147,7 @@ public class SpellBow extends BowItem implements GeoItem, ICasterTool, IManaDisc
         }
 
         if (!canFire)
-            return;
+            return false;
 
         float f = getPowerForTime(useTime);
         boolean didCastSpell = false;
@@ -164,7 +164,7 @@ public class SpellBow extends BowItem implements GeoItem, ICasterTool, IManaDisc
                 SpellResolver resolver = new SpellResolver(new SpellContext(worldIn, caster.modifySpellBeforeCasting((ServerLevel) worldIn, entityLiving, InteractionHand.MAIN_HAND, caster.getSpell()), playerentity, new PlayerCaster(playerentity), bowStack));
                 if (arrowitem instanceof SpellArrow) {
                     if (!(resolver.canCast(playerentity))) {
-                        return;
+                        return false;
                     } else if (resolver.canCast(playerentity)) {
                         resolver.expendMana();
                         didCastSpell = true;
@@ -210,13 +210,14 @@ public class SpellBow extends BowItem implements GeoItem, ICasterTool, IManaDisc
             if (didCastSpell)
                 caster.playSound(playerentity.getOnPos(), playerentity.level, playerentity, caster.getCurrentSound(), SoundSource.PLAYERS);
         }
+        return f >= 0.1F;
     }
 
     public void addArrow(AbstractArrow abstractarrowentity, ItemStack bowStack, ItemStack arrowStack, boolean isArrowInfinite, Player playerentity) {
         // TODO: verify if enchant checking is needed here
         int power = bowStack.getEnchantmentLevel(HolderHelper.unwrap(playerentity.level, Enchantments.POWER));
         if (power > 0) {
-            abstractarrowentity.setBaseDamage(abstractarrowentity.getBaseDamage() + power * 0.5D + 0.5D);
+            abstractarrowentity.setBaseDamage(abstractarrowentity.baseDamage + power * 0.5D + 0.5D);
         }
 
         if (bowStack.getEnchantmentLevel(HolderHelper.unwrap(playerentity.level, Enchantments.FLAME)) > 0) {

@@ -1,40 +1,33 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity.familiar;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.model.GeoModel;
 import com.hollingsworth.arsnouveau.api.client.CosmeticRenderUtil;
-import com.hollingsworth.arsnouveau.api.item.ICosmeticItem;
+import com.hollingsworth.arsnouveau.client.renderer.entity.ArsEntityRenderer;
+import com.hollingsworth.arsnouveau.client.renderer.entity.EntityItemLayer;
 import com.hollingsworth.arsnouveau.common.entity.familiar.FamiliarEntity;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.NotNull;
-import com.geckolib.cache.model.GeoBone;
-import com.geckolib.model.GeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
 
-public class GenericFamiliarRenderer<T extends FamiliarEntity> extends GeoEntityRenderer<T> {
+public class GenericFamiliarRenderer<T extends FamiliarEntity> extends ArsEntityRenderer<T> {
+    private static final DataTicket<Identifier> TEXTURE = DataTicket.create("ars_nouveau:familiar_texture", Identifier.class);
 
-    public GenericFamiliarRenderer(EntityRendererProvider.Context renderManager, GeoModel<T> model) {
-        super(renderManager, model);
+    public GenericFamiliarRenderer(EntityRendererProvider.Context context, GeoModel<T> model) {
+        super(context, model);
+        withRenderLayer(new EntityItemLayer<>(context, this, CosmeticRenderUtil::attachments));
     }
 
-    public static MultiBufferSource.BufferSource cosmeticBuffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
-
     @Override
-    public void renderRecursively(PoseStack stack, T familiar, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        if (familiar.getCosmeticItem().getItem() instanceof ICosmeticItem cosmetic && cosmetic.getBone(familiar).equals(bone.getName())) {
-            CosmeticRenderUtil.renderCosmetic(bone, stack, cosmeticBuffer, familiar, packedLight);
-            cosmeticBuffer.endBatch();
+    public void addRenderData(T entity, Void related, State state, float partialTick) {
+        super.addRenderData(entity, related, state, partialTick);
+        Identifier texture = entity.getTexture();
+        if (texture != null) {
+            state.addGeckolibData(TEXTURE, texture);
         }
-        super.renderRecursively(stack, familiar, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
     }
 
     @Override
-    public @NotNull Identifier getTextureLocation(T entity) {
-        return entity.getTexture() == null ? super.getTextureLocation(entity) : entity.getTexture();
+    public Identifier getTextureLocation(State state) {
+        return state.getOrDefaultGeckolibData(TEXTURE, (java.util.function.Supplier<Identifier>) () -> super.getTextureLocation(state));
     }
-
 }

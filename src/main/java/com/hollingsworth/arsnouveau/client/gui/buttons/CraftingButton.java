@@ -54,7 +54,7 @@ public class CraftingButton extends GuiImageButton {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
         if (validationErrors.isEmpty()) {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         } else {
@@ -63,7 +63,7 @@ public class CraftingButton extends GuiImageButton {
         if (this.abstractSpellPart != null) {
             RenderUtils.drawSpellPart(this.abstractSpellPart, graphics, x + 3, y + 2, 16, !validationErrors.isEmpty(), 0);
         }
-        super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
+        super.extractContents(graphics, pMouseX, pMouseY, pPartialTick);
     }
 
     @Override

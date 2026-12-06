@@ -100,7 +100,7 @@ public class Networking {
 
     public static void sendToNearbyClient(Level world, BlockPos pos, CustomPacketPayload toSend) {
         if (world instanceof ServerLevel ws) {
-            PacketDistributor.sendToPlayersTrackingChunk(ws, new ChunkPos(pos), toSend);
+            PacketDistributor.sendToPlayersTrackingChunk(ws, ChunkPos.containing(pos), toSend);
         }
     }
 

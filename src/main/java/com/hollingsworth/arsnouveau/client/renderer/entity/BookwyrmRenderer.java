@@ -1,55 +1,15 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
-import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.EntityBookwyrm;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import com.geckolib.cache.model.GeoBone;
-import com.geckolib.renderer.GeoEntityRenderer;
-import com.geckolib.util.RenderUtil;
 
+import java.util.List;
 
-public class BookwyrmRenderer extends GeoEntityRenderer<EntityBookwyrm> {
-
-    public static Identifier BLUE = ArsNouveau.prefix( "textures/entity/book_wyrm_blue.png");
-
-    public BookwyrmRenderer(EntityRendererProvider.Context manager) {
-        super(manager, new BookwyrmModel<>());
-    }
-
-
-    @Override
-    public void renderRecursively(PoseStack stack, EntityBookwyrm animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferIn, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        if (bone.getName().equals("item")) {
-            stack.pushPose();
-            RenderUtil.translateToPivotPoint(stack, bone);
-            stack.translate(0, -0.10, 0);
-            stack.scale(0.75f, 0.75f, 0.75f);
-            ItemStack itemstack = animatable.getHeldStack();
-            Minecraft.getInstance().getItemRenderer().renderStatic(itemstack, ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY, stack, bufferIn,  animatable.level, (int) animatable.getOnPos().asLong());
-            stack.popPose();
-        }
-        super.renderRecursively(stack, animatable, bone, renderType, bufferIn, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-    }
-
-    @Override
-    public void render(EntityBookwyrm entity, float entityYaw, float partialTicks, PoseStack stack, MultiBufferSource bufferIn, int packedLightIn) {
-        stack.pushPose();
-        stack.scale(0.6f, 0.6f, 0.6f);
-        super.render(entity, entityYaw, partialTicks, stack, bufferIn, packedLightIn);
-        stack.popPose();
-    }
-
-    @Override
-    public Identifier getTextureLocation(EntityBookwyrm animatable) {
-        return animatable.getTexture();
+public class BookwyrmRenderer extends ArsEntityRenderer<EntityBookwyrm> {
+    public BookwyrmRenderer(EntityRendererProvider.Context context) {
+        super(context, new BookwyrmModel<>());
+        withScale(0.6f);
+        withRenderLayer(new EntityItemLayer<>(context, this,
+                entity -> List.of(EntityItemLayer.Attachment.heldItem(entity.getHeldStack(), 0.75))));
     }
 }

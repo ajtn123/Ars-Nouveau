@@ -2,7 +2,6 @@ package com.hollingsworth.arsnouveau.client.gui;
 
 import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
 import com.hollingsworth.arsnouveau.api.documentation.DocClientUtils;
-import com.hollingsworth.nuggets.client.gui.NoShadowTextField;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -10,24 +9,15 @@ import net.minecraft.network.chat.Component;
 public class SearchBar extends NoShadowTextField {
 
     public SearchBar(Font font, int x, int y) {
-        super(font, x, y,  DocAssets.SEARCH_PAPER.width(),  DocAssets.SEARCH_PAPER.height(), null, Component.empty());
+        super(font, x + 9, y, DocAssets.SEARCH_PAPER.width() - 9, DocAssets.SEARCH_PAPER.height(), Component.empty());
+        setBordered(false);
         setTextColor(12694931);
         setSuggestion(Component.translatable("ars_nouveau.spell_book_gui.search").getString());
     }
 
     @Override
-    public int getXTextOffset() {
-        return super.getXTextOffset() + 9;
-    }
-
-    @Override
-    public int getYTextOffset() {
-        return super.getYTextOffset();
-    }
-
-    @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        DocClientUtils.blit(graphics, DocAssets.SEARCH_PAPER, x, y);
-        super.renderWidget(graphics, mouseX, mouseY, partialTicks);
+        DocClientUtils.blit(graphics, DocAssets.SEARCH_PAPER, getX() - 9, getY());
+        super.extractWidgetRenderState(graphics, mouseX, mouseY, partialTicks);
     }
 }

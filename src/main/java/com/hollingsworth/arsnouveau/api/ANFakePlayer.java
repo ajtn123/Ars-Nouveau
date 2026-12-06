@@ -2,7 +2,7 @@ package com.hollingsworth.arsnouveau.api;
 
 import com.mojang.authlib.GameProfile;
 import net.minecraft.network.Connection;
-import net.minecraft.network.PacketSendListener;
+import io.netty.channel.ChannelFutureListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
@@ -82,7 +82,7 @@ public class ANFakePlayer extends FakePlayer {
         }
 
         @Override
-        public void send(Packet<?> p_243227_, @Nullable PacketSendListener p_243273_) {
+        public void send(Packet<?> p_243227_, @Nullable ChannelFutureListener p_243273_) {
         }
     }
 }

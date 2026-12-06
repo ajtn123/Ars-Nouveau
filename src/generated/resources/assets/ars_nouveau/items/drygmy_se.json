@@ -1,6 +1,16 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "ars_nouveau:item/drygmy_se"
+    "model": "ars_nouveau:item/drygmy_se",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 10051392
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16770611
+      }
+    ]
   }
 }

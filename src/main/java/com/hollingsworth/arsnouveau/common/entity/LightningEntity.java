@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import com.hollingsworth.arsnouveau.api.util.EquipmentUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
@@ -23,9 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.event.entity.EntityStruckByLightningEvent;
 
 import javax.annotation.Nullable;
@@ -124,7 +123,7 @@ public class LightningEntity extends LightningBolt {
     }
 
     private void igniteBlocks(int extraIgnitions) {
-        if (!this.effectOnly && !this.level.isClientSide() && this.level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
+        if (!this.effectOnly && this.level() instanceof ServerLevel server && server.canSpreadFireAround(blockPosition())) {
             BlockPos blockpos = this.blockPosition();
             BlockState blockstate = BaseFireBlock.getState(this.level, blockpos);
             if (this.level.getBlockState(blockpos).isAir() && blockstate.canSurvive(this.level, blockpos)) {
@@ -145,22 +144,7 @@ public class LightningEntity extends LightningBolt {
 
     public float getDamage(Entity entity) {
         float baseDamage = getDamage() + ampScalar * amps + (entity.isInWaterOrRain() ? wetBonus : 0.0f);
-        int multiplier = 1;
-
-        if (entity instanceof LivingEntity livingEntity) {
-            for (ItemStack i : livingEntity.getArmorSlots()) {
-                IEnergyStorage energyStorage = i.getCapability(Capabilities.Energy.ITEM);
-                if (energyStorage != null) {
-                    multiplier++;
-                }
-            }
-            IEnergyStorage energyStorage = ((LivingEntity) entity).getMainHandItem().getCapability(Capabilities.Energy.ITEM);
-            if (energyStorage != null)
-                multiplier++;
-            energyStorage = ((LivingEntity) entity).getOffhandItem().getCapability(Capabilities.Energy.ITEM);
-            if (energyStorage != null)
-                multiplier++;
-        }
+        int multiplier = entity instanceof LivingEntity living ? 1 + EquipmentUtil.countEnergyItems(living) : 1;
         return baseDamage * multiplier;
     }
 

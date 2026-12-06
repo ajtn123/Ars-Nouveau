@@ -109,7 +109,7 @@ public class FadeLightTimedEvent implements ITimedEvent, LambDynamicLight {
             var newPos = new LongOpenHashSet();
 
             if (luminance > 0) {
-                var entityChunkPos = new ChunkPos(BlockPos.containing(targetPos));
+                var entityChunkPos = ChunkPos.containing(BlockPos.containing(targetPos));
                 var chunkPos = new BlockPos.MutableBlockPos(entityChunkPos.x, DynamLightUtil.getSectionCoord(this.targetPos.y), entityChunkPos.z);
 
                 LightManager.scheduleChunkRebuild(renderer, chunkPos);

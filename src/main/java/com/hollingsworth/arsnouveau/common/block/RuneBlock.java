@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.world.level.redstone.Orientation;
 import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.IFilter;
@@ -133,8 +134,8 @@ public class RuneBlock extends TickableModBlock {
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, BlockPos fromPos, boolean isMoving) {
-        super.neighborChanged(state, world, pos, blockIn, fromPos, isMoving);
+    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, @org.jetbrains.annotations.Nullable Orientation orientation, boolean isMoving) {
+        super.neighborChanged(state, world, pos, blockIn, orientation, isMoving);
         if (!world.isClientSide() && world.getBlockEntity(pos) instanceof RuneTile runeTile) {
             runeTile.disabled = world.hasNeighborSignal(pos);
         }

@@ -1,6 +1,16 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "ars_nouveau:item/whirlisprig_se"
+    "model": "ars_nouveau:item/whirlisprig_se",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 7864115
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 16775936
+      }
+    ]
   }
 }

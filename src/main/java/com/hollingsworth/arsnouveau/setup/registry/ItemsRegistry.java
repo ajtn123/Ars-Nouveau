@@ -37,7 +37,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.equipment.ArmorType;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jetbrains.annotations.NotNull;
@@ -185,7 +184,7 @@ public class ItemsRegistry {
         gem.withTooltip(Component.translatable("ars_nouveau.tooltip.exp_gem"));
         return gem;
     });
-    public static final ItemRegistryWrapper<EnchantersSword> ENCHANTERS_SWORD = register(LibItemNames.ENCHANTERS_SWORD, () -> new EnchantersSword(Tiers.NETHERITE, 3, -2.4F));
+    public static final ItemRegistryWrapper<EnchantersSword> ENCHANTERS_SWORD = register(LibItemNames.ENCHANTERS_SWORD, () -> new EnchantersSword(ToolMaterial.NETHERITE, 3, -2.4F));
     public static final ItemRegistryWrapper<EnchantersShield> ENCHANTERS_SHIELD = register(LibItemNames.ENCHANTERS_SHIELD, EnchantersShield::new);
     public static final ItemRegistryWrapper<CasterTome> CASTER_TOME = register(LibItemNames.CASTER_TOME, CasterTome::new);
     public static final ItemRegistryWrapper<DrygmyCharm> DRYGMY_CHARM = register(LibItemNames.DRYGMY_CHARM, DrygmyCharm::new);
@@ -280,13 +279,13 @@ public class ItemsRegistry {
             }
         }
 
-        ITEMS.register(LibItemNames.DRYGMY_SE, () -> new DeferredSpawnEggItem(ModEntities.ENTITY_DRYGMY, 10051392, 0xFFE633, defaultItemProperties()));
-        ITEMS.register(LibItemNames.STARBUNCLE_SE, () -> new DeferredSpawnEggItem(ModEntities.STARBUNCLE_TYPE, 0xFFB233, 0xFFE633, defaultItemProperties()));
-        ITEMS.register(LibItemNames.SYLPH_SE, () -> new DeferredSpawnEggItem(ModEntities.WHIRLISPRIG_TYPE, 0x77FF33, 0xFFFB00, defaultItemProperties()));
-        ITEMS.register(LibItemNames.WILDEN_HUNTER_SE, () -> new DeferredSpawnEggItem(ModEntities.WILDEN_HUNTER, 0xFDFDFD, 0xCAA97F, defaultItemProperties()));
-        ITEMS.register(LibItemNames.WILDEN_GUARDIAN_SE, () -> new DeferredSpawnEggItem(ModEntities.WILDEN_GUARDIAN, 0xFFFFFF, 0xFF9E00, defaultItemProperties()));
-        ITEMS.register(LibItemNames.WILDEN_STALKER_SE, () -> new DeferredSpawnEggItem(ModEntities.WILDEN_STALKER, 0x9B650C, 0xEF1818, defaultItemProperties()));
-        ITEMS.register(LibItemNames.ALAKARKINOS_SE, () -> new DeferredSpawnEggItem(ModEntities.ALAKARKINOS_TYPE, 16724530, 3289855, defaultItemProperties()));
+        ITEMS.register(LibItemNames.DRYGMY_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.ENTITY_DRYGMY.get())));
+        ITEMS.register(LibItemNames.STARBUNCLE_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.STARBUNCLE_TYPE.get())));
+        ITEMS.register(LibItemNames.SYLPH_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WHIRLISPRIG_TYPE.get())));
+        ITEMS.register(LibItemNames.WILDEN_HUNTER_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WILDEN_HUNTER.get())));
+        ITEMS.register(LibItemNames.WILDEN_GUARDIAN_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WILDEN_GUARDIAN.get())));
+        ITEMS.register(LibItemNames.WILDEN_STALKER_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WILDEN_STALKER.get())));
+        ITEMS.register(LibItemNames.ALAKARKINOS_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.ALAKARKINOS_TYPE.get())));
     }
 
 

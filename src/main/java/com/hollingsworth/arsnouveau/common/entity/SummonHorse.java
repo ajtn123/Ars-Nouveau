@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.entity.EntityReference;
+import com.hollingsworth.arsnouveau.setup.registry.DataSerializers;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.entity.ISummon;
@@ -28,7 +30,7 @@ import java.util.UUID;
 
 public class SummonHorse extends Horse implements ISummon {
     public int ticksLeft;
-    private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID = SynchedEntityData.defineId(SummonHorse.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID = SynchedEntityData.defineId(SummonHorse.class, DataSerializers.OPTIONAL_UUID.get());
 
     public SummonHorse(EntityType<? extends Horse> type, Level worldIn) {
         super(type, worldIn);
@@ -146,6 +148,11 @@ public class SummonHorse extends Horse implements ISummon {
     @Override
     public UUID getOwnerUUID() {
         return this.getEntityData().get(OWNER_UUID).isEmpty() ? this.getUUID() : this.getEntityData().get(OWNER_UUID).get();
+    }
+
+    @Override
+    public EntityReference<LivingEntity> getOwnerReference() {
+        return this.getEntityData().get(OWNER_UUID).map(EntityReference::<LivingEntity>of).orElse(null);
     }
 
     @Override

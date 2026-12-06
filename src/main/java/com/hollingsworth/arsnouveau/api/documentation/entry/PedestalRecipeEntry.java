@@ -5,7 +5,6 @@ import com.hollingsworth.arsnouveau.api.documentation.DocClientUtils;
 import com.hollingsworth.arsnouveau.api.documentation.SinglePageWidget;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.client.gui.documentation.BaseDocScreen;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -41,7 +40,7 @@ public class PedestalRecipeEntry extends SinglePageWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
         DocClientUtils.drawHeader(title, guiGraphics, x, y, width, mouseX,mouseY, partialTick);
         int yOffset = 24;
         DocClientUtils.blit(guiGraphics, image,x + 13, y + yOffset);
@@ -55,11 +54,11 @@ public class PedestalRecipeEntry extends SinglePageWidget {
             double itemX =  (renderX + DocClientUtils.nextXAngle(currentDegree - 90, 41));
             double itemY =  (renderY + DocClientUtils.nextYAngle(currentDegree - 90, 41));
             if(drawPedestals) {
-                PoseStack poseStack = guiGraphics.pose();
-                poseStack.pushPose();
-                poseStack.translate(itemX - 3, itemY - 3, 0);
+                var poseStack = guiGraphics.pose();
+                poseStack.pushMatrix();
+                poseStack.translate(itemX - 3, itemY - 3);
                 DocClientUtils.blit(guiGraphics, DocAssets.PEDESTAL_FRAME, 0, 0);
-                poseStack.popPose();
+                poseStack.popMatrix();
             }
             currentDegree += degreePerInput;
         }

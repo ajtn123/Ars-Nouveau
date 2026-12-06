@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.entity.IDecoratable;
@@ -47,9 +49,9 @@ public class DominionWand extends ModItem implements IRadialProvider {
     }
 
     @Override
-    public void inventoryTick(@NotNull ItemStack pStack, @NotNull Level pLevel, @NotNull Entity pEntity, int pSlotId, boolean pIsSelected) {
-        super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
-        if (!pIsSelected || pLevel.isClientSide() || pLevel.getGameTime() % 5 != 0) {
+    public void inventoryTick(@NotNull ItemStack pStack, ServerLevel pLevel, @NotNull Entity pEntity, @org.jetbrains.annotations.Nullable EquipmentSlot slot) {
+        super.inventoryTick(pStack, pLevel, pEntity, slot);
+        if (slot != EquipmentSlot.MAINHAND || pLevel.isClientSide() || pLevel.getGameTime() % 5 != 0) {
             return;
         }
         DominionWandData data = pStack.getOrDefault(DataComponentRegistry.DOMINION_WAND, new DominionWandData());
@@ -156,10 +158,10 @@ public class DominionWand extends ModItem implements IRadialProvider {
     }
 
     @Override
-    public @NotNull String getDescriptionId(ItemStack pStack) {
+    public @NotNull Component getName(ItemStack pStack) {
         DominionWandData data = pStack.getOrDefault(DataComponentRegistry.DOMINION_WAND, new DominionWandData());
-        if (data.strict()) return super.getDescriptionId(pStack) + ".strict";
-        return super.getDescriptionId(pStack);
+        if (data.strict()) return Component.translatable(getDescriptionId() + ".strict");
+        return super.getName(pStack);
     }
 
     @Override

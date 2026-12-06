@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.event;
 
+import com.hollingsworth.arsnouveau.api.util.EquipmentUtil;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketReactiveSpell;
@@ -25,7 +26,7 @@ public class ReactiveEvents {
         if (entity.level().isClientSide())
             return;
 
-        for (ItemStack s : entity.getArmorSlots()) {
+        for (ItemStack s : EquipmentUtil.armorItems(entity)) {
             castSpell(entity, s);
         }
     }

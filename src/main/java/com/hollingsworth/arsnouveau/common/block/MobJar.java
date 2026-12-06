@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.world.level.redstone.Orientation;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.registry.JarBehaviorRegistry;
 import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
@@ -138,7 +139,7 @@ public class MobJar extends TickableModBlock implements EntityBlock, SimpleWater
         }
     }
 
-    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, BlockPos pFromPos, boolean pIsMoving) {
+    public void neighborChanged(BlockState pState, Level pLevel, BlockPos pPos, Block pBlock, @org.jetbrains.annotations.Nullable Orientation orientation, boolean pIsMoving) {
         if (!pLevel.isClientSide()) {
             boolean flag = pState.getValue(POWERED);
             if (flag != pLevel.hasNeighborSignal(pPos)) {

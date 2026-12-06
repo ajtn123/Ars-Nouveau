@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.datagen;
 
 
+
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
@@ -53,18 +54,18 @@ public class EntityTagProvider extends EntityTypeTagsProvider {
         this.tag(EntityTags.JAR_WHITELIST)
                 .add(EntityType.ITEM)
                 .add(EntityType.END_CRYSTAL)
-                .add(EntityType.BOAT)
-                .add(EntityType.CHEST_BOAT)
+                .addTag(Tags.EntityTypes.BOATS)
                 .add(EntityType.ARROW)
                 .add(EntityType.SNOWBALL)
                 .add(EntityType.EGG)
                 .add(EntityType.ENDER_PEARL)
                 .add(EntityType.EYE_OF_ENDER)
-                .add(EntityType.POTION)
+                .add(EntityType.SPLASH_POTION, EntityType.LINGERING_POTION)
                 .add(EntityType.ARMOR_STAND)
                 .add(EntityType.LIGHTNING_BOLT)
                 .add(ModEntities.LIGHTNING_ENTITY.get())
-                .add(EntityType.TRIDENT).addOptional(Identifier.parse("create:contraption"));
+                .add(EntityType.TRIDENT);
+        getOrCreateRawBuilder(EntityTags.JAR_WHITELIST).addOptionalElement(Identifier.parse("create:contraption"));
         this.tag(EntityTags.LINGERING_BLACKLIST)
                 .add(ModEntities.LIGHTNING_ENTITY.get(), ModEntities.LINGER_SPELL.get(), ModEntities.WALL_SPELL.get());
         this.tag(EntityTags.BERRY_BLACKLIST)

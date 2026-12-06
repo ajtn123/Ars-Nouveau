@@ -72,6 +72,6 @@ public class ChangeBiomePacket extends AbstractPacket {
                 world.setSectionDirtyWithNeighbors(pos.x(), pos.y(), pos.z());
             }
         }
-        world.onChunkLoaded(new ChunkPos(pos));
+        world.onChunkLoaded(ChunkPos.containing(pos));
     }
 }

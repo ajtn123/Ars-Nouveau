@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.gui;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.SpellSchool;
 import net.minecraft.client.gui.Font;
@@ -55,7 +56,7 @@ public record SchoolTooltip(AbstractSpellPart part, boolean glyphItem) implement
         public void renderImage(@NotNull Font font, int x, int y, @NotNull GuiGraphicsExtractor guiGraphics) {
             x += offset;
             for (SpellSchool school : schools) {
-                guiGraphics.blit(school.getTexturePath(), x + font.width(name), y - 16, 0, 0, 16, 16, 16, 16);
+                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, school.getTexturePath(), x + font.width(name), y - 16, 0, 0, 16, 16, 16, 16);
                 x += 16;
             }
         }

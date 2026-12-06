@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.client.gui.buttons;
 
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -43,8 +44,8 @@ public class GuiImageButton extends ANButton {
 
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        graphics.blit(image, x, y, u, v, width, height, image_width, image_height);
+    protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, image, x, y, u, v, width, height, image_width, image_height);
     }
 
     @Override

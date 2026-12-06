@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.client.gui.book;
 
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ArsNouveauAPI;
 import com.hollingsworth.arsnouveau.api.registry.FamiliarRegistry;
@@ -26,7 +29,6 @@ import com.hollingsworth.arsnouveau.setup.config.ServerConfig;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
@@ -398,7 +400,7 @@ public class GuiSpellBook extends BaseBook {
 
     @Override
     public boolean mouseScrolled(double pMouseX, double pMouseY, double pScrollX, double pScrollY) {
-        boolean isShiftDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), Minecraft.getInstance().options.keyShift.getKey().getValue());
+        boolean isShiftDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), Minecraft.getInstance().options.keyShift.getKey().getValue());
         if (getExtraGlyphSlots() > 0 && isShiftDown) {
             if (pScrollY < 0 && nextGlyphButton.active) {
                 updateWindowOffset(spellWindowOffset + 1);
@@ -506,9 +508,10 @@ public class GuiSpellBook extends BaseBook {
     }
 
     @Override
-    public boolean charTyped(char pCodePoint, int pModifiers) {
+    public boolean charTyped(CharacterEvent event) {
+        int pCodePoint = event.codepoint();
         if (pCodePoint >= '0' && pCodePoint <= '9') {
-            int idx = Integer.parseInt(String.valueOf(pCodePoint));
+            int idx = pCodePoint - '0';
             if (idx == 0) {
                 idx = 10;
             }
@@ -570,14 +573,14 @@ public class GuiSpellBook extends BaseBook {
             }
         }
 
-        if (!super.charTyped(pCodePoint, pModifiers)) {
+        if (!super.charTyped(event)) {
             if ((!searchBar.isFocused() || !searchBar.active) && System.currentTimeMillis() - timeOpened > 30) {
                 this.clearFocus();
                 this.setFocused(searchBar);
                 searchBar.active = true;
                 this.searchBar.setValue("");
                 this.searchBar.onClear.apply("");
-                return searchBar.charTyped(pCodePoint, pModifiers);
+                return searchBar.charTyped(event);
             }
             return false;
         }
@@ -586,7 +589,8 @@ public class GuiSpellBook extends BaseBook {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int button = event.button();
         if (button == GLFW.GLFW_MOUSE_BUTTON_3 && hoveredWidget instanceof CraftingButton craftingCell) {
             int idx = -1;
             for (int i = 0; i < craftingCells.size(); i++) {
@@ -613,7 +617,7 @@ public class GuiSpellBook extends BaseBook {
             this.setFocused(craftingCell);
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     public void resetCraftingCells() {
@@ -704,10 +708,10 @@ public class GuiSpellBook extends BaseBook {
         if (augmentTextRow >= 1) {
             graphics.text(font, Component.translatable("ars_nouveau.spell_book_gui.augment").getString(), augmentTextRow > 6 ? 154 : 20, 5 + 18 * (augmentTextRow + formOffset), -8355712, false);
         }
-        graphics.blit(ArsNouveau.prefix("textures/gui/spell_name_paper.png"), 16, 175, 0, 0, 109, 15, 109, 15);
-        graphics.blit(ArsNouveau.prefix("textures/gui/search_paper.png"), 203, -3, 0, 0, 72, 15, 72, 15);
-        graphics.blit(ArsNouveau.prefix("textures/gui/clear_paper.png"), 161, 175, 0, 0, 47, 15, 47, 15);
-        graphics.blit(ArsNouveau.prefix("textures/gui/create_paper.png"), 216, 175, 0, 0, 56, 15, 56, 15);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix("textures/gui/spell_name_paper.png"), 16, 175, 0, 0, 109, 15, 109, 15);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix("textures/gui/search_paper.png"), 203, -3, 0, 0, 72, 15, 72, 15);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix("textures/gui/clear_paper.png"), 161, 175, 0, 0, 47, 15, 47, 15);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix("textures/gui/create_paper.png"), 216, 175, 0, 0, 56, 15, 56, 15);
         if (validationErrors.isEmpty()) {
             graphics.text(font, Component.translatable("ars_nouveau.spell_book_gui.create"), 233, 179, -8355712, false);
         } else {
@@ -730,21 +734,20 @@ public class GuiSpellBook extends BaseBook {
         int yOffset = 210;
 
         //scale the manabar to fit the gui
-        PoseStack poseStack = graphics.pose();
-        poseStack.pushPose();
-        poseStack.scale(1.2F, 1.2F, 1.2F);
-        poseStack.translate(-25, -30, 0);
-        graphics.blit(ArsNouveau.prefix("textures/gui/manabar_gui_border.png"), offsetLeft, yOffset - 18, 0, 0, 108, 18, 256, 256);
+        var poseStack = graphics.pose();
+        poseStack.pushMatrix();
+        poseStack.scale(1.2F, 1.2F);
+        poseStack.translate(-25, -30);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix("textures/gui/manabar_gui_border.png"), offsetLeft, yOffset - 18, 0, 0, 108, 18, 256, 256);
         int manaOffset = (int) (((ClientInfo.ticksInGame + partialTicks) / 3 % (33))) * 6;
 
         // default length is 96
         // rainbow effect for perfect match is currently disabled by the >=
         if (manaLength >= 0) {
-            graphics.blit(ArsNouveau.prefix("textures/gui/manabar_gui_mana.png"), offsetLeft + 9, yOffset - 9, 0, manaOffset, manaLength, 6, 256, 256);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix("textures/gui/manabar_gui_mana.png"), offsetLeft + 9, yOffset - 9, 0, manaOffset, manaLength, 6, 256, 256);
         } else {
             //color rainbow if mana cost = max mana, red if mana cost > max mana
-            RenderSystem.setShaderTexture(0, ArsNouveau.prefix("textures/gui/manabar_gui_grayscale.png"));
-            RenderUtils.colorBlit(graphics.pose(), offsetLeft + 8, yOffset - 10, 0, manaOffset, 100, 8, 256, 256, manaLength < 0 ? Color.RED : Color.rainbowColor(ClientInfo.ticksInGame));
+            RenderUtils.colorBlit(graphics, ArsNouveau.prefix("textures/gui/manabar_gui_grayscale.png"), offsetLeft + 8, yOffset - 10, 0, manaOffset, 100, 8, 256, 256, manaLength < 0 ? Color.RED : Color.rainbowColor(ClientInfo.ticksInGame));
         }
         if (ArsNouveauAPI.ENABLE_DEBUG_NUMBERS && minecraft != null) {
             String text = currentCostCache + "  /  " + maxManaCache;
@@ -754,8 +757,8 @@ public class GuiSpellBook extends BaseBook {
             graphics.text(minecraft.font, text, offset + 55, yOffset - 10, 0xFFFFFF, false);
         }
 
-        graphics.blit(ArsNouveau.prefix("textures/gui/manabar_gui_border.png"), offsetLeft, yOffset - 17, 0, 18, 108, 20, 256, 256);
-        poseStack.popPose();
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix("textures/gui/manabar_gui_border.png"), offsetLeft, yOffset - 17, 0, 18, 108, 20, 256, 256);
+        poseStack.popMatrix();
     }
 
     private int getCurrentManaCost() {
@@ -841,8 +844,8 @@ public class GuiSpellBook extends BaseBook {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor ms, int mouseX, int mouseY, float partialTicks) {
-        super.render(ms, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor ms, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(ms, mouseX, mouseY, partialTicks);
         hoveredWidget = null;
         for (Renderable widget : renderables) {
             if (widget instanceof AbstractWidget abstractWidget && GuiUtils.isMouseInRelativeRange(mouseX, mouseY, abstractWidget)) {
@@ -882,7 +885,7 @@ public class GuiSpellBook extends BaseBook {
         List<Component> tooltip = new ArrayList<>();
         collectTooltips(stack, mouseX, mouseY, tooltip);
         if (!tooltip.isEmpty()) {
-            stack.renderTooltip(font, tooltip, Optional.ofNullable(collectComponent(mouseX, mouseY)), mouseX, mouseY);
+            stack.setTooltipForNextFrame(font, tooltip, Optional.ofNullable(collectComponent(mouseX, mouseY)), mouseX, mouseY);
         }
     }
 

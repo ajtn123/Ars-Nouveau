@@ -18,6 +18,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -80,12 +81,12 @@ public abstract class PotionFlask extends ModItem {
     public @NotNull ItemStack finishUsingItem(@NotNull ItemStack stack, Level worldIn, @NotNull LivingEntity entityLiving) {
         Player playerentity = entityLiving instanceof Player player ? player : null;
 
-        if (!worldIn.isClientSide()) {
+        if (worldIn instanceof ServerLevel serverLevel) {
             MultiPotionContents data = stack.getOrDefault(DataComponentRegistry.MULTI_POTION, new MultiPotionContents(0, PotionContents.EMPTY, 8));
             for (MobEffectInstance effectinstance : data.contents().getAllEffects()) {
                 effectinstance = getEffectInstance(effectinstance);
                 if (effectinstance.getEffect().value().isInstantenous()) {
-                    effectinstance.getEffect().value().applyInstantenousEffect(playerentity, playerentity, entityLiving, effectinstance.getAmplifier(), 1.0D);
+                    effectinstance.getEffect().value().applyInstantenousEffect(serverLevel, playerentity, playerentity, entityLiving, effectinstance.getAmplifier(), 1.0D);
                 } else {
                     entityLiving.addEffect(new MobEffectInstance(effectinstance));
                 }
@@ -133,8 +134,8 @@ public abstract class PotionFlask extends ModItem {
     /**
      * returns the action that specifies what animation to play when the items is being used
      */
-    public @NotNull UseAnim getUseAnimation(@NotNull ItemStack stack) {
-        return UseAnim.DRINK;
+    public @NotNull ItemUseAnimation getUseAnimation(@NotNull ItemStack stack) {
+        return ItemUseAnimation.DRINK;
     }
 
     public @NotNull InteractionResult use(@NotNull Level worldIn, Player playerIn, @NotNull InteractionHand handIn) {

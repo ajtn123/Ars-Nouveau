@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.gui.documentation;
 
+import net.minecraft.client.input.KeyEvent;
 import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
 import com.hollingsworth.arsnouveau.api.documentation.DocClientUtils;
 import com.hollingsworth.arsnouveau.api.documentation.search.Search;
@@ -22,12 +23,12 @@ public class SearchScreen extends BaseDocScreen{
         super.init();
         onSearchChanged(previousString);
         searchBar.setValue(previousString);
-        searchBar.mouseClicked(0, 0, 1);
+        searchBar.setFocused(false);
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.render(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         DocClientUtils.drawHeader(Component.translatable("ars_nouveau.doc.search_results"), graphics, bookLeft + LEFT_PAGE_OFFSET, bookTop + PAGE_TOP_OFFSET, ONE_PAGE_WIDTH, mouseX, mouseY, partialTicks);
 
         DocClientUtils.blit(graphics, DocAssets.SEARCH_SPLASH, bookLeft + LEFT_PAGE_OFFSET + DocAssets.SEARCH_SPLASH.width() / 2 - 10, bookBottom - DocAssets.SEARCH_SPLASH.height() - 30);
@@ -89,9 +90,9 @@ public class SearchScreen extends BaseDocScreen{
 
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         searchBar.setFocused(true);
-        searchBar.keyPressed(keyCode, scanCode, modifiers);
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        searchBar.keyPressed(event);
+        return super.keyPressed(event);
     }
 }

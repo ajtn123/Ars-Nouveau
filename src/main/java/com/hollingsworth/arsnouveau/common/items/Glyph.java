@@ -92,7 +92,7 @@ public class Glyph extends ModItem {
                 lines.accept(Component.translatable("tooltip.ars_nouveau.glyph_unknown").setStyle(Style.EMPTY.withColor(ChatFormatting.DARK_RED)));
             }
         }
-        if (InputConstants.isKeyDown(ArsNouveau.proxy.getMinecraft().getWindow().getWindow(),ArsNouveau.proxy.getMinecraft().options.keyShift.getKey().getValue())) {
+        if (InputConstants.isKeyDown(ArsNouveau.proxy.getMinecraft().getWindow(),ArsNouveau.proxy.getMinecraft().options.keyShift.getKey().getValue())) {
             lines.accept(spellPart.getBookDescLang());
         } else {
             lines.accept(Component.translatable("tooltip.ars_nouveau.hold_shift", ArsNouveau.proxy.getMinecraft().options.keyShift.getKey().getDisplayName()));

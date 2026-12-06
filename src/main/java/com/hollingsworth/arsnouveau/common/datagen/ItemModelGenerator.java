@@ -139,18 +139,23 @@ public class ItemModelGenerator extends ModelProvider {
         blockItem(models, LibBlockNames.CRAB_HAT, LibBlockNames.CRAB_HAT);
         itemUnchecked(models, ItemsRegistry.ALAKARKINOS_CHARM);
         itemUnchecked(models, ItemsRegistry.ALAKARKINOS_SHARD);
-        spawnEgg(models, LibItemNames.ALAKARKINOS_SE);
-        spawnEgg(models, LibItemNames.SYLPH_SE);
-        spawnEgg(models, LibItemNames.DRYGMY_SE);
-        spawnEgg(models, LibItemNames.STARBUNCLE_SE);
-        spawnEgg(models, LibItemNames.WILDEN_GUARDIAN_SE);
-        spawnEgg(models, LibItemNames.WILDEN_STALKER_SE);
-        spawnEgg(models, LibItemNames.WILDEN_HUNTER_SE);
+        spawnEgg(models, LibItemNames.ALAKARKINOS_SE, 0xFF3232, 0x3232FF);
+        spawnEgg(models, LibItemNames.SYLPH_SE, 0x77FF33, 0xFFFB00);
+        spawnEgg(models, LibItemNames.DRYGMY_SE, 0x995F40, 0xFFE633);
+        spawnEgg(models, LibItemNames.STARBUNCLE_SE, 0xFFB233, 0xFFE633);
+        spawnEgg(models, LibItemNames.WILDEN_GUARDIAN_SE, 0xFFFFFF, 0xFF9E00);
+        spawnEgg(models, LibItemNames.WILDEN_STALKER_SE, 0x9B650C, 0xEF1818);
+        spawnEgg(models, LibItemNames.WILDEN_HUNTER_SE, 0xFDFDFD, 0xCAA97F);
     }
 
 
-    private void spawnEgg(ItemModelGenerators models, String s){
-        parentItem(models, ArsNouveau.prefix(s), Identifier.withDefaultNamespace("item/template_spawn_egg"));
+    private void spawnEgg(ItemModelGenerators models, String name, int shell, int spots) {
+        var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, ArsNouveau.prefix(name));
+        Item item = BuiltInRegistries.ITEM.getValueOrThrow(key);
+        var template = new ModelTemplate(Optional.of(ArsNouveau.prefix("item/spawn_egg")), Optional.empty());
+        Identifier model = template.create(item, new TextureMapping(), models.modelOutput);
+        models.itemModelOutput.accept(item, ItemModelUtils.tintedModel(model,
+                new net.minecraft.client.color.item.Constant(shell), new net.minecraft.client.color.item.Constant(spots)));
     }
 
     private void blockAsItem(ItemModelGenerators models, String s){

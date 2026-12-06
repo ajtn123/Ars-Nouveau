@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.spell.effect;
 
+import com.hollingsworth.arsnouveau.api.registry.RecipeLookup;
 import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.SpellUtil;
@@ -71,7 +72,7 @@ public class EffectSmelt extends AbstractEffect {
         if (!canBlockBeHarvested(spellStats, world, pos)) return;
         BlockState state = world.getBlockState(pos);
         if (!BlockUtil.destroyRespectsClaim(getPlayer(shooter, (ServerLevel) world), world, pos)) return;
-        Optional<RecipeHolder<SmeltingRecipe>> optional = world.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(state.getBlock().asItem(), 1)), world);
+        Optional<RecipeHolder<SmeltingRecipe>> optional = RecipeLookup.find(world, RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(state.getBlock().asItem(), 1)));
         if (optional.isPresent()) {
             ItemStack itemstack = optional.get().value().getResultItem(world.registryAccess());
             if (!itemstack.isEmpty()) {
@@ -95,11 +96,11 @@ public class EffectSmelt extends AbstractEffect {
             Optional optional;
 
             if (spellStats.hasBuff(AugmentDampen.INSTANCE)) {
-                optional = world.getRecipeManager().getRecipeFor(SMOKING, new SingleRecipeInput(itemEntity.getItem()), world);
+                optional = RecipeLookup.find(world, SMOKING, new SingleRecipeInput(itemEntity.getItem()));
             } else if (spellStats.hasBuff(AugmentAmplify.INSTANCE)) {
-                optional = world.getRecipeManager().getRecipeFor(RecipeType.BLASTING, new SingleRecipeInput(itemEntity.getItem()), world);
+                optional = RecipeLookup.find(world, RecipeType.BLASTING, new SingleRecipeInput(itemEntity.getItem()));
             } else {
-                optional = world.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(itemEntity.getItem()), world);
+                optional = RecipeLookup.find(world, RecipeType.SMELTING, new SingleRecipeInput(itemEntity.getItem()));
             }
 
             if (optional.isPresent()) {

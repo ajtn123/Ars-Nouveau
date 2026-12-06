@@ -24,13 +24,12 @@ import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.model.GeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.util.Color;
 import com.geckolib.util.RenderUtil;
 
 
 
-public class AnimBlockRenderer<BOBBY extends AnimBlockSummon> extends GeoEntityRenderer<BOBBY> {
+public class AnimBlockRenderer<BOBBY extends AnimBlockSummon> extends ArsEntityRenderer<BOBBY> {
     public static MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
     protected static final Identifier TEXTURE = ArsNouveau.prefix( "textures/entity/anim_block.png");
     public static final Identifier BASE_MODEL = ArsNouveau.prefix( "animated_block");

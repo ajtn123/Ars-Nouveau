@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.gui.buttons;
 
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.GuiHelpers;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.client.gui.GuiUtils;
 import com.hollingsworth.arsnouveau.client.gui.book.GlyphUnlockMenu;
@@ -25,9 +26,10 @@ public class ItemButton extends GuiImageButton {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        if (ingredient != null && ingredient.getItems().length != 0) {
-            ItemStack stack = ingredient.getItems()[(ClientInfo.ticksInGame / 20) % ingredient.getItems().length];
+    protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+        var stacks = ingredient == null ? java.util.List.<ItemStack>of() : GuiHelpers.ingredientStacks(ingredient);
+        if (!stacks.isEmpty()) {
+            ItemStack stack = stacks.get((ClientInfo.ticksInGame / 20) % stacks.size());
             if (GuiUtils.isMouseInRelativeRange(pMouseX, pMouseY, x, y, width, height)) {
                 Font font = Minecraft.getInstance().font;
                 List<ClientTooltipComponent> components = new ArrayList<>(ClientHooks.gatherTooltipComponents(ItemStack.EMPTY, Screen.getTooltipFromItem(Minecraft.getInstance(), stack), pMouseX, width, height, font));
@@ -35,6 +37,6 @@ public class ItemButton extends GuiImageButton {
             }
             RenderUtils.drawItemAsIcon(stack, graphics, x + 3, y + 2, 16, false);
         }
-        super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
+        super.extractContents(graphics, pMouseX, pMouseY, pPartialTick);
     }
 }

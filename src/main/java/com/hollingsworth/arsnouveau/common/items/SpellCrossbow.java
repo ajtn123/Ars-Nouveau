@@ -65,7 +65,7 @@ public class SpellCrossbow extends CrossbowItem implements GeoItem, ICasterTool,
 
     // Duplicate override except we use our own tryLoadProjectiles
     @Override
-    public void releaseUsing(@NotNull ItemStack pStack, @NotNull Level pLevel, @NotNull LivingEntity pEntityLiving, int pTimeLeft) {
+    public boolean releaseUsing(@NotNull ItemStack pStack, @NotNull Level pLevel, @NotNull LivingEntity pEntityLiving, int pTimeLeft) {
         int i = this.getUseDuration(pStack, pEntityLiving) - pTimeLeft;
         float f = getPowerForTime(i, pStack, pEntityLiving);
         if (f >= 1.0F && !isCharged(pStack) && tryLoadProjectiles(pEntityLiving, pStack)) {
@@ -83,7 +83,9 @@ public class SpellCrossbow extends CrossbowItem implements GeoItem, ICasterTool,
                                     1.0F / (pLevel.getRandom().nextFloat() * 0.5F + 1.0F) + 0.2F
                             )
                     );
+            return true;
         }
+        return false;
     }
 
     private boolean tryLoadProjectiles(LivingEntity pShooter, ItemStack pCrossbowStack) {
@@ -126,7 +128,7 @@ public class SpellCrossbow extends CrossbowItem implements GeoItem, ICasterTool,
         }
 
         if(!stacks.isEmpty()){
-            pCrossbowStack.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(stacks));
+            pCrossbowStack.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.ofNonEmpty(stacks));
             CompoundTag tag = new CompoundTag();
             tag.putBoolean("isSpell", true);
             pCrossbowStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
@@ -188,10 +190,10 @@ public class SpellCrossbow extends CrossbowItem implements GeoItem, ICasterTool,
         if(chargedprojectiles == null)
             return;
         var customData = pCrossbowStack.get(DataComponents.CUSTOM_DATA);
-        CompoundTag tag = customData != null ? customData.getUnsafe() : new CompoundTag();
+        CompoundTag tag = customData != null ? customData.copyTag() : new CompoundTag();
         boolean isSpell = tag.getBooleanOr("isSpell", false);
-        for(int i = 0; i < chargedprojectiles.getItems().size(); ++i) {
-            ItemStack itemstack = chargedprojectiles.getItems().get(i);
+        for(int i = 0; i < chargedprojectiles.items().size(); ++i) {
+            ItemStack itemstack = chargedprojectiles.items().get(i).create();
             boolean flag = pShooter instanceof Player && ((Player)pShooter).getAbilities().instabuild;
             if (!itemstack.isEmpty()) {
                 float offset = 10.0f * (float)((i > 0 ? 1 + i : 0) / 2);

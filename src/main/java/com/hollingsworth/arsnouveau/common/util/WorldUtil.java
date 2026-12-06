@@ -161,7 +161,7 @@ public class WorldUtil {
      * @return true if peaceful
      */
     public static boolean isPeaceful(@NotNull final Level world) {
-        return !world.getLevelData().getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || world.getDifficulty().equals(Difficulty.PEACEFUL);
+        return world.getDifficulty() == Difficulty.PEACEFUL || world instanceof ServerLevel server && !server.getGameRules().get(GameRules.SPAWN_MOBS);
     }
 
 }

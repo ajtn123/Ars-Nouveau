@@ -67,7 +67,7 @@ public class PersistentFamiliarData implements NBTComponent<PersistentFamiliarDa
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext pContext, Consumer<Component> pTooltipAdder, TooltipFlag pTooltipFlag) {
+    public void addToTooltip(Item.TooltipContext pContext, Consumer<Component> pTooltipAdder, TooltipFlag pTooltipFlag, net.minecraft.core.component.DataComponentGetter components) {
         if(name != null){
             pTooltipAdder.accept(name);
         }

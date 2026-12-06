@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.jei;
 
+import com.hollingsworth.arsnouveau.api.registry.RecipeLookup;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.registry.GlyphRegistry;
 import com.hollingsworth.arsnouveau.api.registry.RitualRegistry;
@@ -23,7 +24,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -71,13 +71,12 @@ public class JEIArsNouveauPlugin implements IModPlugin {
         List<CrushRecipe> crushRecipes = new ArrayList<>();
         List<ArmorUpgradeRecipe> armorUpgrades = new ArrayList<>();
 
-        List<ImbuementRecipe> imbuementRecipes = Minecraft.getInstance().level.getRecipeManager().getAllRecipesFor(RecipeRegistry.IMBUEMENT_TYPE.get()).stream().map(RecipeHolder::value).toList();
+        List<ImbuementRecipe> imbuementRecipes = RecipeLookup.byType(Minecraft.getInstance().level, RecipeRegistry.IMBUEMENT_TYPE.get()).stream().map(RecipeHolder::value).toList();
 
         List<BuddingConversionRecipe> buddingConversionRecipes = new ArrayList<>();
         List<ScryRitualRecipe> scryRitualRecipes = new ArrayList<>();
 
-        RecipeManager manager = Minecraft.getInstance().level.getRecipeManager();
-        for (Recipe<?> i : manager.getRecipes().stream().map(RecipeHolder::value).toList()) {
+        for (Recipe<?> i : RecipeLookup.clientRecipes().stream().map(RecipeHolder::value).toList()) {
             if (i instanceof GlyphRecipe glyphRecipe) {
                 recipeList.add(glyphRecipe);
             }

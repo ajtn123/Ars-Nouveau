@@ -23,10 +23,10 @@ public class GuiSpellSlot extends GuiImageButton {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
         image = this.isSelected ? ArsNouveau.prefix( "textures/gui/spell_tab_selected.png") : ArsNouveau.prefix( "textures/gui/spell_tab.png");
-        super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
-        graphics.drawCenteredString(Minecraft.getInstance().font, String.valueOf(this.slotNum + 1), x + 8, y + 3, 16777215); // White
+        super.extractContents(graphics, pMouseX, pMouseY, pPartialTick);
+        graphics.centeredText(Minecraft.getInstance().font, String.valueOf(this.slotNum + 1), x + 8, y + 3, (16777215 | 0xFF000000)); // White
     }
 
     @Override

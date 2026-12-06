@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
 import com.hollingsworth.arsnouveau.client.renderer.item.ShieldModel;
 import com.hollingsworth.arsnouveau.common.perk.RepairingPerk;
 import com.geckolib.renderer.GeoItemRenderer;
@@ -32,8 +34,8 @@ public class EnchantersShield extends ShieldItem implements GeoItem {
     }
 
     @Override
-    public void inventoryTick(@NotNull ItemStack stack, @NotNull Level world, @NotNull Entity entity, int p_77663_4_, boolean p_77663_5_) {
-        super.inventoryTick(stack, world, entity, p_77663_4_, p_77663_5_);
+    public void inventoryTick(@NotNull ItemStack stack, ServerLevel world, @NotNull Entity entity, @org.jetbrains.annotations.Nullable EquipmentSlot slot) {
+        super.inventoryTick(stack, world, entity, slot);
         if(entity instanceof Player player)
             RepairingPerk.attemptRepair(stack, player);
     }

@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public class ANButton extends Button implements ITooltipProvider {
+public class ANButton extends Button.Plain implements ITooltipProvider {
 
 	public ANButton(int x, int y, int w, int h, @NotNull Component text, OnPress onPress) {
 		super(x, y, w, h, text, onPress, Button.DEFAULT_NARRATION);

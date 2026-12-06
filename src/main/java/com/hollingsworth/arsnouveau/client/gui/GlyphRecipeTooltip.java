@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.client.gui;
 
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.GuiHelpers;
+import net.minecraft.client.renderer.RenderPipelines;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import net.minecraft.client.gui.Font;
@@ -28,7 +30,7 @@ public class GlyphRecipeTooltip implements ClientTooltipComponent {
         this.items = items;
     }
 
-    public int getHeight() {
+    public int getHeight(Font font) {
         return this.gridSizeY() * SLOT_SIZE_Y + 2 + MARGIN_Y;
     }
 
@@ -37,7 +39,7 @@ public class GlyphRecipeTooltip implements ClientTooltipComponent {
     }
 
 
-    public void renderImage(@NotNull Font pFont, int pMouseX, int pMouseY, @NotNull GuiGraphicsExtractor graphics) {
+    public void extractImage(@NotNull Font pFont, int pMouseX, int pMouseY, int width, int height, @NotNull GuiGraphicsExtractor graphics) {
         if (this.items.isEmpty())
             return;
         int i = this.gridSizeX();
@@ -60,7 +62,7 @@ public class GlyphRecipeTooltip implements ClientTooltipComponent {
         if (pItemIndex >= this.items.size()) {
             this.blit(graphics, pX, pY, pIsBundleFull ? GlyphRecipeTooltip.Texture.BLOCKED_SLOT : GlyphRecipeTooltip.Texture.SLOT);
         } else {
-            List<ItemStack> items = new ArrayList<>(List.of(this.items.get(pItemIndex).getItems()));
+            List<ItemStack> items = new ArrayList<>(GuiHelpers.ingredientStacks(this.items.get(pItemIndex)));
             ItemStack itemstack = items.get((ClientInfo.ticksInGame / 20) % items.size());
             this.blit(graphics, pX, pY, GlyphRecipeTooltip.Texture.SLOT);
             graphics.item(itemstack, pX + BORDER_WIDTH, pY + BORDER_WIDTH, pItemIndex);
@@ -87,7 +89,7 @@ public class GlyphRecipeTooltip implements ClientTooltipComponent {
     }
 
     private void blit(GuiGraphicsExtractor graphics, int pX, int pY, GlyphRecipeTooltip.Texture pTexture) {
-        graphics.blit(TEXTURE_LOCATION, pX, pY, (float) pTexture.x, (float) pTexture.y, pTexture.w, pTexture.h, TEX_SIZE, TEX_SIZE);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE_LOCATION, pX, pY, (float) pTexture.x, (float) pTexture.y, pTexture.w, pTexture.h, TEX_SIZE, TEX_SIZE);
     }
 
     private int gridSizeX() {

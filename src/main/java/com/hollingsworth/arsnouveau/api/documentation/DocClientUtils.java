@@ -1,14 +1,14 @@
 package com.hollingsworth.arsnouveau.api.documentation;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.hollingsworth.arsnouveau.api.documentation.entry.DocEntry;
 import com.hollingsworth.arsnouveau.api.registry.DocumentationRegistry;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.client.gui.GuiUtils;
 import com.hollingsworth.arsnouveau.client.gui.documentation.IndexScreen;
 import com.hollingsworth.arsnouveau.client.gui.documentation.PageHolderScreen;
-import com.hollingsworth.nuggets.client.gui.GuiHelpers;
-import com.hollingsworth.nuggets.client.gui.NuggetMultilLineLabel;
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.GuiHelpers;
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.NuggetMultilLineLabel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -44,12 +44,12 @@ public class DocClientUtils {
     }
 
     public static void drawStringScaled(GuiGraphicsExtractor graphics, Component component, int x, int y, int color, float scale, boolean shadow){
-        PoseStack poseStack = graphics.pose();
-        poseStack.pushPose();
-        poseStack.translate(x + 3, y, 0);
-//        poseStack.scale(scale, scale, 1);
+        var poseStack = graphics.pose();
+        poseStack.pushMatrix();
+        poseStack.translate(x + 3, y);
+//        poseStack.scale(scale, scale);
         graphics.text(Minecraft.getInstance().font, component.copy().withStyle(component.getStyle().withFont(Minecraft.UNIFORM_FONT)), 0, 0, color, shadow);
-        poseStack.popPose();
+        poseStack.popMatrix();
     }
 
     public static void drawHeader(NuggetMultilLineLabel title, GuiGraphicsExtractor graphics, int x, int y){
@@ -57,7 +57,7 @@ public class DocClientUtils {
     }
 
     public static void blit(GuiGraphicsExtractor graphics, DocAssets.BlitInfo info, int x, int y){
-        graphics.blit(info.location(), x, y, info.u(), info.v(), info.width(), info.height(), info.width(), info.height());
+        graphics.blit(RenderPipelines.GUI_TEXTURED, info.location(), x, y, info.u(), info.v(), info.width(), info.height(), info.width(), info.height());
     }
 
     public static ItemStack renderIngredientAtAngle(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, float angle, Ingredient ingredient) {
@@ -69,11 +69,11 @@ public class DocClientUtils {
         int radius = 41;
         double xPos = x + nextXAngle(angle, radius);
         double yPos = y + nextYAngle(angle, radius);
-        PoseStack ms = graphics.pose();
-        ms.pushPose(); // This translation makes it not stuttery. It does not affect the tooltip as that is drawn separately later.
+        var ms = graphics.pose();
+        ms.pushMatrix(); // This translation makes it not stuttery. It does not affect the tooltip as that is drawn separately later.
         ms.translate(xPos - (int) xPos, yPos - (int) yPos, 0);
         ItemStack hovered = DocClientUtils.renderIngredient(graphics, (int) xPos, (int) yPos, mouseX, mouseY, ingredient);
-        ms.popPose();
+        ms.popMatrix();
         return hovered;
     }
 
@@ -90,7 +90,7 @@ public class DocClientUtils {
      * @return returns the hovered stack
      */
     public static ItemStack renderIngredient(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY, Ingredient ingr) {
-        ItemStack[] stacks = ingr.getItems();
+        ItemStack[] stacks = GuiHelpers.ingredientStacks(ingr).toArray(ItemStack[]::new);
         if (stacks.length > 0) {
             return DocClientUtils.renderItemStack(graphics, x, y,mouseX, mouseY, stacks[(ClientInfo.ticksInGame / 20) % stacks.length]);
         }
@@ -124,27 +124,27 @@ public class DocClientUtils {
     }
 
     public static void drawParagraph(Component text, GuiGraphicsExtractor guiGraphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {
-        PoseStack poseStack = guiGraphics.pose();
-        poseStack.pushPose();
+        var poseStack = guiGraphics.pose();
+        poseStack.pushMatrix();
         float scale = 1f;
-        poseStack.translate(x + 1, y, 0);
-        //poseStack.scale(scale, scale, 1);
+        poseStack.translate(x + 1, y);
+        //poseStack.scale(scale, scale);
         NuggetMultilLineLabel label = NuggetMultilLineLabel.create(Minecraft.getInstance().font, text.copy().withStyle(Style.EMPTY.withFont(Minecraft.UNIFORM_FONT)), width );
         int lineHeight = 9;
         label.renderLeftAlignedNoShadow(guiGraphics, 0, 0, lineHeight, 0);
 
 //        float dist = 0.124F;
 //        for(int cycle = 0; cycle < 2; cycle++){
-//            poseStack.translate(-dist, 0F, 0F);
+//            poseStack.translate(-dist, 0F);
 //            label.renderLeftAlignedNoShadow(guiGraphics, 0, 0, lineHeight, 0);
-//            poseStack.translate(dist, -dist, 0F);
+//            poseStack.translate(dist, -dist);
 //            label.renderLeftAlignedNoShadow(guiGraphics, 0, 0, lineHeight, 0);
-//            poseStack.translate(dist, 0F, 0F);
+//            poseStack.translate(dist, 0F);
 //            label.renderLeftAlignedNoShadow(guiGraphics, 0, 0, lineHeight, 0);
-//            poseStack.translate(-dist, dist, 0F);
+//            poseStack.translate(-dist, dist);
 //
 //            dist = -dist;
 //        }
-        poseStack.popPose();
+        poseStack.popMatrix();
     }
 }

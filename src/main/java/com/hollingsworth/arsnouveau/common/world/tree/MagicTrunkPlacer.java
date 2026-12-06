@@ -13,7 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -54,14 +54,14 @@ public class MagicTrunkPlacer extends TrunkPlacer {
                             Codec.STRING.fieldOf("podID").forGetter(placer -> placer.podID.toString()))
                     .apply(builder, MagicTrunkPlacer::new));
 
-    protected static void setDirtAt(LevelSimulatedReader pLevel, BiConsumer<BlockPos, BlockState> pBlockSetter, RandomSource pRandom, BlockPos pPos, TreeConfiguration pConfig, boolean isTreeOrigin) {
+    protected static void setDirtAt(WorldGenLevel pLevel, BiConsumer<BlockPos, BlockState> pBlockSetter, RandomSource pRandom, BlockPos pPos, TreeConfiguration pConfig, boolean isTreeOrigin) {
         if (isTreeOrigin || pLevel.isStateAtPosition(pPos, (state) -> state.is(BlockTags.DIRT) || state.is(Blocks.FARMLAND))) {
-            TrunkPlacer.setDirtAt(pLevel, pBlockSetter, pRandom, pPos, pConfig);
+            TrunkPlacer.placeBelowTrunkBlock(pLevel, pBlockSetter, pRandom, pPos, pConfig);
         }
     }
 
     @Override
-    public List<FoliagePlacer.FoliageAttachment> placeTrunk(LevelSimulatedReader world, BiConsumer<BlockPos, BlockState> consumer, RandomSource rand, int foliageHeight, BlockPos pos, TreeConfiguration baseTreeFeatureConfig) {
+    public List<FoliagePlacer.FoliageAttachment> placeTrunk(WorldGenLevel world, BiConsumer<BlockPos, BlockState> consumer, RandomSource rand, int foliageHeight, BlockPos pos, TreeConfiguration baseTreeFeatureConfig) {
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
         BlockPos blockpos = pos.below();
         setDirtAt(world, consumer, rand, blockpos, baseTreeFeatureConfig, true);
@@ -219,7 +219,7 @@ public class MagicTrunkPlacer extends TrunkPlacer {
         return list;
     }
 
-    public void addPod(LevelSimulatedReader world, BlockPos pos, RandomSource random, BiConsumer<BlockPos, BlockState> consumer, Direction[] validDirs){
+    public void addPod(WorldGenLevel world, BlockPos pos, RandomSource random, BiConsumer<BlockPos, BlockState> consumer, Direction[] validDirs){
         if(random.nextDouble() <= 0.07) {
             Direction d = validDirs[random.nextInt(validDirs.length)];
             int age = random.nextIntBetweenInclusive(0, 2);
@@ -236,7 +236,7 @@ public class MagicTrunkPlacer extends TrunkPlacer {
         return BuiltInRegistries.BLOCK.get(podID).defaultBlockState();
     }
 
-    public void addBranch(LevelSimulatedReader world, BlockPos pos, int height, Direction d, RandomSource random, TreeConfiguration baseTreeFeatureConfig, BiConsumer<BlockPos, BlockState> consumer) {
+    public void addBranch(WorldGenLevel world, BlockPos pos, int height, Direction d, RandomSource random, TreeConfiguration baseTreeFeatureConfig, BiConsumer<BlockPos, BlockState> consumer) {
         pos = pos.above(height);
         addLog(world, pos.relative(d), random, baseTreeFeatureConfig, consumer);
         addLog(world, pos.relative(d).above(1), random, baseTreeFeatureConfig, consumer);
@@ -271,11 +271,11 @@ public class MagicTrunkPlacer extends TrunkPlacer {
 
     }
 
-    public boolean addLog(LevelSimulatedReader world, BlockPos pos, RandomSource random, TreeConfiguration baseTreeFeatureConfig, BiConsumer<BlockPos, BlockState> consumer) {
-        return addBlock(world, pos, baseTreeFeatureConfig.trunkProvider.getState(random, pos), consumer);
+    public boolean addLog(WorldGenLevel world, BlockPos pos, RandomSource random, TreeConfiguration baseTreeFeatureConfig, BiConsumer<BlockPos, BlockState> consumer) {
+        return addBlock(world, pos, baseTreeFeatureConfig.trunkProvider.getState(world, random, pos), consumer);
     }
 
-    public boolean addBlock(LevelSimulatedReader world, BlockPos pos, BlockState state, BiConsumer<BlockPos, BlockState> consumer) {
+    public boolean addBlock(WorldGenLevel world, BlockPos pos, BlockState state, BiConsumer<BlockPos, BlockState> consumer) {
         if (TreeFeature.validTreePos(world, pos)) {
             setBlock(world, pos, state, consumer);
             return true;
@@ -283,65 +283,65 @@ public class MagicTrunkPlacer extends TrunkPlacer {
         return false;
     }
 
-    public void addHollowLine(LevelSimulatedReader world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, BiConsumer<BlockPos, BlockState> consumer) {
+    public void addHollowLine(WorldGenLevel world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, BiConsumer<BlockPos, BlockState> consumer) {
         addHollowLine(world, pos, d, length, rand, baseTreeFeatureConfig, 1.0f, consumer);
     }
 
-    public void addHollowLine(LevelSimulatedReader world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, float chance, BiConsumer<BlockPos, BlockState> consumer) {
+    public void addHollowLine(WorldGenLevel world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, float chance, BiConsumer<BlockPos, BlockState> consumer) {
         Direction left = d.getClockWise();
         Direction right = left.getOpposite();
 
         if (rand.nextFloat() <= chance && TreeFeature.validTreePos(world, pos.relative(left, length))) {
-            setBlock(world, pos.relative(left, length), baseTreeFeatureConfig.foliageProvider.getState(rand, pos.relative(left, length)), consumer);
+            setBlock(world, pos.relative(left, length), baseTreeFeatureConfig.foliageProvider.getState(world, rand, pos.relative(left, length)), consumer);
         }
         if (rand.nextFloat() <= chance && TreeFeature.validTreePos(world, pos.relative(right, length))) {
-            setBlock(world, pos.relative(right, length), baseTreeFeatureConfig.foliageProvider.getState(rand, pos.relative(right, length)), consumer);
+            setBlock(world, pos.relative(right, length), baseTreeFeatureConfig.foliageProvider.getState(world, rand, pos.relative(right, length)), consumer);
         }
     }
 
-    public void addLineLeaves(LevelSimulatedReader world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, BiConsumer<BlockPos, BlockState> consumer) {
+    public void addLineLeaves(WorldGenLevel world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, BiConsumer<BlockPos, BlockState> consumer) {
         if (length % 2 == 0)
             addLineLeavesEven(world, pos, d, length, rand, baseTreeFeatureConfig, 1.0f, consumer);
         else
             addLineLeavesOdd(world, pos, d, length, rand, baseTreeFeatureConfig, 1.0f, consumer);
     }
 
-    public void addLineLeaves(LevelSimulatedReader world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, float chance, BiConsumer<BlockPos, BlockState> consumer) {
+    public void addLineLeaves(WorldGenLevel world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, float chance, BiConsumer<BlockPos, BlockState> consumer) {
         if (length % 2 == 0)
             addLineLeavesEven(world, pos, d, length, rand, baseTreeFeatureConfig, chance, consumer);
         else
             addLineLeavesOdd(world, pos, d, length, rand, baseTreeFeatureConfig, chance, consumer);
     }
 
-    public void addLineLeavesEven(LevelSimulatedReader world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, float chance, BiConsumer<BlockPos, BlockState> consumer) {
+    public void addLineLeavesEven(WorldGenLevel world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, float chance, BiConsumer<BlockPos, BlockState> consumer) {
         Direction left = d.getClockWise();
         Direction right = left.getOpposite();
 
         for (int i = 0; i < length; i++) {
             if (rand.nextFloat() <= chance && TreeFeature.validTreePos(world, pos.relative(left, i - length / 3))) {
-                setBlock(world, pos.relative(left, i - length / 3), baseTreeFeatureConfig.foliageProvider.getState(rand, pos.relative(left, i - length / 3)), consumer);
+                setBlock(world, pos.relative(left, i - length / 3), baseTreeFeatureConfig.foliageProvider.getState(world, rand, pos.relative(left, i - length / 3)), consumer);
             }
         }
     }
 
-    public void addLineLeavesOdd(LevelSimulatedReader world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, float chance, BiConsumer<BlockPos, BlockState> consumer) {
+    public void addLineLeavesOdd(WorldGenLevel world, BlockPos pos, Direction d, int length, RandomSource rand, TreeConfiguration baseTreeFeatureConfig, float chance, BiConsumer<BlockPos, BlockState> consumer) {
         Direction left = d.getClockWise();
         Direction right = left.getOpposite();
         length += 2;
         for (int i = 0; i < (length - 1) / 2; i++) {
             if (rand.nextFloat() <= chance && TreeFeature.validTreePos(world, pos.relative(left, i))) {
-                setBlock(world, pos.relative(left, i), baseTreeFeatureConfig.foliageProvider.getState(rand, pos.relative(left, i)), consumer);
+                setBlock(world, pos.relative(left, i), baseTreeFeatureConfig.foliageProvider.getState(world, rand, pos.relative(left, i)), consumer);
             }
 
             if (rand.nextFloat() <= chance && TreeFeature.validTreePos(world, pos.relative(right, i))) {
-                setBlock(world, pos.relative(right, i), baseTreeFeatureConfig.foliageProvider.getState(rand, pos.relative(right, i)), consumer);
+                setBlock(world, pos.relative(right, i), baseTreeFeatureConfig.foliageProvider.getState(world, rand, pos.relative(right, i)), consumer);
             }
         }
     }
 
 
-    public boolean addRoots(LevelSimulatedReader world, RandomSource rand, BlockPos pos, BiConsumer<BlockPos, BlockState> consumer, TreeConfiguration baseTreeFeatureConfig, Direction[] extendedDirs) {
-        BlockState state = baseTreeFeatureConfig.trunkProvider.getState(rand, pos);
+    public boolean addRoots(WorldGenLevel world, RandomSource rand, BlockPos pos, BiConsumer<BlockPos, BlockState> consumer, TreeConfiguration baseTreeFeatureConfig, Direction[] extendedDirs) {
+        BlockState state = baseTreeFeatureConfig.trunkProvider.getState(world, rand, pos);
         if (rand.nextDouble() < 0.75 && TreeFeature.validTreePos(world, pos)) {
             setBlock(world, pos.immutable(), state, consumer);
             if (isWorldGen) {
@@ -362,8 +362,8 @@ public class MagicTrunkPlacer extends TrunkPlacer {
         return false;
     }
 
-    public boolean placeRotatedRoot(LevelSimulatedReader world, RandomSource rand, BlockPos pos, BiConsumer<BlockPos, BlockState> consumer, TreeConfiguration baseTreeFeatureConfig, Direction direction) {
-        BlockState state = baseTreeFeatureConfig.trunkProvider.getState(rand, pos);
+    public boolean placeRotatedRoot(WorldGenLevel world, RandomSource rand, BlockPos pos, BiConsumer<BlockPos, BlockState> consumer, TreeConfiguration baseTreeFeatureConfig, Direction direction) {
+        BlockState state = baseTreeFeatureConfig.trunkProvider.getState(world, rand, pos);
         if (state.hasProperty(RotatedPillarBlock.AXIS)) {
             state = state.setValue(RotatedPillarBlock.AXIS, direction.getAxis());
         }
@@ -391,11 +391,11 @@ public class MagicTrunkPlacer extends TrunkPlacer {
         return false;
     }
 
-    public boolean validForExtendedRoot(LevelSimulatedReader world, BlockPos pos) {
+    public boolean validForExtendedRoot(WorldGenLevel world, BlockPos pos) {
         return TreeFeature.validTreePos(world, pos) || world.isStateAtPosition(pos, (b) -> b.getBlock() == Blocks.DIRT || b.getBlock() == Blocks.GRASS_BLOCK);
     }
 
-    public void setBlock(LevelSimulatedReader world, BlockPos pos, BlockState state, BiConsumer<BlockPos, BlockState> consumer) {
+    public void setBlock(WorldGenLevel world, BlockPos pos, BlockState state, BiConsumer<BlockPos, BlockState> consumer) {
         consumer.accept(pos, state);
     }
 }

@@ -56,7 +56,6 @@ repositories {
     maven {
         url = uri('https://maven.blamejared.com/')
         content {
-            includeGroup 'com.hollingsworth.nuggets'
             includeGroup 'mezz.jei'
         }
     }
@@ -72,8 +71,7 @@ dependencies {
     compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
     compileOnly 'curse.maven:jade-324717:9156414'
 
-    // Legacy APIs are kept on the compile classpath while their consumers are migrated.
-    compileOnly 'com.hollingsworth.nuggets:nuggets-neoforge-1.21.1:1.1.0.48'
+    // Caelus remains on the compile classpath while flight perks are migrated.
     compileOnly 'com.illusivesoulworks.caelus:caelus-neoforge:7.0.0+1.21:api'
 
     shade 'org.apache.lucene:lucene-core:10.1.0'

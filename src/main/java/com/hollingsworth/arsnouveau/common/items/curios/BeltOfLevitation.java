@@ -43,7 +43,7 @@ public class BeltOfLevitation extends ArsNouveauCurio {
                 if (Math.sqrt(motion.length()) > 0.6) {
                     return;
                 }
-                player.lerpMotion(motion.x, y, motion.z);
+                player.lerpMotion(new net.minecraft.world.phys.Vec3(motion.x, y, motion.z));
                 player.hurtMarked = true;
             }
         }

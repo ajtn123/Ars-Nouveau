@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntityReference;
+import com.hollingsworth.arsnouveau.setup.registry.DataSerializers;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.entity.ISummon;
@@ -41,7 +44,7 @@ public class SummonWolf extends Wolf implements ISummon {
         }
     }
 
-    private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID = SynchedEntityData.defineId(SummonWolf.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID = SynchedEntityData.defineId(SummonWolf.class, DataSerializers.OPTIONAL_UUID.get());
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder pBuilder) {
@@ -104,6 +107,11 @@ public class SummonWolf extends Wolf implements ISummon {
     @Override
     public UUID getOwnerUUID() {
         return this.getEntityData().get(OWNER_UUID).isEmpty() ? this.getUUID() : this.getEntityData().get(OWNER_UUID).get();
+    }
+
+    @Override
+    public EntityReference<LivingEntity> getOwnerReference() {
+        return this.getEntityData().get(OWNER_UUID).map(EntityReference::<LivingEntity>of).orElse(null);
     }
 
     @Override

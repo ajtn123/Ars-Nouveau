@@ -88,7 +88,7 @@ public class EnchantersMirror extends ModItem implements ICasterTool, GeoItem, I
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull net.minecraft.world.item.component.TooltipDisplay display, @NotNull Consumer<Component> tooltip, @NotNull TooltipFlag flagIn) {
         if (net.minecraft.client.Minecraft.getInstance().hasShiftDown() || !Config.GLYPH_TOOLTIPS.get())
-            getInformation(stack, context, tooltip, flagIn);
+            getInformation(stack, context, display, tooltip, flagIn);
         List<Component> stats = new java.util.ArrayList<>();
         new SpellStats.Builder().addDurationModifier(1.0).build().addTooltip(stats);
         stats.forEach(tooltip);

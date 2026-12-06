@@ -1,6 +1,16 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "ars_nouveau:item/wilden_hunter_se"
+    "model": "ars_nouveau:item/wilden_hunter_se",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": 16645629
+      },
+      {
+        "type": "minecraft:constant",
+        "value": 13281663
+      }
+    ]
   }
 }

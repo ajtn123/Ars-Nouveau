@@ -49,7 +49,7 @@ public class Wand extends ModItem implements GeoItem, ICasterTool {
         super(new Item.Properties().stacksTo(1).component(DataComponentRegistry.SPELL_CASTER, new SpellCaster()));
     }
 
-    private <P extends Item & GeoAnimatable> PlayState predicate(AnimationTest<P> event) {
+    private PlayState predicate(AnimationTest<Wand> event) {
         event.controller().setAnimation(RawAnimation.begin().thenPlay("wand_gem_spin"));
         return PlayState.CONTINUE;
     }
@@ -63,7 +63,7 @@ public class Wand extends ModItem implements GeoItem, ICasterTool {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
-        data.add(new AnimationController<>("controller", 20, this::predicate));
+        data.add(new AnimationController<Wand>("controller", 20, this::predicate));
     }
 
     @Override

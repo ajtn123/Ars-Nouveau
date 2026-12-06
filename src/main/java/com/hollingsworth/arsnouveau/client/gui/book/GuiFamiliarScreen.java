@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.gui.book;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.familiar.AbstractFamiliarHolder;
 import com.hollingsworth.arsnouveau.client.gui.buttons.FamiliarButton;
@@ -51,8 +52,8 @@ public class GuiFamiliarScreen extends BaseBook {
     @Override
     public void drawBackgroundElements(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.drawBackgroundElements(graphics, mouseX, mouseY, partialTicks);
-        graphics.blit(ArsNouveau.prefix( "textures/gui/create_paper.png"), 216, 179, 0, 0, 56, 15, 56, 15);
-        graphics.blit(ArsNouveau.prefix( "textures/gui/create_paper.png"), 156, 179, 0, 0, 56, 15, 56, 15);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix( "textures/gui/create_paper.png"), 216, 179, 0, 0, 56, 15, 56, 15);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix( "textures/gui/create_paper.png"), 156, 179, 0, 0, 56, 15, 56, 15);
         graphics.text(font, Component.translatable("ars_nouveau.spell_book_gui.familiar").getString(), 20, 24, -8355712, false);
         graphics.text(font, Component.translatable("ars_nouveau.spell_book_gui.close"), 232, 183, -8355712, false);
         graphics.text(font, Component.translatable("ars_nouveau.spell_book_gui.dispel"), 172, 183, -8355712, false);

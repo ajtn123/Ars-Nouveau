@@ -32,7 +32,7 @@ public class ManaUtil {
                     discounts.addAndGet(discountItem.getManaDiscount(item, spell));
             }
         }
-        for (ItemStack armor : e.getArmorSlots()) {
+        for (ItemStack armor : EquipmentUtil.armorItems(e)) {
             if (armor.getItem() instanceof IManaDiscountEquipment discountItem)
                 discounts.addAndGet(discountItem.getManaDiscount(armor, spell));
         }

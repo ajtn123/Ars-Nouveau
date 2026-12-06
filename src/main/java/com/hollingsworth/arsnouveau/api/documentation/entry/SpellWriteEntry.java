@@ -67,7 +67,7 @@ public class SpellWriteEntry extends PedestalRecipeEntry{
 
     public static SinglePageCtor create(Identifier id){
         return (parent, x, y, width, height) -> {
-            RecipeHolder<SpellWriteRecipe> recipe = parent.recipeManager().byKeyTyped(RecipeRegistry.SPELL_WRITE_TYPE.get(), id);
+            RecipeHolder<SpellWriteRecipe> recipe = parent.findRecipe(RecipeRegistry.SPELL_WRITE_TYPE.get(), id);
             return new SpellWriteEntry(recipe, parent, x, y, width, height);
         };
     }

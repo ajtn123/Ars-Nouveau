@@ -3,7 +3,6 @@ package com.hollingsworth.arsnouveau.client.renderer.item;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.items.SpellBook;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.jetbrains.annotations.Nullable;
@@ -19,12 +18,7 @@ public class SpellBookModel extends TransformAnimatedModel<SpellBook> {
     }
 
     @Override
-    public Identifier getModelResource(SpellBook object) {
-        return getModelResource(object, null);
-    }
-
-    @Override
-    public Identifier getModelResource(SpellBook object, @Nullable ItemDisplayContext transformType) {
+    protected Identifier modelFor(@Nullable ItemDisplayContext transformType) {
         if (transformType == ItemDisplayContext.GUI || transformType == ItemDisplayContext.FIXED) {
             return CLOSED;
         }
@@ -42,8 +36,4 @@ public class SpellBookModel extends TransformAnimatedModel<SpellBook> {
         return ArsNouveau.prefix( "empty");
     }
 
-    @Override
-    public RenderType getRenderType(SpellBook animatable, Identifier texture) {
-        return RenderType.entityCutoutNoCull(texture);
-    }
 }

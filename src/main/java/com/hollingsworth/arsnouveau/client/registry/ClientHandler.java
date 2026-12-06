@@ -40,7 +40,7 @@ import com.hollingsworth.arsnouveau.setup.registry.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -108,35 +108,25 @@ public class ClientHandler {
         event.registerBlockEntityRenderer(BlockRegistry.REDSTONE_RELAY_TILE.get(), RedstoneRelayRenderer::new);
 
         event.registerEntityRenderer(ModEntities.SPELL_PROJ.get(),
-                renderManager -> new RenderSpell(renderManager, ArsNouveau.prefix("textures/entity/spell_proj.png")));
+                RenderSpell::new);
         event.registerEntityRenderer(ModEntities.SPELL_PROJ_ARC.get(),
-                renderManager -> new RenderSpell(renderManager, ArsNouveau.prefix("textures/entity/spell_proj.png")));
+                RenderSpell::new);
         event.registerEntityRenderer(ModEntities.SPELL_PROJ_HOM.get(),
-                renderManager -> new RenderSpell(renderManager, ArsNouveau.prefix("textures/entity/spell_proj.png")));
+                RenderSpell::new);
 
         event.registerEntityRenderer(ModEntities.ENTITY_FOLLOW_PROJ.get(),
-                renderManager -> new RenderBlank(renderManager, ArsNouveau.prefix("textures/entity/spell_proj.png")));
+                RenderBlank::new);
         event.registerEntityRenderer(ModEntities.SUMMON_SKELETON.get(), RenderSummonSkeleton::new);
 
         event.registerEntityRenderer(ModEntities.ENTITY_EVOKER_FANGS_ENTITY_TYPE.get(), EvokerFangsRenderer::new);
         event.registerEntityRenderer(ModEntities.ALLY_VEX.get(), VexRenderer::new);
 
         event.registerEntityRenderer(ModEntities.STARBUNCLE_TYPE.get(), StarbuncleRenderer::new);
-        event.registerEntityRenderer(ModEntities.WHIRLISPRIG_TYPE.get(), (t) -> new GeoEntityRenderer<>(t, new WhirlisprigModel<>()) {
-            @Override
-            public @NotNull Identifier getTextureLocation(@NotNull Whirlisprig animatable) {
-                return animatable.getTexture();
-            }
-        });
-        event.registerEntityRenderer(ModEntities.ENTITY_WIXIE_TYPE.get(), (t) -> new GeoEntityRenderer<>(t, new WixieModel<>()) {
-            @Override
-            public @NotNull Identifier getTextureLocation(@NotNull EntityWixie animatable) {
-                return animatable.getTexture();
-            }
-        });
-        event.registerEntityRenderer(ModEntities.WILDEN_STALKER.get(), (t) -> new GeoEntityRenderer<>(t, new WildenStalkerModel()));
-        event.registerEntityRenderer(ModEntities.WILDEN_GUARDIAN.get(), (t) -> new GeoEntityRenderer<>(t, new WildenGuardianModel()));
-        event.registerEntityRenderer(ModEntities.WILDEN_HUNTER.get(), (t) -> new GeoEntityRenderer<>(t, new WildenHunterModel()));
+        event.registerEntityRenderer(ModEntities.WHIRLISPRIG_TYPE.get(), t -> new ArsEntityRenderer<>(t, new WhirlisprigModel<>()));
+        event.registerEntityRenderer(ModEntities.ENTITY_WIXIE_TYPE.get(), t -> new ArsEntityRenderer<>(t, new WixieModel<>()));
+        event.registerEntityRenderer(ModEntities.WILDEN_STALKER.get(), (t) -> new ArsEntityRenderer<>(t, new WildenStalkerModel()));
+        event.registerEntityRenderer(ModEntities.WILDEN_GUARDIAN.get(), (t) -> new ArsEntityRenderer<>(t, new WildenGuardianModel()));
+        event.registerEntityRenderer(ModEntities.WILDEN_HUNTER.get(), (t) -> new ArsEntityRenderer<>(t, new WildenHunterModel()));
         event.registerEntityRenderer(ModEntities.SUMMON_WOLF.get(), WolfRenderer::new);
         event.registerEntityRenderer(ModEntities.SUMMON_HORSE.get(), HorseRenderer::new);
         event.registerEntityRenderer(ModEntities.LIGHTNING_ENTITY.get(), LightningBoltRenderer::new);
@@ -144,28 +134,24 @@ public class ClientHandler {
                 RenderFlyingItem::new);
 
         event.registerEntityRenderer(ModEntities.ENTITY_RITUAL.get(),
-                renderManager -> new RenderBlank(renderManager, ArsNouveau.prefix("textures/entity/spell_proj.png")));
+                RenderBlank::new);
         event.registerEntityRenderer(ModEntities.ENTITY_SPELL_ARROW.get(), TippableArrowRenderer::new);
-        event.registerEntityRenderer(ModEntities.ENTITY_WIXIE_TYPE.get(), (t) -> new GeoEntityRenderer<>(t, new WixieModel<>()) {
-            @Override
-            public @NotNull Identifier getTextureLocation(@NotNull EntityWixie animatable) {
-                return animatable.getTexture();
-            }
-        });
         event.registerEntityRenderer(ModEntities.ENTITY_DUMMY.get(), DummyRenderer::new);
-        event.registerEntityRenderer(ModEntities.ENTITY_DRYGMY.get(), (t) -> new GeoEntityRenderer<>(t, new DrygmyModel<>()) {
-            @Override
-            public @NotNull Identifier getTextureLocation(@NotNull EntityDrygmy animatable) {
-                return animatable.getTexture();
-            }
-        });
-        event.registerEntityRenderer(ModEntities.ORBIT_SPELL.get(), renderManager -> new RenderBlank(renderManager, ArsNouveau.prefix("textures/entity/spell_proj.png")));
-        event.registerEntityRenderer(ModEntities.WILDEN_BOSS.get(), rendermanager -> new GeoEntityRenderer<>(rendermanager, new WildenChimeraModel()));
+        event.registerEntityRenderer(ModEntities.ENTITY_DRYGMY.get(), t -> new ArsEntityRenderer<>(t, new DrygmyModel<>()));
+        event.registerEntityRenderer(ModEntities.ORBIT_SPELL.get(), RenderBlank::new);
+        event.registerEntityRenderer(ModEntities.WILDEN_BOSS.get(), rendermanager -> new ArsEntityRenderer<>(rendermanager, new WildenChimeraModel()));
         event.registerEntityRenderer(ModEntities.ENTITY_CHIMERA_SPIKE.get(), ChimeraProjectileRenderer::new);
         event.registerEntityRenderer(ModEntities.ENTITY_FAMILIAR_STARBUNCLE.get(), (t) -> new GenericFamiliarRenderer<>(t, new FamiliarStarbyModel<>()) {
             @Override
-            public @Nullable RenderType getRenderType(FamiliarStarbuncle animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
-                return StarbuncleRenderer.specialShaders.getOrDefault(animatable.getName().getString(), RenderType::entityCutoutNoCull).apply(texture);
+            public void addRenderData(FamiliarStarbuncle animal, Void related, State state, float partialTick) {
+                super.addRenderData(animal, related, state, partialTick);
+                state.addGeckolibData(StarbuncleRenderer.STARBUNCLE_NAME, animal.getName().getString());
+            }
+
+            @Override
+            public RenderType getRenderType(State state, Identifier texture) {
+                return StarbuncleRenderer.specialShaders.getOrDefault(state.getGeckolibData(StarbuncleRenderer.STARBUNCLE_NAME),
+                        net.minecraft.client.renderer.rendertype.RenderTypes::entityCutout).apply(texture);
             }
         });
         event.registerEntityRenderer(ModEntities.ENTITY_FAMILIAR_DRYGMY.get(), (t) -> new GenericFamiliarRenderer<>(t, new DrygmyModel<>()));
@@ -175,39 +161,40 @@ public class ClientHandler {
         event.registerEntityRenderer(ModEntities.FAMILIAR_AMETHYST_GOLEM.get(), AmethystGolemRenderer::new);
         event.registerEntityRenderer(ModEntities.ENTITY_FAMILIAR_BOOKWYRM.get(), FamiliarBookwyrmRenderer::new);
         event.registerEntityRenderer(ModEntities.LINGER_SPELL.get(),
-                renderManager -> new RenderBlank(renderManager, ArsNouveau.prefix("textures/entity/spell_proj.png")));
-        event.registerEntityRenderer(ModEntities.ENTITY_CASCADING_WEALD.get(), (v) -> new GeoEntityRenderer<>(v, new WealdWalkerModel<>("cascading_weald")));
-        event.registerEntityRenderer(ModEntities.ENTITY_BLAZING_WEALD.get(), (v) -> new GeoEntityRenderer<>(v, new WealdWalkerModel<>("blazing_weald")));
-        event.registerEntityRenderer(ModEntities.ENTITY_FLOURISHING_WEALD.get(), (v) -> new GeoEntityRenderer<>(v, new WealdWalkerModel<>("flourishing_weald")));
-        event.registerEntityRenderer(ModEntities.ENTITY_VEXING_WEALD.get(), (v) -> new GeoEntityRenderer<>(v, new WealdWalkerModel<>("vexing_weald")));
+                RenderBlank::new);
+        event.registerEntityRenderer(ModEntities.ENTITY_CASCADING_WEALD.get(), (v) -> new ArsEntityRenderer<>(v, new WealdWalkerModel<>("cascading_weald")));
+        event.registerEntityRenderer(ModEntities.ENTITY_BLAZING_WEALD.get(), (v) -> new ArsEntityRenderer<>(v, new WealdWalkerModel<>("blazing_weald")));
+        event.registerEntityRenderer(ModEntities.ENTITY_FLOURISHING_WEALD.get(), (v) -> new ArsEntityRenderer<>(v, new WealdWalkerModel<>("flourishing_weald")));
+        event.registerEntityRenderer(ModEntities.ENTITY_VEXING_WEALD.get(), (v) -> new ArsEntityRenderer<>(v, new WealdWalkerModel<>("vexing_weald")));
 
         event.registerEntityRenderer(ModEntities.AMETHYST_GOLEM.get(), AmethystGolemRenderer::new);
-        event.registerEntityRenderer(ModEntities.SCRYER_CAMERA.get(), renderManager -> new RenderBlank(renderManager, ArsNouveau.prefix("textures/entity/spell_proj.png")));
+        event.registerEntityRenderer(ModEntities.SCRYER_CAMERA.get(), RenderBlank::new);
         event.registerEntityRenderer(ModEntities.ENCHANTED_FALLING_BLOCK.get(), EnchantedFallingBlockRenderer::new);
         event.registerEntityRenderer(ModEntities.ICE_SHARD.get(), EnchantedFallingBlockRenderer::new);
         event.registerEntityRenderer(ModEntities.ENCHANTED_MAGE_BLOCK.get(), MageBlockRenderer::new);
         event.registerEntityRenderer(ModEntities.ENCHANTED_HEAD_BLOCK.get(), EnchantedSkullRenderer::new);
-        event.registerEntityRenderer(ModEntities.GIFT_STARBY.get(), (renderer) -> new GeoEntityRenderer<>(renderer, new GiftStarbyModel()));
+        event.registerEntityRenderer(ModEntities.GIFT_STARBY.get(), (renderer) -> new ArsEntityRenderer<>(renderer, new GiftStarbyModel()));
         event.registerEntityRenderer(ModEntities.ANIMATED_BLOCK.get(), AnimBlockRenderer::new);
         event.registerEntityRenderer(ModEntities.ANIMATED_HEAD.get(), AnimSkullRenderer::new);
         event.registerEntityRenderer(ModEntities.CINDER.get(), CinderRenderer::new);
         event.registerEntityRenderer(ModEntities.WALL_SPELL.get(),
-                renderManager -> new RenderBlank(renderManager, ArsNouveau.prefix("textures/entity/spell_proj.png")));
+                RenderBlank::new);
 
-        event.registerEntityRenderer(ModEntities.LILY.get(), (v) -> new GeoEntityRenderer<>(v, new LilyModel()));
-        event.registerEntityRenderer(ModEntities.NOOK.get(), (v) -> new GeoEntityRenderer<>(v, new NookModel()));
-        event.registerEntityRenderer(ModEntities.ALAKARKINOS_TYPE.get(), (v) -> new GeoEntityRenderer<>(v, new AlakarkinosModel()));
+        event.registerEntityRenderer(ModEntities.LILY.get(), (v) -> new ArsEntityRenderer<>(v, new LilyModel()));
+        event.registerEntityRenderer(ModEntities.NOOK.get(), (v) -> new ArsEntityRenderer<>(v, new NookModel()));
+        event.registerEntityRenderer(ModEntities.ALAKARKINOS_TYPE.get(), (v) -> new ArsEntityRenderer<>(v, new AlakarkinosModel()));
         event.registerEntityRenderer(ModEntities.BUBBLE.get(), BubbleRenderer::new);
 
     }
 
-    public static LayeredDraw.Layer cameraOverlay = (gui, tracker) -> {
+    public static GuiLayer cameraOverlay = (gui, tracker) -> {
         Minecraft mc = Minecraft.getInstance();
         Level level = mc.level;
-        BlockPos pos = mc.cameraEntity.blockPosition();
-        if (!CameraUtil.isPlayerMountedOnCamera(mc.player) || mc.options.hideGui) {
+        var camera = mc.getCameraEntity();
+        if (level == null || camera == null || !CameraUtil.isPlayerMountedOnCamera(mc.player) || mc.options.hideGui) {
             return;
         }
+        BlockPos pos = camera.blockPosition();
         if (!mc.options.reducedDebugInfo().get()) {
             BlockEntity var10 = level.getBlockEntity(pos);
             if (var10 instanceof ICameraMountable be) {
@@ -215,8 +202,8 @@ public class ClientHandler {
                 Options settings = Minecraft.getInstance().options;
                 Component lookAround = localize("ars_nouveau.camera.move", settings.keyUp.getTranslatedKeyMessage(), settings.keyLeft.getTranslatedKeyMessage(), settings.keyDown.getTranslatedKeyMessage(), settings.keyRight.getTranslatedKeyMessage());
                 Component exit = Component.translatable("ars_nouveau.camera.exit", settings.keyShift.getTranslatedKeyMessage().getString());
-                gui.drawString(font, lookAround, 10, mc.getWindow().getGuiScaledHeight() - 40, 0xFFFFFF);
-                gui.drawString(font, exit, 10, mc.getWindow().getGuiScaledHeight() - 30, 0xFFFFFF);
+                gui.text(font, lookAround, 10, mc.getWindow().getGuiScaledHeight() - 40, 0xFFFFFFFF);
+                gui.text(font, exit, 10, mc.getWindow().getGuiScaledHeight() - 30, 0xFFFFFFFF);
             }
         }
     };

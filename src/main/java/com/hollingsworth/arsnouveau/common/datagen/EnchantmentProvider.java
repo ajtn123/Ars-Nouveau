@@ -69,7 +69,7 @@ public class EnchantmentProvider extends DatapackBuiltinEntriesProvider {
                 )));
 
         register(ctx, EnchantmentRegistry.REACTIVE_ENCHANTMENT, Enchantment.enchantment(Enchantment.definition(
-                new AnyHolderSet<>(BuiltInRegistries.ITEM.asLookup()),
+                new AnyHolderSet<>(BuiltInRegistries.ITEM),
                 1,
                 4,
                 Enchantment.dynamicCost(1, 11),
@@ -108,11 +108,11 @@ public class EnchantmentProvider extends DatapackBuiltinEntriesProvider {
         protected void addTags(HolderLookup.@NotNull Provider pProvider) {
 
             this.tag(EnchantmentTags.NON_TREASURE).addOptional(
-                    EnchantmentRegistry.MANA_BOOST_ENCHANTMENT.identifier())
-                    .addOptional(EnchantmentRegistry.MANA_REGEN_ENCHANTMENT.identifier());
+                    EnchantmentRegistry.MANA_BOOST_ENCHANTMENT)
+                    .addOptional(EnchantmentRegistry.MANA_REGEN_ENCHANTMENT);
             this.tag(EnchantmentTags.TRADEABLE).addOptional(
-                    EnchantmentRegistry.MANA_BOOST_ENCHANTMENT.identifier()).addOptional(
-                    EnchantmentRegistry.MANA_REGEN_ENCHANTMENT.identifier());
+                    EnchantmentRegistry.MANA_BOOST_ENCHANTMENT).addOptional(
+                    EnchantmentRegistry.MANA_REGEN_ENCHANTMENT);
         }
     }
 

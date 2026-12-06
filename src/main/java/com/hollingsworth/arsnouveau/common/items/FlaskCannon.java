@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
 import com.hollingsworth.arsnouveau.api.item.IRadialProvider;
 import com.hollingsworth.arsnouveau.api.potion.IPotionProvider;
 import com.hollingsworth.arsnouveau.api.registry.PotionProviderRegistry;
@@ -27,7 +29,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownLingeringPotion;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -60,8 +63,8 @@ public abstract class FlaskCannon extends ModItem implements IRadialProvider, Ge
     }
 
     @Override
-    public void inventoryTick(@NotNull ItemStack pStack, @NotNull Level pLevel, @NotNull Entity pEntity, int pSlotId, boolean pIsSelected) {
-        super.inventoryTick(pStack, pLevel, pEntity, pSlotId, pIsSelected);
+    public void inventoryTick(@NotNull ItemStack pStack, ServerLevel pLevel, @NotNull Entity pEntity, @org.jetbrains.annotations.Nullable EquipmentSlot slot) {
+        super.inventoryTick(pStack, pLevel, pEntity, slot);
         if(pLevel.isClientSide())
             return;
         if(!(pEntity instanceof ServerPlayer player)){
@@ -89,15 +92,16 @@ public abstract class FlaskCannon extends ModItem implements IRadialProvider, Ge
             return InteractionResult.SUCCESS.heldItemTransformedTo(itemstack);
         }
 
-        ThrownPotion thrownpotion = new ThrownPotion(pLevel, pPlayer);
         ItemStack stckToThrow = getThrownStack(pLevel, pPlayer,  pHand, itemstack);
         PotionContents contents = stckToThrow.get(DataComponents.POTION_CONTENTS);
-        if(contents == PotionContents.EMPTY)
+        if (contents == null || PotionUtil.isEmpty(contents))
             return InteractionResult.SUCCESS.heldItemTransformedTo(itemstack);
-        thrownpotion.setItem(stckToThrow);
+        var thrownpotion = stckToThrow.is(Items.LINGERING_POTION)
+                ? new ThrownLingeringPotion(pLevel, pPlayer, stckToThrow)
+                : new ThrownSplashPotion(pLevel, pPlayer, stckToThrow);
         thrownpotion.shootFromRotation(pPlayer, pPlayer.getXRot(), pPlayer.getYRot(), -20.0F, 0.5F, 1.0F);
         pLevel.addFreshEntity(thrownpotion);
-        pPlayer.getCooldowns().addCooldown(this, 10);
+        pPlayer.getCooldowns().addCooldown(itemstack, 10);
         itemstack.set(DataComponentRegistry.POTION_LAUNCHER, new PotionLauncherData(contents, potionLauncherData.lastSlot()));
         return InteractionResult.CONSUME.heldItemTransformedTo(itemstack);
     }

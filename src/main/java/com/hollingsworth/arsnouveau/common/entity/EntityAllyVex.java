@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import com.hollingsworth.arsnouveau.setup.registry.DataSerializers;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.core.UUIDUtil;
@@ -41,7 +42,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class EntityAllyVex extends Vex implements IFollowingSummon, ISummon {
-    public static EntityDataAccessor<Optional<UUID>> OWNER_UNIQUE_ID = SynchedEntityData.defineId(EntityAllyVex.class, EntityDataSerializers.OPTIONAL_UUID);
+    public static EntityDataAccessor<Optional<UUID>> OWNER_UNIQUE_ID = SynchedEntityData.defineId(EntityAllyVex.class, DataSerializers.OPTIONAL_UUID.get());
 
     private LivingEntity owner;
     @Nullable
@@ -95,7 +96,7 @@ public class EntityAllyVex extends Vex implements IFollowingSummon, ISummon {
         this.goalSelector.addGoal(2, new FollowSummonerFlyingGoal(this, this.owner, 1.0, 6.0f, 3.0f));
         this.targetSelector.addGoal(1, new CopyOwnerTargetGoal<>(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 10, false, true,
-                (entity) -> (entity instanceof Mob mob && mob.getTarget() != null &&
+                (entity, level) -> (entity instanceof Mob mob && mob.getTarget() != null &&
                              mob.getTarget().equals(this.owner)) || (entity != null && entity.getKillCredit() != null && entity.getKillCredit().equals(this.owner))
         ));
     }

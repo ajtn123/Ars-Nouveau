@@ -3,8 +3,7 @@ package com.hollingsworth.arsnouveau.client.gui.documentation;
 import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
 import com.hollingsworth.arsnouveau.api.documentation.entry.DocEntry;
 import com.hollingsworth.arsnouveau.client.gui.utils.RenderUtils;
-import com.hollingsworth.nuggets.client.gui.NuggetImageButton;
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.NuggetImageButton;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -21,14 +20,14 @@ public class BookmarkButton extends NuggetImageButton {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
+    protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
+        super.extractContents(graphics, pMouseX, pMouseY, pPartialTick);
         if(entry != null){
-            PoseStack poseStack = graphics.pose();
-            poseStack.pushPose();
-            poseStack.translate(x - 1, y - 1.5f, 0);
+            var poseStack = graphics.pose();
+            poseStack.pushMatrix();
+            poseStack.translate(x - 1, y - 1.5f);
             RenderUtils.drawItemAsIcon(entry.renderStack(), graphics, 0 , 0, 8, false);
-            poseStack.popPose();
+            poseStack.popMatrix();
         }
     }
 

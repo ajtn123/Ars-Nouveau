@@ -50,24 +50,24 @@ public class DamageTypesProvider extends DatapackBuiltinEntriesProvider {
         @Override
         protected void addTags(HolderLookup.@NotNull Provider pProvider) {
 
-            tag(DamageTypeTags.IS_FIRE).addOptional(DamageTypesRegistry.FLARE.identifier());
-            tag(DamageTypeTags.IS_FREEZING).addOptional(DamageTypesRegistry.COLD_SNAP.identifier());
+            tag(DamageTypeTags.IS_FIRE).addOptional(DamageTypesRegistry.FLARE);
+            tag(DamageTypeTags.IS_FREEZING).addOptional(DamageTypesRegistry.COLD_SNAP);
             tag(DamageTypeTags.BYPASSES_ARMOR)
-                    .addOptional(DamageTypesRegistry.CRUSH.identifier())
-                    .addOptional(DamageTypesRegistry.WINDSHEAR.identifier());
-            tag(DamageTypeTags.IS_FALL).addOptional(DamageTypesRegistry.WINDSHEAR.identifier());
+                    .addOptional(DamageTypesRegistry.CRUSH)
+                    .addOptional(DamageTypesRegistry.WINDSHEAR);
+            tag(DamageTypeTags.IS_FALL).addOptional(DamageTypesRegistry.WINDSHEAR);
             tag(Tags.DamageTypes.IS_MAGIC)
-                    .addOptional(DamageTypesRegistry.GENERIC_SPELL_DAMAGE.identifier())
-                    .addOptional(DamageTypesRegistry.COLD_SNAP.identifier())
-                    .addOptional(DamageTypesRegistry.FLARE.identifier())
-                    .addOptional(DamageTypesRegistry.CRUSH.identifier())
-                    .addOptional(DamageTypesRegistry.WINDSHEAR.identifier());
+                    .addOptional(DamageTypesRegistry.GENERIC_SPELL_DAMAGE)
+                    .addOptional(DamageTypesRegistry.COLD_SNAP)
+                    .addOptional(DamageTypesRegistry.FLARE)
+                    .addOptional(DamageTypesRegistry.CRUSH)
+                    .addOptional(DamageTypesRegistry.WINDSHEAR);
             tag(DamageTypeTags.ALWAYS_HURTS_ENDER_DRAGONS)
-                    .addOptional(DamageTypesRegistry.GENERIC_SPELL_DAMAGE.identifier())
-                    .addOptional(DamageTypesRegistry.COLD_SNAP.identifier())
-                    .addOptional(DamageTypesRegistry.FLARE.identifier())
-                    .addOptional(DamageTypesRegistry.CRUSH.identifier())
-                    .addOptional(DamageTypesRegistry.WINDSHEAR.identifier());
+                    .addOptional(DamageTypesRegistry.GENERIC_SPELL_DAMAGE)
+                    .addOptional(DamageTypesRegistry.COLD_SNAP)
+                    .addOptional(DamageTypesRegistry.FLARE)
+                    .addOptional(DamageTypesRegistry.CRUSH)
+                    .addOptional(DamageTypesRegistry.WINDSHEAR);
 
         }
     }

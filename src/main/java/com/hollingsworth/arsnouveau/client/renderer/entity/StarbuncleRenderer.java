@@ -1,76 +1,51 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.constant.dataticket.DataTicket;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.client.CosmeticRenderUtil;
-import com.hollingsworth.arsnouveau.api.item.ICosmeticItem;
 import com.hollingsworth.arsnouveau.client.registry.ShaderRegistry;
 import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-import com.geckolib.cache.model.GeoBone;
-import com.geckolib.renderer.GeoEntityRenderer;
-import com.geckolib.util.RenderUtil;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-public class StarbuncleRenderer extends GeoEntityRenderer<Starbuncle> {
-    public static MultiBufferSource.BufferSource cosmeticBuffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
-    public static Map<String, Function<Identifier, RenderType>> specialShaders = new HashMap<>();
+public class StarbuncleRenderer extends ArsEntityRenderer<Starbuncle> {
+    public static final DataTicket<String> STARBUNCLE_NAME = DataTicket.create("ars_nouveau:starbuncle_name", String.class);
+    public static final Map<String, Function<Identifier, RenderType>> specialShaders = new HashMap<>();
 
     static {
-        // Jared's special shader, because adopter details aren't synced.
-        specialShaders.put("Splonk", (texture) -> ShaderRegistry.blamed(texture, true));
-        specialShaders.put("Bailey", (texture) -> ShaderRegistry.rainbowEntity(texture, ArsNouveau.prefix("textures/entity/starbuncle_mask.png"), true));
-        specialShaders.put("Gootastic", RenderType::entityTranslucent);
+        specialShaders.put("Splonk", texture -> ShaderRegistry.blamed(texture, true));
+        specialShaders.put("Bailey", texture -> ShaderRegistry.rainbowEntity(texture, ArsNouveau.prefix("textures/entity/starbuncle_mask.png"), true));
+        specialShaders.put("Gootastic", RenderTypes::entityTranslucent);
     }
 
-    public StarbuncleRenderer(EntityRendererProvider.Context manager) {
-        super(manager, new StarbuncleModel());
+    public StarbuncleRenderer(EntityRendererProvider.Context context) {
+        super(context, new StarbuncleModel());
+        withRenderLayer(new EntityItemLayer<>(context, this, StarbuncleRenderer::attachments));
     }
 
-    @Override
-    public void renderRecursively(PoseStack stack, Starbuncle animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        super.renderRecursively(stack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-        if (bone.getName().equals("item")) {
-            stack.pushPose();
-            RenderUtil.translateToPivotPoint(stack, bone);
-            stack.translate(0, -0.10, 0);
-            stack.scale(0.75f, 0.75f, 0.75f);
-            ItemStack itemstack = animatable.getHeldStack();
-            if (animatable.dynamicBehavior != null) {
-                itemstack = animatable.dynamicBehavior.getStackForRender();
-            }
-            if (!itemstack.isEmpty()) {
-                Minecraft.getInstance().getItemRenderer().renderStatic(itemstack, ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY, stack, bufferSource, animatable.level, (int) animatable.getOnPos().asLong());
-            }
-            stack.popPose();
-        }
-        if (animatable.getCosmeticItem().getItem() instanceof ICosmeticItem cosmetic && cosmetic.getBone(animatable).equals(bone.getName())) {
-            CosmeticRenderUtil.renderCosmetic(bone, stack, cosmeticBuffer, animatable, packedLight);
-            cosmeticBuffer.endBatch();
-        }
+    private static List<EntityItemLayer.Attachment> attachments(Starbuncle animal) {
+        var stack = animal.dynamicBehavior == null ? animal.getHeldStack() : animal.dynamicBehavior.getStackForRender();
+        var attachments = new ArrayList<>(CosmeticRenderUtil.attachments(animal));
+        attachments.add(EntityItemLayer.Attachment.heldItem(stack, 0.75));
+        return attachments;
     }
 
     @Override
-    public @NotNull Identifier getTextureLocation(Starbuncle entity) {
-        return entity.getTexture();
+    public void addRenderData(Starbuncle animal, Void related, State state, float partialTick) {
+        super.addRenderData(animal, related, state, partialTick);
+        state.addGeckolibData(STARBUNCLE_NAME, animal.getName().getString());
     }
 
     @Override
-    public RenderType getRenderType(Starbuncle animatable, Identifier textureLocation, @Nullable MultiBufferSource bufferSource, float partialTick) {
-        return specialShaders.getOrDefault(animatable.getName().getString(), RenderType::entityCutoutNoCull).apply(textureLocation);
+    public RenderType getRenderType(State state, Identifier texture) {
+        return specialShaders.getOrDefault(state.getGeckolibData(STARBUNCLE_NAME), RenderTypes::entityCutout).apply(texture);
     }
 }

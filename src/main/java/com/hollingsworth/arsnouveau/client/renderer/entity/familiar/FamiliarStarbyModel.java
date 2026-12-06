@@ -1,35 +1,31 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity.familiar;
 
+import com.hollingsworth.arsnouveau.client.renderer.entity.ArsEntityModel;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.familiar.FamiliarStarbuncle;
 import net.minecraft.resources.Identifier;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.cache.model.GeoBone;
 import com.geckolib.constant.DataTickets;
-import com.geckolib.model.GeoModel;
-import software.bernie.geckolib.model.data.EntityModelData;
 
-import javax.annotation.Nullable;
 
-public class FamiliarStarbyModel<T extends FamiliarStarbuncle> extends GeoModel<T> {
+public class FamiliarStarbyModel<T extends FamiliarStarbuncle> extends ArsEntityModel<T> {
 
     @Override
-    public void setCustomAnimations(T entity, long uniqueID, @Nullable AnimationTest<T> customPredicate) {
-        super.setCustomAnimations(entity, uniqueID, customPredicate);
-        GeoBone head = this.getAnimationProcessor().getBone("head");
-        EntityModelData extraData = (EntityModelData) customPredicate.getExtraData().get(DataTickets.ENTITY_MODEL_DATA);
-        head.setRotX(extraData.headPitch() * 0.017453292F);
-        head.setRotY(extraData.netHeadYaw() * 0.017453292F);
+    protected void capturePose(T entity, GeoRenderState state, BonePose pose) {
+        state.addGeckolibData(MODEL_LOCATION, entity.getModel());
+        state.addGeckolibData(TEXTURE_LOCATION, entity.getTexture());
+        pose.rotateX("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) * 0.017453292F);
+        pose.rotateY("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0f) * 0.017453292F);
     }
 
     @Override
-    public Identifier getModelResource(T carbuncle) {
-        return carbuncle.getModel();
+    public Identifier getModelResource(GeoRenderState state) {
+        return state.getGeckolibData(MODEL_LOCATION);
     }
 
     @Override
-    public Identifier getTextureResource(T carbuncle) {
-        return carbuncle.getTexture();
+    public Identifier getTextureResource(GeoRenderState state) {
+        return state.getGeckolibData(TEXTURE_LOCATION);
     }
 
     @Override

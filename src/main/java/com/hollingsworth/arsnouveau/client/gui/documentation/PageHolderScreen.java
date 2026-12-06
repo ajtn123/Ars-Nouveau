@@ -5,7 +5,7 @@ import com.hollingsworth.arsnouveau.api.documentation.DocPlayerData;
 import com.hollingsworth.arsnouveau.api.documentation.SinglePageCtor;
 import com.hollingsworth.arsnouveau.api.documentation.SinglePageWidget;
 import com.hollingsworth.arsnouveau.api.documentation.entry.DocEntry;
-import com.hollingsworth.nuggets.client.gui.NuggetImageButton;
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.NuggetImageButton;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;

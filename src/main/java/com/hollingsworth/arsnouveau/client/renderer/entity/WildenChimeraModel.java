@@ -4,15 +4,10 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.WildenChimera;
 import net.minecraft.resources.Identifier;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.cache.model.GeoBone;
 import com.geckolib.constant.DataTickets;
-import com.geckolib.model.GeoModel;
-import software.bernie.geckolib.model.data.EntityModelData;
 
-import javax.annotation.Nullable;
 
-public class WildenChimeraModel extends GeoModel<WildenChimera> {
+public class WildenChimeraModel extends ArsEntityModel<WildenChimera> {
 
     private static final Identifier TEXTURE = ArsNouveau.prefix( "textures/entity/wilden_chimera.png");
     public static final Identifier NORMAL_MODEL = ArsNouveau.prefix( "wilden_chimera");
@@ -21,29 +16,25 @@ public class WildenChimeraModel extends GeoModel<WildenChimera> {
 
 
     @Override
-    public void setCustomAnimations(WildenChimera entity, long uniqueID, @Nullable AnimationState customPredicate) {
-        super.setCustomAnimations(entity, uniqueID, customPredicate);
-
-        GeoBone head = this.getAnimationProcessor().getBone("head");
-        EntityModelData extraData = (EntityModelData) customPredicate.getExtraData().get(DataTickets.ENTITY_MODEL_DATA);
+    protected void capturePose(WildenChimera entity, GeoRenderState state, BonePose pose) {
         if(!entity.isFlying()){
-            head.setRotY(extraData.netHeadYaw() * 0.012453292F);
-            head.setRotX(extraData.headPitch() * 0.037453292F);
+            pose.rotateY("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0f) * 0.012453292F);
+            pose.rotateX("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) * 0.037453292F);
         }
 
         boolean useBigWings = entity.hasWings() && (entity.isFlying() || (entity.hasWings() && entity.isRamPrep()));
 
-        this.getBone("wings_folded").get().setHidden(!entity.hasWings() || useBigWings);
+        pose.hide("wings_folded", !entity.hasWings() || useBigWings);
 
-        this.getBone("wings_extended_right").get().setHidden(!useBigWings);
-        this.getBone("wings_extended_left").get().setHidden(!useBigWings);
-        this.getBone("wings_extended_right2").get().setHidden(!useBigWings);
-        this.getBone("wings_extended_left2").get().setHidden(!useBigWings);
+        pose.hide("wings_extended_right", !useBigWings);
+        pose.hide("wings_extended_left", !useBigWings);
+        pose.hide("wings_extended_right2", !useBigWings);
+        pose.hide("wings_extended_left2", !useBigWings);
 
-        this.getBone("spikes_extended").get().setHidden(!entity.isDefensive() || !entity.hasSpikes());
-        this.getBone("spikes_retracted").get().setHidden(!entity.hasSpikes() || entity.isDefensive());
-        this.getBone("fins").get().setHidden(!entity.hasSpikes());
-        this.getBone("horns").get().setHidden(!entity.hasHorns());
+        pose.hide("spikes_extended", !entity.isDefensive() || !entity.hasSpikes());
+        pose.hide("spikes_retracted", !entity.hasSpikes() || entity.isDefensive());
+        pose.hide("fins", !entity.hasSpikes());
+        pose.hide("horns", !entity.hasHorns());
     }
 
     @Override

@@ -1,8 +1,9 @@
 package com.hollingsworth.arsnouveau.client.gui.documentation;
 
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.GuiHelpers;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.common.items.Glyph;
-import com.hollingsworth.nuggets.client.gui.ItemButton;
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.ItemButton;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -40,7 +41,8 @@ public class AugmentIcon extends ItemButton {
 
     @Override
     public void gatherTooltips(List<Component> tooltip) {
-        if( parent != null && this.ingredient.getItems()[0].getItem() instanceof Glyph glyph) {
+        var matches = GuiHelpers.ingredientStacks(ingredient);
+        if (parent != null && !matches.isEmpty() && matches.getFirst().getItem() instanceof Glyph glyph) {
             AbstractSpellPart spellPart = glyph.spellPart;
             tooltip.add(Component.translatable(spellPart.getLocalizationKey()));
 

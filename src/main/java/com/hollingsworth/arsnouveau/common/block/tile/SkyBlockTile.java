@@ -34,13 +34,13 @@ public class SkyBlockTile extends MirrorWeaveTile implements ITickable, IDispell
             }
             return;
         }
-        if(!level.isClientSide() && level.isDay()){
+        if(!level.isClientSide() && level.isBrightOutside()){
             if(getBlockState().getValue(MirrorWeave.LIGHT_LEVEL) != 15){
                 previousLight = getBlockState().getValue(MirrorWeave.LIGHT_LEVEL);
                 level.setBlockAndUpdate(worldPosition, getBlockState().setValue(MirrorWeave.LIGHT_LEVEL, 15));
             }
         }
-        if(!level.isClientSide() && !level.isDay()){
+        if(!level.isClientSide() && !level.isBrightOutside()){
             if(getBlockState().getValue(MirrorWeave.LIGHT_LEVEL) != previousLight){
                 level.setBlockAndUpdate(worldPosition, getBlockState().setValue(MirrorWeave.LIGHT_LEVEL, this.mimicState.getLightEmission(level, worldPosition)));
             }

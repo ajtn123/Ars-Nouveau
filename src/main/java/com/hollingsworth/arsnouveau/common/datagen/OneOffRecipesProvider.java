@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.datagen;
 
 
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.BookUpgradeRecipe;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.PotionFlaskRecipe;
@@ -39,7 +40,7 @@ public class OneOffRecipesProvider extends SimpleDataProvider{
 
         BookUpgradeRecipe apprentice = new BookUpgradeRecipe("", CraftingBookCategory.MISC, ItemsRegistry.APPRENTICE_SPELLBOOK.get().getDefaultInstance(),
                 NonNullList.copyOf(List.of(
-                        Ingredient.of(ItemsRegistry.NOVICE_SPELLBOOK.get().getDefaultInstance()),
+                        DataComponentIngredient.of(false, ItemsRegistry.NOVICE_SPELLBOOK.get().getDefaultInstance()),
                         RecipeIngredients.tag(Tags.Items.OBSIDIANS),
                         RecipeIngredients.tag(Tags.Items.GEMS_DIAMOND),
                         RecipeIngredients.tag(Tags.Items.GEMS_DIAMOND),
@@ -52,7 +53,7 @@ public class OneOffRecipesProvider extends SimpleDataProvider{
 
         BookUpgradeRecipe archmage = new BookUpgradeRecipe("", CraftingBookCategory.MISC, ItemsRegistry.ARCHMAGE_SPELLBOOK.get().getDefaultInstance(),
                 NonNullList.copyOf(List.of(
-                        Ingredient.of(ItemsRegistry.APPRENTICE_SPELLBOOK.get().getDefaultInstance()),
+                        DataComponentIngredient.of(false, ItemsRegistry.APPRENTICE_SPELLBOOK.get().getDefaultInstance()),
                         RecipeIngredients.tag(Tags.Items.ENDER_PEARLS),
                         RecipeIngredients.tag(Tags.Items.ENDER_PEARLS),
                         RecipeIngredients.tag(Tags.Items.ENDER_PEARLS),

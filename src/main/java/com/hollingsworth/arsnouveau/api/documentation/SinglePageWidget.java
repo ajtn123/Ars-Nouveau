@@ -1,8 +1,8 @@
 package com.hollingsworth.arsnouveau.api.documentation;
 
 import com.hollingsworth.arsnouveau.client.gui.documentation.BaseDocScreen;
-import com.hollingsworth.nuggets.client.gui.ITooltipRenderer;
-import com.hollingsworth.nuggets.client.gui.NestedWidgets;
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.ITooltipRenderer;
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.NestedWidgets;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;

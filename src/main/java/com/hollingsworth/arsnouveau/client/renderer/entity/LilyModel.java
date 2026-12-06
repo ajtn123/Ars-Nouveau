@@ -4,25 +4,17 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.Lily;
 import net.minecraft.resources.Identifier;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.cache.model.GeoBone;
 import com.geckolib.constant.DataTickets;
-import com.geckolib.model.GeoModel;
-import software.bernie.geckolib.model.data.EntityModelData;
 
-import javax.annotation.Nullable;
 
-public class LilyModel extends GeoModel<Lily> {
+public class LilyModel extends ArsEntityModel<Lily> {
     public static Identifier TEXTURE = ArsNouveau.prefix("textures/entity/lily.png");
     public static Identifier MODEL = ArsNouveau.prefix("lily");
     public static Identifier ANIMATION = ArsNouveau.prefix("lily_animations");
     @Override
-    public void setCustomAnimations(Lily entity, long uniqueID, @Nullable AnimationState customPredicate) {
-        super.setCustomAnimations(entity, uniqueID, customPredicate);
-        GeoBone head = this.getAnimationProcessor().getBone("head");
-        EntityModelData extraData = (EntityModelData) customPredicate.getExtraData().get(DataTickets.ENTITY_MODEL_DATA);
-        head.setRotX(extraData.headPitch() * 0.017453292F);
-        head.setRotY(extraData.netHeadYaw() * 0.017453292F);
+    protected void capturePose(Lily entity, GeoRenderState state, BonePose pose) {
+        pose.rotateX("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) * 0.017453292F);
+        pose.rotateY("head", state.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0f) * 0.017453292F);
     }
 
     @Override

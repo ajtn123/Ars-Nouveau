@@ -7,7 +7,6 @@ import com.hollingsworth.arsnouveau.api.documentation.SinglePageWidget;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.client.gui.documentation.BaseDocScreen;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -52,7 +51,7 @@ public class EntityEntry extends SinglePageWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractWidgetRenderState(guiGraphics, mouseX, mouseY, partialTick);
         DocClientUtils.blit(guiGraphics, DocAssets.IMAGE_FRAME, x + 4, y + 10);
         DocClientUtils.drawHeaderNoUnderline(entityType.getDescription(), guiGraphics, x, y, width, mouseX, mouseY, partialTick);
         if(this.description != null){
@@ -74,11 +73,11 @@ public class EntityEntry extends SinglePageWidget {
     }
 
     public static void renderEntity(GuiGraphicsExtractor graphics, Entity entity, float x, float y, float rotation, float renderScale, float offset) {
-        PoseStack ms = graphics.pose();
-        ms.pushPose();
-        ms.translate(x, y, 50);
-        ms.scale(renderScale, renderScale, renderScale);
-        ms.translate(0, offset, 0);
+        var ms = graphics.pose();
+        ms.pushMatrix();
+        ms.translate(x, y);
+        ms.scale(renderScale, renderScale);
+        ms.translate(0, offset);
         ms.mulPose(Axis.ZP.rotationDegrees(180));
         ms.mulPose(Axis.YP.rotationDegrees(rotation));
         Lighting.setupForEntityInInventory();
@@ -88,7 +87,7 @@ public class EntityEntry extends SinglePageWidget {
         erd.render(entity, 0, 0, 0, 0, 1, ms, immediate, 0xF000F0);
         erd.setRenderShadow(true);
         immediate.endBatch();
-        ms.popPose();
+        ms.popMatrix();
         Lighting.setupFor3DItems();
     }
 }

@@ -1,5 +1,9 @@
 package com.hollingsworth.arsnouveau.client.container;
 
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -15,7 +19,6 @@ import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.SetTerminalSettingsPacket;
 import com.hollingsworth.arsnouveau.common.util.ANCodecs;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -341,9 +344,9 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	}
 
 	@Override
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		PoseStack st = graphics.pose();
-		boolean flag = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_RELEASE;
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		var st = graphics.pose();
+		boolean flag = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_RELEASE;
 		int i = this.leftPos;
 		int j = this.topPos;
 		int k = i + 187;
@@ -383,14 +386,14 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			this.currentScroll = Mth.clamp(this.currentScroll, 0.0F, 1.0F);
 			this.scrollTo(this.currentScroll);
 		}
-		super.render(graphics, mouseX, mouseY, partialTicks);
+		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
 		RenderSystem.setShader(GameRenderer::getPositionTexShader);
 		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 		i = k;
 		j = l;
 		k = j1;
-		graphics.blit(scrollBall, i, j + 3 + (int) ((k - j - 14) * this.currentScroll), 0, 0, 12, 12, 12, 12);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, scrollBall, i, j + 3 + (int) ((k - j - 14) * this.currentScroll), 0, 0, 12, 12, 12, 12);
 
 
 		if(this.menu.getCarried().isEmpty() && slotIDUnderMouse != -1) {
@@ -399,36 +402,36 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 				if (slot.stack().getQuantity() > 9999) {
 					ClientInfo.setTooltip(Component.translatable("tooltip.ars_nouveau.amount", slot.stack().getQuantity()));
 				}
-				graphics.renderTooltip(font, slot.stack().getActualStack(), mouseX, mouseY);
+				graphics.setTooltipForNextFrame(font, slot.stack().getActualStack(), mouseX, mouseY);
 				ClientInfo.setTooltip();
 			}
 		} else
 			this.renderTooltip(graphics, mouseX, mouseY);
 
 		if (buttonSortingType.isHovered()) {
-			graphics.renderTooltip(font, Component.translatable("tooltip.ars_nouveau.sorting_" + buttonSortingType.state), mouseX, mouseY);
+			graphics.setTooltipForNextFrame(font, Component.translatable("tooltip.ars_nouveau.sorting_" + buttonSortingType.state), mouseX, mouseY);
 		}
 		if (buttonSearchType.isHovered()) {
-			graphics.renderTooltip(font, Component.translatable("tooltip.ars_nouveau.search_" + buttonSearchType.state, IAutoFillTerminal.getHandlerName()), mouseX, mouseY);
+			graphics.setTooltipForNextFrame(font, Component.translatable("tooltip.ars_nouveau.search_" + buttonSearchType.state, IAutoFillTerminal.getHandlerName()), mouseX, mouseY);
 		}
 		if(buttonDirection.isHovered()){
-			graphics.renderTooltip(font, Component.translatable("tooltip.ars_nouveau.direction_" + buttonDirection.state, IAutoFillTerminal.getHandlerName()), mouseX, mouseY);
+			graphics.setTooltipForNextFrame(font, Component.translatable("tooltip.ars_nouveau.direction_" + buttonDirection.state, IAutoFillTerminal.getHandlerName()), mouseX, mouseY);
 		}
 		for(StorageTabButton tabButton : tabButtons) {
 			if(tabButton.isHovered() && tabButton.isAll){
-				graphics.renderTooltip(font, Component.translatable("tooltip.ars_nouveau.master_tab"), mouseX, mouseY);
+				graphics.setTooltipForNextFrame(font, Component.translatable("tooltip.ars_nouveau.master_tab"), mouseX, mouseY);
 			}else if (tabButton.isHovered() && tabButton.highlightText != null) {
-				graphics.renderTooltip(font, Component.literal(tabButton.highlightText), mouseX, mouseY);
+				graphics.setTooltipForNextFrame(font, Component.literal(tabButton.highlightText), mouseX, mouseY);
 			}
 		}
 	}
 
 	@Override
-	protected void renderLabels(GuiGraphicsExtractor p_281635_, int mouseX, int mouseY) {
-		PoseStack st = p_281635_.pose();
-		st.pushPose();
+	protected void extractLabels(GuiGraphicsExtractor p_281635_, int mouseX, int mouseY) {
+		var st = p_281635_.pose();
+		st.pushMatrix();
 		slotIDUnderMouse = drawSlots(p_281635_, mouseX, mouseY);
-		st.popPose();
+		st.popMatrix();
 	}
 
 	protected int drawSlots(GuiGraphicsExtractor st, int mouseX, int mouseY) {
@@ -471,15 +474,15 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		RenderSystem.disableDepthTest();
 		RenderSystem.disableBlend();
 		String stackSize = NumberFormatUtil.formatNumber(size);
-		PoseStack st = graphics.pose();
-		st.pushPose();
-		st.scale(scaleFactor, scaleFactor, scaleFactor);
-		st.translate(0, 0, 450);
+		var st = graphics.pose();
+		st.pushMatrix();
+		st.scale(scaleFactor, scaleFactor);
+		st.translate(0, 0);
 		float inverseScaleFactor = 1.0f / scaleFactor;
 		int X = (int) (((float) x + 0 + 16.0f - fr.width(stackSize) * scaleFactor) * inverseScaleFactor);
 		int Y = (int) (((float) y + 0 + 16.0f - 7.0f * scaleFactor) * inverseScaleFactor);
 		graphics.text(font, stackSize, X, Y, 16777215);
-		st.popPose();
+		st.popMatrix();
 		RenderSystem.enableDepthTest();
 	}
 
@@ -488,8 +491,9 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	}
 
 	@Override
-	public boolean mouseClicked(double mouseX, double mouseY, int mouseButton) {
-		this.searchField.mouseClicked(mouseX, mouseY, mouseButton);
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+	    int mouseButton = event.button();
+		this.searchField.mouseClicked(event, doubleClick);
 		if (slotIDUnderMouse > -1) {
 			SlotStorage slot = getMenu().getSlotByID(slotIDUnderMouse);
 			if (isPullOne(mouseButton)) {
@@ -519,10 +523,10 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 					}
 				}
 			}
-		} else if (GLFW.glfwGetKey(mc.getWindow().getWindow(), GLFW.GLFW_KEY_SPACE) != GLFW.GLFW_RELEASE) {
+		} else if (GLFW.glfwGetKey(mc.getWindow().handle(), GLFW.GLFW_KEY_SPACE) != GLFW.GLFW_RELEASE) {
 			storageSlotClick(null, SPACE_CLICK, false);
 		}
-		return super.mouseClicked(mouseX, mouseY, mouseButton);
+		return super.mouseClicked(event, doubleClick);
 	}
 
 	protected void storageSlotClick(StoredItemStack slotStack, StorageTerminalMenu.SlotAction act, boolean pullOne) {
@@ -559,18 +563,19 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	}
 
 	@Override
-	public boolean keyPressed(int p_keyPressed_1_, int p_keyPressed_2_, int p_keyPressed_3_) {
+	public boolean keyPressed(KeyEvent event) {
+	    int p_keyPressed_1_ = event.key();
 		if (p_keyPressed_1_ == 256) {
 			this.onClose();
 			return true;
 		}
-		return this.searchField.keyPressed(p_keyPressed_1_, p_keyPressed_2_, p_keyPressed_3_) || this.searchField.canConsumeInput() || super.keyPressed(p_keyPressed_1_, p_keyPressed_2_, p_keyPressed_3_);
+		return this.searchField.keyPressed(event) || this.searchField.canConsumeInput() || super.keyPressed(event);
 	}
 
 	@Override
-	public boolean charTyped(char p_charTyped_1_, int p_charTyped_2_) {
-		if(searchField.charTyped(p_charTyped_1_, p_charTyped_2_))return true;
-		return super.charTyped(p_charTyped_1_, p_charTyped_2_);
+	public boolean charTyped(CharacterEvent event) {
+		if(searchField.charTyped(event))return true;
+		return super.charTyped(event);
 	}
 
 	@Override
@@ -590,8 +595,8 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 
 	@Override
 	protected void renderBg(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
-		graphics.blit(getGui(), this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
-		graphics.blit(ArsNouveau.prefix( "textures/gui/search_paper.png"), this.leftPos + 102, this.topPos + 3, 0, 0, 72, 15, 72, 15);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, getGui(), this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix( "textures/gui/search_paper.png"), this.leftPos + 102, this.topPos + 3, 0, 0, 72, 15, 72, 15);
 	}
 
 	protected void onUpdateSearch(String text) {}

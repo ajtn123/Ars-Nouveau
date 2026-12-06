@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.client.jei;
 
 
+import com.hollingsworth.arsnouveau.client.gui.documentation.widget.GuiHelpers;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.DyeRecipe;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.IDyeable;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -27,7 +28,7 @@ public class DyeRecipeCategory implements ICraftingCategoryExtension<DyeRecipe> 
     public void setRecipe(RecipeHolder<DyeRecipe> recipeHolder, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {
         var recipe = recipeHolder.value();
         List<List<ItemStack>> inputs = recipe.getIngredients().stream()
-                .map(ingredient -> List.of(ingredient.getItems()))
+                .map(GuiHelpers::ingredientStacks)
                 .toList();
         ItemStack resultItem = recipe.getResultItem(Minecraft.getInstance().level.registryAccess());
         List<ItemStack> results = new ArrayList<>();
@@ -37,7 +38,7 @@ public class DyeRecipeCategory implements ICraftingCategoryExtension<DyeRecipe> 
                     .filter(f -> f.getItem() instanceof DyeItem)
                     .toList();
 
-            List<DyeColor> colors = focus.isEmpty() ? Arrays.stream(recipe.getIngredients().get(0).getItems()).map(DyeColor::getColor).toList() : focus.stream().map(DyeColor::getColor).toList();
+            List<DyeColor> colors = focus.isEmpty() ? GuiHelpers.ingredientStacks(recipe.getIngredients().get(0)).stream().map(DyeColor::getColor).toList() : focus.stream().map(DyeColor::getColor).toList();
 
             for (DyeColor color : colors) {
                 if (color == null) continue;

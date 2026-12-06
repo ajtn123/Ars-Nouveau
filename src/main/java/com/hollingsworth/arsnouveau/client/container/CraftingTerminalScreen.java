@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.client.container;
 
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.client.gui.buttons.GuiImageButton;
 import com.hollingsworth.arsnouveau.setup.config.Config;
@@ -145,14 +147,14 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 	}
 
 	@Override
-	public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		this.renderBackground(graphics, mouseX, mouseY, partialTicks);
 		if (this.recipeBookGui.isVisible() && this.widthTooNarrow) {
 			this.renderBg(graphics, partialTicks, mouseX, mouseY);
 			this.recipeBookGui.render(graphics, mouseX, mouseY, partialTicks);
 		} else {
 			this.recipeBookGui.render(graphics, mouseX, mouseY, partialTicks);
-			super.render(graphics, mouseX, mouseY, partialTicks);
+			super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 			this.recipeBookGui.renderGhostRecipe(graphics, this.leftPos, this.topPos, true, partialTicks);
 		}
 		this.renderTooltip(graphics, mouseX, mouseY);
@@ -166,11 +168,11 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 	}
 
 	@Override
-	public boolean mouseClicked(double p_mouseClicked_1_, double p_mouseClicked_3_, int p_mouseClicked_5_) {
-		if (this.recipeBookGui.mouseClicked(p_mouseClicked_1_, p_mouseClicked_3_, p_mouseClicked_5_)) {
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (this.recipeBookGui.mouseClicked(event, doubleClick)) {
 			return true;
 		} else {
-			return this.widthTooNarrow && this.recipeBookGui.isVisible() || super.mouseClicked(p_mouseClicked_1_, p_mouseClicked_3_, p_mouseClicked_5_);
+			return this.widthTooNarrow && this.recipeBookGui.isVisible() || super.mouseClicked(event, doubleClick);
 		}
 	}
 
@@ -204,7 +206,8 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 	}
 
 	@Override
-	public boolean keyPressed(int code, int p_231046_2_, int p_231046_3_) {
+	public boolean keyPressed(KeyEvent event) {
+	    int code = event.key();
 		if(code == GLFW.GLFW_KEY_S && hoveredSlot != null) {
 			ItemStack itemstack = null;
 
@@ -222,6 +225,6 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 				return true;
 			}
 		}
-		return super.keyPressed(code, p_231046_2_, p_231046_3_);
+		return super.keyPressed(event);
 	}
 }

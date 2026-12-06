@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.gui.buttons;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.hollingsworth.arsnouveau.api.sound.SpellSound;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -17,8 +18,8 @@ public class SoundButton extends ANButton {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        pGuiGraphics.blit(sound.getTexturePath(), x, y, 0, 0, 16, 16, 16, 16);
+    protected void extractContents(GuiGraphicsExtractor pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        pGuiGraphics.blit(RenderPipelines.GUI_TEXTURED, sound.getTexturePath(), x, y, 0, 0, 16, 16, 16, 16);
     }
 
     @Override

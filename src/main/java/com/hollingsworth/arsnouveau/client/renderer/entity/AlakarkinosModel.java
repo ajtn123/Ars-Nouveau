@@ -4,20 +4,17 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.Alakarkinos;
 import net.minecraft.resources.Identifier;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.model.GeoModel;
 
-public class AlakarkinosModel extends GeoModel<Alakarkinos> {
+public class AlakarkinosModel extends ArsEntityModel<Alakarkinos> {
     public static Identifier MODEL = ArsNouveau.prefix("alakarkinos");
     public static Identifier TEXTURE = ArsNouveau.prefix("textures/entity/alakarkinos.png");
     public static Identifier ANIMATION = ArsNouveau.prefix("alakarkinos");
 
 
     @Override
-    public void setCustomAnimations(Alakarkinos animatable, long instanceId, AnimationTest<Alakarkinos> animationState) {
-        super.setCustomAnimations(animatable, instanceId, animationState);
-        this.getBone("sea_bunny").get().setHidden(animatable.getEntityData().get(Alakarkinos.HAS_HAT));
-        this.getBone("hat").get().setHidden(!animatable.getEntityData().get(Alakarkinos.HAS_HAT));
+    protected void capturePose(Alakarkinos animatable, GeoRenderState state, BonePose pose) {
+        pose.hide("sea_bunny", animatable.getEntityData().get(Alakarkinos.HAS_HAT));
+        pose.hide("hat", !animatable.getEntityData().get(Alakarkinos.HAS_HAT));
     }
 
     @Override

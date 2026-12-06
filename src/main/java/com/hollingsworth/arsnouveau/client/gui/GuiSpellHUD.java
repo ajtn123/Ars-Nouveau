@@ -8,12 +8,12 @@ import com.hollingsworth.arsnouveau.setup.config.Config;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.world.item.ItemStack;
 
 
 public class GuiSpellHUD {
-    public static final LayeredDraw.Layer OVERLAY = GuiSpellHUD::renderOverlay;
+    public static final GuiLayer OVERLAY = GuiSpellHUD::renderOverlay;
 
     private static final Minecraft minecraft = Minecraft.getInstance();
 

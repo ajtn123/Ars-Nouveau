@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.gui;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ArsNouveauAPI;
 import com.hollingsworth.arsnouveau.api.client.IDisplayMana;
@@ -9,17 +10,15 @@ import com.hollingsworth.arsnouveau.client.gui.utils.RenderUtils;
 import com.hollingsworth.arsnouveau.common.capability.ManaCap;
 import com.hollingsworth.arsnouveau.setup.config.Config;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 public class GuiManaHUD {
-    public static final LayeredDraw.Layer OVERLAY = GuiManaHUD::renderOverlay;
+    public static final GuiLayer OVERLAY = GuiManaHUD::renderOverlay;
 
     private static final Minecraft minecraft = Minecraft.getInstance();
 
@@ -42,7 +41,6 @@ public class GuiManaHUD {
     public static void renderOverlay(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         if (!shouldDisplayBar())
             return;
-        PoseStack ms = guiGraphics.pose();
         IManaCap mana = CapabilityRegistry.getMana(minecraft.player);
         if(mana == null){
             return;
@@ -58,34 +56,33 @@ public class GuiManaHUD {
 
         int yOffset = minecraft.getWindow().getGuiScaledHeight() - 5 + Config.MANABAR_Y_OFFSET.get();
 
-        guiGraphics.blit( ArsNouveau.prefix( "textures/gui/manabar_gui_border.png"), offsetLeft, yOffset - 18, 0, 0, 108, 18, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix( "textures/gui/manabar_gui_border.png"), offsetLeft, yOffset - 18, 0, 0, 108, 18, 256, 256);
         int manaOffset = (int) (((ClientInfo.ticksInGame + deltaTracker.getGameTimeDeltaTicks()) / 3 % (33))) * 6;
 
-        guiGraphics.blit(ArsNouveau.prefix( "textures/gui/manabar_gui_mana.png"), offsetLeft + 9, yOffset - 9, 0, manaOffset, manaLength, 6, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix( "textures/gui/manabar_gui_mana.png"), offsetLeft + 9, yOffset - 9, 0, manaOffset, manaLength, 6, 256, 256);
 
-        renderReserveOverlay(ms, offsetLeft, yOffset, manaOffset, maxMana);
-        renderRedOverlay(ms, offsetLeft, yOffset, manaOffset, maxMana);
+        renderReserveOverlay(guiGraphics, offsetLeft, yOffset, manaOffset, maxMana);
+        renderRedOverlay(guiGraphics, offsetLeft, yOffset, manaOffset, maxMana);
 
         if (ArsNouveauAPI.ENABLE_DEBUG_NUMBERS) {
             String text = (int) mana.getCurrentMana() + "  /  " + maxMana;
             int maxWidth = minecraft.font.width(maxMana + "  /  " + maxMana);
             int offset = 67 - maxWidth / 2 + (maxWidth - minecraft.font.width(text));
 
-            guiGraphics.text(minecraft.font, text, offset, yOffset - 10, 0xFFFFFF);
+            guiGraphics.text(minecraft.font, text, offset, yOffset - 10, 0xFFFFFFFF);
             // reserved mana text
-            // guiGraphics.text(minecraft.font, String.valueOf((int)(ClientInfo.reservedOverlayMana * maxMana)), offset + 69, yOffset - 20, 0xFFFFFF);
+            // guiGraphics.text(minecraft.font, String.valueOf((int)(ClientInfo.reservedOverlayMana * maxMana)), offset + 69, yOffset - 20, 0xFFFFFFFF);
         }
 
-        guiGraphics.blit(ArsNouveau.prefix( "textures/gui/manabar_gui_border.png"), offsetLeft, yOffset - 17, 0, 18, 108, 20, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix( "textures/gui/manabar_gui_border.png"), offsetLeft, yOffset - 17, 0, 18, 108, 20, 256, 256);
     }
 
-    public static void renderRedOverlay(PoseStack ms, int offsetLeft, int yOffset, int manaOffset, int maxMana) {
+    public static void renderRedOverlay(GuiGraphicsExtractor graphics, int offsetLeft, int yOffset, int manaOffset, int maxMana) {
         if (!ClientInfo.redTicks())
             return;
 
         int redManaLength = (int) (98F * Mth.clamp(0F,ClientInfo.redOverlayMana / maxMana , 1F));
-        RenderSystem.setShaderTexture(0, ArsNouveau.prefix( "textures/gui/manabar_gui_grayscale.png"));
-        RenderUtils.colorBlit(ms, offsetLeft + 8, yOffset - 10, 0, manaOffset, redManaLength, 8, 256, 256, Color.RED.scaleAlpha(ClientInfo.redOverlayTicks/35f));
+        RenderUtils.colorBlit(graphics, ArsNouveau.prefix( "textures/gui/manabar_gui_grayscale.png"), offsetLeft + 8, yOffset - 10, 0, manaOffset, redManaLength, 8, 256, 256, Color.RED.scaleAlpha(ClientInfo.redOverlayTicks/35f));
 
     }
 
@@ -93,14 +90,13 @@ public class GuiManaHUD {
 
     static boolean stillBar = true;
 
-    public static void renderReserveOverlay(PoseStack ms, int offsetLeft, int yOffset, int manaOffset, int maxMana){
+    public static void renderReserveOverlay(GuiGraphicsExtractor graphics, int offsetLeft, int yOffset, int manaOffset, int maxMana){
         if (ClientInfo.reservedOverlayMana <= 0)
             return;
         int reserveManaLength = (int) (96F * ClientInfo.reservedOverlayMana);
         //invert offsets so it aligns with the right side of the bar
         int offset = 96 - reserveManaLength;
-        RenderSystem.setShaderTexture(0, ArsNouveau.prefix( "textures/gui/manabar_gui_mana.png"));
-        RenderUtils.colorBlit(ms, offsetLeft + 10 + offset, yOffset - 10, 0, stillBar ? 0 : manaOffset, reserveManaLength, 8, 256, 256, BLACK);
+        RenderUtils.colorBlit(graphics, ArsNouveau.prefix( "textures/gui/manabar_gui_mana.png"), offsetLeft + 10 + offset, yOffset - 10, 0, stillBar ? 0 : manaOffset, reserveManaLength, 8, 256, 256, BLACK);
 
     }
 

@@ -30,7 +30,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ItemLike;
@@ -54,7 +53,6 @@ public class Documentation {
         DocPlayerData.previousScreen = null;
         pendingBuilders = new ArrayList<>();
         Level level = ArsNouveau.proxy.getClientWorld();
-        RecipeManager manager = level.getRecipeManager();
         Block SOURCESTONE = BlockRegistry.getBlock(LibBlockNames.SOURCESTONE);
         DocCategory MACHINES = DocumentationRegistry.CRAFTING;
         DocCategory GETTING_STARTED = DocumentationRegistry.GETTING_STARTED;
@@ -221,7 +219,7 @@ public class Documentation {
                 .withCraftingPages(ItemsRegistry.POTION_FLASK_AMPLIFY));
 
 
-        RecipeHolder<ReactiveEnchantmentRecipe> enchantmentRecipeRecipeHolder = manager.byKeyTyped(RecipeRegistry.REACTIVE_TYPE.get(), ArsNouveau.prefix(EnchantmentRegistry.REACTIVE_ENCHANTMENT.identifier().getPath() + "_" + 1));
+        RecipeHolder<ReactiveEnchantmentRecipe> enchantmentRecipeRecipeHolder = RecipeLookup.byKey(level, RecipeRegistry.REACTIVE_TYPE.get(), ArsNouveau.prefix(EnchantmentRegistry.REACTIVE_ENCHANTMENT.identifier().getPath() + "_" + 1)).orElse(null);
         var annotatedCodex = addBasicItem(ItemsRegistry.ANNOTATED_CODEX, SPELL_CASTING);
         addPage(new DocEntryBuilder(ENCHANTMENTS, "reactive_enchantment")
                 .withIcon(Items.ENCHANTED_BOOK)
@@ -405,7 +403,7 @@ public class Documentation {
         var alchemical = addBasicItem(BlockRegistry.ALCHEMICAL_BLOCK, SOURCE).withRelation(wixie).withRelation(melder);
         var mycelial = addBasicItem(BlockRegistry.MYCELIAL_BLOCK, SOURCE);
 
-        var relay = addBasicItem(BlockRegistry.RELAY, SOURCE, CraftingEntry.create(manager.byKeyTyped(RecipeType.CRAFTING, getRegistryName(BlockRegistry.RELAY.get())), Component.translatable("ars_nouveau.page2.relay"))).withRelation(dominionWand);
+        var relay = addBasicItem(BlockRegistry.RELAY, SOURCE, CraftingEntry.create(RecipeLookup.byKey(level, RecipeType.CRAFTING, getRegistryName(BlockRegistry.RELAY.get())).orElse(null), Component.translatable("ars_nouveau.page2.relay"))).withRelation(dominionWand);
 
         addBasicItem(BlockRegistry.RELAY_DEPOSIT, SOURCE);
         addBasicItem(BlockRegistry.RELAY_SPLITTER, SOURCE);
@@ -723,7 +721,7 @@ public class Documentation {
                 .withIntroPage())
                 .withRelations(jarOfLight, amuletOfRegen, discountRing, beltOfLevitation, stableScroll);
 
-        var enchantmentRecipes = new ArrayList<>(manager.getAllRecipesFor(RecipeRegistry.ENCHANTMENT_TYPE.get()));
+        var enchantmentRecipes = new ArrayList<>(RecipeLookup.byType(level, RecipeRegistry.ENCHANTMENT_TYPE.get()));
         enchantmentRecipes.sort(Comparator.comparingInt(a -> a.value() == null ? -1 : a.value().enchantLevel));
         Map<ResourceKey<Enchantment>, List<RecipeHolder<EnchantmentRecipe>>> enchantmentMap = new HashMap<>();
         for(RecipeHolder<EnchantmentRecipe> recipe : enchantmentRecipes) {
@@ -821,9 +819,8 @@ public class Documentation {
 
     public static List<SinglePageCtor> getRecipePages(Identifier key1, Identifier key2){
         Level level = ArsNouveau.proxy.getClientWorld();
-        RecipeManager manager = level.getRecipeManager();
-        RecipeHolder<CraftingRecipe> recipe1 = manager.byKeyTyped(RecipeType.CRAFTING, key1);
-        RecipeHolder<CraftingRecipe> recipe2 = manager.byKeyTyped(RecipeType.CRAFTING, key2);
+        RecipeHolder<CraftingRecipe> recipe1 = RecipeLookup.byKey(level, RecipeType.CRAFTING, key1).orElse(null);
+        RecipeHolder<CraftingRecipe> recipe2 = RecipeLookup.byKey(level, RecipeType.CRAFTING, key2).orElse(null);
         List<SinglePageCtor> pages = new ArrayList<>();
         if(recipe1 != null && recipe2 != null){
             pages.add(CraftingEntry.create(recipe1, recipe2));
@@ -840,32 +837,31 @@ public class Documentation {
 
     public static List<SinglePageCtor> getRecipePages(Identifier recipeId){
         Level level = ArsNouveau.proxy.getClientWorld();
-        RecipeManager manager = level.getRecipeManager();
 
         List<SinglePageCtor> pages = new ArrayList<>();
 
-        RecipeHolder<GlyphRecipe> glyphRecipe = manager.byKeyTyped(RecipeRegistry.GLYPH_TYPE.get(), recipeId);
+        RecipeHolder<GlyphRecipe> glyphRecipe = RecipeLookup.byKey(level, RecipeRegistry.GLYPH_TYPE.get(), recipeId).orElse(null);
 
         if(glyphRecipe != null){
             pages.add(GlyphRecipeEntry.create(glyphRecipe));
             return pages;
         }
 
-        RecipeHolder<CraftingRecipe> recipe = manager.byKeyTyped(RecipeType.CRAFTING, recipeId);
+        RecipeHolder<CraftingRecipe> recipe = RecipeLookup.byKey(level, RecipeType.CRAFTING, recipeId).orElse(null);
 
         if(recipe != null){
             pages.add(CraftingEntry.create(recipe));
             return pages;
         }
 
-        RecipeHolder<EnchantingApparatusRecipe> apparatusRecipe = manager.byKeyTyped(RecipeRegistry.APPARATUS_TYPE.get(), recipeId);
+        RecipeHolder<EnchantingApparatusRecipe> apparatusRecipe = RecipeLookup.byKey(level, RecipeRegistry.APPARATUS_TYPE.get(), recipeId).orElse(null);
 
         if(apparatusRecipe != null){
             pages.add(ApparatusEntry.create(apparatusRecipe));
             return pages;
         }
 
-        RecipeHolder<ImbuementRecipe> imbuementRecipe = manager.byKeyTyped(RecipeRegistry.IMBUEMENT_TYPE.get(), recipeId);
+        RecipeHolder<ImbuementRecipe> imbuementRecipe = RecipeLookup.byKey(level, RecipeRegistry.IMBUEMENT_TYPE.get(), recipeId).orElse(null);
         if(imbuementRecipe != null){
             pages.add(ImbuementRecipeEntry.create(imbuementRecipe));
             return pages;

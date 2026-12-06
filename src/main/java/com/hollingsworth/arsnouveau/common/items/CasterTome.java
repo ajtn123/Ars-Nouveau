@@ -61,7 +61,7 @@ public class CasterTome extends ModItem implements ICasterTool, IManaDiscountEqu
             // If the caster is hidden, show the hidden recipe
 
             if (caster.isSpellHidden()) {
-                lines.accept(Component.literal(caster.getHiddenRecipe()).withStyle(Style.EMPTY.withFont(Identifier.fromNamespaceAndPath("minecraft", "alt")).withColor(ChatFormatting.GOLD)));
+                lines.accept(Component.literal(caster.getHiddenRecipe()).withStyle(Style.EMPTY.withFont(new net.minecraft.network.chat.FontDescription.Resource(Identifier.fromNamespaceAndPath("minecraft", "alt"))).withColor(ChatFormatting.GOLD)));
             } else if (net.minecraft.client.Minecraft.getInstance().hasShiftDown() || !Config.GLYPH_TOOLTIPS.get()) {
                 getInformation(stack, context, display, lines, flagIn);
             }

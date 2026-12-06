@@ -1,12 +1,12 @@
 package com.hollingsworth.arsnouveau.client.gui.book;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.spell.SpellValidationError;
 import com.hollingsworth.arsnouveau.client.gui.BookSlider;
 import com.hollingsworth.arsnouveau.client.gui.ModdedScreen;
 import com.hollingsworth.arsnouveau.client.gui.buttons.ANButton;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.network.chat.Component;
@@ -40,16 +40,16 @@ public class BaseBook extends ModdedScreen {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        PoseStack matrixStack = graphics.pose();
-        matrixStack.pushPose();
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        var matrixStack = graphics.pose();
+        matrixStack.pushMatrix();
         if (scaleFactor != 1) {
-            matrixStack.scale(scaleFactor, scaleFactor, scaleFactor);
+            matrixStack.scale(scaleFactor, scaleFactor);
             mouseX /= scaleFactor;
             mouseY /= scaleFactor;
         }
         drawScreenAfterScale(graphics, mouseX, mouseY, partialTicks);
-        matrixStack.popPose();
+        matrixStack.popMatrix();
     }
 
     public <T extends ANButton> void clearButtons(List<T> buttons) {
@@ -61,7 +61,7 @@ public class BaseBook extends ModdedScreen {
     }
 
     public void drawBackgroundElements(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        graphics.blit(background, 0, 0, 0, 0, FULL_WIDTH, FULL_HEIGHT, FULL_WIDTH, FULL_HEIGHT);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, background, 0, 0, 0, 0, FULL_WIDTH, FULL_HEIGHT, FULL_WIDTH, FULL_HEIGHT);
     }
 
     public void drawForegroundElements(int mouseX, int mouseY, float partialTicks) {
@@ -70,13 +70,13 @@ public class BaseBook extends ModdedScreen {
 
     public void drawScreenAfterScale(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         renderBackground(graphics, mouseX, mouseY, partialTicks);
-        PoseStack poseStack = graphics.pose();
-        poseStack.pushPose();
-        poseStack.translate(bookLeft, bookTop, 0);
+        var poseStack = graphics.pose();
+        poseStack.pushMatrix();
+        poseStack.translate(bookLeft, bookTop);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         drawBackgroundElements(graphics, mouseX, mouseY, partialTicks);
         drawForegroundElements(mouseX, mouseY, partialTicks);
-        poseStack.popPose();
+        poseStack.popMatrix();
         for (Renderable renderable : this.renderables) {
             renderable.render(graphics, mouseX, mouseY, partialTicks);
         }
