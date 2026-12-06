@@ -49,8 +49,6 @@ neoForge {
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
-apply from: 'gradle/recipe-ingredients.gradle'
-
 repositories {
     mavenCentral()
     maven { url = uri('https://cursemaven.com'); content { includeGroup 'curse.maven' } }
