@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "x": "ars_nouveau:sourcestone",
+    "y": "ars_nouveau:source_jar",
+    "z": "#c:storage_blocks/source"
+  },
+  "pattern": [
+    "xyx",
+    "yzy",
+    "xyx"
+  ],
+  "result": {
+    "id": "ars_nouveau:large_source_jar"
+  },
+  "show_notification": true
+}

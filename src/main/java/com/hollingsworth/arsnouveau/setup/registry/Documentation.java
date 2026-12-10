@@ -423,6 +423,7 @@ public class Documentation {
         var sourceJar = addBasicItem(BlockRegistry.SOURCE_JAR, SOURCE, 0).withRelation(relay)
                 .withRelation(agronomic)
                 .withRelation(volcanic);
+        addBasicItem(BlockRegistry.LARGE_SOURCE_JAR, SOURCE).withRelation(sourceJar);
 
         addPage(new DocEntryBuilder(RITUALS, "performing_rituals")
                 .withSortNum(-1)

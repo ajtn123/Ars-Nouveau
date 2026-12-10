@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.setup.registry;
 
+import com.hollingsworth.arsnouveau.common.items.LargeSourceJarItem;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import com.hollingsworth.arsnouveau.common.items.data.BlockFillContents;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
@@ -96,6 +97,11 @@ public class BlockRegistry {
     public static BlockRegistryWrapper<SourceJar> SOURCE_JAR = registerKeyedBlockAndItem(LibBlockNames.SOURCE_JAR, SourceJar::new,
             reg -> sourceJarItem(reg.get()));
     public static BlockEntityTypeRegistryWrapper<SourceJarTile> SOURCE_JAR_TILE = registerTile(LibBlockNames.SOURCE_JAR, SourceJarTile::new, SOURCE_JAR);
+
+    public static final BlockRegistryWrapper<LargeSourceJar> LARGE_SOURCE_JAR = registerKeyedBlockAndItem("large_source_jar",
+            LargeSourceJar::new, block -> new LargeSourceJarItem(block.get(), defaultItemProperties()));
+    public static final BlockEntityTypeRegistryWrapper<LargeSourceJarTile> LARGE_SOURCE_JAR_TILE =
+            registerTile("large_source_jar", LargeSourceJarTile::new, LARGE_SOURCE_JAR);
 
     public static BlockRegistryWrapper<Relay> RELAY = registerKeyedBlockAndItem(LibBlockNames.RELAY, Relay::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
@@ -481,6 +487,9 @@ public class BlockRegistry {
                 super.appendHoverText(stack, context, display, lines, flag);
                 int source = block instanceof CreativeSourceJar ? 10000 : BlockFillContents.get(stack);
                 lines.accept(Component.translatable("ars_nouveau.source_jar.fullness", source * 100 / 10000));
+                if (!(block instanceof CreativeSourceJar)) {
+                    lines.accept(Component.translatable("ars_nouveau.large_source_jar.capacity", 10_000));
+                }
             }
         };
     }

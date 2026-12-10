@@ -166,10 +166,7 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
      * @return The amount of source that was transferred.
      */
     public int transferSource(ISourceTile from, ISourceTile to) {
-        int transferRate = getTransferRate(from, to);
-        from.removeSource(transferRate);
-        to.addSource(transferRate);
-        return transferRate;
+        return transferSource(from, to, ISourceCap.clampToInt(from.getTransferRateLong()));
     }
 
     /*
@@ -212,7 +209,7 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
 
     @Deprecated(forRemoval = true)
     public int getTransferRate(ISourceTile from, ISourceTile to, int fromTransferRate) {
-        return Math.min(Math.min(fromTransferRate, from.getSource()), to.getMaxSource() - to.getSource());
+        return ISourceCap.clampToInt(Math.min(Math.min(fromTransferRate, from.getSourceLong()), to.getMaxSourceLong() - to.getSourceLong()));
     }
 
     @Deprecated(forRemoval = true)
@@ -220,8 +217,8 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
         int transferRate = getTransferRate(from, to, fromTransferRate);
         if (transferRate == 0)
             return 0;
-        from.removeSource(transferRate);
-        to.addSource(transferRate);
+        from.removeSourceLong(transferRate);
+        to.addSourceLong(transferRate);
         return transferRate;
     }
 

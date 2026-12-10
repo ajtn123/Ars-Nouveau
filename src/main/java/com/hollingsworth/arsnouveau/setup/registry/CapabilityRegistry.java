@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.setup.registry;
 
+import com.hollingsworth.arsnouveau.common.block.tile.LargeSourceJarTile;
+import com.hollingsworth.arsnouveau.common.block.LargeSourceJar;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.mana.IManaCap;
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
@@ -75,6 +77,10 @@ public class CapabilityRegistry {
         for (var container : sourceContainers) {
             event.registerBlockEntity(SOURCE_CAPABILITY, container.get(), (sourceJar, side) -> sourceJar.getSourceStorage());
         }
+        event.registerBlock(SOURCE_CAPABILITY, (level, pos, state, tile, side) -> {
+            LargeSourceJarTile core = LargeSourceJarTile.coreAt(level, LargeSourceJar.corePos(state, pos));
+            return core == null ? null : core.getSourceStorage();
+        }, BlockRegistry.LARGE_SOURCE_JAR.get());
     }
 
 

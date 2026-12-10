@@ -8,7 +8,7 @@
 | `EasingManager.findIntervalBorderIndex` | Boris Chumichev | [MIT license](LICENSES/bisection-MIT.txt) |
 | LambDynamicLights integration | LambdAurora | [MIT license](LICENSES/LambDynamicLights-MIT.txt) |
 | Documentation GUI helpers adapted from Nuggets 1.1.0.48 | BaileyH. Adapted for Minecraft 26.1.2 by GTOCEuM. | [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/legalcode) |
-| GTO Edition gameplay changes | [GregTech Odyssey contributors](https://github.com/GregTech-Odyssey/Ars-Nouveau-gto/tree/dd90ba32e38db01f43dbb24b045133ef5c090d72). | [LGPLv3 notice](license.txt) |
+| GTO Edition gameplay changes and large Source jar assets | [GregTech Odyssey contributors](https://github.com/GregTech-Odyssey/Ars-Nouveau-gto/tree/dd90ba32e38db01f43dbb24b045133ef5c090d72). | [LGPLv3 notice](license.txt) |
 
 ## Distribution of the combined port
 

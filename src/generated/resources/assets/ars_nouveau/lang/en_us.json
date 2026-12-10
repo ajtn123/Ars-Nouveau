@@ -1938,5 +1938,11 @@
   "whirlisprig.toomuch": "The Whirlisprig likes this item, but has enough of it already.",
   "whirlisprig.unhappy": "The Whirlisprig seems very unhappy in her home. Try sprucing it up!",
   "whirlisprig.very_diverse": "The Whirlisprig thinks her home is very diverse.",
-  "whirlisprig.very_happy": "The Whirlisprig is very happy!"
+  "whirlisprig.very_happy": "The Whirlisprig is very happy!",
+  "ars_nouveau.large_source_jar.amount": "%s / %s source",
+  "ars_nouveau.large_source_jar.capacity": "Capacity per jar: %s",
+  "ars_nouveau.large_source_jar.stacking": "Occupies %sx%sx%s; jars stacked with aligned centers share storage",
+  "ars_nouveau.large_source_jar.stored": "Stored: %s",
+  "ars_nouveau.page.large_source_jar": "A Large Source Jar is a much bigger Source Jar; its capacity is shown on the item. Large Source Jars placed directly on top of each other with aligned centers join into one column that shares its storage and fills from the bottom layer up. Breaking any block of a jar breaks that whole layer, and the dropped jar keeps only the source stored in that layer. Comparators read the fill level of the whole column, and devices that look for nearby jars count a column once.",
+  "block.ars_nouveau.large_source_jar": "Large Source Jar"
 }

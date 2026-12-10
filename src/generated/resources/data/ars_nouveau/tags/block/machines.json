@@ -55,6 +55,7 @@
     {
       "id": "ars_nouveau:source_acceptor",
       "required": false
-    }
+    },
+    "ars_nouveau:large_source_jar"
   ]
 }

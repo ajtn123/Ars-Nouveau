@@ -1,7 +1,8 @@
 package com.hollingsworth.arsnouveau.api.util;
 
-import com.google.common.collect.Multimap;
-import com.google.common.collect.Multimaps;
+import java.util.function.Predicate;
+import com.hollingsworth.arsnouveau.common.block.tile.LargeSourceJarTile;
+import com.hollingsworth.arsnouveau.common.block.LargeSourceJar;
 import com.hollingsworth.arsnouveau.api.source.*;
 import com.hollingsworth.arsnouveau.common.block.tile.CreativeSourceJarTile;
 import com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile;
@@ -16,11 +17,7 @@ import java.util.*;
 public class SourceUtil {
 
     public static List<ISpecialSourceProvider> canGiveSource(BlockPos pos, Level world, int range) {
-        List<ISpecialSourceProvider> posList = new ArrayList<>();
-        BlockPos.withinManhattanStream(pos, range, range, range).forEach(b -> {
-            if (world.isLoaded(b) && world.getBlockEntity(b) instanceof SourceJarTile jar && jar.canAcceptSource())
-                posList.add(new SourceProvider(jar, b.immutable()));
-        });
+        List<ISpecialSourceProvider> posList = findJars(pos, world, range, SourceJarTile::canAcceptSource);
         List<ISpecialSourceProvider> provider = SourceManager.INSTANCE.canGiveSourceNearby(pos, world, range);
         for(ISpecialSourceProvider p : provider){
             posList.add(new SourceProvider(p));
@@ -29,16 +26,32 @@ public class SourceUtil {
     }
 
     public static List<ISpecialSourceProvider> canTakeSource(BlockPos pos, Level world, int range) {
-        List<ISpecialSourceProvider> posList = new ArrayList<>();
-        BlockPos.withinManhattanStream(pos, range, range, range).forEach(b -> {
-            if (world.isLoaded(b) && world.getBlockEntity(b) instanceof SourceJarTile jar && jar.getSource() > 0)
-                posList.add(new SourceProvider(jar, b.immutable()));
-        });
+        List<ISpecialSourceProvider> posList = findJars(pos, world, range, jar -> jar.getSourceLong() > 0);
         List<ISpecialSourceProvider> provider = SourceManager.INSTANCE.canTakeSourceNearby(pos, world, range);
         for(ISpecialSourceProvider p : provider){
             posList.add(new SourceProvider(p));
         }
         return posList;
+    }
+
+    private static List<ISpecialSourceProvider> findJars(BlockPos center, Level level, int range, Predicate<SourceJarTile> filter) {
+        List<ISpecialSourceProvider> jars = new ArrayList<>();
+        Set<BlockPos> columns = new HashSet<>();
+        for (BlockPos pos : BlockPos.withinManhattan(center, range, range, range)) {
+            if (!level.isLoaded(pos)) {
+                continue;
+            }
+            var state = level.getBlockState(pos);
+            if (state.getBlock() instanceof LargeSourceJar) {
+                var core = LargeSourceJarTile.coreAt(level, LargeSourceJar.corePos(state, pos));
+                if (core != null && columns.add(core.columnOrigin()) && filter.test(core)) {
+                    jars.add(new SourceProvider(core, pos.immutable()));
+                }
+            } else if (level.getBlockEntity(pos) instanceof SourceJarTile jar && filter.test(jar)) {
+                jars.add(new SourceProvider(jar, pos.immutable()));
+            }
+        }
+        return jars;
     }
 
     /**
@@ -53,8 +66,8 @@ public class SourceUtil {
     public static @Nullable ISpecialSourceProvider takeSource(BlockPos pos, Level level, int range, int source){
         List<ISpecialSourceProvider> providers = canTakeSource(pos, level, range);
         for(ISpecialSourceProvider provider : providers){
-            if(provider.getSource().getSource() >= source){
-                provider.getSource().removeSource(source);
+            if(provider.getSource().getSourceLong() >= source){
+                provider.getSource().removeSourceLong(source);
                 return provider;
             }
         }
@@ -70,43 +83,28 @@ public class SourceUtil {
      */
     public static @Nullable List<ISpecialSourceProvider> takeSourceMultiple(BlockPos pos, Level level, int range, int source) {
         List<ISpecialSourceProvider> providers = canTakeSource(pos, level, range);
-        Multimap<ISpecialSourceProvider, Integer> takenFrom = Multimaps.newMultimap(new HashMap<>(), ArrayList::new);
-
-        int needed = source;
         for (ISpecialSourceProvider provider : providers) {
-            ISourceTile sourceTile = provider.getSource();
-            if (sourceTile instanceof CreativeSourceJarTile) {
-                for (Map.Entry<ISpecialSourceProvider, Integer> entry : takenFrom.entries()) {
-                    entry.getKey().getSource().addSource(entry.getValue());
-                }
-
+            if (provider.getSource() instanceof CreativeSourceJarTile) {
                 return List.of(provider);
             }
-
-            if (needed <= 0) {
-                continue;
-            }
-
-            int initial = sourceTile.getSource();
-            int available = Math.min(needed, initial);
-            int after = sourceTile.removeSource(available);
-            if (initial > after) {
-                int extracted = initial - after;
+        }
+        Map<ISpecialSourceProvider, Long> takenFrom = new LinkedHashMap<>();
+        long needed = source;
+        for (ISpecialSourceProvider provider : providers) {
+            if (needed <= 0) break;
+            ISourceTile tile = provider.getSource();
+            long initial = tile.getSourceLong();
+            long extracted = initial - tile.removeSourceLong(Math.min(needed, initial));
+            if (extracted > 0) {
                 needed -= extracted;
                 takenFrom.put(provider, extracted);
             }
-
-            // We can't break even if needed <= 0 as there may still be a Creative Source Jar in the list
         }
-
         if (needed > 0) {
-            for (Map.Entry<ISpecialSourceProvider, Integer> entry : takenFrom.entries()) {
-                entry.getKey().getSource().addSource(entry.getValue());
-            }
+            takenFrom.forEach((provider, amount) -> provider.getSource().addSourceLong(amount));
             return null;
         }
-
-        return new ArrayList<>(takenFrom.keys());
+        return new ArrayList<>(takenFrom.keySet());
     }
     /**
      * @deprecated Use {@link SourceUtil#takeSourceMultipleWithParticles(BlockPos, Level, int, int)}
@@ -171,10 +169,6 @@ public class SourceUtil {
      * Returns the position where the source was taken, or null if none were found.
      */
     public static boolean hasSourceNearby(BlockPos pos, Level world, int range, int source) {
-        Optional<BlockPos> loc = BlockPos.findClosestMatch(pos, range, range, (b) -> world.getBlockEntity(b) instanceof SourceJarTile jar && jar.getSource() >= source);
-        if(loc.isPresent()){
-            return true;
-        }
-        return SourceManager.INSTANCE.hasSourceNearby(pos, world, range, source) != null;
+        return canTakeSource(pos, world, range).stream().anyMatch(provider -> provider.getSource().getSourceLong() >= source);
     }
 }
