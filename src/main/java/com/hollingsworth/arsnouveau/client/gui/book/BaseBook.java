@@ -6,7 +6,6 @@ import com.hollingsworth.arsnouveau.api.spell.SpellValidationError;
 import com.hollingsworth.arsnouveau.client.gui.BookSlider;
 import com.hollingsworth.arsnouveau.client.gui.ModdedScreen;
 import com.hollingsworth.arsnouveau.client.gui.buttons.ANButton;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.network.chat.Component;
@@ -65,20 +64,20 @@ public class BaseBook extends ModdedScreen {
     }
 
     public void drawForegroundElements(int mouseX, int mouseY, float partialTicks) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
     }
 
     public void drawScreenAfterScale(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        renderBackground(graphics, mouseX, mouseY, partialTicks);
+        extractBackground(graphics, mouseX, mouseY, partialTicks);
         var poseStack = graphics.pose();
         poseStack.pushMatrix();
         poseStack.translate(bookLeft, bookTop);
-        RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
+
         drawBackgroundElements(graphics, mouseX, mouseY, partialTicks);
         drawForegroundElements(mouseX, mouseY, partialTicks);
         poseStack.popMatrix();
         for (Renderable renderable : this.renderables) {
-            renderable.render(graphics, mouseX, mouseY, partialTicks);
+            renderable.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         }
         drawTooltip(graphics, mouseX, mouseY);
     }
@@ -88,7 +87,7 @@ public class BaseBook extends ModdedScreen {
     }
 
     @Override
-    protected void renderBlurredBackground(float pPartialTick) {
+    protected void extractBlurredBackground(GuiGraphicsExtractor graphics) {
 
     }
 }

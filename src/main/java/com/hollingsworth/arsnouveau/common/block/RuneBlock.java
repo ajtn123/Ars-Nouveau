@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.redstone.Orientation;
 import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
@@ -113,8 +114,8 @@ public class RuneBlock extends TickableModBlock {
     }
 
     @Override
-    public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
-        super.entityInside(state, worldIn, pos, entityIn);
+    public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn, InsideBlockEffectApplier effects, boolean precise) {
+        super.entityInside(state, worldIn, pos, entityIn, effects, precise);
         List<Entity> entities = worldIn.getEntitiesOfClass(Entity.class, getShape(state, worldIn, pos, CollisionContext.empty()).bounds().move(pos), EntitySelector.NO_SPECTATORS.and((p_289691_) -> {
             return !p_289691_.isIgnoringBlockTriggers();
         }));

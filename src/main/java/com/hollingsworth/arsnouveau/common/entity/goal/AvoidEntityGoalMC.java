@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity.goal;
 
+import net.minecraft.server.level.ServerLevel;
 import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntitySelector;
@@ -38,11 +39,12 @@ public class AvoidEntityGoalMC<T extends LivingEntity> extends Goal {
         this.sprintSpeedModifier = sprintModifier;
         this.pathNav = carby.getNavigation();
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        this.avoidEntityTargeting = (TargetingConditions.forCombat().range(maxDist).selector(selectPredicate.and(avoidPredicate)));
+        this.avoidEntityTargeting = (TargetingConditions.forCombat().range(maxDist).selector((entity, level) -> selectPredicate.test(entity) && avoidPredicate.test(entity)));
     }
 
     public boolean canUse() {
-        this.toAvoid = this.mob.level.getNearestEntity(this.avoidClass, this.avoidEntityTargeting, this.mob, this.mob.getX(), this.mob.getY(), this.mob.getZ(), this.mob.getBoundingBox().inflate(this.maxDist, 3.0D, this.maxDist));
+        if (!(mob.level() instanceof ServerLevel server)) return false;
+        this.toAvoid = server.getNearestEntity(this.avoidClass, this.avoidEntityTargeting, this.mob, this.mob.getX(), this.mob.getY(), this.mob.getZ(), this.mob.getBoundingBox().inflate(this.maxDist, 3.0D, this.maxDist));
         if (this.toAvoid == null) {
             return false;
         } else {

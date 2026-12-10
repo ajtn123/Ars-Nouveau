@@ -30,12 +30,12 @@ public abstract class FlyingFamiliarEntity extends FamiliarEntity {
     }
 
     @Override
-    protected int calculateFallDamage(float p_225508_1_, float p_225508_2_) {
+    protected int calculateFallDamage(double p_225508_1_, float p_225508_2_) {
         return 0;
     }
 
     @Override
-    public boolean causeFallDamage(float p_147187_, float p_147188_, @NotNull DamageSource p_147189_) {
+    public boolean causeFallDamage(double p_147187_, float p_147188_, @NotNull DamageSource p_147189_) {
         return false;
     }
 }

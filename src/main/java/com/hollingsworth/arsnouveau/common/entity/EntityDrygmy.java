@@ -82,7 +82,7 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
     public static String[] COLORS = {"brown", "cyan", "orange"};
 
     @Override
-    protected int getBaseExperienceReward() {
+    protected int getBaseExperienceReward(ServerLevel level) {
         return 0;
     }
 
@@ -159,9 +159,9 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
                     (float) (vec.z) - Math.cos((ClientInfo.ticksInGame) / 8D),
                     0, 0, 0);
         }
-        if (!isTamed() && !this.entityData.get(BEING_TAMED) && level.getGameTime() % 40 == 0) {
+        if (level() instanceof ServerLevel server && !isTamed() && !this.entityData.get(BEING_TAMED) && level.getGameTime() % 40 == 0) {
             for (ItemEntity itementity : this.level.getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(1))) {
-                pickUpItem(itementity);
+                pickUpItem(server, itementity);
             }
         }
         if (!isTamed() && this.entityData.get(BEING_TAMED)) {
@@ -284,7 +284,7 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
     }
 
     @Override
-    protected void pickUpItem(ItemEntity itemEntity) {
+    protected void pickUpItem(ServerLevel level, ItemEntity itemEntity) {
         if (!isTamed() && !entityData.get(BEING_TAMED) && itemEntity.getItem().is(ItemTagProvider.WILDEN_DROP_TAG)) {
             entityData.set(BEING_TAMED, true);
             itemEntity.getItem().shrink(1);

@@ -1,6 +1,6 @@
 package com.hollingsworth.arsnouveau.client.gui;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
@@ -8,7 +8,7 @@ public class PatchouliTooltipEvent {
 
     private static float lexiconLookupTime = 0;
 
-    public static void onTooltip(PoseStack ms, ItemStack stack, int mouseX, int mouseY) {
+    public static void onTooltip(Matrix3x2fStack ms, ItemStack stack, int mouseX, int mouseY) {
 //        Minecraft mc = Minecraft.getInstance();
 //        int tooltipX = mouseX;
 //        int tooltipY = mouseY - 4;

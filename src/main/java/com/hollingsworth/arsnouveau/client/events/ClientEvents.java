@@ -19,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
@@ -40,11 +39,14 @@ public class ClientEvents {
 
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void renderWorldLastEvent(final RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS) {
-            PantomimeRenderer.renderOutline(event.getPoseStack());
-        }
+    @SubscribeEvent
+    public static void extractPantomime(ExtractLevelRenderStateEvent event) {
+        PantomimeRenderer.extractOutline(event);
+    }
+
+    @SubscribeEvent
+    public static void submitPantomime(SubmitCustomGeometryEvent event) {
+        PantomimeRenderer.submitOutline(event);
     }
 
     @SubscribeEvent
@@ -68,10 +70,10 @@ public class ClientEvents {
     }
 
     @SubscribeEvent
-    public static void highlightBlockEvent(RenderHighlightEvent.Block e) {
-        Level level = Minecraft.getInstance().level;
+    public static void highlightBlockEvent(ExtractBlockOutlineRenderStateEvent e) {
+        Level level = e.getLevel();
         if (level != null) {
-            BlockEntity be = level.getBlockEntity(e.getTarget().getBlockPos());
+            BlockEntity be = level.getBlockEntity(e.getBlockPos());
             if (be instanceof SkyBlockTile skyTile && !skyTile.showFacade()) {
                 e.setCanceled(true);
             }

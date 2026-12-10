@@ -25,11 +25,9 @@ public class ClientEventHandler {
      * @param event the catched event.
      */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void renderWorldLastEvent(final RenderLevelStageEvent event) {
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS) {
-            ClientInfo.partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-            LightManager.updateAll(event.getLevelRenderer());
-        }
+    public static void renderWorldLastEvent(final RenderLevelStageEvent.AfterTranslucentBlocks event) {
+        ClientInfo.partialTicks = net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        LightManager.updateAll(event.getLevelRenderer());
     }
 
     @SubscribeEvent

@@ -38,8 +38,13 @@ public class BuddingConversionRecipeCategory implements IRecipeCategory<BuddingC
     }
 
     @Override
-    public IDrawable getBackground() {
-        return background;
+    public int getWidth() {
+        return background.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return background.getHeight();
     }
 
     @Override
@@ -49,6 +54,7 @@ public class BuddingConversionRecipeCategory implements IRecipeCategory<BuddingC
 
     @Override
     public void draw(BuddingConversionRecipe recipe, @NotNull IRecipeSlotsView slotsView, @NotNull GuiGraphicsExtractor matrixStack, double mouseX, double mouseY) {
+        background.draw(matrixStack, 0, 0);
         arrow.draw(matrixStack, 48, 5   );
     }
 

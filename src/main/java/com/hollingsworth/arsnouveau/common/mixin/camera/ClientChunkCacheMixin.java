@@ -3,6 +3,8 @@ package com.hollingsworth.arsnouveau.common.mixin.camera;
 import com.hollingsworth.arsnouveau.common.camera.ANIChunkStorageProvider;
 import com.hollingsworth.arsnouveau.common.camera.CameraController;
 import com.hollingsworth.arsnouveau.common.util.CameraUtil;
+import java.util.Map;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -92,7 +94,7 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
 
             if (chunk != null && chunk.getPos().x() == x && chunk.getPos().z() == z) {
                 NeoForge.EVENT_BUS.post(new ChunkEvent.Unload(chunk));
-                cameraStorage.replace(i, chunk, null);
+                cameraStorage.drop(i, chunk);
 
             }
         }
@@ -103,7 +105,7 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
      * them to be acquired afterwards
      */
     @Inject(method = "replaceWithPacketData", at = @At(value = "HEAD"), cancellable = true)
-    private void an$onReplace(int x, int z, FriendlyByteBuf buffer, CompoundTag chunkTag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> tagOutputConsumer, CallbackInfoReturnable<LevelChunk> callback) {
+    private void an$onReplace(int x, int z, FriendlyByteBuf buffer, Map<Heightmap.Types, long[]> heightmaps, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> tagOutputConsumer, CallbackInfoReturnable<LevelChunk> callback) {
         ClientChunkCache.Storage cameraStorage = CameraController.getCameraStorage();
 
         if (CameraUtil.isPlayerMountedOnCamera(Minecraft.getInstance().player) && cameraStorage.inRange(x, z)) {
@@ -113,11 +115,11 @@ public abstract class ClientChunkCacheMixin implements ANIChunkStorageProvider {
 
             if (!isValidChunk(chunk, x, z)) {
                 chunk = new LevelChunk(level, chunkPos);
-                chunk.replaceWithPacketData(buffer, chunkTag, tagOutputConsumer);
+                chunk.replaceWithPacketData(buffer, heightmaps, tagOutputConsumer);
                 cameraStorage.replace(index, chunk);
             }
             else
-                chunk.replaceWithPacketData(buffer, chunkTag, tagOutputConsumer);
+                chunk.replaceWithPacketData(buffer, heightmaps, tagOutputConsumer);
 
             level.onChunkLoaded(chunkPos);
 

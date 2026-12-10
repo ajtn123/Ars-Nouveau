@@ -60,7 +60,7 @@ public record CasterTomeData(String name, List<Identifier> spell, Identifier tom
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider p_267052_) {
-        Item tomeType = BuiltInRegistries.ITEM.get(this.tomeType);
+        Item tomeType = BuiltInRegistries.ITEM.getValue(this.tomeType);
         if (tomeType == Items.AIR)
             tomeType = ItemsRegistry.CASTER_TOME.asItem();
         var spell = new Spell().mutable();

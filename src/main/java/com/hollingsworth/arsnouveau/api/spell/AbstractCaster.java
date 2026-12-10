@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.api.spell;
 
+import net.minecraft.network.chat.FontDescription;
 import com.google.common.collect.ImmutableMap;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.sound.ConfiguredSpellSound;
@@ -353,7 +354,7 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
             pTooltipAdder.accept(Component.literal(getSpellName()));
         }
         if (isSpellHidden()) {
-            pTooltipAdder.accept(Component.literal(getHiddenRecipe()).withStyle(Style.EMPTY.withFont(Identifier.fromNamespaceAndPath("minecraft", "alt")).withColor(ChatFormatting.GOLD)));
+            pTooltipAdder.accept(Component.literal(getHiddenRecipe()).withStyle(Style.EMPTY.withFont(new FontDescription.Resource(Identifier.withDefaultNamespace("alt"))).withColor(ChatFormatting.GOLD)));
         } else {
             Spell spell = getSpell();
             pTooltipAdder.accept(Component.literal(spell.getDisplayString()));

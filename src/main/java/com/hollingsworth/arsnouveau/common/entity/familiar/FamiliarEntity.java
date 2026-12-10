@@ -214,7 +214,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
     }
 
     @Override
-    public boolean canTrample(@NotNull BlockState state, @NotNull BlockPos pos, float fallDistance) {
+    public boolean canTrample(ServerLevel level, @NotNull BlockState state, @NotNull BlockPos pos, double fallDistance) {
         return false;
     }
 
@@ -239,7 +239,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
         if (getOwnerID() != null)
             tag.store("ownerID", UUIDUtil.CODEC, getOwnerID());
         tag.putBoolean("terminated", terminatedFamiliar);
-        tag.store("familiarData", CompoundTag.CODEC, getPersistentFamiliarData().toTag(level));
+        tag.store("familiarData", CompoundTag.CODEC, getPersistentFamiliarData().toTag(level) instanceof CompoundTag data ? data : new CompoundTag());
         if (holderID != null) {
             tag.putString("holderID", holderID.toString());
         }
@@ -292,7 +292,7 @@ public abstract class FamiliarEntity extends PathfinderMob implements GeoEntity,
      * @param tag The persistent data tag stored on the player.
      */
     public void setTagData(@Nullable CompoundTag tag) {
-        this.persistentData = deserializePersistentData(tag != null && tag.contains("familiarData") ? tag.getCompound("familiarData") : new CompoundTag());
+        this.persistentData = deserializePersistentData(tag != null && tag.contains("familiarData") ? tag.getCompoundOrEmpty("familiarData") : new CompoundTag());
         syncAfterPersistentFamiliarInit();
     }
 

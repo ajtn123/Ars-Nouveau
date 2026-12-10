@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.spell.effect;
 
+import net.minecraft.world.phys.Vec3;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.item.inv.ExtractedStack;
 import com.hollingsworth.arsnouveau.api.item.inv.InventoryManager;
@@ -130,7 +131,7 @@ public class EffectInteract extends AbstractEffect {
                 target.interact(player, getHand(player), target.position());
             }
         } else {
-            player.interactOn(target, InteractionHand.MAIN_HAND);
+            player.interactOn(target, InteractionHand.MAIN_HAND, Vec3.ZERO);
         }
     }
 
@@ -177,9 +178,7 @@ public class EffectInteract extends AbstractEffect {
             for(ItemStack i : player.getInventory().getNonEquipmentItems()){
                 manager.insertOrDrop(i, world, rayTraceResult.getBlockPos());
             }
-            for(ItemStack i : player.inventory.offhand){
-                manager.insertOrDrop(i, world, rayTraceResult.getBlockPos());
-            }
+            manager.insertOrDrop(player.getOffhandItem(), world, rayTraceResult.getBlockPos());
         }
     }
 

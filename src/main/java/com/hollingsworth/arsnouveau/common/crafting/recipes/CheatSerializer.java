@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.crafting.recipes;
 
+import net.minecraft.network.codec.ByteBufCodecs;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -30,10 +31,10 @@ public class CheatSerializer {
     }
 
     public static <T> T fromNetwork(Codec<T> codec, RegistryFriendlyByteBuf friendlyByteBuf) {
-        return friendlyByteBuf.readJsonWithCodec(codec);
+        return ByteBufCodecs.fromCodecWithRegistriesTrusted(codec).decode(friendlyByteBuf);
     }
 
     public static <T> void toNetwork(Codec<T> codec, RegistryFriendlyByteBuf friendlyByteBuf, T obj) {
-        friendlyByteBuf.writeJsonWithCodec(codec, obj);
+        ByteBufCodecs.fromCodecWithRegistriesTrusted(codec).encode(friendlyByteBuf, obj);
     }
 }

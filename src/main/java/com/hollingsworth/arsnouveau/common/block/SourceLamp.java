@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.api.spell.ILightable;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentDampen;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -39,7 +40,7 @@ public class SourceLamp extends CopperBulbBlock implements ILightable {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState pState, Level pLevel, BlockPos pPos) {
+    protected int getAnalogOutputSignal(BlockState pState, Level pLevel, BlockPos pPos, Direction direction) {
         return pLevel.getBlockState(pPos).getValue(LIT) ? pState.getValue(LIGHT_LEVEL) : 0;
     }
 }

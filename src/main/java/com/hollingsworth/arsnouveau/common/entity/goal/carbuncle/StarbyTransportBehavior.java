@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity.goal.carbuncle;
 
+import com.hollingsworth.arsnouveau.common.util.ANCodecs;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.hollingsworth.arsnouveau.ArsNouveau;
@@ -58,7 +59,7 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
         if (!entity.isTamed())
             return;
 
-        this.itemScroll = ItemStack.parseOptional(entity.level.registryAccess(), tag.getCompound("itemScroll"));
+        this.itemScroll = tag.getCompound("itemScroll").map(saved -> ANCodecs.decode(entity.level.registryAccess(), ItemStack.CODEC, saved)).orElse(ItemStack.EMPTY);
     }
 
     @Override
@@ -275,7 +276,7 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
     public CompoundTag toTag(CompoundTag tag) {
         super.toTag(tag);
         if (!itemScroll.isEmpty()) {
-            tag.put("itemScroll", itemScroll.save(level.registryAccess()));
+            tag.put("itemScroll", ANCodecs.encode(level.registryAccess(), ItemStack.CODEC, itemScroll));
         }
         return tag;
     }

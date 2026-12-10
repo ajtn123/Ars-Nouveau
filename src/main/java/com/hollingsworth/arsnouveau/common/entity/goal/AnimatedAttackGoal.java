@@ -96,7 +96,7 @@ public class AnimatedAttackGoal extends Goal {
             return false;
         } else if (!this.followingTargetEvenIfNotSeen) {
             return !this.mob.getNavigation().isDone();
-        } else if (!this.mob.isWithinRestriction(livingentity.blockPosition())) {
+        } else if (!this.mob.isWithinHome(livingentity.blockPosition())) {
             return false;
         } else {
             return !(livingentity instanceof Player) || !livingentity.isSpectator() && !((Player) livingentity).isCreative();

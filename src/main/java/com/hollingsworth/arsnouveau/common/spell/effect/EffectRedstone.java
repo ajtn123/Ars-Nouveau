@@ -47,8 +47,10 @@ public class EffectRedstone extends AbstractEffect {
                 if (!world.isInWorldBounds(pos1))
                     return;
                 pos1 = pos1.immutable();
-                RedstoneSavedData.from((ServerLevel) world).SIGNAL_MAP.put(pos1, new RedstoneSavedData.Entry(pos1, signalModifier, delay));
-                world.neighborChanged(pos1, world.getBlockState(pos1).getBlock(), pos1);
+                var signals = RedstoneSavedData.from((ServerLevel) world);
+                signals.SIGNAL_MAP.put(pos1, new RedstoneSavedData.Entry(pos1, signalModifier, delay));
+                signals.setDirty();
+                world.neighborChanged(pos1, world.getBlockState(pos1).getBlock(), null);
                 world.updateNeighborsAt(pos1, world.getBlockState(pos1).getBlock());
             } else {
 

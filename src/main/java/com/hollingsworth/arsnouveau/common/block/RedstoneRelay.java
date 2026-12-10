@@ -72,26 +72,6 @@ public class RedstoneRelay extends TickableModBlock implements EntityBlock {
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.is(pNewState.getBlock())) {
-            return;
-        }
-        if(pLevel.isClientSide()){
-            super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
-            return;
-        }
-        if(!(pLevel.getBlockEntity(pPos) instanceof RedstoneRelayTile thisTile))
-            return;
-        BlockPos worldPosition = pPos.immutable();
-        for(BlockPos pos : thisTile.powering){
-            if(pLevel.getBlockEntity(pos) instanceof RedstoneRelayTile redstoneRelayTile){
-                redstoneRelayTile.onParentRemoved(worldPosition);
-            }
-        }
-        super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
-    }
-
-    @Override
     public void onPlace(BlockState pState, Level pLevel, BlockPos pPos, BlockState pOldState, boolean pIsMoving) {
         super.onPlace(pState, pLevel, pPos, pOldState, pIsMoving);
         updatePower(pLevel, pPos, pState);

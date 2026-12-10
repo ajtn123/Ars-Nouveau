@@ -39,6 +39,7 @@ public class MagicFire extends BaseFireBlock {
     private static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION.entrySet().stream().filter((p_53467_) -> {
         return p_53467_.getKey() != Direction.DOWN;
     }).collect(Util.toMap());
+    private static final VoxelShape DOWN_AABB = Block.box(0, 0, 0, 16, 1, 16);
     private static final VoxelShape UP_AABB = Block.box(0.0D, 15.0D, 0.0D, 16.0D, 16.0D, 16.0D);
     private static final VoxelShape WEST_AABB = Block.box(0.0D, 0.0D, 0.0D, 1.0D, 16.0D, 16.0D);
     private static final VoxelShape EAST_AABB = Block.box(15.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
@@ -94,7 +95,9 @@ public class MagicFire extends BaseFireBlock {
      * returns its solidified counterpart.
      * Note that this method should ideally consider only the specific direction passed in.
      */
-    public BlockState updateShape(BlockState pState, Direction pFacing, BlockState pFacingState, LevelAccessor pLevel, BlockPos pCurrentPos, BlockPos pFacingPos) {
+    @Override
+    public BlockState updateShape(BlockState pState, LevelReader pLevel, ScheduledTickAccess ticks, BlockPos pCurrentPos,
+                                  Direction pFacing, BlockPos pFacingPos, BlockState pFacingState, RandomSource random) {
         return this.canSurvive(pState, pLevel, pCurrentPos) ? this.getStateWithAge(pLevel, pCurrentPos, pState.getValue(AGE)) : Blocks.AIR.defaultBlockState();
     }
 
@@ -175,7 +178,7 @@ public class MagicFire extends BaseFireBlock {
     }
 
 
-    private BlockState getStateWithAge(LevelAccessor pLevel, BlockPos pPos, int pAge) {
+    private BlockState getStateWithAge(BlockGetter pLevel, BlockPos pPos, int pAge) {
         BlockState blockstate = getState(pLevel, pPos);
         return blockstate.setValue(AGE, pAge);
     }

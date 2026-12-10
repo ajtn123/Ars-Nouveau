@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.api.ritual;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueInput;
 import com.hollingsworth.arsnouveau.common.mixin.structure.StructureTemplateAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -74,14 +77,14 @@ public abstract class StructureRitual extends AbstractRitual {
                     BlockPos translatedPos = getPos().offset(entityInfo.blockPos.getX(), entityInfo.blockPos.getY(), entityInfo.blockPos.getZ()).offset(offset);
                     Optional<Entity> entity;
                     try{
-                        CompoundTag entityTag = entityInfo.nbt;
+                        CompoundTag entityTag = entityInfo.nbt.copy();
                         entityTag.remove("UUID");
-                        entity = EntityType.create(entityTag, getWorld());
+                        entity = EntityType.create(TagValueInput.create(ProblemReporter.DISCARDING, getWorld().registryAccess(), entityTag), getWorld(), EntitySpawnReason.STRUCTURE);
                     }catch (Exception e){
                         continue;
                     }
                     if(entity.isPresent()){
-                        entity.get().moveTo(translatedPos.getX(), translatedPos.getY(), translatedPos.getZ());
+                        entity.get().snapTo(translatedPos, entity.get().getYRot(), entity.get().getXRot());
                         getWorld().addFreshEntity(entity.get());
                     }
                 }
@@ -93,14 +96,12 @@ public abstract class StructureRitual extends AbstractRitual {
             if (getWorld().getBlockState(translatedPos).canBeReplaced()) {
                 getWorld().setBlock(translatedPos, blockInfo.state(), 2);
                 BlockEntity blockentity1 = getWorld().getBlockEntity(translatedPos);
-                if (blockentity1 != null) {
+                if (blockentity1 != null && blockInfo.nbt() != null) {
+                    CompoundTag blockData = blockInfo.nbt().copy();
                     if (blockentity1 instanceof RandomizableContainerBlockEntity) {
-                        blockInfo.nbt().putLong("LootTableSeed", getWorld().getRandom().nextLong());
+                        blockData.putLong("LootTableSeed", getWorld().getRandom().nextLong());
                     }
-
-                    if(blockInfo.nbt() != null) {
-                        blockentity1.loadWithComponents(blockInfo.nbt(), getWorld().registryAccess());
-                    }
+                    blockentity1.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, getWorld().registryAccess(), blockData));
                 }
                 getWorld().playSound(null, translatedPos, blockInfo.state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 placeCount++;

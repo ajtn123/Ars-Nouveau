@@ -39,7 +39,7 @@ public class FamiliarAmethystGolem extends FamiliarEntity {
     }
 
     @Override
-    public PlayState walkPredicate(AnimationState event) {
+    public PlayState walkPredicate(AnimationTest<? extends FamiliarEntity> event) {
         if (event.isMoving()) {
             event.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
             return PlayState.CONTINUE;

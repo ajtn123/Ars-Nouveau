@@ -27,8 +27,4 @@ public class CreativeSourceJar extends SourceJar {
         return new CreativeSourceJarTile(pos, state);
     }
 
-    @Override
-    public void appendHoverText(ItemStack stack, @Nullable Item.TooltipContext context, List<Component> tooltip, TooltipFlag flagIn) {
-        tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness",100));
-    }
 }

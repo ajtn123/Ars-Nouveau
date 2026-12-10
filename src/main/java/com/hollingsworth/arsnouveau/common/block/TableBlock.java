@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
@@ -45,7 +48,7 @@ public abstract class TableBlock extends TickableModBlock{
         if (!world.isClientSide()) {
             BlockPos blockpos = pos.relative(state.getValue(FACING));
             world.setBlock(blockpos, state.setValue(PART, ThreePartBlock.HEAD), 3);
-            world.blockUpdated(pos, Blocks.AIR);
+            world.updateNeighborsAt(pos, Blocks.AIR);
             state.updateNeighbourShapes(world, pos, 3);
         }
     }
@@ -59,15 +62,17 @@ public abstract class TableBlock extends TickableModBlock{
     }
 
     // If the user breaks the other side of the table, this side needs to drop its item
-    public BlockState tearDown(BlockState state, Direction direction, BlockState state2, LevelAccessor world, BlockPos pos, BlockPos pos2) {
+    public BlockState tearDown(BlockState state, Direction direction, BlockState state2, LevelReader world, BlockPos pos, BlockPos pos2) {
         return Blocks.AIR.defaultBlockState();
     }
 
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state2, LevelAccessor world, BlockPos pos, BlockPos pos2) {
+    @Override
+    public BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess ticks, BlockPos pos,
+                                  Direction direction, BlockPos pos2, BlockState state2, RandomSource random) {
         if (direction == getNeighbourDirection(state.getValue(PART), state.getValue(FACING))) {
             return state2.is(this) && state2.getValue(PART) != state.getValue(PART) ? state : tearDown(state, direction, state2, world, pos, pos2);
         } else {
-            return super.updateShape(state, direction, state2, world, pos, pos2);
+            return super.updateShape(state, world, ticks, pos, direction, pos2, state2, random);
         }
     }
 

@@ -99,7 +99,7 @@ public class WildenStalker extends Monster implements GeoEntity {
     }
 
     @Override
-    protected int calculateFallDamage(float distance, float damageMultiplier) {
+    protected int calculateFallDamage(double distance, float damageMultiplier) {
         return 0;
     }
 
@@ -112,7 +112,7 @@ public class WildenStalker extends Monster implements GeoEntity {
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    public int getBaseExperienceReward(ServerLevel level) {
         return 8;
     }
 
@@ -123,7 +123,7 @@ public class WildenStalker extends Monster implements GeoEntity {
         return 0.4F;
     }
 
-    private PlayState flyPredicate(software.bernie.geckolib.animation.AnimationState event) {
+    private PlayState flyPredicate(AnimationTest<WildenStalker> event) {
         if(isFlying()) {
             event.controller().setAnimation(RawAnimation.begin().thenPlay("fly"));
             return PlayState.CONTINUE;
@@ -131,7 +131,7 @@ public class WildenStalker extends Monster implements GeoEntity {
         return PlayState.STOP;
     }
 
-    private PlayState groundPredicate(software.bernie.geckolib.animation.AnimationState e) {
+    private PlayState groundPredicate(AnimationTest<WildenStalker> e) {
         if(isFlying()){
             return PlayState.STOP;
         }else if(e.isMoving()){

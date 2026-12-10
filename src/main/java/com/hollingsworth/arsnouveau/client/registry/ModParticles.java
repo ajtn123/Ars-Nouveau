@@ -1,7 +1,6 @@
 package com.hollingsworth.arsnouveau.client.registry;
 
 import com.hollingsworth.arsnouveau.client.particle.*;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,10 +27,10 @@ public class ModParticles {
 
     @SubscribeEvent
     public static void registerFactories(RegisterParticleProvidersEvent evt) {
-        Minecraft.getInstance().particleEngine.register(GLOW_TYPE.get(), GlowParticleProvider::new);
-        Minecraft.getInstance().particleEngine.register(LINE_TYPE.get(), LineParticleProvider::new);
-        Minecraft.getInstance().particleEngine.register(SPARKLE_TYPE.get(), SparkleParticleProvider::new);
-        Minecraft.getInstance().particleEngine.register(HELIX_TYPE.get(), HelixParticleData::new);
-        Minecraft.getInstance().particleEngine.register(BUBBLE_TYPE.get(), BubbleParticle.Provider::new);
+        evt.registerSpriteSet(GLOW_TYPE.get(), GlowParticleProvider::new);
+        evt.registerSpriteSet(LINE_TYPE.get(), LineParticleProvider::new);
+        evt.registerSpriteSet(SPARKLE_TYPE.get(), SparkleParticleProvider::new);
+        evt.registerSpriteSet(HELIX_TYPE.get(), HelixParticleData::new);
+        evt.registerSpriteSet(BUBBLE_TYPE.get(), BubbleParticle.Provider::new);
     }
 }

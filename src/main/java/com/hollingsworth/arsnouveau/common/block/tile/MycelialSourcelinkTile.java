@@ -65,7 +65,7 @@ public class MycelialSourcelinkTile extends SourcelinkTile {
     }
 
     public int getSourceValue(ItemStack i) {
-        var food = i.getItem().getFoodProperties(i, null);
+        var food = i.get(net.minecraft.core.component.DataComponents.FOOD);
         if(food == null){
             return 0;
         }

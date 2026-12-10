@@ -1,6 +1,8 @@
 package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.common.block.tile.RepositoryTile;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.Container;
@@ -45,23 +47,16 @@ public class RepositoryBlock extends ModBlock implements EntityBlock {
             if (blockentity instanceof RepositoryTile tile) {
                 pPlayer.openMenu(tile);
                 pPlayer.awardStat(Stats.OPEN_CHEST);
-                PiglinAi.angerNearbyPiglins(pPlayer, true);
+                if (pLevel instanceof ServerLevel server) PiglinAi.angerNearbyPiglins(server, pPlayer, true);
             }
 
             return InteractionResult.CONSUME;
         }
     }
 
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (!pState.is(pNewState.getBlock())) {
-            BlockEntity blockentity = pLevel.getBlockEntity(pPos);
-            if (blockentity instanceof Container container) {
-                Containers.dropContents(pLevel, pPos, container);
-                pLevel.updateNeighbourForOutputSignal(pPos, this);
-            }
-
-            super.onRemove(pState, pLevel, pPos, pNewState, pIsMoving);
-        }
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     @Override
@@ -79,7 +74,7 @@ public class RepositoryBlock extends ModBlock implements EntityBlock {
         return true;
     }
 
-    public int getAnalogOutputSignal(BlockState pBlockState, Level pLevel, BlockPos pPos) {
+    public int getAnalogOutputSignal(BlockState pBlockState, Level pLevel, BlockPos pPos, Direction direction) {
         return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(pLevel.getBlockEntity(pPos));
     }
 }

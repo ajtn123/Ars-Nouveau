@@ -35,7 +35,7 @@ public class TagScryer implements IScryer {
         TagScryer scryer = new TagScryer();
         if (tag.contains("blockTag")) {
             var tagKey = TagKey.create(Registries.BLOCK, Identifier.tryParse(tag.getStringOr("blockTag", "")));
-            var blocks = BuiltInRegistries.BLOCK.getTag(tagKey);
+            var blocks = BuiltInRegistries.BLOCK.get(tagKey);
             if(blocks.isEmpty()){
                 return scryer;
             }

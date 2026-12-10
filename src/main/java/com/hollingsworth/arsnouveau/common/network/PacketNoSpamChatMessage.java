@@ -78,14 +78,15 @@ public class PacketNoSpamChatMessage extends AbstractPacket {
         // This packet is only registered to be received on the client
         if (overlayMessage) {
             if (Minecraft.getInstance().player != null) {
-                Minecraft.getInstance().player.displayClientMessage(message, true);
+                minecraft.gui.setOverlayMessage(message, false);
             }
         } else {
             ChatComponent gui = minecraft.gui.getChat();
             ChatComponentAccessor chatComponentAccessor = (ChatComponentAccessor) gui;
             chatComponentAccessor.getAllMessages().removeIf(m -> m.signature() != null && m.signature().equals(AN_SIGNATURE));
             gui.rescaleChat();
-            gui.addMessage(message.plainCopy().setStyle(Style.EMPTY.withColor(ChatFormatting.GOLD)), AN_SIGNATURE, GuiMessageTag.system());
+            chatComponentAccessor.arsNouveau$addMessage(message.plainCopy().setStyle(Style.EMPTY.withColor(ChatFormatting.GOLD)),
+                    AN_SIGNATURE, net.minecraft.client.multiplayer.chat.GuiMessageSource.SYSTEM_SERVER, GuiMessageTag.system());
 
         }
     }

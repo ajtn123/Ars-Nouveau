@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.mob_jar;
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.core.component.DataComponents;
 import com.hollingsworth.arsnouveau.api.item.inv.FilterableItemHandler;
 import com.hollingsworth.arsnouveau.api.item.inv.InventoryManager;
 import com.hollingsworth.arsnouveau.api.item.inv.MultiInsertReference;
@@ -109,7 +111,7 @@ public class AllayBehavior extends JarBehavior<Allay> {
         super.getTooltip(tile, tooltips);
         Allay allay = entityFromJar(tile);
         if(allay.getMainHandItem().getItem() instanceof ItemScroll scroll){
-            scroll.appendHoverText(allay.getMainHandItem(), Item.TooltipContext.of(tile.getLevel()), tooltips, TooltipFlag.Default.NORMAL);
+            scroll.appendHoverText(allay.getMainHandItem(), Item.TooltipContext.of(tile.getLevel()), allay.getMainHandItem().getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT), tooltips::add, TooltipFlag.Default.NORMAL);
         }
     }
 }

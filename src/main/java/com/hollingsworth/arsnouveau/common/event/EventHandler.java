@@ -36,6 +36,7 @@ import com.hollingsworth.arsnouveau.common.spell.effect.EffectWololo;
 import com.hollingsworth.arsnouveau.setup.config.Config;
 import com.hollingsworth.arsnouveau.setup.registry.*;
 import com.hollingsworth.arsnouveau.setup.reward.Rewards;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -299,7 +300,7 @@ public class EventHandler {
 
     @SubscribeEvent
     public static void eatEvent(LivingEntityUseItemEvent.Finish event) {
-        if (!event.getEntity().level.isClientSide() && event.getItem().getItem().getFoodProperties(event.getItem(), event.getEntity()) != null) {
+        if (!event.getEntity().level.isClientSide() && event.getItem().get(DataComponents.FOOD) != null) {
             if (event.getEntity() instanceof Player player) {
                 FoodData stats = player.getFoodData();
                 stats.saturationLevel = (float) (stats.saturationLevel * PerkUtil.perkValue(player, PerkAttributes.WHIRLIESPRIG));

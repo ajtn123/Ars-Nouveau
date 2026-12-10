@@ -77,7 +77,7 @@ import com.geckolib.util.GeckoLibUtil;
 import java.util.ArrayList;
 
 public class WildenChimera extends Monster implements GeoEntity {
-    private final ServerBossEvent bossEvent = (ServerBossEvent) (new ServerBossEvent(this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS)).setDarkenScreen(true).setCreateWorldFog(true);
+    private final ServerBossEvent bossEvent = (ServerBossEvent) (new ServerBossEvent(this.getUUID(), this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS)).setDarkenScreen(true).setCreateWorldFog(true);
     public static final EntityDataAccessor<Boolean> HAS_SPIKES = SynchedEntityData.defineId(WildenChimera.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> HAS_HORNS = SynchedEntityData.defineId(WildenChimera.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Boolean> HAS_WINGS = SynchedEntityData.defineId(WildenChimera.class, EntityDataSerializers.BOOLEAN);
@@ -340,7 +340,7 @@ public class WildenChimera extends Monster implements GeoEntity {
     @Override
     protected void dropCustomDeathLoot(ServerLevel p_348683_, DamageSource p_21385_, boolean p_21387_) {
         super.dropCustomDeathLoot(p_348683_, p_21385_, p_21387_);
-        ItemEntity itementity = this.spawnAtLocation(ItemsRegistry.WILDEN_TRIBUTE.get());
+        ItemEntity itementity = this.spawnAtLocation(p_348683_, ItemsRegistry.WILDEN_TRIBUTE.get());
         if (itementity != null) {
             itementity.setExtendedLifetime();
         }
@@ -486,8 +486,8 @@ public class WildenChimera extends Monster implements GeoEntity {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
         this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
     }
 
@@ -497,7 +497,7 @@ public class WildenChimera extends Monster implements GeoEntity {
 
     @Override
     public void checkDespawn() {
-        if (this.level.getDifficulty() == Difficulty.PEACEFUL && this.shouldDespawnInPeaceful()) {
+        if (this.level.getDifficulty() == Difficulty.PEACEFUL && !getType().isAllowedInPeaceful()) {
             this.remove(RemovalReason.DISCARDED);
         } else {
             this.noActionTime = 0;

@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
+import net.minecraft.world.entity.animal.wolf.WolfSoundVariants;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.common.block.tile.IAnimationListener;
@@ -35,6 +38,9 @@ import com.geckolib.util.GeckoLibUtil;
 
 
 public class WildenHunter extends Monster implements GeoEntity, IAnimationListener {
+    private static final WolfSoundVariant.WolfSoundSet WOLF_SOUNDS =
+            SoundEvents.WOLF_SOUNDS.get(WolfSoundVariants.SoundSet.CLASSIC).adultSounds();
+
 
     public static final EntityDataAccessor<String> ANIM_STATE = SynchedEntityData.defineId(WildenHunter.class, EntityDataSerializers.STRING);
     AnimatableInstanceCache manager = GeckoLibUtil.createInstanceCache(this);
@@ -73,15 +79,15 @@ public class WildenHunter extends Monster implements GeoEntity, IAnimationListen
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSourceIn) {
-        return SoundEvents.WOLF_HURT;
+        return WOLF_SOUNDS.hurtSound().value();
     }
 
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WOLF_DEATH;
+        return WOLF_SOUNDS.deathSound().value();
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    public int getBaseExperienceReward(ServerLevel level) {
         return 5;
     }
 
@@ -99,7 +105,7 @@ public class WildenHunter extends Monster implements GeoEntity, IAnimationListen
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.WOLF_GROWL;
+        return WOLF_SOUNDS.growlSound().value();
     }
 
     public static AttributeSupplier.Builder getModdedAttributes() {

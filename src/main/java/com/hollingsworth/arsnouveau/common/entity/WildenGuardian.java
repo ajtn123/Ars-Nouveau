@@ -84,7 +84,7 @@ public class WildenGuardian extends Monster implements GeoEntity {
     }
 
     @Override
-    protected void actuallyHurt(DamageSource damageSrc, float damageAmount) {
+    protected void actuallyHurt(ServerLevel level, DamageSource damageSrc, float damageAmount) {
         if (!level.isClientSide() && armorCooldown == 0) {
             setArmored(true);
             armorCooldown = 200;
@@ -99,7 +99,7 @@ public class WildenGuardian extends Monster implements GeoEntity {
             }
 
         }
-        super.actuallyHurt(damageSrc, damageAmount);
+        super.actuallyHurt(level, damageSrc, damageAmount);
     }
 
     @Override

@@ -339,14 +339,14 @@ public class BlockUtil {
             }
         }
 
-        player.getInventory().items.set(player.getInventory().getSelectedSlot(), mainhand);
+        player.getInventory().setSelectedItem(mainhand);
 
         if (!bypassTool && (state.getDestroySpeed(level, pos) < 0 || !state.canHarvestBlock(level, pos, player ))) {
             return false;
         }
 
         GameType type = player.getAbilities().instabuild ? GameType.CREATIVE : GameType.SURVIVAL;
-        BlockEvent.BreakEvent exp = CommonHooks.fireBlockBreak(level, type, player, pos, state);
+        BreakBlockEvent exp = CommonHooks.fireBlockBreak(level, type, player, pos, state);
         if (exp.isCanceled()) {
             return false;
         }
@@ -398,7 +398,7 @@ public class BlockUtil {
      * @return If the block was actually removed.
      */
     public static boolean removeBlock(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, boolean canHarvest) {
-        boolean removed = state.onDestroyedByPlayer(level, pos, player, canHarvest, level.getFluidState(pos));
+        boolean removed = state.onDestroyedByPlayer(level, pos, player, player.getMainHandItem(), canHarvest, level.getFluidState(pos));
         if (removed) {
             state.getBlock().destroy(level, pos, state);
         }

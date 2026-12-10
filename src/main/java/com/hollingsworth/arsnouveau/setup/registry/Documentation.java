@@ -793,7 +793,7 @@ public class Documentation {
         return addPage(new DocEntryBuilder(category, stack.getItem().getDescriptionId())
                 .withIcon(item)
                 .withSortNum(order)
-                .withPage(TextEntry.create(Component.translatable("ars_nouveau.page." + getRegistryName(item.asItem()).getPath()), stack.getItem().getDescription(), stack)).withCraftingPages(item));
+                .withPage(TextEntry.create(Component.translatable("ars_nouveau.page." + getRegistryName(item.asItem()).getPath()), stack.getItemName(), stack)).withCraftingPages(item));
     }
 
     public static DocEntry addBasicItem(ItemLike item, DocCategory category, Identifier recipeId) {
@@ -807,7 +807,7 @@ public class Documentation {
         Item item1 = item.asItem();
         return addPage(new DocEntryBuilder(category, item1.getDescriptionId())
                 .withIcon(item)
-                .withPage(TextEntry.create(Component.translatable("ars_nouveau.page." + getRegistryName(item1).getPath()), item1.getDescription(), new ItemStack(item1)))
+                .withPage(TextEntry.create(Component.translatable("ars_nouveau.page." + getRegistryName(item1).getPath()), Component.translatable(item1.getDescriptionId()), new ItemStack(item1)))
                 .withPage(recipePage));
     }
 

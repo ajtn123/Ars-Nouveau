@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity.pathfinding;
 
+import net.minecraft.world.attribute.EnvironmentAttributeReader;
 import com.hollingsworth.arsnouveau.common.util.WorldUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -232,8 +233,8 @@ public class ChunkCache implements LevelReader {
     }
 
     @Override
-    public float getShade(final Direction direction, final boolean b) {
-        return 0;
+    public EnvironmentAttributeReader environmentAttributes() {
+        return this.world.environmentAttributes();
     }
 
     @Override

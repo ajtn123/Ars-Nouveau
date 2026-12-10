@@ -20,7 +20,7 @@ public interface ICameraMountable {
             ServerLevel serverLevel = (ServerLevel) level;
             ServerPlayer serverPlayer = (ServerPlayer) player;
             SectionPos chunkPos = SectionPos.of(pos);
-            int viewDistance = Mth.clamp(serverPlayer.requestedViewDistance(), 2, serverPlayer.server.getPlayerList().getViewDistance());
+            int viewDistance = Mth.clamp(serverPlayer.requestedViewDistance(), 2, serverPlayer.level().getServer().getPlayerList().getViewDistance());
 
             Entity var10 = serverPlayer.getCamera();
             ScryerCamera dummyEntity;

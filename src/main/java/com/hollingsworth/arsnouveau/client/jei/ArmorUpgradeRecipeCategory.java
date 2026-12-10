@@ -42,7 +42,7 @@ public class ArmorUpgradeRecipeCategory extends EnchantingApparatusRecipeCategor
 
         if (!focuses.isEmpty()){
             //takes a copy of the magic armor hovered
-            List<ItemStack> list = focuses.getItemStackFocuses(RecipeIngredientRole.CATALYST).map(i -> i.getTypedValue().getIngredient().copy()).filter(i -> i.getItem() instanceof AnimatedMagicArmor).toList();
+            List<ItemStack> list = focuses.getItemStackFocuses(RecipeIngredientRole.INPUT).map(i -> i.getTypedValue().getIngredient().copy()).filter(i -> i.getItem() instanceof AnimatedMagicArmor).toList();
             List<ItemStack> list2 = focuses.getItemStackFocuses(RecipeIngredientRole.OUTPUT).map(i -> i.getTypedValue().getIngredient().copy()).filter(i -> i.getItem() instanceof AnimatedMagicArmor).toList();
             if (!list.isEmpty()){
                 stacks = list;
@@ -82,6 +82,7 @@ public class ArmorUpgradeRecipeCategory extends EnchantingApparatusRecipeCategor
 
     @Override
     public void draw(ArmorUpgradeRecipe recipe, @NotNull IRecipeSlotsView slotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
+        background.draw(graphics, 0, 0);
         Font renderer = Minecraft.getInstance().font;
         graphics.text(renderer, Component.translatable("ars_nouveau.tier", 1 + recipe.tier), 0, 0, 10,false);
 

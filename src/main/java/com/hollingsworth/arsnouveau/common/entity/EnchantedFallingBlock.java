@@ -216,7 +216,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
             if (!this.onGround() && !isConcreteInWater) {
                 if (!this.level.isClientSide() && (this.time > 100 && (blockpos.getY() <= this.level.getMinY() || blockpos.getY() > this.level.getMaxY() + 1) || this.time > 600)) {
                     if (this.dropItem && canDropItem()) {
-                        this.spawnAtLocation(block);
+                        this.spawnAtLocation((ServerLevel) level(), block);
                     }
 
                     this.discard();
@@ -231,6 +231,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
     }
 
     public BlockPos groundBlock(boolean ignoreAir) {
+        if (!(level() instanceof ServerLevel server)) return null;
         Block block = this.blockState.getBlock();
         BlockPos blockpos = this.blockPosition();
         BlockState blockstate = this.level.getBlockState(blockpos);
@@ -253,7 +254,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
             }
 
             if (this.level.setBlock(blockpos, this.blockState, 3)) {
-                ((ServerLevel) this.level).getChunkSource().chunkMap.broadcast(this, new ClientboundBlockUpdatePacket(blockpos, this.level.getBlockState(blockpos)));
+                server.getChunkSource().blockChanged(blockpos);
                 this.discard();
                 if (block instanceof Fallable fallable) {
                     fallable.onLand(this.level, blockpos, this.blockState, blockstate, new FallingBlockEntity(level, this.getX(), this.getY(), this.getZ(), this.blockState));
@@ -269,10 +270,8 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
                     if (blockentity != null) {
 
                         try {
-                            blockentity.loadWithComponents(this.blockData, level.registryAccess());
-                            if (blockentity instanceof SkullBlockEntity sk && this.blockData != null && this.blockData.contains("SkullOwner")) {
-                                sk.setOwner(ANCodecs.decode(level.registryAccess(), ResolvableProfile.CODEC, this.blockData.getCompoundOrEmpty("SkullOwner")));
-                            }
+                            blockentity.loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(
+                                    net.minecraft.util.ProblemReporter.DISCARDING, server.registryAccess(), this.blockData));
                         } catch (Exception exception) {
                             exception.printStackTrace();
                         }
@@ -295,7 +294,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
                             .parse(NbtOps.INSTANCE, blockData.get("profile"))
                             .resultOrPartial().ifPresent(profile -> itemstack.set(DataComponents.PROFILE, profile));
                 }
-                this.spawnAtLocation(itemstack);
+                this.spawnAtLocation(server, itemstack);
                 return null;
             }
         } else {
@@ -310,7 +309,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
                             .resultOrPartial().ifPresent(profile -> itemstack.set(DataComponents.PROFILE, profile));
 
                 }
-                this.spawnAtLocation(itemstack);
+                this.spawnAtLocation(server, itemstack);
             }
         }
         return null;
@@ -329,7 +328,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
 
     @Override
     protected void onHitEntity(@NotNull EntityHitResult pResult) {
-        if (!hurtEntities)
+        if (!hurtEntities || !(level() instanceof ServerLevel server))
             return;
         super.onHitEntity(pResult);
         Entity entity = pResult.getEntity();
@@ -348,7 +347,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
             entity.igniteForTicks(5);
         }
 
-        if (entity.hurt(damagesource, (float) i)) {
+        if (entity.hurtServer(server, damagesource, (float) i)) {
             if (isEnderman) {
                 return;
             }

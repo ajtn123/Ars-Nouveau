@@ -224,7 +224,7 @@ public class BubbleEntity extends Projectile implements GeoEntity {
     }
 
     @Override
-    public boolean mayInteract(Level pLevel, BlockPos pPos) {
+    public boolean mayInteract(ServerLevel pLevel, BlockPos pPos) {
         return true;
     }
 }

@@ -12,7 +12,8 @@ import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -38,7 +39,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -72,12 +72,6 @@ public class EntityDummy extends PathfinderMob implements ISummon {
         super.defineSynchedData(pBuilder);
         pBuilder.define(OWNER_UUID, Optional.of(Util.NIL_UUID));
     }
-
-    @Override
-    public Iterable<ItemStack> getArmorSlots() {
-        return new ArrayList<>();
-    }
-
 
     @Override
     public boolean isSpectator() {
@@ -127,16 +121,23 @@ public class EntityDummy extends PathfinderMob implements ISummon {
     public void setItemSlot(EquipmentSlot p_184201_1_, ItemStack p_184201_2_) {
     }
 
+    @OnlyIn(Dist.CLIENT)
     public Identifier getSkinTextureLocation() {
-        PlayerInfo networkplayerinfo = this.getPlayerInfo();
-        return networkplayerinfo == null ? DefaultPlayerSkin.getDefaultTexture() : networkplayerinfo.getSkin().texture();
+        return getDummySkin().body().texturePath();
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public PlayerSkin getDummySkin() {
+        PlayerInfo info = getPlayerInfo();
+        return info == null ? DefaultPlayerSkin.getDefaultSkin() : info.getSkin();
     }
 
     @Nullable
     @OnlyIn(Dist.CLIENT)
     protected PlayerInfo getPlayerInfo() {
-        if (this.playerInfo == null) {
-            this.playerInfo = Minecraft.getInstance().getConnection().getPlayerInfo(getOwnerUUID());
+        var connection = Minecraft.getInstance().getConnection();
+        if (this.playerInfo == null && connection != null) {
+            this.playerInfo = connection.getPlayerInfo(getOwnerUUID());
         }
         return this.playerInfo;
     }
@@ -196,9 +197,6 @@ public class EntityDummy extends PathfinderMob implements ISummon {
 
     @OnlyIn(Dist.CLIENT)
     public boolean isSlim() {
-        if (this.playerInfo != null) {
-            return playerInfo.getSkin().model() == PlayerSkin.Model.SLIM;
-        }else return false;
+        return getDummySkin().model() == PlayerModelType.SLIM;
     }
-
 }

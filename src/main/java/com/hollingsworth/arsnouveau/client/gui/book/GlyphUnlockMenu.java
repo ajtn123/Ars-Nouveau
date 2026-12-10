@@ -17,8 +17,6 @@ import com.hollingsworth.arsnouveau.common.network.PacketSetScribeRecipe;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.CreativeTabRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -27,8 +25,6 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.inventory.PageButton;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
@@ -39,7 +35,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -179,7 +174,7 @@ public class GlyphUnlockMenu extends BaseBook {
 
     private void onSelectClick(Button button) {
         if (selectedRecipe != null) {
-            Networking.sendToServer(new PacketSetScribeRecipe(scribesPos, selectedRecipe.id()));
+            Networking.sendToServer(new PacketSetScribeRecipe(scribesPos, selectedRecipe.id().identifier()));
             Minecraft.getInstance().setScreen(null);
         }
     }
@@ -317,11 +312,11 @@ public class GlyphUnlockMenu extends BaseBook {
             return;
         for (ItemButton itemButton : itemButtons) {
             itemButton.visible = false;
-            itemButton.ingredient = Ingredient.EMPTY;
+            itemButton.ingredient = null;
         }
 
         for (int i = 0; i < selectedRecipe.value().inputs.size(); i++) {
-            if (i > itemButtons.size())
+            if (i >= itemButtons.size())
                 break;
             itemButtons.get(i).visible = true;
             itemButtons.get(i).ingredient = selectedRecipe.value().inputs.get(i);
@@ -385,76 +380,14 @@ public class GlyphUnlockMenu extends BaseBook {
         if (hoveredRecipe != null)
             components.add(new GlyphRecipeTooltip(hoveredRecipe.value().inputs));
         if (getHoveredRenderable(mouseX, mouseY) instanceof UnlockGlyphButton button && !button.spellPart.spellSchools.isEmpty())
-            components.add(1, new SchoolTooltip.SchoolTooltipRenderer(button.spellPart));
+            components.add(Math.min(1, components.size()), new SchoolTooltip.SchoolTooltipRenderer(button.spellPart));
 
         renderTooltipInternal(stack, components, mouseX, mouseY);
     }
 
     public void renderTooltipInternal(GuiGraphicsExtractor graphics, List<ClientTooltipComponent> pClientTooltipComponents, int pMouseX, int pMouseY) {
         if (!pClientTooltipComponents.isEmpty()) {
-            PoseStack pPoseStack = graphics.pose();
-            net.neoforged.neoforge.client.event.RenderTooltipEvent.Pre preEvent = net.neoforged.neoforge.client.ClientHooks.onRenderTooltipPre(ItemStack.EMPTY, graphics, pMouseX, pMouseY, width, height, pClientTooltipComponents, this.font, DefaultTooltipPositioner.INSTANCE);
-            if (preEvent.isCanceled()) return;
-            int i = 0;
-            int j = pClientTooltipComponents.size() == 1 ? -2 : 0;
-
-            for (ClientTooltipComponent clienttooltipcomponent : pClientTooltipComponents) {
-                int k = clienttooltipcomponent.getWidth(preEvent.getFont());
-                if (k > i) {
-                    i = k;
-                }
-
-                j += clienttooltipcomponent.getHeight();
-            }
-
-            int j2 = preEvent.getX() + 12;
-            int k2 = preEvent.getY() - 12;
-            if (j2 + i > this.width) {
-                j2 -= 28 + i;
-            }
-
-            if (k2 + j + 6 > this.height) {
-                k2 = this.height - j - 6;
-            }
-            pPoseStack.pushPose();
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            Matrix4f matrix4f = pPoseStack.last().pose();
-            net.neoforged.neoforge.client.event.RenderTooltipEvent.Color colorEvent = net.neoforged.neoforge.client.ClientHooks.onRenderTooltipColor(ItemStack.EMPTY, graphics, j2, k2, preEvent.getFont(), pClientTooltipComponents);
-
-            graphics.fillGradient(j2 - 3, k2 - 4, j2 + i + 3, k2 - 3, 400, colorEvent.getBackgroundStart(), colorEvent.getBackgroundStart());
-            graphics.fillGradient(j2 - 3, k2 + j + 3, j2 + i + 3, k2 + j + 4, 400, colorEvent.getBackgroundEnd(), colorEvent.getBackgroundEnd());
-            graphics.fillGradient(j2 - 3, k2 - 3, j2 + i + 3, k2 + j + 3, 400, colorEvent.getBackgroundStart(), colorEvent.getBackgroundEnd());
-            graphics.fillGradient(j2 - 4, k2 - 3, j2 - 3, k2 + j + 3, 400, colorEvent.getBackgroundStart(), colorEvent.getBackgroundEnd());
-            graphics.fillGradient(j2 + i + 3, k2 - 3, j2 + i + 4, k2 + j + 3, 400, colorEvent.getBackgroundStart(), colorEvent.getBackgroundEnd());
-            graphics.fillGradient(j2 - 3, k2 - 3 + 1, j2 - 3 + 1, k2 + j + 3 - 1, 400, colorEvent.getBorderStart(), colorEvent.getBorderEnd());
-            graphics.fillGradient(j2 + i + 2, k2 - 3 + 1, j2 + i + 3, k2 + j + 3 - 1, 400, colorEvent.getBorderStart(), colorEvent.getBorderEnd());
-            graphics.fillGradient(j2 - 3, k2 - 3, j2 + i + 3, k2 - 3 + 1, 400, colorEvent.getBorderStart(), colorEvent.getBorderStart());
-            graphics.fillGradient(j2 - 3, k2 + j + 2, j2 + i + 3, k2 + j + 3, 400, colorEvent.getBorderEnd(), colorEvent.getBorderEnd());
-
-            RenderSystem.enableDepthTest();
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.disableBlend();
-            MultiBufferSource.BufferSource multibuffersource$buffersource = graphics.bufferSource();
-            pPoseStack.translate(0.0D, 0.0D, 400.0D);
-            int l1 = k2;
-
-            for (int i2 = 0; i2 < pClientTooltipComponents.size(); ++i2) {
-                ClientTooltipComponent clienttooltipcomponent1 = pClientTooltipComponents.get(i2);
-                clienttooltipcomponent1.renderText(preEvent.getFont(), j2, l1, matrix4f, multibuffersource$buffersource);
-                l1 += clienttooltipcomponent1.getHeight() + (i2 == 0 ? 2 : 0);
-            }
-            l1 = k2;
-
-            pPoseStack.translate(0, 0, 600);
-            for (int l2 = 0; l2 < pClientTooltipComponents.size(); ++l2) {
-                ClientTooltipComponent clienttooltipcomponent2 = pClientTooltipComponents.get(l2);
-                clienttooltipcomponent2.renderImage(preEvent.getFont(), j2, l1, graphics);
-                l1 += clienttooltipcomponent2.getHeight() + (l2 == 0 ? 2 : 0);
-            }
-            pPoseStack.popPose();
-
-//            this.itemRenderer.blitOffset = f;
+            graphics.tooltip(font, pClientTooltipComponents, pMouseX, pMouseY, DefaultTooltipPositioner.INSTANCE, null);
         }
     }
 }

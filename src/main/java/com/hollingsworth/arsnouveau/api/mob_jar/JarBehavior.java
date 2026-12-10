@@ -36,7 +36,7 @@ public class JarBehavior<T extends Entity> {
         }
 
         if (entity instanceof Mob mob) {
-            mob.interact(player, handIn);
+            mob.interact(player, handIn, hit.getLocation().subtract(Vec3.atLowerCornerOf(pos)));
             syncClient(tile);
         }
     }

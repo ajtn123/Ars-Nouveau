@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.api.spell;
 
+import com.hollingsworth.arsnouveau.api.util.EquipmentUtil;
 import com.hollingsworth.arsnouveau.api.event.SpellModifierEvent;
 import com.hollingsworth.arsnouveau.api.item.ISpellModifierItem;
 import com.hollingsworth.arsnouveau.api.util.CuriosUtil;
@@ -188,7 +189,7 @@ public class SpellStats {
                     spellStats.modifierItems.add(item);
                 }
             }
-            for (ItemStack i : entity.getAllSlots()) {
+            for (ItemStack i : EquipmentUtil.standardEquipment(entity)) {
                 spellStats.modifierItems.add(i);
             }
 

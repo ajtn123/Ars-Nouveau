@@ -2,6 +2,8 @@ package com.hollingsworth.arsnouveau.common.block;
 
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.common.block.tile.LightTile;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -58,7 +60,7 @@ public class LightBlock extends ModBlock implements ITickableBlock, SimpleWaterl
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         if (context.getLevel().getBlockEntity(context.getClickedPos()) instanceof LightTile tile) {
-            RandomSource random = context.getLevel().random;
+            RandomSource random = context.getLevel().getRandom();
             tile.color = new ParticleColor(
                     Math.max(10, random.nextInt(255)),
                     Math.max(10, random.nextInt(255)),
@@ -79,9 +81,10 @@ public class LightBlock extends ModBlock implements ITickableBlock, SimpleWaterl
     }
 
     @Override
-    public BlockState updateShape(BlockState stateIn, Direction side, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos) {
+    public BlockState updateShape(BlockState stateIn, LevelReader worldIn, ScheduledTickAccess ticks, BlockPos currentPos,
+                                  Direction side, BlockPos facingPos, BlockState facingState, RandomSource random) {
         if (stateIn.getValue(WATERLOGGED)) {
-            worldIn.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
+            ticks.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
         }
         return stateIn;
     }

@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
@@ -126,6 +127,17 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
             }
             if(level.getBlockEntity(pos) instanceof RedstoneRelayTile redstoneRelayTile){
                 redstoneRelayTile.onParentPowerChange(worldPosition, currentPower);
+            }
+        }
+    }
+
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (!(level instanceof ServerLevel server)) return;
+        for (BlockPos child : List.copyOf(powering)) {
+            if (server.getBlockEntity(child) instanceof RedstoneRelayTile relay) {
+                relay.onParentRemoved(pos);
             }
         }
     }
@@ -280,8 +292,4 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
         return factory;
     }
 
-    @Override
-    public double getTick(Object o) {
-        return 0;
-    }
 }

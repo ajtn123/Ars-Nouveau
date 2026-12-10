@@ -2,9 +2,8 @@ package com.hollingsworth.arsnouveau.common.block.tile;
 
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.IntTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
@@ -19,17 +18,17 @@ public class TempLightTile extends LightTile {
     }
 
     @Override
-    public void loadAdditional(@NotNull CompoundTag nbt, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(nbt, pRegistries);
+    public void loadAdditional(@NotNull ValueInput nbt) {
+        super.loadAdditional(nbt);
         this.age = nbt.getIntOr("age", 0);
         this.lengthModifier = nbt.getDoubleOr("modifier", 0D);
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
+    public void saveAdditional(@NotNull ValueOutput tag) {
+        super.saveAdditional(tag);
         tag.putDouble("modifier", lengthModifier);
-        tag.put("age", IntTag.valueOf(age));
+        tag.putInt("age", age);
     }
 
     @Override

@@ -34,7 +34,7 @@ public class GuiUtils {
             return;
         }
 
-        ClickEvent clickEvent = new ClickEvent(ClickEvent.Action.OPEN_URL, "https://www.curseforge.com/minecraft/mc-mods/patchouli");
+        ClickEvent clickEvent = new ClickEvent.OpenUrl(java.net.URI.create("https://www.curseforge.com/minecraft/mc-mods/patchouli"));
         Component clickText = Component.literal("[")
                 .append(
                         Component.translatable("ars_nouveau.dependency.install").withStyle(Style.EMPTY.withColor(ChatFormatting.GOLD))

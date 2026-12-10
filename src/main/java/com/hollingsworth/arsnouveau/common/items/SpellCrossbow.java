@@ -60,7 +60,7 @@ public class SpellCrossbow extends CrossbowItem implements GeoItem, ICasterTool,
             Optional.of(SoundEvents.CROSSBOW_LOADING_START), Optional.of(SoundEvents.CROSSBOW_LOADING_MIDDLE), Optional.of(SoundEvents.CROSSBOW_LOADING_END)
     );
     public SpellCrossbow(Properties pProperties) {
-        super(pProperties);
+        super(pProperties.enchantable(1));
     }
 
     // Duplicate override except we use our own tryLoadProjectiles
@@ -262,11 +262,6 @@ public class SpellCrossbow extends CrossbowItem implements GeoItem, ICasterTool,
     @Override
     public int getManaDiscount(ItemStack i, Spell spell) {
         return MethodProjectile.INSTANCE.getCastingCost();
-    }
-
-    @Override
-    public boolean isEnchantable(@NotNull ItemStack stack) {
-        return true;
     }
 
     @Override

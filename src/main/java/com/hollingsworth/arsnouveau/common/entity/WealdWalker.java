@@ -202,8 +202,8 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
     }
 
     @Override
-    public boolean isAlliedTo(Entity pEntity) {
-        return !(pEntity instanceof Enemy) || (pEntity instanceof TamableAnimal tamableAnimal && tamableAnimal.isTame()) || super.isAlliedTo(pEntity) ;
+    protected boolean considersEntityAsAlly(Entity pEntity) {
+        return !(pEntity instanceof Enemy) || (pEntity instanceof TamableAnimal tamableAnimal && tamableAnimal.isTame()) || super.considersEntityAsAlly(pEntity) ;
     }
 
     @Override
@@ -242,7 +242,7 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
         this.castCooldown = tag.getIntOr("cast", 0);
     }
 
-    AnimationController attackController;
+    AnimationController<WealdWalker> attackController;
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar data) {
@@ -251,18 +251,18 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
         data.add(attackController);
     }
 
-    private PlayState attackController(software.bernie.geckolib.animation.AnimationTest<?> AnimationState) {
+    private PlayState attackController(AnimationTest<WealdWalker> state) {
         return PlayState.CONTINUE;
     }
 
-    private PlayState runController(AnimationState AnimationState) {
+    private PlayState runController(AnimationTest<WealdWalker> state) {
         if (entityData.get(SMASHING) || entityData.get(CASTING))
             return PlayState.STOP;
-        if (AnimationState.controller().getCurrentAnimation() != null && !(AnimationState.controller().getCurrentAnimation().animation().name().equals("run_master"))) {
+        if (state.controller().getCurrentAnimationPoint() != null && !(state.controller().getCurrentAnimationPoint().animation().name().equals("run_master"))) {
             return PlayState.STOP;
         }
-        if (AnimationState.isMoving()) {
-            AnimationState.controller().setAnimation(RawAnimation.begin().thenPlay("run_master"));
+        if (state.isMoving()) {
+            state.controller().setAnimation(RawAnimation.begin().thenPlay("run_master"));
             return PlayState.CONTINUE;
         }
         return PlayState.STOP;
@@ -280,7 +280,7 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
         try {
             if (arg == Animations.SMASH.ordinal()) {
 
-                if (attackController.getCurrentAnimation() != null && (attackController.getCurrentAnimation().animation().name().equals("smash"))) {
+                if (attackController.getCurrentAnimationPoint() != null && (attackController.getCurrentAnimationPoint().animation().name().equals("smash"))) {
                     return;
                 }
                 attackController.reset();
@@ -288,7 +288,7 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
             }
 
             if (arg == Animations.CAST.ordinal()) {
-                if (attackController.getCurrentAnimation() != null && attackController.getCurrentAnimation().animation().name().equals("cast")) {
+                if (attackController.getCurrentAnimationPoint() != null && attackController.getCurrentAnimationPoint().animation().name().equals("cast")) {
                     return;
                 }
                 attackController.reset();
@@ -312,7 +312,7 @@ public class WealdWalker extends AgeableMob implements GeoEntity, IAnimationList
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    public int getBaseExperienceReward(ServerLevel level) {
         return 0;
     }
 

@@ -166,7 +166,6 @@ public class ArsNouveau {
     }
 
     public void clientSetup(final FMLClientSetupEvent event) {
-        ModLoadingContext.get().getActiveContainer().getEventBus().addListener(ClientHandler::init);
         try {
             Class.forName("net.optifine.Config");
             optifineLoaded = true;

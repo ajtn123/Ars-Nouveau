@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -22,7 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -36,7 +37,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-public class SourceBerryBush extends BushBlock implements BonemealableBlock {
+public class SourceBerryBush extends VegetationBlock implements BonemealableBlock {
     public static final IntegerProperty AGE = BlockStateProperties.AGE_3;
     private static final VoxelShape BUSHLING_SHAPE = Block.box(3.0D, 0.0D, 3.0D, 13.0D, 8.0D, 13.0D);
     private static final VoxelShape GROWING_SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 16.0D, 15.0D);
@@ -49,12 +50,12 @@ public class SourceBerryBush extends BushBlock implements BonemealableBlock {
     public static final MapCodec<SourceBerryBush> CODEC = simpleCodec(SourceBerryBush::new);
 
     @Override
-    protected MapCodec<? extends BushBlock> codec() {
+    public MapCodec<? extends SourceBerryBush> codec() {
         return CODEC;
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         return new ItemStack(BlockRegistry.SOURCEBERRY_BUSH);
     }
 
@@ -86,7 +87,7 @@ public class SourceBerryBush extends BushBlock implements BonemealableBlock {
     }
 
     @Override
-    public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn) {
+    public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn, InsideBlockEffectApplier effects, boolean precise) {
         if (entityIn instanceof LivingEntity && !entityIn.getType().builtInRegistryHolder().is(EntityTags.BERRY_BLACKLIST)) {
             entityIn.makeStuckInBlock(state, new Vec3(0.8F, 0.75D, 0.8F));
             if (!worldIn.isClientSide() && state.getValue(AGE) > 0 && (entityIn.xOld != entityIn.getX() || entityIn.zOld != entityIn.getZ())) {
@@ -144,6 +145,6 @@ public class SourceBerryBush extends BushBlock implements BonemealableBlock {
         if(entity instanceof Starbuncle){
             return PathType.WALKABLE;
         }
-        return PathType.DAMAGE_OTHER;
+        return PathType.DAMAGING;
     }
 }

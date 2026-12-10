@@ -242,7 +242,7 @@ public class PotionMelderTile extends ModdedTile implements GeoBlockEntity, ITic
         return BlockUtil.distanceFrom(Vec3.atCenterOf(pos1), Vec3.atCenterOf(pos2)) <= 3.5;
     }
 
-    private <E extends BlockEntity & GeoAnimatable> PlayState idlePredicate(AnimationTest<E> event) {
+    private PlayState idlePredicate(AnimationTest<?> event) {
         event.controller().setAnimation(RawAnimation.begin().thenPlay("stir"));
         return this.isMixing ? PlayState.CONTINUE : PlayState.STOP;
     }

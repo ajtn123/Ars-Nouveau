@@ -1,31 +1,44 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
-import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
+import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.constant.dataticket.DataTicket;
 import com.hollingsworth.arsnouveau.client.renderer.item.GenericItemBlockRenderer;
 import com.hollingsworth.arsnouveau.common.entity.EnchantedMageblock;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.renderer.GeoEntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.util.ARGB;
 
-public class MageBlockRenderer extends GeoEntityRenderer<EnchantedMageblock> {
+import java.util.HashMap;
+import java.util.Map;
 
-    public static GenericModel model = new GenericModel("mage_block");
+public class MageBlockRenderer extends GeoEntityRenderer<EnchantedMageblock, MageBlockRenderer.State> {
+    private static final GenericModel<EnchantedMageblock> MODEL = new GenericModel<>("mage_block");
 
-    public MageBlockRenderer(EntityRendererProvider.Context rendererDispatcherIn) {
-        super(rendererDispatcherIn, model);
+    public MageBlockRenderer(EntityRendererProvider.Context context) {
+        super(context, MODEL);
     }
 
     @Override
-    public void actuallyRender(PoseStack poseStack, EnchantedMageblock animatable, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        ParticleColor particleColor = animatable.getParticleColor();
-        super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, particleColor.getColor());
+    public State createRenderState(EnchantedMageblock entity, Void related) {
+        return new State();
+    }
+
+    @Override
+    public int getRenderColor(EnchantedMageblock entity, Void related, float partialTick) {
+        return ARGB.opaque(entity.getParticleColor().getColor());
     }
 
     public static GenericItemBlockRenderer getISTER() {
-        return new GenericItemBlockRenderer(model);
+        return new GenericItemBlockRenderer(MODEL);
+    }
+
+    public static class State extends EntityRenderState implements GeoRenderState {
+        private final Map<DataTicket<?>, Object> data = new HashMap<>();
+
+        @Override
+        public Map<DataTicket<?>, Object> getDataMap() {
+            return data;
+        }
     }
 }

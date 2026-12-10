@@ -16,6 +16,11 @@ public final class EquipmentUtil {
                 entity.getItemBySlot(EquipmentSlot.CHEST), entity.getItemBySlot(EquipmentSlot.HEAD));
     }
 
+    public static List<ItemStack> standardEquipment(LivingEntity entity) {
+        return List.of(entity.getMainHandItem(), entity.getOffhandItem(), entity.getItemBySlot(EquipmentSlot.FEET),
+                entity.getItemBySlot(EquipmentSlot.LEGS), entity.getItemBySlot(EquipmentSlot.CHEST), entity.getItemBySlot(EquipmentSlot.HEAD));
+    }
+
     public static int countEnergyItems(LivingEntity entity) {
         int count = 0;
         for (ItemStack stack : armorItems(entity)) {

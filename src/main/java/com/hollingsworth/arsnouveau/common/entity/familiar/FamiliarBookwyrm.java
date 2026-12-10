@@ -66,7 +66,7 @@ public class FamiliarBookwyrm extends FlyingFamiliarEntity implements ISpellCast
             if (entity instanceof ItemEntity i) {
                 ItemStack stack = i.getItem();
                 if (stack.isEmpty() || i.hasPickUpDelay()
-                        || i.getPersistentData().getBoolean("PreventRemoteMovement")
+                        || i.getPersistentData().getBooleanOr("PreventRemoteMovement", false)
                         || !i.isAlive()) {
                     continue;
                 }
@@ -91,7 +91,7 @@ public class FamiliarBookwyrm extends FlyingFamiliarEntity implements ISpellCast
     }
 
     @Override
-    public PlayState walkPredicate(AnimationState event) {
+    public PlayState walkPredicate(AnimationTest<? extends FamiliarEntity> event) {
         event.controller().setAnimation(RawAnimation.begin().thenPlay("fly"));
         return PlayState.CONTINUE;
     }

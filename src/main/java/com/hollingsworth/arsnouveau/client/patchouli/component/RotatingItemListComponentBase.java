@@ -25,7 +25,7 @@ abstract class RotatingItemListComponentBase implements ICustomComponent {
     protected abstract List<Ingredient> makeIngredients();
 
     @Override
-    public void render(GuiGraphicsExtractor ms, IComponentRenderContext context, float pticks, int mouseX, int mouseY) {
+    public void extractRenderState(GuiGraphicsExtractor ms, IComponentRenderContext context, float pticks, int mouseX, int mouseY) {
         int degreePerInput = (int) (360F / ingredients.size());
         int ticksElapsed = 0;
         float currentDegree = ticksElapsed;
@@ -48,7 +48,7 @@ abstract class RotatingItemListComponentBase implements ICustomComponent {
         double yPos = y + Math.sin(angle * Math.PI / 180D) * radius + 32;
         var ms = graphics.pose();
         ms.pushMatrix(); // This translation makes it not stuttery. It does not affect the tooltip as that is drawn separately later.
-        ms.translate(xPos - (int) xPos, yPos - (int) yPos, 0);
+        ms.translate((float) (xPos - (int) xPos), (float) (yPos - (int) yPos));
         context.renderIngredient(graphics, (int) xPos, (int) yPos, mouseX, mouseY, ingredient);
         ms.popMatrix();
     }

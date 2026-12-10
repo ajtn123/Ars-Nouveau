@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.mob_jar;
 
+import net.minecraft.server.level.ServerLevel;
 import com.hollingsworth.arsnouveau.api.mob_jar.JarBehavior;
 import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
 import com.hollingsworth.arsnouveau.common.mixin.PufferfishAccessor;
@@ -62,8 +63,9 @@ public class PufferfishBehavior extends JarBehavior<Pufferfish> {
     }
 
     public boolean mobsNearby(MobJarTile tile, Pufferfish pufferfish){
-        List<LivingEntity> list = pufferfish.level.getEntitiesOfClass(LivingEntity.class, new AABB(tile.getBlockPos()).inflate(2.4D), (p_149015_) -> {
-            return PufferfishAccessor.targetConditions().test(pufferfish, p_149015_);
+        if (!(pufferfish.level() instanceof ServerLevel server)) return false;
+        List<LivingEntity> list = server.getEntitiesOfClass(LivingEntity.class, new AABB(tile.getBlockPos()).inflate(2.4D), (p_149015_) -> {
+            return PufferfishAccessor.targetConditions().test(server, pufferfish, p_149015_);
         });
         return !list.isEmpty();
     }

@@ -27,7 +27,7 @@ public class EnchantedTurretTile extends BasicSpellTurretTile {
         data.add(new AnimationController<>("spinController", 0, this::spinPredicate));
     }
 
-    public PlayState spinPredicate(AnimationState event) {
+    public PlayState spinPredicate(AnimationTest<?> event) {
         event.controller().setAnimation(RawAnimation.begin().thenPlay("gem_rotation"));
         return PlayState.CONTINUE;
     }

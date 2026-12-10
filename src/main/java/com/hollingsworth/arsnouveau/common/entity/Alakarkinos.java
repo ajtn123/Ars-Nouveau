@@ -106,9 +106,9 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
     @Override
     public void tick() {
         super.tick();
-        if (!tamed && !beingTamed && level.getGameTime() % 40 == 0) {
+        if (level() instanceof ServerLevel server && !tamed && !beingTamed && level.getGameTime() % 40 == 0) {
             for (ItemEntity itementity : this.level.getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(1))) {
-                pickUpItem(itementity);
+                pickUpItem(server, itementity);
             }
         }
         if (!tamed && this.getMainHandItem().is(ItemTags.DECORATED_POT_SHERDS)) {
@@ -167,8 +167,8 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
         }
     }
     @Override
-    protected void pickUpItem(ItemEntity itemEntity) {
-        if (!tamed && !beingTamed && itemEntity.getItem().is(ItemTags.DECORATED_POT_SHERDS)) {
+    protected void pickUpItem(ServerLevel level, ItemEntity itemEntity) {
+        if (level() instanceof ServerLevel server && !tamed && !beingTamed && itemEntity.getItem().is(ItemTags.DECORATED_POT_SHERDS)) {
             beingTamed = true;
             ItemStack stack = itemEntity.getItem().copy();
             stack.setCount(1);

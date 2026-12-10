@@ -2,7 +2,7 @@ package com.hollingsworth.arsnouveau.common.world.saved_data;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
@@ -24,13 +24,13 @@ public class RedstoneSavedData extends SavedData {
 
     }
 
-    public static SavedData.Factory<RedstoneSavedData> factory() {
-        return new SavedData.Factory<>(RedstoneSavedData::new, RedstoneSavedData::load, null);
-    }
+    private static final SavedDataType<RedstoneSavedData> TYPE = new SavedDataType<>(
+            ArsNouveau.prefix("redstone_signals"), RedstoneSavedData::new,
+            CompoundTag.CODEC.xmap(RedstoneSavedData::load, RedstoneSavedData::save));
 
-    public static RedstoneSavedData load(CompoundTag tag, HolderLookup.Provider p_323806_){
+    private static RedstoneSavedData load(CompoundTag tag) {
         RedstoneSavedData data = new RedstoneSavedData();
-        ListTag signalList = tag.getList("SignalList", 10);
+        ListTag signalList = tag.getListOrEmpty("SignalList");
         for(int i = 0; i < signalList.size(); i++){
             var signal = new Entry(signalList.getCompoundOrEmpty(i));
             data.SIGNAL_MAP.put(signal.pos, signal);
@@ -43,6 +43,7 @@ public class RedstoneSavedData extends SavedData {
         for(var signal : SIGNAL_MAP.values()){
             if(!serverLevel.isLoaded(signal.pos))
                 continue;
+            setDirty();
             if(signal.ticks-- <= 0){
                 toRemove.add(signal.pos);
             }
@@ -54,13 +55,8 @@ public class RedstoneSavedData extends SavedData {
         }
     }
 
-    @Override
-    public boolean isDirty() {
-        return true;
-    }
-
-    @Override
-    public CompoundTag save(CompoundTag pCompoundTag, HolderLookup.Provider pRegistries) {
+    private CompoundTag save() {
+        CompoundTag pCompoundTag = new CompoundTag();
         ListTag signalList = new ListTag();
         for(var signal : SIGNAL_MAP.values()){
             signalList.add(signal.save(new CompoundTag()));
@@ -70,8 +66,7 @@ public class RedstoneSavedData extends SavedData {
     }
 
     public static RedstoneSavedData from(ServerLevel level){
-        return level.getDataStorage()
-                .computeIfAbsent(factory(), "an_redstone_signals" );
+        return level.getDataStorage().computeIfAbsent(TYPE);
     }
 
     public static class Entry{
@@ -86,7 +81,7 @@ public class RedstoneSavedData extends SavedData {
         }
 
         public Entry(CompoundTag tag){
-            this(new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z")), tag.getInt("power"), tag.getInt("ticks"));
+            this(new BlockPos(tag.getIntOr("x", 0), tag.getIntOr("y", 0), tag.getIntOr("z", 0)), tag.getIntOr("power", 0), tag.getIntOr("ticks", 0));
         }
 
         public CompoundTag save(CompoundTag tag){

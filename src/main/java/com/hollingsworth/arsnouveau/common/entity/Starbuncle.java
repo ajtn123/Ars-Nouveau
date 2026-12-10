@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import com.hollingsworth.arsnouveau.setup.registry.DataSerializers;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.ArsNouveau;
@@ -107,7 +108,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     public static final EntityDataAccessor<String> PATH_BLOCK = SynchedEntityData.defineId(Starbuncle.class, EntityDataSerializers.STRING);
     public static final EntityDataAccessor<String> BEHAVIOR_KEY = SynchedEntityData.defineId(Starbuncle.class, EntityDataSerializers.STRING);
     public static final EntityDataAccessor<ItemStack> HEAD_COSMETIC = SynchedEntityData.defineId(Starbuncle.class, EntityDataSerializers.ITEM_STACK);
-    public static final EntityDataAccessor<CompoundTag> BEHAVIOR_TAG = SynchedEntityData.defineId(Starbuncle.class, EntityDataSerializers.COMPOUND_TAG);
+    public static final EntityDataAccessor<CompoundTag> BEHAVIOR_TAG = SynchedEntityData.defineId(Starbuncle.class, DataSerializers.COMPOUND_TAG.get());
     private int backOff; // Used to stop inventory store/take spam when chests are full or empty.
 
     private int bedBackoff;
@@ -130,7 +131,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         dynamicBehavior = new StarbyTransportBehavior(this, new CompoundTag());
         reloadGoals();
         this.moveControl = new MovementHandler(this);
-        this.setPathfindingMalus(PathType.DANGER_OTHER, 0.0F);
+        this.setPathfindingMalus(PathType.DAMAGING_IN_NEIGHBOR, 0.0F);
         this.setPathfindingMalus(PathType.DAMAGING, 0.0F);
     }
 
@@ -301,10 +302,10 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         if (this.dead)
             return;
 
-        if (!level.isClientSide() && this.getStarbuncleWithSpace() != null) {
+        if (level() instanceof ServerLevel server && this.getStarbuncleWithSpace() != null) {
             for (ItemEntity itementity : this.level.getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(1))) {
                 if (itementity.isAlive() && !itementity.getItem().isEmpty() && !itementity.hasPickUpDelay()) {
-                    this.pickUpItem(itementity);
+                    this.pickUpItem(server, itementity);
                     if (getHeldStack() != null && !getHeldStack().isEmpty())
                         break;
                 }
@@ -383,7 +384,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     }
 
     @Override
-    public void pickUpItem(@NotNull ItemEntity itemEntity) {
+    public void pickUpItem(ServerLevel level, ItemEntity itemEntity) {
         if (!this.getHeldStack().isEmpty() && this.getStarbuncleWithSpace() == null)
             return;
         if (!this.isTamed() && itemEntity.getItem().is(Tags.Items.NUGGETS_GOLD)) {
@@ -583,7 +584,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     @Override
     public void readAdditionalSaveData(@NotNull ValueInput tag) {
         super.readAdditionalSaveData(tag);
-        data = NBTComponent.fromTag(StarbuncleCharmData.CODEC.codec(), tag.keySet().contains("starbuncleData") ? tag.getCompound("starbuncleData") : new CompoundTag()).mutable();
+        data = tag.read("starbuncleData", StarbuncleCharmData.CODEC.codec()).orElseGet(StarbuncleCharmData::new).mutable();
         this.dynamicBehavior = BehaviorRegistry.create(data.behaviorKey, this, data.behaviorTag);
         setHeldStack(tag.read("held", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
 
@@ -604,7 +605,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     public void addAdditionalSaveData(@NotNull ValueOutput tag) {
         super.addAdditionalSaveData(tag);
         data.behaviorTag = this.dynamicBehavior.toTag(new CompoundTag());
-        tag.store("starbuncleData", CompoundTag.CODEC, data.immutable().toTag(level));
+        tag.store("starbuncleData", StarbuncleCharmData.CODEC.codec(), data.immutable());
         if (!getHeldStack().isEmpty()) {
             tag.store("held", ItemStack.OPTIONAL_CODEC, getHeldStack());
         }
@@ -677,7 +678,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    public int getBaseExperienceReward(ServerLevel level) {
         return 0;
     }
 

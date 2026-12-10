@@ -7,6 +7,7 @@ import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.api.spell.SpellSchools;
 import com.hollingsworth.arsnouveau.common.entity.Whirlisprig;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,7 +33,7 @@ public class FamiliarWhirlisprig extends FlyingFamiliarEntity implements ISpellC
 
 
     @Override
-    public @NotNull InteractionResult interactAt(@NotNull Player pPlayer, @NotNull Vec3 pVec, @NotNull InteractionHand hand) {
+    public @NotNull InteractionResult interact(@NotNull Player pPlayer, @NotNull InteractionHand hand, @NotNull Vec3 pVec) {
         if (hand != InteractionHand.MAIN_HAND || pPlayer.level().isClientSide())
             return InteractionResult.PASS;
 
@@ -43,7 +44,7 @@ public class FamiliarWhirlisprig extends FlyingFamiliarEntity implements ISpellC
             stack.shrink(1);
             return InteractionResult.SUCCESS;
         }
-        return super.interactAt(pPlayer, pVec, hand);
+        return super.interact(pPlayer, hand, pVec);
     }
 
     @Override
@@ -68,7 +69,7 @@ public class FamiliarWhirlisprig extends FlyingFamiliarEntity implements ISpellC
             return;
 
         if (!event.getEntity().level.isClientSide() && getOwner() != null && getOwner().equals(event.getEntity())) {
-            FoodProperties food = event.getItem().getItem().getFoodProperties(event.getItem(), getOwner());
+            FoodProperties food = event.getItem().get(DataComponents.FOOD);
             if (food != null) {
                 float saturationModifier = food.saturation();
                 int nutrition = food.nutrition();

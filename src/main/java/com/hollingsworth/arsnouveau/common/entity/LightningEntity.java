@@ -48,7 +48,6 @@ public class LightningEntity extends LightningBolt {
 
     public LightningEntity(EntityType<? extends LightningBolt> p_i231491_1_, Level world) {
         super(p_i231491_1_, world);
-        this.noCulling = true;
         this.lightningState = 2;
         this.boltVertex = this.random.nextLong();
         this.boltLivingTime = this.random.nextInt(3) + 1;

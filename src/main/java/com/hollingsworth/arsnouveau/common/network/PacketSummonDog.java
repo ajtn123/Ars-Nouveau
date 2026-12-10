@@ -40,13 +40,13 @@ public class PacketSummonDog extends AbstractPacket{
         if(dogType == DogType.NOOK){
             Nook nook = new Nook(player.level);
             nook.setPos(player.getX(), player.getY(), player.getZ());
-            nook.setOwnerUUID(player.getUUID());
+            nook.setOwner(player);
             player.level.addFreshEntity(nook);
             Nook.ownerNookMap.put(player.getUUID(), nook.getUUID());
         }else {
             Lily lily = new Lily(player.level);
             lily.setPos(player.getX(), player.getY(), player.getZ());
-            lily.setOwnerUUID(player.getUUID());
+            lily.setOwner(player);
             player.level.addFreshEntity(lily);
             Lily.ownerLilyMap.put(player.getUUID(), lily.getUUID());
         }

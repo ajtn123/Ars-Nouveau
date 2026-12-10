@@ -44,7 +44,7 @@ public abstract class StarbyListBehavior extends StarbyBehavior {
             counter++;
         }
 
-        for (String key : tag.getAllKeys()) {
+        for (String key : tag.keySet()) {
             if (key.startsWith("from_direction_")) {
                 int hash = Integer.parseInt(key.substring(15));
                 FROM_DIRECTION_MAP.put(hash, Direction.from3DDataValue(tag.getIntOr(key, 0)));

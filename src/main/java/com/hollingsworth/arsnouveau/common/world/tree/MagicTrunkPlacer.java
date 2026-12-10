@@ -233,7 +233,7 @@ public class MagicTrunkPlacer extends TrunkPlacer {
     }
 
     public BlockState getPodState(){
-        return BuiltInRegistries.BLOCK.get(podID).defaultBlockState();
+        return BuiltInRegistries.BLOCK.getValue(podID).defaultBlockState();
     }
 
     public void addBranch(WorldGenLevel world, BlockPos pos, int height, Direction d, RandomSource random, TreeConfiguration baseTreeFeatureConfig, BiConsumer<BlockPos, BlockState> consumer) {

@@ -339,7 +339,9 @@ public class EntityProjectileSpell extends ColoredProjectile {
                 }
 
                 if (state.is(BlockTags.PORTALS)) {
-                    state.entityInside(level, blockraytraceresult.getBlockPos(), this);
+                    var effects = new net.minecraft.world.entity.InsideBlockEffectApplier.StepBasedCollector();
+                    state.entityInside(level, blockraytraceresult.getBlockPos(), this, effects, true);
+                    effects.applyAndClear(this);
                     return;
                 }
 

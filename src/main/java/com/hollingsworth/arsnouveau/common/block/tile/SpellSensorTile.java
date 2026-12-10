@@ -180,7 +180,7 @@ public class SpellSensorTile extends ModdedTile implements ITickable, IWandable,
             tooltip.add(Component.translatable("ars_nouveau.sensor.on_cast"));
         }
         if(!this.parchment.isEmpty() && parchment.getItem() instanceof SpellParchment spellParchment){
-            spellParchment.getInformation(parchment, Item.TooltipContext.of(level), tooltip, TooltipFlag.Default.NORMAL);
+            spellParchment.getInformation(parchment, Item.TooltipContext.of(level), net.minecraft.world.item.component.TooltipDisplay.DEFAULT, tooltip::add, TooltipFlag.Default.NORMAL);
         }
     }
 }

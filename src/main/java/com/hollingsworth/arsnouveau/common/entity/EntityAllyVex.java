@@ -199,7 +199,7 @@ public class EntityAllyVex extends Vex implements IFollowingSummon, ISummon {
     }
 
     @Override
-    protected int getBaseExperienceReward() {
+    protected int getBaseExperienceReward(ServerLevel level) {
         return 0;
     }
 
@@ -256,12 +256,12 @@ public class EntityAllyVex extends Vex implements IFollowingSummon, ISummon {
     }
 
     @Override
-    public boolean isAlliedTo(Entity pEntity) {
+    public boolean considersEntityAsAlly(Entity pEntity) {
         if (this.getOwnerAlt() != null) {
             LivingEntity livingentity = this.getOwnerAlt();
             return pEntity == livingentity || livingentity.isAlliedTo(pEntity);
         }
-        return super.isAlliedTo(pEntity);
+        return super.considersEntityAsAlly(pEntity);
     }
 
 

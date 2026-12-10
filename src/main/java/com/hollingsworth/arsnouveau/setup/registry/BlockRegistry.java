@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.setup.registry;
 
+import com.hollingsworth.arsnouveau.common.items.data.BlockFillContents;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -85,7 +86,8 @@ public class BlockRegistry {
 
     public static BlockEntityTypeRegistryWrapper<EnchantingApparatusTile> ENCHANTING_APP_TILE = registerTile(LibBlockNames.ENCHANTING_APPARATUS, EnchantingApparatusTile::new, ENCHANTING_APP_BLOCK);
 
-    public static BlockRegistryWrapper<SourceJar> SOURCE_JAR = registerKeyedBlockAndItem(LibBlockNames.SOURCE_JAR, SourceJar::new);
+    public static BlockRegistryWrapper<SourceJar> SOURCE_JAR = registerKeyedBlockAndItem(LibBlockNames.SOURCE_JAR, SourceJar::new,
+            reg -> sourceJarItem(reg.get()));
     public static BlockEntityTypeRegistryWrapper<SourceJarTile> SOURCE_JAR_TILE = registerTile(LibBlockNames.SOURCE_JAR, SourceJarTile::new, SOURCE_JAR);
 
     public static BlockRegistryWrapper<Relay> RELAY = registerKeyedBlockAndItem(LibBlockNames.RELAY, Relay::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
@@ -95,7 +97,8 @@ public class BlockRegistry {
         }
     });
     public static BlockEntityTypeRegistryWrapper<RelayTile> ARCANE_RELAY_TILE = registerTile(LibBlockNames.RELAY, RelayTile::new, RELAY);
-    public static BlockRegistryWrapper<MageBloomCrop> MAGE_BLOOM_CROP = registerBlockAndItem(LibBlockNames.MAGE_BLOOM, MageBloomCrop::new);
+    public static BlockRegistryWrapper<MageBloomCrop> MAGE_BLOOM_CROP = registerBlockAndItem(LibBlockNames.MAGE_BLOOM, MageBloomCrop::new,
+            reg -> new ModBlockItem(reg.get(), defaultItemProperties()).withTooltip(Component.translatable("tooltip.magebloom")));
     public static BlockRegistryWrapper<ScribesBlock> SCRIBES_BLOCK = registerBlockAndItem(LibBlockNames.SCRIBES_BLOCK, ScribesBlock::new, (reg) -> new RendererBlockItem(reg, defaultItemProperties()) {
         @Override
         public Supplier<GeoItemRenderer<?>> getRenderer() {
@@ -150,7 +153,8 @@ public class BlockRegistry {
     public static BlockRegistryWrapper<SourceBerryBush> SOURCEBERRY_BUSH = registerBlockAndItem(LibBlockNames.SOURCEBERRY_BUSH, () -> new SourceBerryBush(BlockBehaviour.Properties.of().randomTicks().noCollision().sound(SoundType.SWEET_BERRY_BUSH)), (reg) -> new BlockItem(reg.get(), defaultItemProperties().food(ItemsRegistry.SOURCE_BERRY_FOOD, Consumables.defaultFood().onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(ModPotions.MANA_REGEN_EFFECT, 100))).build())));
     public static BlockRegistryWrapper<WixieCauldron> WIXIE_CAULDRON = registerKeyedBlockAndItem(LibBlockNames.WIXIE_CAULDRON, WixieCauldron::new);
     public static BlockEntityTypeRegistryWrapper<WixieCauldronTile> WIXIE_CAULDRON_TYPE = registerTile(LibBlockNames.WIXIE_CAULDRON, WixieCauldronTile::new, WIXIE_CAULDRON);
-    public static BlockRegistryWrapper<CreativeSourceJar> CREATIVE_SOURCE_JAR = registerKeyedBlockAndItem(LibBlockNames.CREATIVE_SOURCE_JAR, CreativeSourceJar::new);
+    public static BlockRegistryWrapper<CreativeSourceJar> CREATIVE_SOURCE_JAR = registerKeyedBlockAndItem(LibBlockNames.CREATIVE_SOURCE_JAR, CreativeSourceJar::new,
+            reg -> sourceJarItem(reg.get()));
     public static BlockEntityTypeRegistryWrapper<CreativeSourceJarTile> CREATIVE_SOURCE_JAR_TILE = registerTile(LibBlockNames.CREATIVE_SOURCE_JAR, CreativeSourceJarTile::new, CREATIVE_SOURCE_JAR);
     public static BlockRegistryWrapper<StrippableLog> CASCADING_LOG = registerBlockAndItem(LibBlockNames.CASCADING_LOG, () ->  new StrippableLog(LOG_PROP, BlockRegistry.STRIPPED_AWLOG_BLUE));
     public static BlockRegistryWrapper<MagicLeaves> CASCADING_LEAVE = registerBlockAndItem(LibBlockNames.CASCADING_LEAVES, () -> createLeavesBlock(MapColor.COLOR_BLUE));
@@ -445,6 +449,18 @@ public class BlockRegistry {
         BlockRegistryWrapper<T> blockReg = new BlockRegistryWrapper<>(BLOCKS.register(name, blockSupp));
         ITEMS.register(name, () -> blockItemFunc.apply(blockReg));
         return blockReg;
+    }
+
+    private static ModBlockItem sourceJarItem(SourceJar block) {
+        return new ModBlockItem(block, defaultItemProperties()) {
+            @Override
+            public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                                        java.util.function.Consumer<Component> lines, TooltipFlag flag) {
+                super.appendHoverText(stack, context, display, lines, flag);
+                int source = block instanceof CreativeSourceJar ? 10000 : BlockFillContents.get(stack);
+                lines.accept(Component.translatable("ars_nouveau.source_jar.fullness", source * 100 / 10000));
+            }
+        };
     }
 
     public static <T extends Block> BlockRegistryWrapper<T> registerKeyedBlockAndItem(String name, Function<ResourceKey<Block>, T> blockFactory) {

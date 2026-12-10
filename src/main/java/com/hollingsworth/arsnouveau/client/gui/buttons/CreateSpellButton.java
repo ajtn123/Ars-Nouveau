@@ -16,12 +16,7 @@ public class CreateSpellButton extends GuiImageButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        if (!shouldRenderRed.get()) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        } else {
-            RenderSystem.setShaderColor(1.0F, 0.7F, 0.7F, 1.0F);
-        }
-        super.extractContents(graphics, pMouseX, pMouseY, pPartialTick);
+    protected int imageColor() {
+        return shouldRenderRed.get() ? 0xffffb3b3 : super.imageColor();
     }
 }

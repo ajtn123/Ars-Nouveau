@@ -63,7 +63,7 @@ public abstract class ChunkMapMixin {
     private void an$onIsChunkTracked(ServerPlayer player, int x, int z, CallbackInfoReturnable<Boolean> callback) {
         if (player.getCamera() instanceof ScryerCamera camera && camera.getCameraChunks().contains(x, z))
             // if IP is loaded, isPending is always false
-            if (!ArsNouveau.immersivePortalsLoaded && !player.connection.chunkSender.isPending(ChunkPos.asLong(x, z))) {
+            if (!ArsNouveau.immersivePortalsLoaded && !player.connection.chunkSender.isPending(ChunkPos.pack(x, z))) {
                 callback.setReturnValue(true);
             }
     }

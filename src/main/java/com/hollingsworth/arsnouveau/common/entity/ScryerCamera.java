@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
 
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.ArsNouveau;
@@ -212,5 +213,10 @@ public class ScryerCamera extends Entity {
 
     public boolean isAlwaysTicking() {
         return true;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        return false;
     }
 }

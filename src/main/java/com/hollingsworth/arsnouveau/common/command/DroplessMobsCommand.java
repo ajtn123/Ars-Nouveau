@@ -64,7 +64,7 @@ public class DroplessMobsCommand {
                 continue;
             }
 
-            LootTable table = registries.getLootTable(e.getType().getDefaultLootTable());
+            LootTable table = e.getType().getDefaultLootTable().map(registries::getLootTable).orElse(LootTable.EMPTY);
             if (!table.pools.isEmpty()) {
                 e.discard();
                 continue;

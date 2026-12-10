@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.light;
 
+import com.hollingsworth.arsnouveau.api.util.EquipmentUtil;
 import com.hollingsworth.arsnouveau.setup.config.Config;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -37,7 +38,7 @@ public class DynamLightUtil {
 
     public static int getPlayerLight(Player player){
         int max = 0;
-        for (ItemStack item : player.getAllSlots()) {
+        for (ItemStack item : EquipmentUtil.standardEquipment(player)) {
             if (item.isEmpty()) continue;
             max = Math.max(max, Config.ITEM_LIGHTMAP.getOrDefault(keyFor(item.getItem()), 0));
         }

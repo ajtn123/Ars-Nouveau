@@ -57,7 +57,7 @@ public interface IDamageEffect {
         if (totalDamage <= 0 || preDamage.isCanceled())
             return false;
 
-        if (!entity.hurt(source, totalDamage)) {
+        if (!entity.hurtServer(server, source, totalDamage)) {
             return false;
         }
 
@@ -70,7 +70,7 @@ public interface IDamageEffect {
     }
 
     default int randomRolls(SpellStats stats, ServerLevel server) {
-        return stats.getBuffCount(AugmentRandomize.INSTANCE) * server.random.nextIntBetweenInclusive(-1, 1);
+        return stats.getBuffCount(AugmentRandomize.INSTANCE) * server.getRandom().nextIntBetweenInclusive(-1, 1);
     }
 
     /**

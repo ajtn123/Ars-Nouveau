@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
@@ -57,7 +58,7 @@ public class RepositoryTile extends RandomizableContainerBlockEntity implements 
         protected void openerCountChanged(Level p_155066_, BlockPos p_155067_, BlockState p_155068_, int p_155069_, int p_155070_) {
         }
 
-        protected boolean isOwnContainer(Player p_155060_) {
+        public boolean isOwnContainer(Player p_155060_) {
             if (p_155060_.containerMenu instanceof ChestMenu) {
                 Container container = ((ChestMenu)p_155060_.containerMenu).getContainer();
                 return container == RepositoryTile.this;
@@ -114,15 +115,15 @@ public class RepositoryTile extends RandomizableContainerBlockEntity implements 
     }
 
     @Override
-    public void startOpen(Player pPlayer) {
-        super.startOpen(pPlayer);
-        openersCounter.incrementOpeners(pPlayer, this.getLevel(), this.getBlockPos(), this.getBlockState());
+    public void startOpen(ContainerUser user) {
+        if (level == null || isRemoved() || user.getLivingEntity().isSpectator()) return;
+        openersCounter.incrementOpeners(user.getLivingEntity(), level, getBlockPos(), getBlockState(), user.getContainerInteractionRange());
     }
 
     @Override
-    public void stopOpen(Player pPlayer) {
-        super.stopOpen(pPlayer);
-        openersCounter.decrementOpeners(pPlayer, this.getLevel(), this.getBlockPos(), this.getBlockState());
+    public void stopOpen(ContainerUser user) {
+        if (level == null || isRemoved() || user.getLivingEntity().isSpectator()) return;
+        openersCounter.decrementOpeners(user.getLivingEntity(), level, getBlockPos(), getBlockState());
     }
 
     protected Component getDefaultName() {
@@ -159,12 +160,6 @@ public class RepositoryTile extends RandomizableContainerBlockEntity implements 
         configuration = pTag.getIntOr("configuration", 0);
     }
 
-    @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider lookupProvider) {
-        super.onDataPacket(net, pkt, lookupProvider);
-        handleUpdateTag(pkt.getTag() == null ? new CompoundTag() : pkt.getTag(), lookupProvider);
-    }
-
     public boolean updateBlock() {
         if(level == null) {
             return false;
@@ -177,9 +172,7 @@ public class RepositoryTile extends RandomizableContainerBlockEntity implements 
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider pRegistries) {
-        CompoundTag tag = super.getUpdateTag(pRegistries);
-        this.saveAdditional(tag, pRegistries);
-        return tag;
+        return saveWithoutMetadata(pRegistries);
     }
 
     @Override

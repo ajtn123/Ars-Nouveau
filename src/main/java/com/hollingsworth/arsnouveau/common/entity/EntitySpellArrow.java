@@ -170,7 +170,7 @@ public class EntitySpellArrow extends Arrow {
         }
 
         this.setPos(d5, d1, d2);
-        this.checkInsideBlocks();
+        this.applyEffectsFromBlocks();
 
         if (level.isClientSide() && tickCount > 1) {
 
@@ -209,9 +209,10 @@ public class EntitySpellArrow extends Arrow {
 
     protected void onHitEntity(EntityHitResult p_213868_1_) {
         super.onHitEntity(p_213868_1_);
+        if (!(level() instanceof ServerLevel server)) return;
         Entity entity = p_213868_1_.getEntity();
         float f = (float)this.getDeltaMovement().length();
-        double d0 = this.getBaseDamage();
+        double d0 = this.baseDamage;
         Entity entity1 = this.getOwner();
         DamageSource damagesource = this.damageSources().arrow(this, entity1 != null ? entity1 : this);
         if (this.getWeaponItem() != null && this.level() instanceof ServerLevel serverlevel) {
@@ -235,7 +236,7 @@ public class EntitySpellArrow extends Arrow {
             entity.igniteForSeconds(5.0F);
         }
 
-        if (entity.hurt(damagesource, (float)j)) {
+        if (entity.hurtServer(server, damagesource, (float)j)) {
             if (flag) {
                 return;
             }
@@ -254,7 +255,7 @@ public class EntitySpellArrow extends Arrow {
             }
         } else {
             entity.setRemainingFireTicks(i);
-            this.deflect(ProjectileDeflection.REVERSE, entity, this.getOwner(), false);
+            this.deflect(ProjectileDeflection.REVERSE, entity, this.owner, false);
             this.setDeltaMovement(this.getDeltaMovement().scale(0.2));
         }
 

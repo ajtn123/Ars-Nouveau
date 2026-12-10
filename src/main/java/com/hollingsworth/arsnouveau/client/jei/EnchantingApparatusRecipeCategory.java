@@ -37,8 +37,13 @@ public class EnchantingApparatusRecipeCategory<T extends EnchantingApparatusReci
     }
 
     @Override
-    public IDrawable getBackground() {
-        return background;
+    public int getWidth() {
+        return background.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return background.getHeight();
     }
 
     @Override
@@ -48,6 +53,7 @@ public class EnchantingApparatusRecipeCategory<T extends EnchantingApparatusReci
 
     @Override
     public void draw(EnchantingApparatusRecipe recipe,@NotNull IRecipeSlotsView slotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
+        background.draw(guiGraphics, 0, 0);
         Font renderer = Minecraft.getInstance().font;
         if (recipe.consumesSource())
             guiGraphics.text(renderer, Component.translatable("ars_nouveau.source", recipe.sourceCost()), 0, 100, 10,false);

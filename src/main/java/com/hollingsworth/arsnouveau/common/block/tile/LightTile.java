@@ -8,8 +8,9 @@ import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -19,7 +20,6 @@ import org.jetbrains.annotations.NotNull;
 public class LightTile extends ModdedTile implements ITickable, IWololoable {
 
     public ParticleColor color = ParticleColor.defaultParticleColor();
-    public static RandomSource random = RandomSource.createNewThreadLocalInstance();
 
     public LightTile(BlockPos pos, BlockState state) {
         this(BlockRegistry.LIGHT_TILE.get(), pos, state);
@@ -42,15 +42,15 @@ public class LightTile extends ModdedTile implements ITickable, IWololoable {
     }
 
     @Override
-    protected void loadAdditional(@NotNull CompoundTag compound, HolderLookup.@NotNull Provider pRegistries) {
-        super.loadAdditional(compound, pRegistries);
-        this.color = ParticleColorRegistry.from(compound.getCompoundOrEmpty("color"));
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.color = ParticleColorRegistry.from(input.read("color", CompoundTag.CODEC).orElseGet(CompoundTag::new));
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider pRegistries) {
-        super.saveAdditional(tag, pRegistries);
-        tag.put("color", color.serialize());
+    public void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.store("color", CompoundTag.CODEC, color.serialize());
     }
 
     @Override

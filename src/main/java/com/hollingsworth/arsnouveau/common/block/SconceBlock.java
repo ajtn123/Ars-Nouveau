@@ -2,6 +2,9 @@ package com.hollingsworth.arsnouveau.common.block;
 
 import com.google.common.collect.Maps;
 import com.hollingsworth.arsnouveau.common.block.tile.SconceTile;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -51,7 +54,8 @@ public class SconceBlock extends TickableModBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState p_196271_1_, Direction p_196271_2_, BlockState p_196271_3_, LevelAccessor p_196271_4_, BlockPos p_196271_5_, BlockPos p_196271_6_) {
+    public BlockState updateShape(BlockState p_196271_1_, LevelReader p_196271_4_, ScheduledTickAccess ticks, BlockPos p_196271_5_,
+                                  Direction p_196271_2_, BlockPos p_196271_6_, BlockState p_196271_3_, RandomSource random) {
         return p_196271_2_.getOpposite() == p_196271_1_.getValue(FACING) && !p_196271_1_.canSurvive(p_196271_4_, p_196271_5_) ? Blocks.AIR.defaultBlockState() : p_196271_1_;
     }
 

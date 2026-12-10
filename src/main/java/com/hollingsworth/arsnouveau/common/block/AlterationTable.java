@@ -5,6 +5,9 @@ import com.hollingsworth.arsnouveau.common.block.tile.AlterationTile;
 import com.hollingsworth.arsnouveau.common.items.PerkItem;
 import com.hollingsworth.arsnouveau.common.items.data.StackPerkHolder;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -134,9 +137,9 @@ public class AlterationTable extends TableBlock{
     }
 
     // If the user breaks the other side of the table, this side needs to drop its item
-    public BlockState tearDown(BlockState state, Direction direction, BlockState state2, LevelAccessor world, BlockPos pos, BlockPos pos2) {
-        if (!world.isClientSide()) {
-            BlockEntity entity = world.getBlockEntity(pos);
+    public BlockState tearDown(BlockState state, Direction direction, BlockState state2, LevelReader world, BlockPos pos, BlockPos pos2) {
+        if (world instanceof net.minecraft.server.level.ServerLevel server) {
+            BlockEntity entity = server.getBlockEntity(pos);
             if (entity instanceof AlterationTile tile) {
                 tile.dropItems();
             }
@@ -157,13 +160,14 @@ public class AlterationTable extends TableBlock{
         world.setBlock(lecternPos, state.setValue(PART, ThreePartBlock.OTHER), 3);
 
 
-        world.blockUpdated(pos, Blocks.AIR);
+        world.updateNeighborsAt(pos, Blocks.AIR);
         state.updateNeighbourShapes(world, pos, 3);
     }
 
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState state2, LevelAccessor world, BlockPos pos, BlockPos pos2) {
+    public BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess ticks, BlockPos pos,
+                                  Direction direction, BlockPos pos2, BlockState state2, RandomSource random) {
         List<Direction> connectedDirs = getConnectedDirections(state);
         if(connectedDirs.contains(direction)){
            for(Direction dir : connectedDirs){

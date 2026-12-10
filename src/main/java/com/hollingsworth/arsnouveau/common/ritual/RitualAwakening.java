@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.ritual;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.ritual.AbstractRitual;
@@ -115,7 +116,7 @@ public class RitualAwakening extends AbstractRitual {
                     findTargets(serverLevel);
                     if (entity != null) {
                         ParticleUtil.spawnPoof(serverLevel, foundPos);
-                        LivingEntity walker = entity.create(serverLevel);
+                        LivingEntity walker = entity.create(serverLevel, EntitySpawnReason.MOB_SUMMONED);
                         walker.setPos(foundPos.getX() + 0.5, foundPos.getY(), foundPos.getZ() + 0.5);
                         serverLevel.addFreshEntity(walker);
                         setFinished();

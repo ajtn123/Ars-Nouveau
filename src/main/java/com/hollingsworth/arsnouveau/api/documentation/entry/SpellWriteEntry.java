@@ -57,7 +57,7 @@ public class SpellWriteEntry extends PedestalRecipeEntry{
         enchantments.set(enchantment, 1);
         inputStick.set(DataComponents.ENCHANTMENTS, enchantments.toImmutable());
         inputStick.set(DataComponentRegistry.REACTIVE_CASTER, new ReactiveCasterData(0, "", false, "", 1).setSpell(new Spell().add(MethodProjectile.INSTANCE).add(EffectBreak.INSTANCE)));
-        this.reagentStack = Ingredient.of(inputStick);
+        this.reagentStack = Ingredient.of(inputStick.getItem());
 
         ItemStack outputStick = new ItemStack(Items.STICK);
         outputStick.set(DataComponents.ENCHANTMENTS, enchantments.toImmutable());

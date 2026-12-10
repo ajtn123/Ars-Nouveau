@@ -1,5 +1,8 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.redstone.Orientation;
 import com.hollingsworth.arsnouveau.common.block.tile.ArcanePedestalTile;
 import net.minecraft.resources.ResourceKey;
@@ -102,9 +105,10 @@ public class ArcanePedestal extends ModBlock implements EntityBlock, SimpleWater
     }
 
     @Override
-    public BlockState updateShape(BlockState stateIn, Direction side, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos) {
+    public BlockState updateShape(BlockState stateIn, LevelReader worldIn, ScheduledTickAccess ticks, BlockPos currentPos,
+                                  Direction side, BlockPos facingPos, BlockState facingState, RandomSource random) {
         if (stateIn.getValue(WATERLOGGED)) {
-            worldIn.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
+            ticks.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
         }
         return stateIn;
     }
@@ -115,7 +119,7 @@ public class ArcanePedestal extends ModBlock implements EntityBlock, SimpleWater
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos, Direction direction) {
         ArcanePedestalTile tile = (ArcanePedestalTile) worldIn.getBlockEntity(pos);
         if (tile == null || tile.getStack().isEmpty()) return 0;
         return 15;

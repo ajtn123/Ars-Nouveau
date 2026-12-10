@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import net.minecraft.world.level.block.entity.FuelValues;
 import java.util.function.Consumer;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.ChatFormatting;
@@ -21,7 +22,7 @@ public class FireEssence extends ModItem {
     }
 
     @Override
-    public int getBurnTime(@NotNull ItemStack itemStack, @Nullable RecipeType<?> recipeType) {
+    public int getBurnTime(@NotNull ItemStack itemStack, @Nullable RecipeType<?> recipeType, FuelValues fuelValues) {
         return 200 * 20; // 200 seconds
     }
 

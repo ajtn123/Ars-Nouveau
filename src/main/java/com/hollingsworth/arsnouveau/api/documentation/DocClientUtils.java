@@ -48,7 +48,7 @@ public class DocClientUtils {
         poseStack.pushMatrix();
         poseStack.translate(x + 3, y);
 //        poseStack.scale(scale, scale);
-        graphics.text(Minecraft.getInstance().font, component.copy().withStyle(component.getStyle().withFont(Minecraft.UNIFORM_FONT)), 0, 0, color, shadow);
+        graphics.text(Minecraft.getInstance().font, component.copy().withStyle(component.getStyle().withFont(new net.minecraft.network.chat.FontDescription.Resource(Minecraft.UNIFORM_FONT))), 0, 0, color, shadow);
         poseStack.popMatrix();
     }
 
@@ -71,7 +71,7 @@ public class DocClientUtils {
         double yPos = y + nextYAngle(angle, radius);
         var ms = graphics.pose();
         ms.pushMatrix(); // This translation makes it not stuttery. It does not affect the tooltip as that is drawn separately later.
-        ms.translate(xPos - (int) xPos, yPos - (int) yPos, 0);
+        ms.translate((float) (xPos - (int) xPos), (float) (yPos - (int) yPos));
         ItemStack hovered = DocClientUtils.renderIngredient(graphics, (int) xPos, (int) yPos, mouseX, mouseY, ingredient);
         ms.popMatrix();
         return hovered;
@@ -129,7 +129,7 @@ public class DocClientUtils {
         float scale = 1f;
         poseStack.translate(x + 1, y);
         //poseStack.scale(scale, scale);
-        NuggetMultilLineLabel label = NuggetMultilLineLabel.create(Minecraft.getInstance().font, text.copy().withStyle(Style.EMPTY.withFont(Minecraft.UNIFORM_FONT)), width );
+        NuggetMultilLineLabel label = NuggetMultilLineLabel.create(Minecraft.getInstance().font, text.copy().withStyle(Style.EMPTY.withFont(new net.minecraft.network.chat.FontDescription.Resource(Minecraft.UNIFORM_FONT))), width );
         int lineHeight = 9;
         label.renderLeftAlignedNoShadow(guiGraphics, 0, 0, lineHeight, 0);
 

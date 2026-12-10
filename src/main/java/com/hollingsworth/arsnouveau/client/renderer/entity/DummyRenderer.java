@@ -3,190 +3,140 @@ package com.hollingsworth.arsnouveau.client.renderer.entity;
 import com.hollingsworth.arsnouveau.common.entity.EntityDummy;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.model.HumanoidModel.ArmPose;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.layers.*;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.entity.layers.ArrowLayer;
+import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.entity.layers.WingsLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.phys.Vec3;
 
-public class DummyRenderer extends LivingEntityRenderer<EntityDummy, PlayerModel<EntityDummy>> {
+public class DummyRenderer extends LivingEntityRenderer<EntityDummy, AvatarRenderState, PlayerModel> {
+    private final PlayerModel normal;
+    private final PlayerModel slim;
 
-    public DummyRenderer(EntityRendererProvider.Context p_i46102_1_) {
-        this(p_i46102_1_, false);
+    public DummyRenderer(EntityRendererProvider.Context context) {
+        super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
+        normal = model;
+        slim = new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(),
+                part -> new PlayerModel(part, false)), context.getEquipmentRenderer()));
+        addLayer(new ItemInHandLayer<>(this));
+        addLayer(new ArrowLayer<>(this, context));
+        addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
+        addLayer(new WingsLayer<>(this, context.getModelSet(), context.getEquipmentRenderer()));
     }
 
     @Override
-    public Identifier getTextureLocation(EntityDummy p_110775_1_) {
-        return p_110775_1_.getSkinTextureLocation();
+    public State createRenderState() {
+        return new State();
     }
-
-    private final PlayerModel<EntityDummy> playerModel;
-    private final PlayerModel<EntityDummy> playerModelSlim;
-
-    public DummyRenderer(EntityRendererProvider.Context context, boolean slim) {
-        super(context, new PlayerModel<>(context.bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim), 0.5F);
-        playerModel = new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER),false);
-        playerModelSlim = new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER_SLIM), true);
-        this.addLayer(new HumanoidArmorLayer<>(this, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)), new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
-        this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
-        this.addLayer(new ArrowLayer<>(context, this));
-        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getItemInHandRenderer()));
-        this.addLayer(new ElytraLayer<>(this, context.getModelSet()));
-    }
-
-    public void render(EntityDummy p_225623_1_, float p_225623_2_, float p_225623_3_, PoseStack p_225623_4_, MultiBufferSource p_225623_5_, int p_225623_6_) {
-        this.setModelProperties(p_225623_1_);
-        super.render(p_225623_1_, p_225623_2_, p_225623_3_, p_225623_4_, p_225623_5_, p_225623_6_);
-    }
-
-    public Vec3 getRenderOffset(EntityDummy p_225627_1_, float p_225627_2_) {
-        return p_225627_1_.isCrouching() ? new Vec3(0.0D, -0.125D, 0.0D) : super.getRenderOffset(p_225627_1_, p_225627_2_);
-    }
-
-    private void setModelProperties(EntityDummy pEntityDummy) {
-        if (pEntityDummy.isSlim()){
-            this.model = playerModelSlim;
-        }else {
-            this.model = playerModel;
-        }
-
-        PlayerModel<EntityDummy> playermodel = this.getModel();
-        if (pEntityDummy.isSpectator()) {
-            playermodel.setAllVisible(false);
-            playermodel.head.visible = true;
-            playermodel.hat.visible = true;
-        } else {
-            playermodel.setAllVisible(true);
-            playermodel.crouching = pEntityDummy.isCrouching();
-            HumanoidModel.ArmPose bipedmodel$armpose = getArmPose(pEntityDummy, InteractionHand.MAIN_HAND);
-            HumanoidModel.ArmPose bipedmodel$armpose1 = getArmPose(pEntityDummy, InteractionHand.OFF_HAND);
-            if (bipedmodel$armpose.isTwoHanded()) {
-                bipedmodel$armpose1 = pEntityDummy.getOffhandItem().isEmpty() ? HumanoidModel.ArmPose.EMPTY : HumanoidModel.ArmPose.ITEM;
-            }
-
-            if (pEntityDummy.getMainArm() == HumanoidArm.RIGHT) {
-                playermodel.rightArmPose = bipedmodel$armpose;
-                playermodel.leftArmPose = bipedmodel$armpose1;
-            } else {
-                playermodel.rightArmPose = bipedmodel$armpose1;
-                playermodel.leftArmPose = bipedmodel$armpose;
-            }
-        }
-
-    }
-
-    private static HumanoidModel.ArmPose getArmPose(EntityDummy pEntityDummy, InteractionHand p_241741_1_) {
-        ItemStack itemstack = pEntityDummy.getItemInHand(p_241741_1_);
-        if (itemstack.isEmpty()) {
-            return HumanoidModel.ArmPose.EMPTY;
-        } else {
-            if (pEntityDummy.getUsedItemHand() == p_241741_1_ && pEntityDummy.getUseItemRemainingTicks() > 0) {
-                UseAnim useaction = itemstack.getUseAnimation();
-                if (useaction == UseAnim.BLOCK) {
-                    return HumanoidModel.ArmPose.BLOCK;
-                }
-
-                if (useaction == UseAnim.BOW) {
-                    return HumanoidModel.ArmPose.BOW_AND_ARROW;
-                }
-
-                if (useaction == UseAnim.SPEAR) {
-                    return HumanoidModel.ArmPose.THROW_SPEAR;
-                }
-
-                if (useaction == UseAnim.CROSSBOW && p_241741_1_ == pEntityDummy.getUsedItemHand()) {
-                    return HumanoidModel.ArmPose.CROSSBOW_CHARGE;
-                }
-            } else if (!pEntityDummy.swinging && itemstack.getItem() == Items.CROSSBOW && CrossbowItem.isCharged(itemstack)) {
-                return HumanoidModel.ArmPose.CROSSBOW_HOLD;
-            }
-
-            return HumanoidModel.ArmPose.ITEM;
-        }
-    }
-
-
-    protected void scale(EntityDummy p_225620_1_, PoseStack p_225620_2_, float p_225620_3_) {
-        p_225620_2_.scale(0.9375F, 0.9375F, 0.9375F);
-    }
-
-    public void renderRightHand(PoseStack p_229144_1_, MultiBufferSource p_229144_2_, int p_229144_3_, EntityDummy p_229144_4_) {
-        this.renderHand(p_229144_1_, p_229144_2_, p_229144_3_, p_229144_4_, (this.model).rightArm, (this.model).rightSleeve);
-    }
-
-    public void renderLeftHand(PoseStack p_229146_1_, MultiBufferSource p_229146_2_, int p_229146_3_, EntityDummy p_229146_4_) {
-        this.renderHand(p_229146_1_, p_229146_2_, p_229146_3_, p_229146_4_, (this.model).leftArm, (this.model).leftSleeve);
-    }
-
 
     @Override
-    protected void renderNameTag(EntityDummy pEntity, Component pDisplayName, PoseStack pPoseStack, MultiBufferSource pBuffer, int pPackedLight, float pPartialTick) {
-        if(!pEntity.shouldShowName()){
-            return;
+    public void extractRenderState(EntityDummy dummy, AvatarRenderState state, float partialTick) {
+        super.extractRenderState(dummy, state, partialTick);
+        HumanoidMobRenderer.extractHumanoidRenderState(dummy, state, partialTick, itemModelResolver);
+        state.skin = dummy.getDummySkin();
+        state.isSpectator = dummy.isSpectator();
+        state.arrowCount = dummy.getArrowCount();
+        state.id = dummy.getId();
+        ArmPose main = armPose(dummy, InteractionHand.MAIN_HAND);
+        ArmPose off = main.isTwoHanded() ? (dummy.getOffhandItem().isEmpty() ? ArmPose.EMPTY : ArmPose.ITEM)
+                : armPose(dummy, InteractionHand.OFF_HAND);
+        boolean rightHanded = dummy.getMainArm() == HumanoidArm.RIGHT;
+        state.rightArmPose = rightHanded ? main : off;
+        state.leftArmPose = rightHanded ? off : main;
+
+        state.fallFlyingTimeInTicks = dummy.getFallFlyingTicks() + partialTick;
+        Vec3 direction = dummy.getViewVector(partialTick).horizontal();
+        Vec3 movement = dummy.getDeltaMovement().horizontal();
+        if (direction.horizontalDistanceSqr() > 0 && movement.horizontalDistanceSqr() > 0) {
+            double cos = movement.normalize().dot(direction.normalize());
+            double sign = movement.x * direction.z - movement.z * direction.x;
+            state.shouldApplyFlyingYRot = true;
+            state.flyingYRot = (float) (Math.signum(sign) * Math.acos(Mth.clamp(cos, -1, 1)));
         }
-        super.renderNameTag(pEntity, pDisplayName, pPoseStack, pBuffer, pPackedLight, pPartialTick);
     }
 
-    private void renderHand(PoseStack p_229145_1_, MultiBufferSource p_229145_2_, int p_229145_3_, EntityDummy p_229145_4_, ModelPart p_229145_5_, ModelPart p_229145_6_) {
-        PlayerModel<EntityDummy> playermodel = this.getModel();
-        this.setModelProperties(p_229145_4_);
-        playermodel.attackTime = 0.0F;
-        playermodel.crouching = false;
-        playermodel.swimAmount = 0.0F;
-        playermodel.setupAnim(p_229145_4_, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
-        p_229145_5_.xRot = 0.0F;
-        p_229145_5_.render(p_229145_1_, p_229145_2_.getBuffer(RenderType.entitySolid(p_229145_4_.getSkinTextureLocation())), p_229145_3_, OverlayTexture.NO_OVERLAY);
-        p_229145_6_.xRot = 0.0F;
-        p_229145_6_.render(p_229145_1_, p_229145_2_.getBuffer(RenderType.entityTranslucent(p_229145_4_.getSkinTextureLocation())), p_229145_3_, OverlayTexture.NO_OVERLAY);
+    private static ArmPose armPose(EntityDummy dummy, InteractionHand hand) {
+        var stack = dummy.getItemInHand(hand);
+        if (stack.isEmpty()) return ArmPose.EMPTY;
+        if (dummy.getUsedItemHand() == hand && dummy.getUseItemRemainingTicks() > 0) {
+            return switch (stack.getUseAnimation()) {
+                case BLOCK -> ArmPose.BLOCK;
+                case BOW -> ArmPose.BOW_AND_ARROW;
+                case TRIDENT -> ArmPose.THROW_TRIDENT;
+                case SPEAR -> ArmPose.SPEAR;
+                case CROSSBOW -> ArmPose.CROSSBOW_CHARGE;
+                default -> ArmPose.ITEM;
+            };
+        }
+        return !dummy.swinging && stack.is(Items.CROSSBOW) && CrossbowItem.isCharged(stack) ? ArmPose.CROSSBOW_HOLD : ArmPose.ITEM;
     }
-
 
     @Override
-    protected void setupRotations(EntityDummy p_225621_1_, PoseStack p_225621_2_, float p_225621_3_, float p_225621_4_, float p_225621_5_, float pScale) {
-        float f = p_225621_1_.getSwimAmount(p_225621_5_);
-        if (p_225621_1_.isFallFlying()) {
-            super.setupRotations(p_225621_1_, p_225621_2_, p_225621_3_, p_225621_4_, p_225621_5_, pScale);
-            float f1 = (float) p_225621_1_.getFallFlyingTicks() + p_225621_5_;
-            float f2 = Mth.clamp(f1 * f1 / 100.0F, 0.0F, 1.0F);
-            if (!p_225621_1_.isAutoSpinAttack()) {
-                p_225621_2_.mulPose(Axis.XP.rotationDegrees(f2 * (-90.0F - p_225621_1_.getXRot())));
-            }
-
-            Vec3 vector3d = p_225621_1_.getViewVector(p_225621_5_);
-            Vec3 vector3d1 = p_225621_1_.getDeltaMovement();
-            double d0 = vector3d1.horizontalDistanceSqr();
-            double d1 = vector3d.horizontalDistanceSqr();
-            if (d0 > 0.0D && d1 > 0.0D) {
-                double d2 = (vector3d1.x * vector3d.x + vector3d1.z * vector3d.z) / Math.sqrt(d0 * d1);
-                double d3 = vector3d1.x * vector3d.z - vector3d1.z * vector3d.x;
-                p_225621_2_.mulPose(Axis.YP.rotation((float) (Math.signum(d3) * Math.acos(d2))));
-            }
-        } else if (f > 0.0F) {
-            super.setupRotations(p_225621_1_, p_225621_2_, p_225621_3_, p_225621_4_, p_225621_5_, pScale);
-            float f3 = p_225621_1_.isInWater() ? -90.0F - p_225621_1_.getXRot() : -90.0F;
-            float f4 = Mth.lerp(f, 0.0F, f3);
-            p_225621_2_.mulPose(Axis.XP.rotationDegrees(f4));
-            if (p_225621_1_.isVisuallySwimming()) {
-                p_225621_2_.translate(0.0D, -1.0D, 0.3F);
-            }
-        } else {
-            super.setupRotations(p_225621_1_, p_225621_2_, p_225621_3_, p_225621_4_, p_225621_5_, pScale);
-        }
-
+    public void submit(AvatarRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        model = state.skin.model() == PlayerModelType.SLIM ? slim : normal;
+        super.submit(state, pose, collector, camera);
     }
+
+    @Override
+    public Identifier getTextureLocation(AvatarRenderState state) {
+        return state.skin.body().texturePath();
+    }
+
+    @Override
+    public Vec3 getRenderOffset(AvatarRenderState state) {
+        Vec3 offset = super.getRenderOffset(state);
+        return state.isCrouching ? offset.add(0, -0.125, 0) : offset;
+    }
+
+    @Override
+    protected boolean shouldShowName(EntityDummy dummy, double distance) {
+        return dummy.shouldShowName() && super.shouldShowName(dummy, distance);
+    }
+
+    @Override
+    protected boolean shouldRenderLayers(AvatarRenderState state) {
+        return !state.isSpectator;
+    }
+
+    @Override
+    protected void scale(AvatarRenderState state, PoseStack pose) {
+        pose.scale(0.9375f, 0.9375f, 0.9375f);
+    }
+
+    @Override
+    protected void setupRotations(AvatarRenderState state, PoseStack pose, float bodyRot, float scale) {
+        super.setupRotations(state, pose, bodyRot, scale);
+        if (state.isFallFlying) {
+            if (!state.isAutoSpinAttack) {
+                pose.mulPose(Axis.XP.rotationDegrees(state.fallFlyingScale() * (-90 - state.xRot)));
+            }
+            if (state.shouldApplyFlyingYRot) {
+                pose.mulPose(Axis.YP.rotation(state.flyingYRot));
+            }
+        } else if (state.swimAmount > 0) {
+            float target = state.isInWater ? -90 - state.xRot : -90;
+            pose.mulPose(Axis.XP.rotationDegrees(Mth.lerp(state.swimAmount, 0, target)));
+            if (state.isVisuallySwimming) pose.translate(0, -1, 0.3);
+        }
+    }
+    public static final class State extends AvatarRenderState {}
 }

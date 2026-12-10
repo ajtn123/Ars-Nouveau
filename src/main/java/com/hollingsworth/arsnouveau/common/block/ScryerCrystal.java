@@ -121,7 +121,7 @@ public class ScryerCrystal extends TickableModBlock {
     }
 
     @Override
-    public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos) {
+    public int getAnalogOutputSignal(BlockState blockState, Level worldIn, BlockPos pos, Direction direction) {
         if (worldIn.getBlockEntity(pos) instanceof ScryerCrystalTile scryerCrystalTile) {
             return scryerCrystalTile.playersViewing;
         }

@@ -1,6 +1,8 @@
 package com.hollingsworth.arsnouveau.client.jei;
 
 
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.crafting.Ingredient;
 import com.hollingsworth.arsnouveau.client.gui.documentation.widget.GuiHelpers;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.DyeRecipe;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.IDyeable;
@@ -23,6 +25,11 @@ public class DyeRecipeCategory implements ICraftingCategoryExtension<DyeRecipe> 
 
 
     public DyeRecipeCategory() {}
+
+    @Override
+    public List<SlotDisplay> getIngredients(RecipeHolder<DyeRecipe> recipe) {
+        return recipe.value().getIngredients().stream().map(Ingredient::display).toList();
+    }
 
     @Override
     public void setRecipe(RecipeHolder<DyeRecipe> recipeHolder, IRecipeLayoutBuilder builder, ICraftingGridHelper craftingGridHelper, IFocusGroup focuses) {

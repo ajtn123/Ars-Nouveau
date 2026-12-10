@@ -39,9 +39,4 @@ public class MageBloomCrop extends CropBlock {
         return BlockRegistry.MAGE_BLOOM_CROP;
     }
 
-    @Override
-    public void appendHoverText(ItemStack pStack, Item.TooltipContext pContext, List<Component> pTootipComponents, TooltipFlag pTooltipFlag) {
-        super.appendHoverText(pStack, pContext, pTootipComponents, pTooltipFlag);
-        pTootipComponents.add(Component.translatable("tooltip.magebloom"));
-    }
 }

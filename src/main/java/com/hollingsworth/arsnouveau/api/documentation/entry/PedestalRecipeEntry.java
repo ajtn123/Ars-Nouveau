@@ -56,7 +56,7 @@ public class PedestalRecipeEntry extends SinglePageWidget {
             if(drawPedestals) {
                 var poseStack = guiGraphics.pose();
                 poseStack.pushMatrix();
-                poseStack.translate(itemX - 3, itemY - 3);
+                poseStack.translate((float) itemX - 3, (float) itemY - 3);
                 DocClientUtils.blit(guiGraphics, DocAssets.PEDESTAL_FRAME, 0, 0);
                 poseStack.popMatrix();
             }

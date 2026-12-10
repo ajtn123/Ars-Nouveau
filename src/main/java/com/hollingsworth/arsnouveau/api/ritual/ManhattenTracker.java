@@ -69,7 +69,7 @@ public class ManhattenTracker implements IBlockPosProvider {
         this.x = tag.getIntOr("x", 0);
         this.y = tag.getIntOr("y", 0);
         this.zMirror = tag.getBooleanOr("zMirror", false);
-        this.cursor.set(tag.getInt("cursorX"), tag.getInt("cursorY"), tag.getInt("cursorZ"));
+        this.cursor.set(tag.getIntOr("cursorX", 0), tag.getIntOr("cursorY", 0), tag.getIntOr("cursorZ", 0));
     }
 
     public BlockPos computeNext() {

@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.redstone.Orientation;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
@@ -171,7 +172,7 @@ public class ItemGrate extends ModBlock implements BucketPickup{
     }
 
     @Override
-    public ItemStack pickupBlock(@Nullable Player pPlayer, LevelAccessor pLevel, BlockPos pPos, BlockState pState) {
+    public ItemStack pickupBlock(@Nullable LivingEntity pPlayer, LevelAccessor pLevel, BlockPos pPos, BlockState pState) {
         BlockState belowState = pLevel.getBlockState(pPos.below());
         if(belowState.getBlock() instanceof BucketPickup bucketPickup){
             return bucketPickup.pickupBlock(pPlayer, pLevel, pPos.below(), belowState);

@@ -72,7 +72,7 @@ public class FamiliarDrygmy extends FamiliarEntity implements ISpellCastListener
 //    }
 
     @Override
-    public PlayState walkPredicate(AnimationState event) {
+    public PlayState walkPredicate(AnimationTest<? extends FamiliarEntity> event) {
         if (event.isMoving()) {
             event.controller().setAnimation(RawAnimation.begin().thenPlay("run"));
             return PlayState.CONTINUE;

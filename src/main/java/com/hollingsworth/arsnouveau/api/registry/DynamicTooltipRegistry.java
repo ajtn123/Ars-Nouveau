@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.api.registry;
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -20,7 +22,7 @@ public class DynamicTooltipRegistry {
 
     public static void appendTooltips(ItemStack stack, Item.TooltipContext context, Consumer<Component> adder, TooltipFlag flag){
         for(DataComponentType<? extends TooltipProvider> type : dataTypes){
-            stack.addToTooltip(type, context, adder, flag);
+            stack.addToTooltip(type, context, stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT), adder, flag);
         }
     }
 }

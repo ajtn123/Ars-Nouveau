@@ -36,8 +36,13 @@ public class ImbuementRecipeCategory extends MultiInputCategory<ImbuementRecipe>
     }
 
     @Override
-    public IDrawable getBackground() {
-        return background;
+    public int getWidth() {
+        return background.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return background.getHeight();
     }
 
     @Override
@@ -47,6 +52,7 @@ public class ImbuementRecipeCategory extends MultiInputCategory<ImbuementRecipe>
 
     @Override
     public void draw(ImbuementRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
+        background.draw(guiGraphics, 0, 0);
         Font renderer = Minecraft.getInstance().font;
         guiGraphics.text(renderer,  Component.translatable("ars_nouveau.source", recipe.source), 0, 100, 10,false);
     }

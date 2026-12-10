@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.mob_jar;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.server.level.ServerLevel;
 import com.hollingsworth.arsnouveau.api.mob_jar.JarBehavior;
 import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
 import net.minecraft.core.BlockPos;
@@ -22,9 +24,10 @@ public class MooshroomBehavior extends JarBehavior<MushroomCow> {
     public void use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand handIn, BlockHitResult hit, MobJarTile tile) {
         ItemStack itemstack = player.getItemInHand(handIn);
         MushroomCow mooshroom = entityFromJar(tile);
-        if (itemstack.getItem() == Items.SHEARS && mooshroom.readyForShearing()) {
-            Cow cow = EntityType.COW.create(world);
-            cow.moveTo(mooshroom.getX(), mooshroom.getY(), mooshroom.getZ(), mooshroom.getYRot(), mooshroom.getXRot());
+        if (world instanceof ServerLevel server && itemstack.is(Items.SHEARS) && mooshroom.readyForShearing()) {
+            Cow cow = EntityType.COW.create(server, EntitySpawnReason.CONVERSION);
+            if (cow == null) return;
+            cow.snapTo(mooshroom.getX(), mooshroom.getY(), mooshroom.getZ(), mooshroom.getYRot(), mooshroom.getXRot());
             cow.setHealth(mooshroom.getHealth());
             cow.yBodyRot = mooshroom.yBodyRot;
             if (mooshroom.hasCustomName()) {

@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.NbtOps;
@@ -38,13 +39,13 @@ public class EnchantedSkull extends EnchantedFallingBlock implements IEntityWith
 
     @Nullable
     @Override
-    public ItemEntity spawnAtLocation(ItemStack pStack) {
+    public ItemEntity spawnAtLocation(ServerLevel level, ItemStack pStack) {
         if (pStack.getItem() instanceof PlayerHeadItem && blockData != null) {
             ResolvableProfile.CODEC
                     .parse(NbtOps.INSTANCE, blockData.get("profile"))
                     .resultOrPartial().ifPresent(profile -> pStack.set(DataComponents.PROFILE, profile));
         }
-        return this.spawnAtLocation(pStack, 0.0F);
+        return super.spawnAtLocation(level, pStack, 0.0F);
     }
 
     public ItemStack getStack() {

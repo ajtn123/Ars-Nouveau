@@ -48,10 +48,10 @@ public class GiftStarbuncle extends PathfinderMob implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.getMainHandItem().isEmpty() && !level.isClientSide()) {
+        if (level() instanceof ServerLevel server && this.getMainHandItem().isEmpty()) {
             for (ItemEntity itementity : this.level.getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(1))) {
                 if (itementity.isAlive() && !itementity.getItem().isEmpty() && !itementity.hasPickUpDelay()) {
-                    this.pickUpItem(itementity);
+                    this.pickUpItem(server, itementity);
                     if (!getMainHandItem().isEmpty())
                         break;
                 }
@@ -86,7 +86,7 @@ public class GiftStarbuncle extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    protected void pickUpItem(ItemEntity itemEntity) {
+    protected void pickUpItem(ServerLevel level, ItemEntity itemEntity) {
         if(!this.getMainHandItem().isEmpty())
             return;
         if(!this.isTaming() && itemEntity.getItem().is(Tags.Items.NUGGETS_GOLD)){

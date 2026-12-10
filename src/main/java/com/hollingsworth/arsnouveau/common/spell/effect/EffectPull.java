@@ -58,7 +58,7 @@ public class EffectPull extends AbstractEffect {
 
     public void setMotion(Entity entity, BlockHitResult blockHitResult, SpellStats spellStats) {
         double scalar = 0.5 + ParticleUtil.inRange(-0.05, 0.05) + spellStats.getAmpMultiplier() * .3;
-        Vec3i directionVec = blockHitResult.getDirection().getNormal();
+        Vec3i directionVec = blockHitResult.getDirection().getUnitVec3i();
         Vec3 deltaVec = new Vec3(directionVec.getX() * scalar, directionVec.getY() * scalar + 0.1, directionVec.getZ() * scalar);
         entity.setDeltaMovement(deltaVec);
     }

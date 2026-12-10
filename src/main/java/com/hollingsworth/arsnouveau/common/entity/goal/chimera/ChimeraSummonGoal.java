@@ -6,6 +6,8 @@ import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.entity.WildenChimera;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketTimedEvent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -57,7 +59,7 @@ public class ChimeraSummonGoal extends Goal {
             ChimeraSummonEvent summonEvent = new ChimeraSummonEvent(40 + mob.getPhase() * 20, mob.getPhase(), mob.level, mob.blockPosition(), this.mob.getId());
             EventQueue.getServerInstance().addEvent(summonEvent);
             Networking.sendToNearbyClient(mob.level, mob, new PacketTimedEvent(summonEvent));
-            mob.level.playSound(null, mob.blockPosition(), SoundEvents.WOLF_HOWL, SoundSource.HOSTILE, 1.0f, 0.2f);
+            mob.level.playSound(null, mob.blockPosition(), SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace("entity.wolf.howl")), SoundSource.HOSTILE, 1.0f, 0.2f);
         }
         timeSummoning++;
         if (timeSummoning >= 80) {

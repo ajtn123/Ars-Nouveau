@@ -120,7 +120,7 @@ public class SourcelinkTile extends AbstractSourceMachine implements GeoBlockEnt
         output.putBoolean("disabled", isDisabled);
     }
 
-    private <E extends BlockEntity & GeoAnimatable> PlayState idlePredicate(AnimationTest<E> event) {
+    private PlayState idlePredicate(AnimationTest<?> event) {
         if (this.isDisabled)
             return PlayState.STOP;
         event.controller().setAnimation(RawAnimation.begin().thenPlay("rotation"));

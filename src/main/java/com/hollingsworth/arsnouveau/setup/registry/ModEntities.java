@@ -160,7 +160,7 @@ public class ModEntities {
                     .setShouldReceiveVelocityUpdates(true));
     public static final DeferredHolder<EntityType<?>, EntityType<WildenChimera>> WILDEN_BOSS = registerEntity(
             LibEntityNames.WILDEN_CHIMERA,
-            EntityType.Builder.<WildenChimera>of(WildenChimera::new, MobCategory.MONSTER)
+            EntityType.Builder.<WildenChimera>of(WildenChimera::new, MobCategory.MONSTER).notInPeaceful()
                     .sized(2.5f, 2.25f)
                     .setTrackingRange(10)
                     .setShouldReceiveVelocityUpdates(true));

@@ -46,7 +46,7 @@ public class PotionSyncPacket extends AbstractPacket{
     @Override
     public void onClientReceived(Minecraft mc, Player player) {
         if (mc.level.getEntity(this.entity) instanceof LivingEntity living && living != ArsNouveau.proxy.getPlayer()) {
-            Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.getHolder(this.effect).orElse(null);
+            Holder<MobEffect> effect = BuiltInRegistries.MOB_EFFECT.get(this.effect).orElse(null);
             if (effect == null) return;
             if (duration > 0) {
                 living.addEffect(new MobEffectInstance(effect, duration, 0, false, false, false));

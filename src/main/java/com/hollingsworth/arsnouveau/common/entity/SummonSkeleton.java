@@ -111,7 +111,7 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
     }
 
     @Override
-    protected boolean shouldDropLoot() {return false;}
+    protected boolean shouldDropLoot(ServerLevel level) {return false;}
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel p_348477_, DamageSource p_33574_, boolean p_33576_) {
@@ -119,7 +119,7 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
     }
 
     @Override
-    protected void dropEquipment() {}
+    protected void dropEquipment(ServerLevel level) {}
 
     @Override
     protected void registerGoals() {
@@ -194,14 +194,14 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
 
 
     @Override
-    public boolean isAlliedTo(Entity pEntity) {
+    protected boolean considersEntityAsAlly(Entity pEntity) {
         LivingEntity summoner = this.getSummoner();
 
         if (summoner != null) {
             if (pEntity instanceof ISummon summon && summon.getOwnerUUID() != null && summon.getOwnerUUID().equals(this.getOwnerUUID())) return true;
             return pEntity == summoner || summoner.isAlliedTo(pEntity);
         }
-        return super.isAlliedTo(pEntity);
+        return super.considersEntityAsAlly(pEntity);
     }
 
     @Override
@@ -228,7 +228,7 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    public int getBaseExperienceReward(ServerLevel level) {
         return 0;
     }
 
@@ -303,10 +303,6 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
 
     }
 
-    @Override
-    protected boolean isSunBurnTick() {
-        return false;
-    }
 
     @Override
     public void die(DamageSource cause) {

@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.armor;
 
+import org.jetbrains.annotations.NotNull;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.perk.ITickablePerk;
 import com.hollingsworth.arsnouveau.api.perk.PerkAttributes;

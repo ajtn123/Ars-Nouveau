@@ -88,7 +88,7 @@ public class SummonWolf extends Wolf implements ISummon {
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    public int getBaseExperienceReward(ServerLevel level) {
         return 0;
     }
 

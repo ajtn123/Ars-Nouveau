@@ -51,7 +51,7 @@ import java.util.function.Predicate;
 public class SpellBow extends BowItem implements GeoItem, ICasterTool, IManaDiscountEquipment {
 
     public SpellBow(Properties properties) {
-        super(properties);
+        super(properties.enchantable(1));
     }
 
     public SpellBow() {
@@ -279,16 +279,6 @@ public class SpellBow extends BowItem implements GeoItem, ICasterTool, IManaDisc
         recipe.add(MethodProjectile.INSTANCE);
         recipe.addAll(spell.recipe);
         spell.recipe = recipe;
-    }
-
-    @Override
-    public boolean isEnchantable(@NotNull ItemStack stack) {
-        return true;
-    }
-
-    @Override
-    public boolean isBookEnchantable(@NotNull ItemStack stack, @NotNull ItemStack book) {
-        return true;
     }
 
     @Override

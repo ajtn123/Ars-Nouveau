@@ -1,57 +1,57 @@
 package com.hollingsworth.arsnouveau.client.renderer.world;
 
+import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.item.ICasterTool;
 import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
-import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.common.spell.method.MethodPantomime;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.OutlineBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.FastColor;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 
 public class PantomimeRenderer {
-    public static void renderOutline(PoseStack poseStack) {
-        LocalPlayer player = Minecraft.getInstance().player;
+    private static final ContextKey<Outline> OUTLINE = new ContextKey<>(ArsNouveau.prefix("pantomime_outline"));
+
+    public static void extractOutline(ExtractLevelRenderStateEvent event) {
+        var player = Minecraft.getInstance().player;
         if (player == null) return;
-        ItemStack heldItem = player.getItemInHand(InteractionHand.MAIN_HAND);
+        var held = player.getMainHandItem();
+        if (!(held.getItem() instanceof ICasterTool)) return;
+        var caster = SpellCasterRegistry.from(held);
+        if (caster == null) return;
+        var spell = caster.getSpell();
+        if (!(spell.getCastMethod() instanceof MethodPantomime pantomime)) return;
 
-        if (!(player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof ICasterTool)) return;
-
-        var caster = SpellCasterRegistry.from(heldItem);
-        if(caster == null)
-            return;
-        Spell selectedSpell = caster.getSpell();
-
-        if (!(selectedSpell.getCastMethod() instanceof MethodPantomime pantomime)) return;
-        SpellStats stats = new SpellStats.Builder()
-                .setAugments(selectedSpell.getAugments(0, player))
-                .addItemsFromEntity(player)
-                .build(MethodPantomime.INSTANCE, null, player.level, player, SpellContext.fromEntity(selectedSpell, player, heldItem));
-        if(!stats.isSensitive()){
-            return;
+        var stats = new SpellStats.Builder().setAugments(spell.getAugments(0, player)).addItemsFromEntity(player)
+                .build(pantomime, null, player.level(), player, SpellContext.fromEntity(spell, player, held));
+        if (stats.isSensitive()) {
+            BlockPos position = pantomime.findPosition(player, stats).getBlockPos();
+            event.getRenderState().setRenderData(OUTLINE, new Outline(position, ARGB.opaque(spell.color().getColor())));
         }
-        BlockPos pos = pantomime.findPosition(player, stats).getBlockPos();
-        poseStack.pushPose();
-        Vec3 projectedView = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
-        poseStack.translate(-projectedView.x, -projectedView.y, -projectedView.z);
-        poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
-
-        RenderType lineType = RenderType.lines();
-        OutlineBufferSource buffer = Minecraft.getInstance().renderBuffers().outlineBufferSource();
-        VertexConsumer lines = buffer.getBuffer(lineType);
-        int color = selectedSpell.color().getColor();
-        LevelRenderer.renderLineBox(poseStack, lines, 0, 0, 0, 1, 1, 1, FastColor.ARGB32.red(color) / 255F, FastColor.ARGB32.green(color) / 255F, FastColor.ARGB32.blue(color) / 255F, 1);
-
-        poseStack.popPose();
     }
+
+    public static void submitOutline(SubmitCustomGeometryEvent event) {
+        var level = event.getLevelRenderState();
+        var outline = level.getRenderData(OUTLINE);
+        if (outline == null) return;
+
+        var camera = level.cameraRenderState.pos;
+        BlockPos pos = outline.pos();
+        event.getSubmitNodeCollector().submitCustomGeometry(event.getPoseStack(), RenderTypes.lines(), (matrix, vertices) -> {
+            PoseStack pose = new PoseStack();
+            pose.last().set(matrix);
+            ShapeRenderer.renderShape(pose, vertices, Shapes.block(), pos.getX() - camera.x,
+                    pos.getY() - camera.y, pos.getZ() - camera.z, outline.color(), 2.5f);
+        });
+    }
+
+    private record Outline(BlockPos pos, int color) {}
 }

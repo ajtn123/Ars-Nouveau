@@ -51,8 +51,13 @@ public class ScryRitualRecipeCategory implements IRecipeCategory<ScryRitualRecip
     }
 
     @Override
-    public IDrawable getBackground() {
-        return background;
+    public int getWidth() {
+        return background.getWidth();
+    }
+
+    @Override
+    public int getHeight() {
+        return background.getHeight();
     }
 
     @Override
@@ -72,8 +77,7 @@ public class ScryRitualRecipeCategory implements IRecipeCategory<ScryRitualRecip
         for (Holder<Block> blockHolder : BuiltInRegistries.BLOCK.getTagOrEmpty(recipe.highlight())) {
             items.add(blockHolder.value().asItem().getDefaultInstance());
         }
-        ItemStack[] stacks = items.toArray(new ItemStack[]{});
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 120-16-6, 4).addIngredients(Ingredient.of(stacks));
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 120-16-6, 4).addItemStacks(items);
         builder.addSlot(RecipeIngredientRole.INPUT, 6, 4).addIngredients(RecipeIngredients.tag(recipe.augment()));
     }
 }

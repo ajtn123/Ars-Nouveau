@@ -31,7 +31,7 @@ public class ModdedScreen extends Screen {
         List<Component> tooltip = new ArrayList<>();
         collectTooltips(stack, mouseX, mouseY, tooltip);
         if (!tooltip.isEmpty()) {
-            stack.setTooltipForNextFrame(font, tooltip, mouseX, mouseY);
+            stack.setTooltipForNextFrame(font, tooltip, java.util.Optional.empty(), mouseX, mouseY);
         }
     }
 

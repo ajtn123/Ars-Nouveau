@@ -43,7 +43,7 @@ public record SchoolTooltip(AbstractSpellPart part, boolean glyphItem) implement
         }
 
         @Override
-        public int getHeight() {
+        public int getHeight(Font font) {
             return 0;
         }
 
@@ -53,7 +53,7 @@ public record SchoolTooltip(AbstractSpellPart part, boolean glyphItem) implement
         }
 
         @Override
-        public void renderImage(@NotNull Font font, int x, int y, @NotNull GuiGraphicsExtractor guiGraphics) {
+        public void extractImage(@NotNull Font font, int x, int y, int width, int height, @NotNull GuiGraphicsExtractor guiGraphics) {
             x += offset;
             for (SpellSchool school : schools) {
                 guiGraphics.blit(RenderPipelines.GUI_TEXTURED, school.getTexturePath(), x + font.width(name), y - 16, 0, 0, 16, 16, 16, 16);

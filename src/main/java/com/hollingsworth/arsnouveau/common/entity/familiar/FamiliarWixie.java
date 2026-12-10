@@ -124,7 +124,7 @@ public class FamiliarWixie extends FlyingFamiliarEntity implements IAnimationLis
         if (controller == null)
             return;
         if (arg == EntityWixie.Animations.CAST.ordinal()) {
-            controller.forceAnimationReset();
+            controller.reset();
             controller.setAnimation(RawAnimation.begin().thenPlay("cast"));
         }
     }

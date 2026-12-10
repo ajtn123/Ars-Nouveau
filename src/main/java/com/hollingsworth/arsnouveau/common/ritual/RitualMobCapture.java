@@ -49,11 +49,11 @@ public class RitualMobCapture extends AbstractRitual {
                     for(Entity e : level.getEntities((Entity)null, new AABB(tile.getBlockPos()).inflate(5), this::canJar)){
                         if(e instanceof Mob mob && ((Mob) e).isLeashed() && e.shouldBeSaved()){
                             if(mob.isLeashed()){
-                                mob.dropLeash(true, true);
+                                mob.dropLeash();
                             }
                         }
                         if (e instanceof Raider raider && raider.hasActiveRaid()) {
-                            raider.getCurrentRaid().removeFromRaid(raider, false);
+                            raider.getCurrentRaid().removeFromRaid((ServerLevel) getWorld(), raider, false);
                         }
                         if(tile.setEntityData(e)){
                             e.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);

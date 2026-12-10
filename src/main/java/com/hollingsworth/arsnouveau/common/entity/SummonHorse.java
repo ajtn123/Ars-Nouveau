@@ -83,16 +83,16 @@ public class SummonHorse extends Horse implements ISummon {
     }
 
     @Override
-    public boolean canTakeItem(ItemStack itemstackIn) {
+    public boolean canHoldItem(ItemStack itemstackIn) {
         return false;
     }
 
     @Override
-    protected void dropEquipment() {
+    protected void dropEquipment(ServerLevel level) {
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    public int getBaseExperienceReward(ServerLevel level) {
         return 0;
     }
 

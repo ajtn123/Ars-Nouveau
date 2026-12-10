@@ -45,7 +45,11 @@ public class GuiImageButton extends ANButton {
 
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, image, x, y, u, v, width, height, image_width, image_height);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, image, x, y, u, v, width, height, image_width, image_height, imageColor());
+    }
+
+    protected int imageColor() {
+        return 0xffffffff;
     }
 
     @Override

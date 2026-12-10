@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.api.potion;
 
+import net.minecraft.server.level.ServerLevel;
 import com.hollingsworth.arsnouveau.common.util.PotionUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -38,10 +39,11 @@ public interface IPotionProvider {
     }
 
     default void applyEffects(ItemStack stack, Entity source, Entity inDirectSource, LivingEntity target) {
+        if (!(target.level() instanceof ServerLevel server)) return;
         for (MobEffectInstance effectinstance : getPotionData(stack).getAllEffects()) {
             effectinstance = getEffectInstance(effectinstance);
             if (effectinstance.getEffect().value().isInstantenous()) {
-                effectinstance.getEffect().value().applyInstantenousEffect(source, inDirectSource, target, effectinstance.getAmplifier(), 1.0D);
+                effectinstance.getEffect().value().applyInstantenousEffect(server, source, inDirectSource, target, effectinstance.getAmplifier(), 1.0D);
             } else {
                 target.addEffect(new MobEffectInstance(effectinstance), source);
             }
@@ -50,7 +52,7 @@ public interface IPotionProvider {
 
     default void addTooltip(ItemStack stack, List<Component> tooltips){
         PotionContents potionStack = getPotionData(stack);
-        potionStack.addPotionTooltip(tooltips::add, 1.0F, 20.0f);
+        PotionContents.addPotionTooltip(potionStack.getAllEffects(), tooltips::add, 1.0F, 20.0f);
     }
 
     default boolean isEmpty(ItemStack stack){

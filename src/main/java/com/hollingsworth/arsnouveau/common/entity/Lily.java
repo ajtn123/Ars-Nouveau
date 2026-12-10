@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
+import net.minecraft.world.entity.animal.wolf.WolfSoundVariants;
 import net.minecraft.world.level.storage.ValueInput;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
@@ -41,6 +43,9 @@ import com.geckolib.util.GeckoLibUtil;
 import java.util.UUID;
 
 public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdorable {
+    private static final WolfSoundVariant.WolfSoundSet WOLF_SOUNDS =
+            SoundEvents.WOLF_SOUNDS.get(WolfSoundVariants.SoundSet.CLASSIC).adultSounds();
+
     // Owner UUID to Lily UUID
     public static BiMap<UUID, UUID> ownerLilyMap = HashBiMap.create();
 
@@ -136,7 +141,7 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
     }
 
     protected void playStepSound(BlockPos pPos, BlockState pBlock) {
-        this.playSound(SoundEvents.WOLF_STEP, 0.15F, 1.0F);
+        this.playSound(WOLF_SOUNDS.stepSound().value(), 0.15F, 1.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -145,18 +150,18 @@ public class Lily extends TamableAnimal implements GeoEntity, IDispellable, IAdo
 
     protected SoundEvent getAmbientSound() {
         if (this.random.nextInt(3) == 0) {
-            return this.isTame() && this.getHealth() < 10.0F ? SoundEvents.WOLF_WHINE : SoundEvents.WOLF_PANT;
+            return this.isTame() && this.getHealth() < 10.0F ? WOLF_SOUNDS.whineSound().value() : WOLF_SOUNDS.pantSound().value();
         } else {
-            return SoundEvents.WOLF_AMBIENT;
+            return WOLF_SOUNDS.ambientSound().value();
         }
     }
 
     protected SoundEvent getHurtSound(DamageSource pDamageSource) {
-        return SoundEvents.WOLF_HURT;
+        return WOLF_SOUNDS.hurtSound().value();
     }
 
     protected SoundEvent getDeathSound() {
-        return SoundEvents.WOLF_DEATH;
+        return WOLF_SOUNDS.deathSound().value();
     }
 
     @Override

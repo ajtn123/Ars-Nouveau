@@ -7,6 +7,7 @@ import com.hollingsworth.arsnouveau.common.items.SpellBook;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketOpenGlyphCraft;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -103,11 +104,11 @@ public class ScribesBlock extends TableBlock {
 
 
     // If the user breaks the other side of the table, this side needs to drop its item
-    public BlockState tearDown(BlockState state, Direction direction, BlockState state2, LevelAccessor world, BlockPos pos, BlockPos pos2) {
-        if (!world.isClientSide()) {
-            BlockEntity entity = world.getBlockEntity(pos);
+    public BlockState tearDown(BlockState state, Direction direction, BlockState state2, LevelReader world, BlockPos pos, BlockPos pos2) {
+        if (world instanceof net.minecraft.server.level.ServerLevel server) {
+            BlockEntity entity = server.getBlockEntity(pos);
             if (entity instanceof ScribesTile tile && ((ScribesTile) entity).getStack() != null) {
-                world.addFreshEntity(new ItemEntity((Level) world, pos.getX(), pos.getY(), pos.getZ(), ((ScribesTile) entity).getStack()));
+                server.addFreshEntity(new ItemEntity(server, pos.getX(), pos.getY(), pos.getZ(), ((ScribesTile) entity).getStack()));
                 tile.refundConsumed();
             }
         }

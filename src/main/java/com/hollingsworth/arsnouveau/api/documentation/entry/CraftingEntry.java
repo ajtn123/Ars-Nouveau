@@ -1,5 +1,11 @@
 package com.hollingsworth.arsnouveau.api.documentation.entry;
 
+import com.hollingsworth.arsnouveau.client.ClientInfo;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import com.hollingsworth.arsnouveau.api.registry.RecipeLookup;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
@@ -72,21 +78,39 @@ public class CraftingEntry extends SinglePageWidget {
     }
 
     public void drawCraftingGrid(GuiGraphicsExtractor guiGraphics, int x, int y, int mouseX, int mouseY, RecipeHolder<CraftingRecipe> recipe){
-        ItemStack outputStack = recipe.value().getResultItem(Minecraft.getInstance().level.registryAccess());
-        List<Ingredient> ingredients = recipe.value().getIngredients();
-        DocClientUtils.blit(guiGraphics, DocAssets.CRAFTING_ENTRY_1, x, y);
-        int row = 0;
-        for(int i = 0; i < ingredients.size(); i++){
-            Ingredient ingredient = ingredients.get(i);
-            int col = i % 3;
-            if(col == 0 && i != 0){
-                row++;
-            }
-            int renderX = x + 3 + (col * 21);
-            int renderY = y + 3 + (row * 21);
-            this.setTooltipIfHovered(DocClientUtils.renderIngredient(guiGraphics, renderX, renderY, mouseX, mouseY, ingredient));
+        Level level = Minecraft.getInstance().level;
+        if (level == null) return;
+        RecipeDisplay display = recipe.value().display().stream().findFirst().orElse(null);
+        if (display == null) return;
+
+        List<SlotDisplay> ingredients;
+        int columns;
+        if (display instanceof ShapedCraftingRecipeDisplay shaped) {
+            ingredients = shaped.ingredients();
+            columns = shaped.width();
+        } else if (display instanceof ShapelessCraftingRecipeDisplay shapeless) {
+            ingredients = shapeless.ingredients();
+            columns = 3;
+        } else {
+            return;
         }
 
-        this.setTooltipIfHovered(DocClientUtils.renderItemStack(guiGraphics, x + 86, y + 24, mouseX, mouseY, outputStack));
+        var context = SlotDisplayContext.fromLevel(level);
+        DocClientUtils.blit(guiGraphics, DocAssets.CRAFTING_ENTRY_1, x, y);
+        for (int i = 0; i < ingredients.size(); i++) {
+            int renderX = x + 3 + (i % columns) * 21;
+            int renderY = y + 3 + (i / columns) * 21;
+            List<ItemStack> choices = ingredients.get(i).resolveForStacks(context);
+            if (!choices.isEmpty()) {
+                ItemStack shown = choices.get((ClientInfo.ticksInGame / 20) % choices.size());
+                setTooltipIfHovered(DocClientUtils.renderItemStack(guiGraphics, renderX, renderY, mouseX, mouseY, shown));
+            }
+        }
+
+        List<ItemStack> results = display.result().resolveForStacks(context);
+        if (!results.isEmpty()) {
+            ItemStack shown = results.get((ClientInfo.ticksInGame / 20) % results.size());
+            setTooltipIfHovered(DocClientUtils.renderItemStack(guiGraphics, x + 86, y + 24, mouseX, mouseY, shown));
+        }
     }
 }

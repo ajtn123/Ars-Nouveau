@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity.statemachine.starbuncle;
 
+import net.minecraft.server.level.ServerLevel;
 import com.hollingsworth.arsnouveau.common.block.SourceBerryBush;
 import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
 import com.hollingsworth.arsnouveau.common.entity.debug.DebugEvent;
@@ -26,7 +27,7 @@ public class HarvestBerryState extends TravelToPosState{
 
     @Override
     public StarbyState onDestinationReached() {
-        if (level.getBlockState(targetPos).getBlock() instanceof SourceBerryBush) {
+        if (level instanceof ServerLevel server && level.getBlockState(targetPos).getBlock() instanceof SourceBerryBush) {
             int i = level.getBlockState(targetPos).getValue(AGE);
             boolean flag = i == 3;
             starbuncle.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(targetPos.getX(), targetPos.getY(), targetPos.getZ()));
@@ -37,7 +38,7 @@ public class HarvestBerryState extends TravelToPosState{
             starbuncle.addGoalDebug(this, new DebugEvent("PickedBerry", "Popped berries at " + targetPos.getX() + "," + targetPos.getY() + "," + targetPos.getZ()));
             for(ItemEntity itemEntity : level.getEntitiesOfClass(ItemEntity.class, starbuncle.getBoundingBox().inflate(2.0D))){
                 if(itemEntity.getItem().getItem() == BlockRegistry.SOURCEBERRY_BUSH.asItem()){
-                    starbuncle.pickUpItem(itemEntity);
+                    starbuncle.pickUpItem(server, itemEntity);
                     break;
                 }
             }

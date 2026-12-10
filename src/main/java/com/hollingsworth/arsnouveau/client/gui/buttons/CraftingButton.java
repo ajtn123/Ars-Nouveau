@@ -5,7 +5,6 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.SpellSchool;
 import com.hollingsworth.arsnouveau.api.spell.SpellValidationError;
 import com.hollingsworth.arsnouveau.client.gui.utils.RenderUtils;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -55,15 +54,15 @@ public class CraftingButton extends GuiImageButton {
 
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        if (validationErrors.isEmpty()) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        } else {
-            RenderSystem.setShaderColor(1.0F, 0.7F, 0.7F, 1.0F);
-        }
         if (this.abstractSpellPart != null) {
             RenderUtils.drawSpellPart(this.abstractSpellPart, graphics, x + 3, y + 2, 16, !validationErrors.isEmpty(), 0);
         }
         super.extractContents(graphics, pMouseX, pMouseY, pPartialTick);
+    }
+
+    @Override
+    protected int imageColor() {
+        return validationErrors.isEmpty() ? 0xffffffff : 0xffffb2b2;
     }
 
     @Override

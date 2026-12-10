@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.spell.effect;
 
+import net.minecraft.server.level.ServerLevel;
 import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.common.entity.EntityAllyVex;
 import com.hollingsworth.arsnouveau.common.lib.GlyphLib;
@@ -38,8 +39,8 @@ public class EffectSummonVex extends AbstractEffect {
         for (int i = 0; i < 3; ++i) {
             BlockPos blockpos = pos.offset(-2 + shooter.getRandom().nextInt(5), 2, -2 + shooter.getRandom().nextInt(5));
             EntityAllyVex vexentity = new EntityAllyVex(world, shooter);
-            vexentity.moveTo(blockpos, 0.0F, 0.0F);
-            vexentity.finalizeSpawn((ServerLevelAccessor) world, world.getCurrentDifficultyAt(blockpos), EntitySpawnReason.MOB_SUMMONED, null);
+            vexentity.snapTo(blockpos, 0.0F, 0.0F);
+            vexentity.finalizeSpawn((ServerLevelAccessor) world, ((ServerLevel) world).getCurrentDifficultyAt(blockpos), EntitySpawnReason.MOB_SUMMONED, null);
             vexentity.setOwner(shooter);
             vexentity.setBoundOrigin(blockpos);
             vexentity.setLimitedLife(ticks);

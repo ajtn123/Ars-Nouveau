@@ -30,7 +30,7 @@ public class SingleBlockScryer implements IScryer {
     @Override
     public IScryer fromTag(CompoundTag tag) {
         SingleBlockScryer scryer = new SingleBlockScryer(null);
-        scryer.block = tag.contains("block") ? BuiltInRegistries.BLOCK.get(Identifier.tryParse(tag.getStringOr("block", ""))) : null;
+        scryer.block = tag.contains("block") ? BuiltInRegistries.BLOCK.getValue(Identifier.tryParse(tag.getStringOr("block", ""))) : null;
         return scryer;
     }
 

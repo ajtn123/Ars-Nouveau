@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
@@ -128,7 +129,9 @@ public class EntityLingeringSpell extends EntityProjectileSpell {
         if (!level.isClientSide() && result instanceof BlockHitResult && !this.isRemoved()) {
             BlockState state = level.getBlockState(((BlockHitResult) result).getBlockPos());
             if (state.is(BlockTags.PORTALS)) {
-                state.entityInside(level, ((BlockHitResult) result).getBlockPos(), this);
+                var effects = new InsideBlockEffectApplier.StepBasedCollector();
+                state.entityInside(level, ((BlockHitResult) result).getBlockPos(), this, effects, true);
+                effects.applyAndClear(this);
                 return;
             }
             this.setLanded(true);
