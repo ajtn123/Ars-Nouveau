@@ -1,4 +1,5 @@
 {
+  "textures": {"particle": "ars_nouveau:block/sourcestone"},
 	 "display": {
         "gui": {
             "rotation": [ 30, 45, 0 ],

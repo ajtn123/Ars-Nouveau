@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.crafting.recipes;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.common.block.tile.ScribesTile;
@@ -26,11 +27,15 @@ import java.util.List;
 
 public class GlyphRecipe implements ArsMachineRecipe<ScribesTile> {
 
-    public final ItemStack output;
+    private final ItemStackTemplate output;
     public final List<Ingredient> inputs;
     public final int exp;
 
     public GlyphRecipe(ItemStack output, List<Ingredient> inputs, int exp) {
+        this(ItemStackTemplate.fromNonEmptyStack(output), inputs, exp);
+    }
+
+    private GlyphRecipe(ItemStackTemplate output, List<Ingredient> inputs, int exp) {
         this.output = output;
         this.inputs = inputs;
         this.exp = exp;
@@ -81,7 +86,7 @@ public class GlyphRecipe implements ArsMachineRecipe<ScribesTile> {
     }
 
     public AbstractSpellPart getSpellPart() {
-        return ((Glyph) this.output.getItem()).spellPart;
+        return ((Glyph) output.item().value()).spellPart;
     }
 
     @Override
@@ -91,12 +96,12 @@ public class GlyphRecipe implements ArsMachineRecipe<ScribesTile> {
 
     @Override
     public ItemStack assemble(ScribesTile p_345149_) {
-        return output.copy();
+        return output.create();
     }
 
 
     public ItemStack getOutput() {
-        return output;
+        return output.create();
     }
 
     public List<Ingredient> getInputs() {
@@ -110,7 +115,7 @@ public class GlyphRecipe implements ArsMachineRecipe<ScribesTile> {
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider pRegistries) {
-        return output.copy();
+        return output.create();
     }
 
     @Override
@@ -130,7 +135,7 @@ public class GlyphRecipe implements ArsMachineRecipe<ScribesTile> {
             for (Ingredient i : recipe.inputs) {
                 Ingredient.CONTENTS_STREAM_CODEC.encode(buffer, i);
             }
-            ItemStack.STREAM_CODEC.encode(buffer, recipe.output);
+            ItemStackTemplate.STREAM_CODEC.encode(buffer, recipe.output);
             buffer.writeInt(recipe.exp);
         }
 
@@ -141,11 +146,11 @@ public class GlyphRecipe implements ArsMachineRecipe<ScribesTile> {
             for (int i = 0; i < length; i++) {
                 stacks.add(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer));
             }
-            return new GlyphRecipe(ItemStack.STREAM_CODEC.decode(buffer), stacks, buffer.readInt());
+            return new GlyphRecipe(ItemStackTemplate.STREAM_CODEC.decode(buffer), stacks, buffer.readInt());
         }
 
         public static final MapCodec<GlyphRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-                ItemStack.CODEC.fieldOf("output").forGetter(GlyphRecipe::getOutput),
+                ItemStackTemplate.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
                 Ingredient.CODEC.listOf().fieldOf("inputs").forGetter(GlyphRecipe::getInputs),
                 Codec.INT.fieldOf("exp").forGetter(GlyphRecipe::getExp)
         ).apply(instance, GlyphRecipe::new));

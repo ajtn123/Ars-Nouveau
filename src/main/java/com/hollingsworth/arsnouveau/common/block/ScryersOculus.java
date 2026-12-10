@@ -26,8 +26,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -57,8 +55,6 @@ public class ScryersOculus extends TickableModBlock {
         return super.useItemOn(stack, pState, pLevel, pPos, pPlayer, pHand, pHit);
     }
 
-
-    @OnlyIn(Dist.CLIENT)
     public void openMenu(Level pLevel, BlockPos pPos, Player pPlayer) {
         List<RadialMenuSlot<Item>> slots = new ArrayList<>();
         List<ItemStack> stackList = new ArrayList<>();

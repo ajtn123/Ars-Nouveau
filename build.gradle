@@ -59,7 +59,6 @@ repositories {
             includeGroup 'mezz.jei'
         }
     }
-    maven { url = uri('https://maven.theillusivec4.top/'); content { includeGroup 'com.illusivesoulworks.caelus' } }
 }
 
 dependencies {
@@ -70,9 +69,6 @@ dependencies {
     implementation 'maven.modrinth:terrablender:cWLGFrxw'
     compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
     compileOnly 'curse.maven:jade-324717:9156414'
-
-    // Caelus remains on the compile classpath while flight perks are migrated.
-    compileOnly 'com.illusivesoulworks.caelus:caelus-neoforge:7.0.0+1.21:api'
 
     shade 'org.apache.lucene:lucene-core:10.1.0'
     shade 'org.apache.lucene:lucene-analysis-common:10.1.0'

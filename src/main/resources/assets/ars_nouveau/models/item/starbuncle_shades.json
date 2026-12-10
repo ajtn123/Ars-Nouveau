@@ -1,4 +1,5 @@
 {
+  "textures": {"particle": "ars_nouveau:item/starbuncle_shades"},
   "credit": "Made with Blockbench",
   "display": {
     "thirdperson_righthand": {

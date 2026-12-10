@@ -5,7 +5,7 @@
     64
   ],
   "render_type": "cutout",
-  "parent": "block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
     "2": "ars_nouveau:block/source_jar",
     "particle": "ars_nouveau:block/mana_still"

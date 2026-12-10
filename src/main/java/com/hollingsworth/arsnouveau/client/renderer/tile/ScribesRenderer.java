@@ -58,7 +58,7 @@ public class ScribesRenderer extends ArsGeoBlockRenderer<ScribesTile> {
         ItemStack pressed = tile.getStack();
         if (tile.crafting && tile.recipe != null) {
             pressed = tile.craftingTicks < 40
-                    ? tile.recipe.value().output.getItem().getDefaultInstance()
+                    ? tile.recipe.value().getOutput().getItem().getDefaultInstance()
                     : ItemsRegistry.BLANK_GLYPH.get().getDefaultInstance();
         }
         List<OrbitingItem> ingredients = new ArrayList<>();

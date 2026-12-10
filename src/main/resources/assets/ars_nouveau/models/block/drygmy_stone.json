@@ -4,7 +4,7 @@
     64,
     64
   ],
-  "parent": "block/cube_all",
+  "parent": "minecraft:block/block",
   "render_type": "cutout",
   "textures": {
     "1": "ars_nouveau:block/drygmy_stone",

@@ -16,7 +16,7 @@ public class ImbuementRecipeEntry extends PedestalRecipeEntry{
         this.image = DocAssets.IMBUEMENT_RECIPE;
         this.title = Component.translatable("block.ars_nouveau.imbuement_chamber");
         if(recipe != null && recipe.value() != null) {
-            this.outputStack = recipe.value().output;
+            this.outputStack = recipe.value().getOutput();
             this.ingredients = recipe.value().getPedestalItems();
             this.reagentStack = recipe.value().input;
         }

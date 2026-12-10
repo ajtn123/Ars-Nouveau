@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.common.block.tile.CraftingLecternTile;
 import com.hollingsworth.arsnouveau.common.block.tile.StorageLecternTile;
 import com.hollingsworth.arsnouveau.common.items.DominionWand;
@@ -24,7 +25,7 @@ import net.minecraft.resources.ResourceKey;
 public class CraftingLecternBlock extends TickableModBlock {
 
 	public CraftingLecternBlock(ResourceKey<Block> id) {
-		super(Properties.of().strength(3).noOcclusion().pushReaction(PushReaction.BLOCK).ignitedByLava().sound(SoundType.WOOD).setId(id));
+		super(BlockRegistry.defaultBlockProperties().strength(3).noOcclusion().pushReaction(PushReaction.BLOCK).ignitedByLava().sound(SoundType.WOOD).setId(id));
 	}
 
 	@Override

@@ -111,7 +111,7 @@ public class ScribesTile extends ModdedTile implements GeoBlockEntity, ITickable
             setChanged();
         }
         if (!level.isClientSide() && crafting && craftingTicks == 0 && recipe != null) {
-            level.addFreshEntity(new ItemEntity(level, getX() + 0.5, getY() + 1.1, getZ() + 0.5, recipe.value().output.copy()));
+            level.addFreshEntity(new ItemEntity(level, getX() + 0.5, getY() + 1.1, getZ() + 0.5, recipe.value().getOutput()));
             recipe = null;
             recipeID = null;
             crafting = false;
@@ -381,7 +381,7 @@ public class ScribesTile extends ModdedTile implements GeoBlockEntity, ITickable
             return;
         }
         if(recipe != null){
-            tooltip.add(Component.translatable("ars_nouveau.crafting", recipe.value().output.getHoverName()));
+            tooltip.add(Component.translatable("ars_nouveau.crafting", recipe.value().getOutput().getHoverName()));
             tooltip.add(Component.translatable("ars_nouveau.scribes_table.throw_items").withStyle(ChatFormatting.GOLD));
         }
         if(!autoYoink){

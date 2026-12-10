@@ -20,10 +20,9 @@ import net.minecraft.world.item.ItemStack;
 public class GuiManaHUD {
     public static final GuiLayer OVERLAY = GuiManaHUD::renderOverlay;
 
-    private static final Minecraft minecraft = Minecraft.getInstance();
-
     public static boolean shouldDisplayBar() {
-        if (Minecraft.getInstance().options.hideGui) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.options.hideGui) {
             return false;
         }
         ItemStack mainHand = minecraft.player.getMainHandItem();
@@ -41,6 +40,7 @@ public class GuiManaHUD {
     public static void renderOverlay(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker) {
         if (!shouldDisplayBar())
             return;
+        Minecraft minecraft = Minecraft.getInstance();
         IManaCap mana = CapabilityRegistry.getMana(minecraft.player);
         if(mana == null){
             return;

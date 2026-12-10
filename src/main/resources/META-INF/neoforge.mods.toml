@@ -6,7 +6,6 @@ license = "GPL-3.0-only"
 modId = "ars_nouveau"
 version = "${file.jarVersion}"
 displayName = "Ars Nouveau"
-logoFile = "examplemod.png"
 credits = "Vazkii, Azanor, Elucent, Gigaherz"
 authors = "Bailey Hollingsworth"
 description = '''

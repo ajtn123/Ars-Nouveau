@@ -37,6 +37,16 @@ public class ArsEntityRenderer<T extends LivingEntity & GeoAnimatable> extends G
         private final Map<DataTicket<?>, Object> data = new HashMap<>();
 
         @Override
+        public <D> void addGeckolibData(DataTicket<D> ticket, D value) {
+            data.put(ticket, value);
+        }
+
+        @Override
+        public boolean hasGeckolibData(DataTicket<?> ticket) {
+            return data.containsKey(ticket);
+        }
+
+        @Override
         public Map<DataTicket<?>, Object> getDataMap() {
             return data;
         }

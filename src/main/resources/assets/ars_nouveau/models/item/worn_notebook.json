@@ -138,6 +138,6 @@
     }
   },
   "textures": {
-    "particle": "item/tattered_tome"
+    "particle": "ars_nouveau:item/tattered_tome"
   }
 }

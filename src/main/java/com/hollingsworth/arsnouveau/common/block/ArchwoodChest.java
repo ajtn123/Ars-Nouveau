@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 public class ArchwoodChest extends ChestBlock {
     public ArchwoodChest() {
         super(() -> BlockRegistry.ARCHWOOD_CHEST_TILE.get(), SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE,
-                BlockBehaviour.Properties.of().strength(2.5F).sound(SoundType.WOOD));
+                BlockRegistry.defaultBlockProperties().strength(2.5F).sound(SoundType.WOOD));
     }
 
     @Override

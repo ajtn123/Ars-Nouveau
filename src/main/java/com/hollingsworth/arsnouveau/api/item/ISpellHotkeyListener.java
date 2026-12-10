@@ -6,8 +6,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public interface ISpellHotkeyListener {
 
@@ -31,7 +29,6 @@ public interface ISpellHotkeyListener {
         return false;
     }
 
-    @OnlyIn(Dist.CLIENT)
     default void onOpenBookMenuKeyPressed(ItemStack stack, Player player) {
     }
 }

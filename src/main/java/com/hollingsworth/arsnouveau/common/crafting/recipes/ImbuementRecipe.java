@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.crafting.recipes;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.imbuement_chamber.IImbuementRecipe;
 import com.hollingsworth.arsnouveau.common.block.tile.ImbuementTile;
@@ -26,7 +27,7 @@ import java.util.List;
 public class ImbuementRecipe implements IImbuementRecipe {
 
     public final Ingredient input;
-    public final ItemStack output;
+    private final ItemStackTemplate output;
     public final int source;
 
     public List<Ingredient> pedestalItems;
@@ -34,6 +35,10 @@ public class ImbuementRecipe implements IImbuementRecipe {
 
     private NonNullList<Ingredient> ingredients;
     public ImbuementRecipe(Ingredient input, ItemStack output, int source, List<Ingredient> pedestalItems) {
+        this(input, ItemStackTemplate.fromNonEmptyStack(output), source, pedestalItems);
+    }
+
+    private ImbuementRecipe(Ingredient input, ItemStackTemplate output, int source, List<Ingredient> pedestalItems) {
         this.input = input;
         this.output = output;
         this.source = source;
@@ -76,7 +81,7 @@ public class ImbuementRecipe implements IImbuementRecipe {
     }
 
     public ItemStack getOutput() {
-        return output;
+        return output.create();
     }
 
     public int getSource() {
@@ -98,13 +103,13 @@ public class ImbuementRecipe implements IImbuementRecipe {
 
     @Override
     public ItemStack assemble(ImbuementTile pCraftingContainer) {
-        return this.output.copy();
+        return output.create();
     }
 
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider pRegistries) {
-        return this.output.copy();
+        return output.create();
     }
 
     @Override
@@ -121,7 +126,7 @@ public class ImbuementRecipe implements IImbuementRecipe {
 
         public static final MapCodec<ImbuementRecipe> CODEC =  RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.fieldOf("input").forGetter(ImbuementRecipe::getInput),
-                ItemStack.CODEC.fieldOf("output").forGetter(ImbuementRecipe::getOutput),
+                ItemStackTemplate.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
                 Codec.INT.fieldOf("source").forGetter(ImbuementRecipe::getSource),
                 Ingredient.CODEC.listOf().fieldOf("pedestalItems").forGetter(ImbuementRecipe::getPedestalItems)
         ).apply(instance, ImbuementRecipe::new));
@@ -136,7 +141,7 @@ public class ImbuementRecipe implements IImbuementRecipe {
                 Ingredient.CONTENTS_STREAM_CODEC.encode(buf, i);
             }
             Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.input);
-            ItemStack.STREAM_CODEC.encode(buf, recipe.output);
+            ItemStackTemplate.STREAM_CODEC.encode(buf, recipe.output);
             buf.writeInt(recipe.source);
         }
 
@@ -152,7 +157,7 @@ public class ImbuementRecipe implements IImbuementRecipe {
                     break;
                 }
             }
-            return new ImbuementRecipe(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), ItemStack.STREAM_CODEC.decode(buffer), buffer.readInt(), stacks);
+            return new ImbuementRecipe(Ingredient.CONTENTS_STREAM_CODEC.decode(buffer), ItemStackTemplate.STREAM_CODEC.decode(buffer), buffer.readInt(), stacks);
         }
 
         public static final RecipeSerializer<ImbuementRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM_CODEC);

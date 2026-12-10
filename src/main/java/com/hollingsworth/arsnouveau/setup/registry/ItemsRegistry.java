@@ -233,7 +233,8 @@ public class ItemsRegistry {
     public static final ItemRegistryWrapper<Item> ALAKARKINOS_SHARD = register(LibItemNames.ALAKARKINOS_SHARD, () -> new ModItem().withTooltip("tooltip.alakarkinos_shard1").withTooltip(Component.translatable("tooltip.alakarkinos_shard2").withStyle(LORE_STYLE)));
 
     public static <T extends Item> ItemRegistryWrapper<T> register(String name, Supplier<T> item) {
-        return new ItemRegistryWrapper<>(ITEMS.register(name, item));
+        return new ItemRegistryWrapper<>(ITEMS.register(name, id ->
+                ScopedValue.where(ITEM_CONSTRUCTION_KEY, ResourceKey.create(Registries.ITEM, id)).call(item::get)));
     }
 
     public static ItemRegistryWrapper<ModItem> register(String name) {
@@ -277,18 +278,24 @@ public class ItemsRegistry {
             }
         }
 
-        ITEMS.register(LibItemNames.DRYGMY_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.ENTITY_DRYGMY.get())));
-        ITEMS.register(LibItemNames.STARBUNCLE_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.STARBUNCLE_TYPE.get())));
-        ITEMS.register(LibItemNames.SYLPH_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WHIRLISPRIG_TYPE.get())));
-        ITEMS.register(LibItemNames.WILDEN_HUNTER_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WILDEN_HUNTER.get())));
-        ITEMS.register(LibItemNames.WILDEN_GUARDIAN_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WILDEN_GUARDIAN.get())));
-        ITEMS.register(LibItemNames.WILDEN_STALKER_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WILDEN_STALKER.get())));
-        ITEMS.register(LibItemNames.ALAKARKINOS_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.ALAKARKINOS_TYPE.get())));
+        register(LibItemNames.DRYGMY_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.ENTITY_DRYGMY.get())));
+        register(LibItemNames.STARBUNCLE_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.STARBUNCLE_TYPE.get())));
+        register(LibItemNames.SYLPH_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WHIRLISPRIG_TYPE.get())));
+        register(LibItemNames.WILDEN_HUNTER_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WILDEN_HUNTER.get())));
+        register(LibItemNames.WILDEN_GUARDIAN_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WILDEN_GUARDIAN.get())));
+        register(LibItemNames.WILDEN_STALKER_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.WILDEN_STALKER.get())));
+        register(LibItemNames.ALAKARKINOS_SE, () -> new SpawnEggItem(defaultItemProperties().spawnEgg(ModEntities.ALAKARKINOS_TYPE.get())));
     }
 
 
+    private static final ScopedValue<ResourceKey<Item>> ITEM_CONSTRUCTION_KEY = ScopedValue.newInstance();
+
     public static Item.Properties defaultItemProperties() {
-        return new Item.Properties();
+        Item.Properties properties = new Item.Properties();
+        if (ITEM_CONSTRUCTION_KEY.isBound()) {
+            properties.setId(ITEM_CONSTRUCTION_KEY.get());
+        }
+        return properties;
     }
 }
 

@@ -2,7 +2,6 @@
   "required": true,
   "package": "com.hollingsworth.arsnouveau.common.mixin",
   "compatibilityLevel": "JAVA_21",
-  "refmap": "ars_nouveau.refmap.json",
   "plugin": "com.hollingsworth.arsnouveau.common.mixin.MixinPlugin",
   "client": [
     "ChatComponentAccessor",
@@ -14,7 +13,6 @@
     "camera.MinecraftMixin",
     "camera.SkyCaptureRendererMixin",
     "camera.SkyWeatherRendererAccessor",
-    "elytra.ClientElytraMixin",
     "light.ClientMixin",
     "light.EntityRendererMixin",
     "light.LevelRendererMixin",
@@ -32,7 +30,6 @@
     "camera.ChunkMapMixin",
     "camera.PlayerListMixin",
     "camera.TrackedEntityMixin",
-    "elytra.ElytraPlayerMixin",
     "elytra.MixinLivingEntity",
     "jar.DispenserMixin",
     "jar.MobAccessorMixin",

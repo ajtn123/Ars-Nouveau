@@ -33,7 +33,7 @@ public class GlyphProcessor implements IComponentProcessor {
             return IVariable.wrap(Component.translatable("ars_nouveau.spell_tier", Component.translatable("ars_nouveau.spell_tier." + recipe.getSpellPart().getConfigTier().value)).getString());
         }
         if (s.equals("schools")) {
-            AbstractSpellPart part = ((Glyph) recipe.output.getItem()).spellPart;
+            AbstractSpellPart part = ((Glyph) recipe.getOutput().getItem()).spellPart;
             StringBuilder str = new StringBuilder(Component.translatable("ars_nouveau.spell_schools").getString() + ": ");
             for (SpellSchool spellSchool : part.spellSchools) {
                 str.append(spellSchool.getTextComponent().getString()).append(",");
@@ -43,8 +43,8 @@ public class GlyphProcessor implements IComponentProcessor {
             return IVariable.wrap(str.toString());
         }
         if (s.equals("mana_cost")) {
-            if (recipe.output.getItem() instanceof Glyph) {
-                int cost = ((Glyph) recipe.output.getItem()).spellPart.getCastingCost();
+            if (recipe.getOutput().getItem() instanceof Glyph) {
+                int cost = ((Glyph) recipe.getOutput().getItem()).spellPart.getCastingCost();
                 String costLang = "";
                 if (cost == 0)
                     costLang = Component.translatable("ars_nouveau.mana_cost.none").getString();

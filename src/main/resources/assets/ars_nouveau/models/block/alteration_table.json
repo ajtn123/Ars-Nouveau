@@ -1,8 +1,9 @@
 {
 	"credit": "Made with Blockbench",
-	"parent": "block/cube_all",
+	"parent": "minecraft:block/block",
 	"textures": {
-		"particle": "ars_nouveau:block/alteration_table"
+		"particle": "ars_nouveau:block/alteration_table",
+		"3": "#particle"
 	},
 	"elements": [
 		{

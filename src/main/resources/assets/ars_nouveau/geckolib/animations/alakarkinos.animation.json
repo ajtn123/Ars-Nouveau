@@ -325,9 +325,7 @@
 					}
 				},
 				"legs_right": {
-					"relative_to": {
-						"rotation": "entity"
-					},
+					"relative_to": "entity",
 					"rotation": [0, 0, 0.01]
 				},
 				"claw_right": {

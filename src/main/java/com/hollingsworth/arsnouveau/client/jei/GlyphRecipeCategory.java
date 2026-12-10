@@ -20,7 +20,7 @@ public class GlyphRecipeCategory extends MultiInputCategory<GlyphRecipe> {
     public IDrawable icon;
 
     public GlyphRecipeCategory(IGuiHelper helper) {
-        super(helper, (glyphRecipe -> new MultiProvider(glyphRecipe.output, glyphRecipe.inputs, null)));
+        super(helper, (glyphRecipe -> new MultiProvider(glyphRecipe.getOutput(), glyphRecipe.inputs, null)));
         background = helper.createBlankDrawable(114, 108);
         icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(BlockRegistry.SCRIBES_BLOCK));
     }

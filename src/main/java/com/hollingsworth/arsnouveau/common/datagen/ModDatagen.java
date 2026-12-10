@@ -16,7 +16,16 @@ public class ModDatagen {
     public static CompletableFuture<HolderLookup.Provider> registries;
     public static PackOutput output;
     @SubscribeEvent
-    public static void datagen(GatherDataEvent event) {
+    public static void gatherClientData(GatherDataEvent.Client event) {
+        datagen(event);
+    }
+
+    @SubscribeEvent
+    public static void gatherServerData(GatherDataEvent.Server event) {
+        datagen(event);
+    }
+
+    private static void datagen(GatherDataEvent event) {
         APIRegistry.postInit();
         output = event.getGenerator().getPackOutput();
         CompletableFuture<HolderLookup.Provider> provider = event.getLookupProvider();

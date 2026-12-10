@@ -25,19 +25,20 @@ import static com.hollingsworth.arsnouveau.api.util.StackUtil.getHeldSpellbook;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = ArsNouveau.MODID)
 public class KeyHandler {
-    private static final Minecraft MINECRAFT = Minecraft.getInstance();
     public static KeyMapping[] CURIO_MAPPINGS = new KeyMapping[]{
             ModKeyBindings.HEAD_CURIO_HOTKEY
     };
 
     public static void checkKeysPressed(int key) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) return;
         checkCurioHotkey(key);
         if (key == ModKeyBindings.FAMILIAR_TOGGLE.getKey().getValue() && !ModKeyBindings.FAMILIAR_TOGGLE.isUnbound()) {
             Networking.sendToServer(new PacketToggleFamiliar());
         }
         if (key == ModKeyBindings.OPEN_RADIAL_HUD.getKey().getValue() && !ModKeyBindings.OPEN_RADIAL_HUD.isUnbound()) {
-            if (MINECRAFT.screen instanceof GuiRadialMenu) {
-                MINECRAFT.player.closeContainer();
+            if (minecraft.screen instanceof GuiRadialMenu) {
+                minecraft.player.closeContainer();
                 return;
             }
         }
@@ -45,16 +46,17 @@ public class KeyHandler {
     }
 
     public static void checkCasterKeys(int key) {
-        if (key == -1)
+        Minecraft minecraft = Minecraft.getInstance();
+        if (key == -1 || minecraft.player == null)
             return;
-        Player player = MINECRAFT.player;
+        Player player = minecraft.player;
         ItemStack radialStack = StackUtil.getHeldRadial(player);
         if (radialStack.getItem() instanceof IRadialProvider radialProvider && key == ((IRadialProvider) radialStack.getItem()).forKey()) {
-            if (MINECRAFT.screen == null) {
+            if (minecraft.screen == null) {
                 radialProvider.onRadialKeyPressed(radialStack, player);
                 return;
-            } else if (MINECRAFT.screen instanceof GuiRadialMenu) {
-                MINECRAFT.player.closeContainer();
+            } else if (minecraft.screen instanceof GuiRadialMenu) {
+                minecraft.player.closeContainer();
                 return;
             }
         }
@@ -80,12 +82,12 @@ public class KeyHandler {
 
 
         if (key == ModKeyBindings.OPEN_BOOK.getKey().getValue()) {
-            if (MINECRAFT.screen instanceof GuiSpellBook && !((GuiSpellBook) MINECRAFT.screen).spell_name.isFocused()) {
-                MINECRAFT.player.closeContainer();
+            if (minecraft.screen instanceof GuiSpellBook && !((GuiSpellBook) minecraft.screen).spell_name.isFocused()) {
+                minecraft.player.closeContainer();
                 return;
             }
 
-            if (MINECRAFT.screen == null) {
+            if (minecraft.screen == null) {
                 // TODO remove these exceptions and have casters tell which keys they capture
                 ItemStack spellbook = getHeldSpellbook(player);
                 if (!spellbook.isEmpty()) {
@@ -109,19 +111,21 @@ public class KeyHandler {
     }
 
     public static void checkCurioHotkey(int keyMapping) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null) return;
         for (KeyMapping mapping : CURIO_MAPPINGS) {
             if (mapping.getKey().getValue() == keyMapping) {
-                IItemHandlerModifiable handler = CuriosUtil.getAllWornItems(MINECRAFT.player);
+                IItemHandlerModifiable handler = CuriosUtil.getAllWornItems(minecraft.player);
                 if (handler == null)
                     return;
 
                 for (int i = 0; i < handler.getSlots(); i++) {
                     ItemStack stack = handler.getStackInSlot(i);
                     if (stack.getItem() instanceof IRadialProvider radialProvider) {
-                        if (MINECRAFT.screen instanceof GuiRadialMenu) {
-                            MINECRAFT.player.closeContainer();
+                        if (minecraft.screen instanceof GuiRadialMenu) {
+                            minecraft.player.closeContainer();
                         } else {
-                            radialProvider.onRadialKeyPressed(stack, MINECRAFT.player);
+                            radialProvider.onRadialKeyPressed(stack, minecraft.player);
                         }
                     }
                 }
@@ -132,29 +136,31 @@ public class KeyHandler {
 
     @SubscribeEvent
     public static void mouseEvent(final InputEvent.MouseButton.Post event) {
+        Minecraft minecraft = Minecraft.getInstance();
 
-        if (MINECRAFT.player == null || event.getAction() != 1)
+        if (minecraft.player == null || event.getAction() != 1)
             return;
-        if (MINECRAFT.screen instanceof GuiRadialMenu<?> screen) {
+        if (minecraft.screen instanceof GuiRadialMenu<?> screen) {
             screen.confirmSelection();
             return;
         }
-        if (MINECRAFT.screen == null)
+        if (minecraft.screen == null)
             checkKeysPressed(event.getButton());
     }
 
     @SubscribeEvent
     public static void keyEvent(final InputEvent.Key event) {
+        Minecraft minecraft = Minecraft.getInstance();
 
-        if (MINECRAFT.player == null || event.getAction() != 1)
+        if (minecraft.player == null || event.getAction() != 1)
             return;
-        if (MINECRAFT.screen == null || MINECRAFT.screen instanceof GuiRadialMenu)
+        if (minecraft.screen == null || minecraft.screen instanceof GuiRadialMenu)
             checkKeysPressed(event.getKey());
-        if (event.getKey() == Minecraft.getInstance().options.keyJump.getKey().getValue()) {
-            if (Minecraft.getInstance().player != null
-                && !Minecraft.getInstance().player.onGround()
-                && CuriosUtil.hasItem(Minecraft.getInstance().player, ItemsRegistry.JUMP_RING.get())
-                && Minecraft.getInstance().screen == null) {
+        if (event.getKey() == minecraft.options.keyJump.getKey().getValue()) {
+            if (minecraft.player != null
+                && !minecraft.player.onGround()
+                && CuriosUtil.hasItem(minecraft.player, ItemsRegistry.JUMP_RING.get())
+                && minecraft.screen == null) {
                 Networking.sendToServer(new PacketGenericClientMessage(PacketGenericClientMessage.Action.JUMP_RING));
             }
         }

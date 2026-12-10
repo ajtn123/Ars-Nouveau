@@ -14,7 +14,7 @@
       "model": "ars_nouveau:block/magelight_torch",
       "x": 90
     },
-    "facing=north,floor=true,roof=false": {
+    "facing=north,floor=true": {
       "model": "ars_nouveau:block/magelight_torch"
     },
     "facing=north,floor=false,roof=true": {
@@ -40,7 +40,7 @@
     "facing=up": {
       "model": "ars_nouveau:block/magelight_torch"
     },
-    "floor=true,facing=east,roof=false": {
+    "floor=true,facing=east": {
       "model": "ars_nouveau:block/magelight_torch",
       "y": 90
     },"floor=true,facing=west": {

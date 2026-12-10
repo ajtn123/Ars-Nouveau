@@ -1,6 +1,6 @@
 {
   "credit": "Made with Blockbench",
-  "parent": "block/cube_all",
+  "parent": "minecraft:block/block",
   "render_type": "cutout",
   "textures": {
     "4": "ars_nouveau:block/potion_jar",

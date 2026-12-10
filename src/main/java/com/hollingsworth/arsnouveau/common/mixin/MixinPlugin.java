@@ -9,18 +9,9 @@ import java.util.List;
 import java.util.Set;
 
 public class MixinPlugin implements IMixinConfigPlugin {
-    public boolean viveCraftLoaded;
-
     @Override
     public void onLoad(String mixinPackage) {
         MixinExtrasBootstrap.init();
-        try{
-
-            Class.forName("org.vivecraft.tweaker.VivecraftTransformer");
-            viveCraftLoaded = true;
-        } catch (Throwable t) {
-            // Vivecraft not loaded
-        }
     }
 
     @Override
@@ -30,7 +21,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return !viveCraftLoaded || !mixinClassName.equals("com.hollingsworth.arsnouveau.common.mixin.elytra.ClientElytraMixin");
+        return true;
     }
 
     @Override

@@ -20,8 +20,6 @@ import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.PotionContents;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -44,7 +42,6 @@ public class AlchemistsCrown extends ModItem implements IRadialProvider {
         return ModKeyBindings.HEAD_CURIO_HOTKEY.getKey().getValue();
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
     public void onRadialKeyPressed(ItemStack stack, Player player) {
         List<RadialMenuSlot<SlotData>> slots = new ArrayList<>();

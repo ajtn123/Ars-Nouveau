@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.common.block.tile.IntangibleAirTile;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
@@ -23,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
 public class IntangibleAirBlock extends TickableModBlock implements LiquidBlockContainer {
 
     public IntangibleAirBlock() {
-        super(Block.Properties.of().noCollision().noLootTable().pushReaction(PushReaction.BLOCK).mapColor(MapColor.NONE));
+        super(BlockRegistry.defaultBlockProperties().noCollision().noLootTable().pushReaction(PushReaction.BLOCK).mapColor(MapColor.NONE));
     }
 
     public RenderShape getRenderShape(BlockState state) {

@@ -1,4 +1,5 @@
 {
+  "textures": {"particle": "ars_nouveau:block/scribes_table"},
 	 "display": {
         "gui": {
             "rotation": [ 30, 45, 0 ],

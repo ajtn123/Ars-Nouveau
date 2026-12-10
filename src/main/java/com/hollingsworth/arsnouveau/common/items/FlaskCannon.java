@@ -38,8 +38,6 @@ import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.animatable.client.GeoRenderProvider;
@@ -118,13 +116,11 @@ public abstract class FlaskCannon extends ModItem implements IRadialProvider, Ge
         return false;
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
     public int forKey() {
         return ModKeyBindings.OPEN_RADIAL_HUD.getKey().getValue();
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
     public void onRadialKeyPressed(ItemStack stack, Player player) {
         List<RadialMenuSlot<AlchemistsCrown.SlotData>> slots = new ArrayList<>();

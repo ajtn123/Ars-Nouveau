@@ -3,6 +3,7 @@ package com.hollingsworth.arsnouveau.common.mixin.camera;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.entity.ScryerCamera;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ChunkTrackingView;
@@ -26,10 +27,6 @@ public abstract class ChunkMapMixin {
     @Shadow
     protected abstract void markChunkPendingToSend(ServerPlayer player, ChunkPos pos);
 
-    @Shadow
-    private static void markChunkPendingToSend(ServerPlayer player, LevelChunk chunk) {
-    }
-
     /**
      * Sends chunks loaded by cameras to the client, and re-sends chunks around the player when they stop viewing a camera to
      * preemptively prevent missing chunks when exiting the camera
@@ -50,10 +47,10 @@ public abstract class ChunkMapMixin {
      * Allows chunks that are loaded near a currently active camera (for example by ForcedChunkManager) to be sent to the player
      * viewing the camera
      */
-    @Inject(method = "onChunkReadyToSend", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getChunkTrackingView()Lnet/minecraft/server/level/ChunkTrackingView;"))
-    private void an$sendChunksToCameras(LevelChunk chunk, CallbackInfo callback, @Local ServerPlayer player) {
-        if (player.getCamera() instanceof ScryerCamera camera && camera.getCameraChunks().contains(chunk.getPos()))
-            markChunkPendingToSend(player, chunk);
+    @ModifyExpressionValue(method = "onChunkReadyToSend",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ChunkTrackingView;contains(Lnet/minecraft/world/level/ChunkPos;)Z"))
+    private boolean an$sendChunksToCameras(boolean tracked, @Local(argsOnly = true) LevelChunk chunk, @Local ServerPlayer player) {
+        return tracked || player.getCamera() instanceof ScryerCamera camera && camera.getCameraChunks().contains(chunk.getPos());
     }
 
     /**

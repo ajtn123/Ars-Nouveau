@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.crafting.recipes;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -26,7 +27,7 @@ import java.util.stream.Collectors;
 public class EnchantingApparatusRecipe implements IEnchantingRecipe {
 
     private final Optional<Ingredient> reagent;
-    private final ItemStack result;
+    private final @Nullable ItemStackTemplate result;
     private final List<Ingredient> pedestalItems;
     private final int sourceCost;
     private final boolean keepNbtOfReagent;
@@ -34,14 +35,14 @@ public class EnchantingApparatusRecipe implements IEnchantingRecipe {
     private final NonNullList<Ingredient> ingredients;
 
     public EnchantingApparatusRecipe(Ingredient reagent, ItemStack result, List<Ingredient> pedestalItems, int sourceCost, boolean keepNbtOfReagent) {
-        this(Optional.of(reagent), result, pedestalItems, sourceCost, keepNbtOfReagent);
+        this(Optional.of(reagent), ItemStackTemplate.fromNonEmptyStack(result), pedestalItems, sourceCost, keepNbtOfReagent);
     }
 
     protected EnchantingApparatusRecipe(List<Ingredient> pedestalItems, int sourceCost, boolean keepNbtOfReagent) {
-        this(Optional.empty(), ItemStack.EMPTY, pedestalItems, sourceCost, keepNbtOfReagent);
+        this(Optional.empty(), null, pedestalItems, sourceCost, keepNbtOfReagent);
     }
 
-    private EnchantingApparatusRecipe(Optional<Ingredient> reagent, ItemStack result, List<Ingredient> pedestalItems, int sourceCost, boolean keepNbtOfReagent) {
+    private EnchantingApparatusRecipe(Optional<Ingredient> reagent, @Nullable ItemStackTemplate result, List<Ingredient> pedestalItems, int sourceCost, boolean keepNbtOfReagent) {
         this.reagent = reagent;
         this.result = result;
         this.pedestalItems = pedestalItems;
@@ -86,7 +87,7 @@ public class EnchantingApparatusRecipe implements IEnchantingRecipe {
 
     @Override
     public @NotNull ItemStack assemble(ApparatusRecipeInput input) {
-        ItemStack result = this.result.copy();
+        ItemStack result = result();
         ItemStack reagent = input.catalyst();
         if (keepNbtOfReagent) {
             result.applyComponents(reagent.getComponentsPatch());
@@ -107,7 +108,7 @@ public class EnchantingApparatusRecipe implements IEnchantingRecipe {
 
     @Override
     public @NotNull ItemStack getResultItem(HolderLookup.@NotNull Provider pRegistries) {
-        return this.result.copy();
+        return result();
     }
 
     @Override
@@ -129,7 +130,7 @@ public class EnchantingApparatusRecipe implements IEnchantingRecipe {
     }
 
     public ItemStack result() {
-        return result;
+        return result == null ? ItemStack.EMPTY : result.create();
     }
 
     public List<Ingredient> pedestalItems() {
@@ -148,24 +149,24 @@ public class EnchantingApparatusRecipe implements IEnchantingRecipe {
 
         public static MapCodec<EnchantingApparatusRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.CODEC.fieldOf("reagent").forGetter(EnchantingApparatusRecipe::requiredReagent),
-                ItemStack.CODEC.fieldOf("result").forGetter(EnchantingApparatusRecipe::result),
+                ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> Objects.requireNonNull(recipe.result)),
                 Ingredient.CODEC.listOf().fieldOf("pedestalItems").forGetter(EnchantingApparatusRecipe::pedestalItems),
                 Codec.INT.fieldOf("sourceCost").forGetter(EnchantingApparatusRecipe::sourceCost),
                 Codec.BOOL.fieldOf("keepNbtOfReagent").forGetter(EnchantingApparatusRecipe::keepNbtOfReagent)
-        ).apply(instance, EnchantingApparatusRecipe::new));
+        ).apply(instance, (reagent, result, pedestals, source, keepNbt) -> new EnchantingApparatusRecipe(Optional.of(reagent), result, pedestals, source, keepNbt)));
 
         public static StreamCodec<RegistryFriendlyByteBuf, EnchantingApparatusRecipe> STREAM_CODEC = StreamCodec.composite(
                 Ingredient.CONTENTS_STREAM_CODEC,
                 EnchantingApparatusRecipe::requiredReagent,
-                ItemStack.STREAM_CODEC,
-                EnchantingApparatusRecipe::result,
+                ItemStackTemplate.STREAM_CODEC,
+                recipe -> Objects.requireNonNull(recipe.result),
                 Serializers.INGREDIENT_LIST_STREAM,
                 EnchantingApparatusRecipe::pedestalItems,
                 ByteBufCodecs.VAR_INT,
                 EnchantingApparatusRecipe::sourceCost,
                 ByteBufCodecs.BOOL,
                 EnchantingApparatusRecipe::keepNbtOfReagent,
-                EnchantingApparatusRecipe::new
+                (reagent, result, pedestals, source, keepNbt) -> new EnchantingApparatusRecipe(Optional.of(reagent), result, pedestals, source, keepNbt)
         );
 
         public static final RecipeSerializer<EnchantingApparatusRecipe> INSTANCE = new RecipeSerializer<>(CODEC, STREAM_CODEC);

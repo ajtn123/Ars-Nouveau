@@ -18,7 +18,7 @@ public class GlyphRecipeEntry extends PedestalRecipeEntry{
         spinning = true;
         drawPedestals = false;
         if(recipe != null && recipe.value() != null) {
-            this.outputStack = recipe.value().output;
+            this.outputStack = recipe.value().getOutput();
             this.ingredients = recipe.value().inputs;
         }
     }

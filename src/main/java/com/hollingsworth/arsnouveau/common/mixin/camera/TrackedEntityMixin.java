@@ -8,7 +8,6 @@ import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,7 +27,7 @@ public abstract class TrackedEntityMixin {
     /**
      * Enables entities that are in range of a camera as well as security camera entities to be sent to the client
      */
-    @ModifyVariable(method = "updatePlayer", name = "flag", at = @At(value = "JUMP", opcode = Opcodes.IFEQ, shift = At.Shift.BEFORE, ordinal = 2))
+    @ModifyVariable(method = "updatePlayer", ordinal = 0, at = @At("STORE"))
     public boolean an$modifyFlag(boolean original, ServerPlayer player, @Local(ordinal = 0) double viewDistance) {
         if (CameraUtil.isPlayerMountedOnCamera(player)) {
             Vec3 relativePosToCamera = player.getCamera().position().subtract(entity.position());

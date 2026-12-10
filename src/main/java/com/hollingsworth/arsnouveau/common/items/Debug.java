@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.hollingsworth.arsnouveau.common.entity.debug.IDebuggerProvider;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import net.minecraft.network.chat.Component;
@@ -23,7 +24,7 @@ public class Debug extends ModItem {
     public static final Path DEBUG_LOG = Paths.get("ars_nouveau", "augment_compatibility.csv");
 
     public Debug() {
-        super(new Item.Properties());
+        super(ItemsRegistry.defaultItemProperties());
     }
 
     @Override

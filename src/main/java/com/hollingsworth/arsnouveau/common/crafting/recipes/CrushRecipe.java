@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.crafting.recipes;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -31,10 +32,10 @@ public record CrushRecipe(Ingredient input, List<CrushOutput> outputs, boolean s
                     // get a number between 1 and max
                     int num = random.nextInt(crushRoll.maxRange) + 1;
                     for(int i = 0; i < num; i++){
-                        finalOutputs.add(crushRoll.stack.copy());
+                        finalOutputs.add(crushRoll.stack());
                     }
                 }else {
-                    finalOutputs.add(crushRoll.stack.copy());
+                    finalOutputs.add(crushRoll.stack());
                 }
             }
         }
@@ -61,14 +62,22 @@ public record CrushRecipe(Ingredient input, List<CrushOutput> outputs, boolean s
         return RecipeRegistry.CRUSH_TYPE.get();
     }
 
-    public record CrushOutput(ItemStack stack, float chance, int maxRange) {
+    public record CrushOutput(ItemStackTemplate template, float chance, int maxRange) {
+
+        public CrushOutput(ItemStack stack, float chance, int maxRange) {
+            this(ItemStackTemplate.fromNonEmptyStack(stack), chance, maxRange);
+        }
+
+        public ItemStack stack() {
+            return template.create();
+        }
 
         public CrushOutput(ItemStack stack, float chance) {
             this(stack, chance, 1);
         }
 
         public static final Codec<CrushOutput> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                ItemStack.CODEC.fieldOf("stack").forGetter(CrushOutput::stack),
+                ItemStackTemplate.CODEC.fieldOf("stack").forGetter(CrushOutput::template),
                 Codec.FLOAT.fieldOf("chance").forGetter(CrushOutput::chance),
                 Codec.INT.fieldOf("maxRange").forGetter(CrushOutput::maxRange)
         ).apply(instance, CrushOutput::new));
@@ -91,7 +100,7 @@ public record CrushRecipe(Ingredient input, List<CrushOutput> outputs, boolean s
             Ingredient.CONTENTS_STREAM_CODEC.encode(buf, recipe.input);
             for (CrushOutput i : recipe.outputs) {
                 buf.writeFloat(i.chance);
-                ItemStack.STREAM_CODEC.encode(buf, i.stack);
+                ItemStackTemplate.STREAM_CODEC.encode(buf, i.template);
                 buf.writeInt(i.maxRange);
             }
             buf.writeBoolean(recipe.skipBlockPlace);
@@ -105,7 +114,7 @@ public record CrushRecipe(Ingredient input, List<CrushOutput> outputs, boolean s
             for (int i = 0; i < length; i++) {
                 try {
                     float chance = buffer.readFloat();
-                    ItemStack outStack = ItemStack.STREAM_CODEC.decode(buffer);
+                    ItemStackTemplate outStack = ItemStackTemplate.STREAM_CODEC.decode(buffer);
                     int maxRange = buffer.readInt();
                     stacks.add(new CrushOutput(outStack, chance, maxRange));
                 } catch (Exception e) {

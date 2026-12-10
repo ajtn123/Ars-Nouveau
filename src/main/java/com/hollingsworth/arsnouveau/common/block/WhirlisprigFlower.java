@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.common.block.tile.WhirlisprigTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -42,7 +43,7 @@ public class WhirlisprigFlower extends SummonBlock implements SimpleWaterloggedB
     }
 
     public WhirlisprigFlower(ResourceKey<Block> id) {
-        this(Block.Properties.of().sound(SoundType.SPORE_BLOSSOM).noOcclusion().strength(2.0f, 6.0f).mapColor(MapColor.PLANT).setId(id));
+        this(BlockRegistry.defaultBlockProperties().sound(SoundType.SPORE_BLOSSOM).noOcclusion().strength(2.0f, 6.0f).mapColor(MapColor.PLANT).setId(id));
     }
 
     VoxelShape shape = Stream.of(

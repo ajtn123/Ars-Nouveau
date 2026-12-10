@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
@@ -37,7 +38,7 @@ public abstract class TableBlock extends TickableModBlock{
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 
     public TableBlock() {
-        super(Block.Properties.of().ignitedByLava().mapColor(MapColor.WOOD).sound(SoundType.WOOD)
+        super(BlockRegistry.defaultBlockProperties().ignitedByLava().mapColor(MapColor.WOOD).sound(SoundType.WOOD)
                 .strength(2.0f, 3.0f).noOcclusion().pushReaction(PushReaction.BLOCK));
         this.registerDefaultState(this.stateDefinition.any().setValue(PART, ThreePartBlock.FOOT));
 

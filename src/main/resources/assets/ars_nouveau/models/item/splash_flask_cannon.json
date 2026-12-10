@@ -1,4 +1,5 @@
 {
+  "textures": {"particle": "ars_nouveau:item/splash_flask_cannon"},
   "credit": "Made with Blockbench",
   "texture_size": [
     32,

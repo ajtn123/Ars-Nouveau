@@ -28,10 +28,10 @@ public class ImbuementProcessor implements IComponentProcessor {
             return ApparatusProcessor.wrapIngredient(level, recipe.input);
 
         if (key.equals("output")) {
-            return IVariable.from(recipe.output, level.registryAccess());
+            return IVariable.from(recipe.getOutput(), level.registryAccess());
         }
         if (key.equals("footer")) {
-            return IVariable.wrap(recipe.output.getItem().getDescriptionId(), level.registryAccess());
+            return IVariable.wrap(recipe.getOutput().getItem().getDescriptionId(), level.registryAccess());
         }
 
         return null;

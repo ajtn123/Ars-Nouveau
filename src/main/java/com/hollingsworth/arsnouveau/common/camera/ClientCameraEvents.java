@@ -4,7 +4,6 @@ import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.util.ClientCameraUtil;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -33,7 +32,7 @@ public class ClientCameraEvents {
     public static final  Identifier[] overlays = new Identifier[]{VanillaGuiLayers.CONTEXTUAL_INFO_BAR, VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND, VanillaGuiLayers.EFFECTS};
 
     @SubscribeEvent
-    @OnlyIn(Dist.CLIENT)
+
     public static void onGuiOpen(RenderGuiLayerEvent.Pre event) {
         if(ClientCameraUtil.isPlayerMountedOnCamera()){
             for(Identifier overlay : overlays){

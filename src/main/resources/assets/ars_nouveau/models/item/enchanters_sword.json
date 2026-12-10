@@ -1,4 +1,5 @@
 {
+  "textures": {"particle": "ars_nouveau:item/enchanters_sword"},
   "credit": "Made with Blockbench",
   "texture_size": [
     32,

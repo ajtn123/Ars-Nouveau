@@ -19,7 +19,7 @@ public interface PufferfishAccessor {
     @Accessor
     void setDeflateTimer(int deflateTimer);
 
-    @Accessor("targetingConditions")
+    @Accessor("TARGETING_CONDITIONS")
     static TargetingConditions targetConditions(){
         throw new AssertionError();
     }

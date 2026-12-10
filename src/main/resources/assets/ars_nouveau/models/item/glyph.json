@@ -1,5 +1,6 @@
 {
   "textures": {
+    "particle": "ars_nouveau:item/blank_parchment",
     "layer0": "ars_nouveau:item/novice_spell_book"
   }
 }

@@ -35,15 +35,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.scores.PlayerTeam;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 
 public class EntityDummy extends PathfinderMob implements ISummon {
-    @OnlyIn(Dist.CLIENT)
+
     private PlayerInfo playerInfo;
 
     public int ticksLeft;
@@ -121,19 +119,17 @@ public class EntityDummy extends PathfinderMob implements ISummon {
     public void setItemSlot(EquipmentSlot p_184201_1_, ItemStack p_184201_2_) {
     }
 
-    @OnlyIn(Dist.CLIENT)
     public Identifier getSkinTextureLocation() {
         return getDummySkin().body().texturePath();
     }
 
-    @OnlyIn(Dist.CLIENT)
     public PlayerSkin getDummySkin() {
         PlayerInfo info = getPlayerInfo();
         return info == null ? DefaultPlayerSkin.getDefaultSkin() : info.getSkin();
     }
 
     @Nullable
-    @OnlyIn(Dist.CLIENT)
+
     protected PlayerInfo getPlayerInfo() {
         var connection = Minecraft.getInstance().getConnection();
         if (this.playerInfo == null && connection != null) {
@@ -195,7 +191,6 @@ public class EntityDummy extends PathfinderMob implements ISummon {
         this.getEntityData().set(OWNER_UUID, Optional.ofNullable(uuid));
     }
 
-    @OnlyIn(Dist.CLIENT)
     public boolean isSlim() {
         return getDummySkin().model() == PlayerModelType.SLIM;
     }

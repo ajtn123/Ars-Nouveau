@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.common.block.tile.MirrorWeaveTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,7 +37,7 @@ public class MirrorWeave extends ModBlock implements EntityBlock {
     }
 
     public MirrorWeave(){
-        this(Block.Properties.of().strength(0.1F).sound(SoundType.WOOL).noOcclusion());
+        this(BlockRegistry.defaultBlockProperties().strength(0.1F).sound(SoundType.WOOL).noOcclusion());
     }
 
     @Override

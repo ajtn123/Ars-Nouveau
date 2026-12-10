@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -15,7 +16,7 @@ import java.util.stream.Stream;
 
 public class CrabHat extends ModBlock {
     public CrabHat() {
-        super(Properties.of().strength(0.8F).sound(SoundType.WOOL).noOcclusion().noLootTable());
+        super(BlockRegistry.defaultBlockProperties().strength(0.8F).sound(SoundType.WOOL).noOcclusion().noLootTable());
     }
 
     public static VoxelShape shape = Stream.of(

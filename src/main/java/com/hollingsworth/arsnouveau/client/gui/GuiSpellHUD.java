@@ -15,10 +15,9 @@ import net.minecraft.world.item.ItemStack;
 public class GuiSpellHUD {
     public static final GuiLayer OVERLAY = GuiSpellHUD::renderOverlay;
 
-    private static final Minecraft minecraft = Minecraft.getInstance();
-
     public static void renderOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-        if (Minecraft.getInstance().options.hideGui) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player == null || minecraft.options.hideGui) {
             return;
         }
         ItemStack stack = StackUtil.getHeldSpellbook(minecraft.player);
@@ -26,7 +25,7 @@ public class GuiSpellHUD {
             int offsetLeft = Config.SPELLNAME_X_OFFSET.get();
             AbstractCaster<?> caster = SpellCasterRegistry.from(stack);
             String renderString = caster.getCurrentSlot() + 1 + " " + caster.getSpellName();
-            graphics.text(Minecraft.getInstance().font, renderString, offsetLeft, minecraft.getWindow().getGuiScaledHeight() - Config.SPELLNAME_Y_OFFSET.get(), 0xFFFFFF);
+            graphics.text(minecraft.font, renderString, offsetLeft, minecraft.getWindow().getGuiScaledHeight() - Config.SPELLNAME_Y_OFFSET.get(), 0xFFFFFFFF);
         }
     }
 }
