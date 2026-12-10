@@ -30,7 +30,7 @@ public class VolcanicSourcelinkTile extends SourcelinkTile implements GeoAnimata
         super.tick();
         if (level.isClientSide())
             return;
-        if (level.getGameTime() % 20 == 0 && this.canAcceptSource()) {
+        if (Math.floorMod(level.getGameTime() + worldPosition.asLong(), 80) == 0 && this.canAcceptSource()) {
             for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, new AABB(worldPosition).inflate(1.0))) {
                 int source = getSourceValue(i.getItem());
                 if (source > 0 && (canConsumeEntireItem(i.getItem()) || this.getSource() <= 0)) {

@@ -5,7 +5,7 @@ license = "GPL-3.0-only"
 [[mods]]
 modId = "ars_nouveau"
 version = "${file.jarVersion}"
-displayName = "Ars Nouveau"
+displayName = "Ars Nouveau GTO Edition"
 credits = "Vazkii, Azanor, Elucent, Gigaherz"
 authors = "Bailey Hollingsworth"
 description = '''

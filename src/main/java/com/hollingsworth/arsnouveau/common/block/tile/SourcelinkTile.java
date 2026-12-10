@@ -34,7 +34,6 @@ public class SourcelinkTile extends AbstractSourceMachine implements GeoBlockEnt
 
     int progress;
     public boolean isDisabled = false;
-    public boolean registered = false;
 
     public SourcelinkTile(BlockEntityType<?> sourceLinkTile, BlockPos pos, BlockState state) {
         super(sourceLinkTile, pos, state);
@@ -44,11 +43,6 @@ public class SourcelinkTile extends AbstractSourceMachine implements GeoBlockEnt
     public void tick() {
         if (level.isClientSide())
             return;
-        if (level.getGameTime() % 120 == 0 && usesEventQueue()) {
-            SourcelinkEventQueue.addPosition(level, this.worldPosition);
-            registered = true;
-        }
-
         if (level.getGameTime() % 100 == 0 && getSource() > 0) {
             List<ISpecialSourceProvider> providers = SourceUtil.canGiveSource(worldPosition, level, 5);
             if(!providers.isEmpty()){
@@ -74,7 +68,7 @@ public class SourcelinkTile extends AbstractSourceMachine implements GeoBlockEnt
     }
 
     public boolean eventInRange(BlockPos sourcePos, @Nullable Event event) {
-        return BlockUtil.distanceFrom(this.worldPosition, sourcePos) <= 15;
+        return BlockUtil.distanceFrom(this.worldPosition, sourcePos) <= SourcelinkEventQueue.EVENT_RANGE;
     }
 
     public boolean usesEventQueue() {

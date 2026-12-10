@@ -104,7 +104,10 @@ public class BlockTagProvider extends IntrinsicHolderTagsProvider<Block> {
                 BlockRegistry.VOID_PRISM.get(),
                 BlockRegistry.BRAZIER_RELAY.get(),
                 BlockRegistry.REDSTONE_RELAY.get(),
-                BlockRegistry.AGRONOMIC_SOURCELINK.get()
+                BlockRegistry.AGRONOMIC_SOURCELINK.get(),
+                BlockRegistry.ROTATING_TURRET.get(),
+                BlockRegistry.RELAY_COLLECTOR.get(),
+                BlockRegistry.SPELL_SENSOR.get()
         );
 
         this.tag(BlockTags.MINEABLE_WITH_AXE).add(
@@ -138,7 +141,11 @@ public class BlockTagProvider extends IntrinsicHolderTagsProvider<Block> {
                 BlockRegistry.ARCHWOOD_CHEST.get(),
                 BlockRegistry.ALTERATION_TABLE.get(),
                 BlockRegistry.ITEM_DETECTOR.get(),
-                BlockRegistry.REPOSITORY.get()
+                BlockRegistry.REPOSITORY.get(),
+                BlockRegistry.MENDOSTEEN_POD.get(),
+                BlockRegistry.BASTION_POD.get(),
+                BlockRegistry.FROSTAYA_POD.get(),
+                BlockRegistry.BOMBEGRANTE_POD.get()
         );
         this.tag(BlockTags.MINEABLE_WITH_HOE).add(
                 BlockRegistry.CASCADING_LEAVE.get(),

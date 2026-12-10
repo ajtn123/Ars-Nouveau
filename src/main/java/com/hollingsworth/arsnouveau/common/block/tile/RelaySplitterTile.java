@@ -103,7 +103,7 @@ public class RelaySplitterTile extends RelayTile implements IMultiSourceTargetPr
         if (toList.isEmpty())
             return;
         ArrayList<BlockPos> stale = new ArrayList<>();
-        int ratePer = getSource() / toList.size();
+        int ratePer = getTransferRate() / toList.size();
         if(ratePer == 0){
             return;
         }

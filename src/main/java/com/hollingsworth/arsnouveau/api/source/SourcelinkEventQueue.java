@@ -2,43 +2,54 @@ package com.hollingsworth.arsnouveau.api.source;
 
 import com.hollingsworth.arsnouveau.common.block.tile.SourcelinkTile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.Event;
 
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+public final class SourcelinkEventQueue {
+    public static final int EVENT_RANGE = 15;
 
-public class SourcelinkEventQueue {
-
-    public static Map<String, Set<BlockPos>> posMap = new ConcurrentHashMap<>();
-
-    public static void addPosition(Level world, BlockPos pos) {
-        String key = world.dimension().identifier().toString();
-        if (!posMap.containsKey(key))
-            posMap.put(key, new HashSet<>());
-
-        posMap.get(key).add(pos);
+    private SourcelinkEventQueue() {
     }
 
-    public static void addManaEvent(Level world, Class<? extends SourcelinkTile> tileType, int amount, Event event, BlockPos sourcePos) {
-        List<BlockPos> stalePos = new ArrayList<>();
-        Set<BlockPos> worldList = posMap.getOrDefault(world.dimension().identifier().toString(), new HashSet<>());
-        for (BlockPos p : worldList) {
-            if (!world.isLoaded(p))
-                continue;
-            BlockEntity entity = world.getBlockEntity(p);
-            if (world.getBlockEntity(p) == null || !(entity instanceof SourcelinkTile sourcelinkTile)) {
-                stalePos.add(p);
-                continue;
-            }
-            if (entity.getClass().equals(tileType) &&  sourcelinkTile.eventInRange(sourcePos, event) && sourcelinkTile.canAcceptSource()) {
-                sourcelinkTile.getManaEvent(sourcePos, amount);
-                break;
+    public static void addManaEvent(Level level, Class<? extends SourcelinkTile> tileType, int amount, Event event, BlockPos sourcePos) {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+
+        int minChunkX = SectionPos.blockToSectionCoord(sourcePos.getX() - EVENT_RANGE);
+        int maxChunkX = SectionPos.blockToSectionCoord(sourcePos.getX() + EVENT_RANGE);
+        int minChunkZ = SectionPos.blockToSectionCoord(sourcePos.getZ() - EVENT_RANGE);
+        int maxChunkZ = SectionPos.blockToSectionCoord(sourcePos.getZ() + EVENT_RANGE);
+        double closestDistance = EVENT_RANGE * EVENT_RANGE;
+        SourcelinkTile closest = null;
+
+        for (int x = minChunkX; x <= maxChunkX; x++) {
+            for (int z = minChunkZ; z <= maxChunkZ; z++) {
+                LevelChunk chunk = server.getChunkSource().getChunkNow(x, z);
+                if (chunk == null) {
+                    continue;
+                }
+                for (var blockEntity : chunk.getBlockEntities().values()) {
+                    if (blockEntity.getClass() != tileType || blockEntity.isRemoved()) {
+                        continue;
+                    }
+                    SourcelinkTile link = tileType.cast(blockEntity);
+                    double distance = sourcePos.distSqr(link.getBlockPos());
+                    if (distance > closestDistance || !link.eventInRange(sourcePos, event) || !link.canAcceptSource()) {
+                        continue;
+                    }
+                    if (closest == null || distance < closestDistance || link.getBlockPos().compareTo(closest.getBlockPos()) < 0) {
+                        closest = link;
+                        closestDistance = distance;
+                    }
+                }
             }
         }
-        for (BlockPos p : stalePos) {
-            worldList.remove(p);
+        if (closest != null) {
+            closest.getManaEvent(sourcePos, amount);
         }
     }
 }

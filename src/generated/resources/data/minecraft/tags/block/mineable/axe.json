@@ -30,6 +30,10 @@
     "ars_nouveau:archwood_chest",
     "ars_nouveau:alteration_table",
     "ars_nouveau:item_detector",
-    "ars_nouveau:repository"
+    "ars_nouveau:repository",
+    "ars_nouveau:mendosteen_pod",
+    "ars_nouveau:bastion_pod",
+    "ars_nouveau:frostaya_pod",
+    "ars_nouveau:bombegranate_pod"
   ]
 }
