@@ -1,48 +1,43 @@
 package com.hollingsworth.arsnouveau.client.renderer.entity;
 
+import com.geckolib.cache.model.GeoBone;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.PerBoneRender;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.hollingsworth.arsnouveau.ArsNouveau;
-import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
+import com.hollingsworth.arsnouveau.client.renderer.MovingBlockModels;
 import com.hollingsworth.arsnouveau.common.block.MageBlock;
 import com.hollingsworth.arsnouveau.common.entity.AnimBlockSummon;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import com.hollingsworth.arsnouveau.common.entity.AnimHeadSummon;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import com.geckolib.animation.state.AnimationTest;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.cache.model.GeoBone;
-import com.geckolib.model.GeoModel;
-import software.bernie.geckolib.util.Color;
-import com.geckolib.util.RenderUtil;
 
+import java.util.function.BiConsumer;
 
+public class AnimBlockRenderer<T extends AnimBlockSummon> extends ArsEntityRenderer<T> {
+    private static final Identifier TEXTURE = ArsNouveau.prefix("textures/entity/anim_block.png");
+    private static final Identifier MODEL = ArsNouveau.prefix("animated_block");
+    private static final Identifier ANIMATIONS = ArsNouveau.prefix("animated_block_animations");
+    private static final DataTicket<Boolean> RENDER_MAGE_BLOCK = DataTicket.create("ars_nouveau:animated_mage_block", Boolean.class);
+    private static final DataTicket<MovingBlockRenderState> BLOCK = DataTicket.create("ars_nouveau:animated_block_state", MovingBlockRenderState.class);
+    private static final DataTicket<ItemStackRenderState> HEAD = DataTicket.create("ars_nouveau:animated_head", ItemStackRenderState.class);
 
-public class AnimBlockRenderer<BOBBY extends AnimBlockSummon> extends ArsEntityRenderer<BOBBY> {
-    public static MultiBufferSource.BufferSource buffer = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
-    protected static final Identifier TEXTURE = ArsNouveau.prefix( "textures/entity/anim_block.png");
-    public static final Identifier BASE_MODEL = ArsNouveau.prefix( "animated_block");
-    public static final Identifier ANIMATIONS = ArsNouveau.prefix( "animated_block_animations");
-
-    private final BlockRenderDispatcher dispatcher;
-    protected MultiBufferSource bufferSource;
-
-    public AnimBlockRenderer(EntityRendererProvider.Context renderManager) {
-        super(renderManager, new GeoModel<BOBBY>() {
+    public AnimBlockRenderer(EntityRendererProvider.Context context) {
+        super(context, new GeoModel<T>() {
             @Override
             public Identifier getModelResource(GeoRenderState state) {
-                return BASE_MODEL;
+                return MODEL;
             }
 
             @Override
@@ -51,83 +46,62 @@ public class AnimBlockRenderer<BOBBY extends AnimBlockSummon> extends ArsEntityR
             }
 
             @Override
-            public Identifier getAnimationResource(BOBBY animatable) {
+            public Identifier getAnimationResource(T entity) {
                 return ANIMATIONS;
+            }
+        });
+        withScale(0.8f);
+        withRenderLayer(new GeoRenderLayer<T, Void, State>(this) {
+            @Override
+            public void addRenderData(T entity, Void related, State state, float partialTick) {
+                var block = entity.getBlockState();
+                boolean mageBlock = block.getBlock() instanceof MageBlock;
+                state.addGeckolibData(RENDER_MAGE_BLOCK, mageBlock);
+                if (entity instanceof AnimHeadSummon head) {
+                    ItemStackRenderState item = new ItemStackRenderState();
+                    context.getItemModelResolver().updateForLiving(item, head.getStack(), ItemDisplayContext.HEAD, head);
+                    state.addGeckolibData(HEAD, item);
+                } else if (!mageBlock && block.getRenderShape() == RenderShape.MODEL
+                        && block != entity.level().getBlockState(entity.blockPosition())) {
+                    state.addGeckolibData(BLOCK, MovingBlockModels.capture(entity.level(), entity.blockPosition().above(),
+                            entity.getOnPos(), block));
+                }
             }
 
             @Override
-            public void setCustomAnimations(BOBBY animatable, long instanceId, AnimationTest<BOBBY> customPredicate) {
-                super.setCustomAnimations(animatable, instanceId, customPredicate);
-                GeoBone head = this.getAnimationProcessor().getBone("block");
-                head.setHidden(!(animatable.getBlockState().getBlock() instanceof MageBlock));
+            public void addPerBoneRender(RenderPassInfo<State> pass, BiConsumer<GeoBone, PerBoneRender<State>> register) {
+                var block = pass.getGeckolibData(BLOCK);
+                var head = pass.getGeckolibData(HEAD);
+                if (block == null && head == null) {
+                    return;
+                }
+                pass.model().getBone("block").ifPresent(bone -> register.accept(bone, (bonePass, blockBone, collector) -> {
+                    var pose = bonePass.poseStack();
+                    pose.pushPose();
+                    if (head != null) {
+                        pose.mulPose(Axis.YP.rotationDegrees(180));
+                        pose.translate(0, 0.2, 0);
+                        pose.scale(1.4f, 1.4f, 1.4f);
+                        head.submit(pose, collector, bonePass.packedLight(), OverlayTexture.NO_OVERLAY, bonePass.renderState().outlineColor);
+                    } else {
+                        pose.translate(-0.5, -0.5, -0.5);
+                        collector.submitMovingBlock(pose, block);
+                    }
+                    pose.popPose();
+                }));
             }
         });
-        dispatcher = renderManager.getBlockRenderDispatcher();
     }
 
     @Override
-    public void render(BOBBY animatable, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        poseStack.pushPose();
-        poseStack.scale(0.8F, 0.8F, 0.8F);
-        super.render(animatable, entityYaw, partialTick, poseStack, bufferSource, packedLight);
-        poseStack.popPose();
+    public void adjustModelBonesForRender(RenderPassInfo<State> pass, BoneSnapshots bones) {
+        super.adjustModelBonesForRender(pass, bones);
+        boolean mageBlock = pass.getOrDefaultGeckolibData(RENDER_MAGE_BLOCK, false);
+        bones.ifPresent("block", bone -> bone.skipRender(!mageBlock));
     }
 
     @Override
-    public void preRender(PoseStack poseStack, BOBBY animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
-        this.bufferSource = bufferSource;
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-    }
-
-    @Override
-    public void renderRecursively(PoseStack poseStack, BOBBY animatable, GeoBone bone, RenderType ty, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
-        super.renderRecursively(poseStack, animatable, bone, ty, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        if (bone.getName().equals("block")) {
-            AnimBlockSummon animBlock = animatable;
-            if (animBlock == null) return;
-            BlockState blockstate = animatable.getBlockState();
-            //don't override the block and color it or
-            //hide the block and render the blockstate
-            if (!(blockstate.getBlock() instanceof MageBlock)) {
-                try {
-                    Level level = animatable.level();
-
-                    if (blockstate != level.getBlockState(animBlock.blockPosition()) && blockstate.getRenderShape() != RenderShape.INVISIBLE) {
-                        poseStack.pushPose();
-                        BlockPos blockpos = animBlock.blockPosition().above();
-                        RenderUtil.translateToPivotPoint(poseStack, bone);
-                        poseStack.translate(-0.5D, -0.5, -0.5D);
-                        var model = this.dispatcher.getBlockModel(blockstate);
-                        for (var renderType : model.getRenderTypes(blockstate, RandomSource.create(blockstate.getSeed(animBlock.blockPosition())), ModelData.EMPTY))
-                            this.dispatcher.getModelRenderer().tesselateBlock(level,
-                                    model,
-                                    blockstate,
-                                    blockpos,
-                                    poseStack,
-                                    AnimBlockRenderer.buffer.getBuffer(net.neoforged.neoforge.client.RenderTypeHelper.getMovingBlockRenderType(renderType)),
-                                    false,
-                                    RandomSource.create(),
-                                    blockstate.getSeed(animBlock.getOnPos()),
-                                    OverlayTexture.NO_OVERLAY,
-                                    ModelData.EMPTY,
-                                    renderType);
-                        poseStack.popPose();
-                        AnimBlockRenderer.buffer.endBatch();
-//                        buffer = this.bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-                    }
-                } catch (Exception e) {
-                    // We typically don't render non-models like this, so catch our shenanigans.
-                }
-            }
-        }
-    }
-
-    @Override
-    public Color getRenderColor(BOBBY animatable, float partialTick, int packedLight) {
-        if (animatable != null) {
-            ParticleColor color = ParticleColor.fromInt(animatable.getColor());
-            return Color.ofRGBA(color.getRed(), color.getGreen(), color.getBlue(), 0.75f);
-        }
-        return super.getRenderColor(animatable, partialTick, packedLight);
+    public int getRenderColor(T entity, Void related, float partialTick) {
+        return ARGB.color(0.75f, entity.getColor());
     }
 }

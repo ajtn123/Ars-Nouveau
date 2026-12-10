@@ -5,8 +5,7 @@ import com.hollingsworth.arsnouveau.common.entity.AmethystGolem;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hollingsworth.arsnouveau.api.item.inv.ItemTransfer;
 
 import java.util.function.Supplier;
 
@@ -47,15 +46,15 @@ public class DepositAmethystGoal extends Goal {
     }
 
     public void deposit() {
-        IItemHandler iItemHandler = golem.level.getCapability(Capabilities.Item.BLOCK, golem.getHome(), null);
-        if (iItemHandler != null) {
-            ItemStack oldStack = new ItemStack(golem.getMainHandItem().getItem(), golem.getMainHandItem().getCount());
-
-            ItemStack left = ItemHandlerHelper.insertItemStacked(iItemHandler, golem.getMainHandItem(), false);
-            if (left.equals(oldStack)) {
-                return;
+        var home = golem.getHome();
+        if (home == null) return;
+        var inventory = golem.level().getCapability(Capabilities.Item.BLOCK, home, null);
+        if (inventory != null) {
+            ItemStack held = golem.getMainHandItem();
+            ItemStack remaining = ItemTransfer.insertStacked(inventory, held);
+            if (remaining.getCount() != held.getCount()) {
+                golem.setHeldStack(remaining);
             }
-            golem.setHeldStack(left);
         }
     }
 

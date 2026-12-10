@@ -14,8 +14,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hollingsworth.arsnouveau.api.item.inv.ItemTransfer;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -65,8 +64,10 @@ public class SpawnLootState extends CrabState{
         EntityFlyingItem.spawn(alakarkinos.getHome(), (ServerLevel) alakarkinos.level, hatPos, alakarkinos.getHome().above())
                 .setStack(loot)
                 .getEntityData().set(EntityFlyingItem.IS_BUBBLE, true);
-        IItemHandler handler = alakarkinos.level.getCapability(Capabilities.Item.BLOCK, alakarkinos.getHome(), null);
-        ItemHandlerHelper.insertItemStacked(handler, loot, false);
+        var handler = alakarkinos.level.getCapability(Capabilities.Item.BLOCK, alakarkinos.getHome(), null);
+        if (handler != null) {
+            ItemTransfer.insertStacked(handler, loot);
+        }
         return new DecideCrabActionState(alakarkinos);
     }
 

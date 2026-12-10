@@ -1,91 +1,115 @@
 package com.hollingsworth.arsnouveau.client;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
+import com.hollingsworth.arsnouveau.client.renderer.tile.SkyBlockRenderer;
+import com.hollingsworth.arsnouveau.common.mixin.camera.SkyWeatherRendererAccessor;
 import com.hollingsworth.arsnouveau.setup.config.Config;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Camera;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.fog.FogRenderer;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.util.Mth;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.FrameGraphSetupEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
-
-import static com.hollingsworth.arsnouveau.client.ClientInfo.skyRenderTarget;
+import org.jetbrains.annotations.Nullable;
 
 @EventBusSubscriber(value = Dist.CLIENT, modid = ArsNouveau.MODID)
-public class SkyTextureHandler {
+public final class SkyTextureHandler {
+    public static final Identifier SKY_TEXTURE = ArsNouveau.prefix("dynamic/sky_capture");
+    private static @Nullable TextureTarget skyTarget;
+    private static boolean capturingWeather;
+    private static boolean ready;
+
+    private SkyTextureHandler() {}
+
+    public static boolean isReady() {
+        return ready;
+    }
+
+    public static @Nullable RenderTarget weatherTarget() {
+        return capturingWeather ? skyTarget : null;
+    }
 
     @SubscribeEvent
-    public static void renderSky(RenderLevelStageEvent event) {
-        if (event.getStage().equals(RenderLevelStageEvent.Stage.AFTER_SKY)) {
-            if(ArsNouveau.optifineLoaded || Config.DISABLE_SKY_SHADER.get()){
-                return;
+    public static void startFrame(FrameGraphSetupEvent event) {
+        ready = false;
+    }
+
+    @SubscribeEvent
+    public static void renderSky(RenderLevelStageEvent.AfterSky event) {
+        if (ArsNouveau.optifineLoaded || Config.DISABLE_SKY_SHADER.get()) return;
+
+        var level = event.getLevelRenderState();
+        if (level.blockEntityRenderStates.stream().noneMatch(
+                state -> state instanceof SkyBlockRenderer.State sky && sky.usesSky())) return;
+
+        Minecraft client = Minecraft.getInstance();
+        RenderTarget main = client.getMainRenderTarget();
+        if (skyTarget == null) {
+            skyTarget = new TextureTarget("Ars Nouveau Skyweave", main.width, main.height, true);
+            client.getTextureManager().register(SKY_TEXTURE, new CaptureTexture(skyTarget));
+        } else if (skyTarget.width != main.width || skyTarget.height != main.height) {
+            skyTarget.resize(main.width, main.height);
+        }
+        var commands = RenderSystem.getDevice().createCommandEncoder();
+        commands.clearDepthTexture(skyTarget.getDepthTexture(), 1.0);
+        commands.copyTextureToTexture(main.getColorTexture(), skyTarget.getColorTexture(),
+                0, 0, 0, 0, 0, main.width, main.height);
+
+        capturingWeather = true;
+        try {
+            var renderer = event.getLevelRenderer();
+            var cameraPosition = level.cameraRenderState.pos;
+            CloudStatus clouds = client.options.getCloudStatus();
+            int cloudRange = client.options.cloudRange().get();
+            if (clouds != CloudStatus.OFF && ARGB.alpha(level.cloudColor) > 0) {
+                if (level.customCloudsRenderer == null || !level.customCloudsRenderer.renderClouds(
+                        level, cameraPosition, clouds, level.cloudColor, level.cloudHeight, cloudRange, event.getModelViewMatrix())) {
+                    renderer.getCloudRenderer().render(level.cloudColor, clouds, level.cloudHeight, cloudRange,
+                            cameraPosition, level.gameTime, client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+                }
             }
-            Minecraft minecraft = Minecraft.getInstance();
-            if (skyRenderTarget == null) {
-                Window window = minecraft.getWindow();
-                setupRenderTarget(window.getWidth(), window.getHeight());
-            }
-            PoseStack poseStack = event.getPoseStack();
-            GameRenderer gameRenderer = minecraft.gameRenderer;
-            LevelRenderer levelRenderer = minecraft.levelRenderer;
-            Camera camera = gameRenderer.getMainCamera();
-            Vec3 cameraPosition = camera.getPosition();
-            Matrix4f projectionMatrix = event.getProjectionMatrix();
+            ((SkyWeatherRendererAccessor) renderer).arsNouveau$getWeatherRenderer().render(cameraPosition, level.weatherRenderState, level);
+        } finally {
+            capturingWeather = false;
+        }
+        ready = true;
+    }
 
-            float partialTick = event.getPartialTick().getGameTimeDeltaTicks();
-            boolean isFoggy = minecraft.level.effects().isFoggyAt(Mth.floor(cameraPosition.x), Mth.floor(cameraPosition.y)) || minecraft.gui.getBossOverlay().shouldCreateWorldFog();
-
-            //setting the render target to our sky target
-            skyRenderTarget.bindWrite(true);
-            //clearing what was rendered the previous frame
-            RenderSystem.clear(16640, Minecraft.ON_OSX);
-
-            FogRenderer.setupColor(camera, partialTick, minecraft.level, minecraft.options.getEffectiveRenderDistance(), gameRenderer.getDarkenWorldAmount(partialTick));
-            FogRenderer.levelFogColor();
-            //rendering the actual sky
-            RenderSystem.setShader(GameRenderer::getPositionShader);
-            levelRenderer.renderSky(event.getModelViewMatrix(), projectionMatrix, partialTick, camera, isFoggy, () -> {
-                FogRenderer.setupFog(camera, FogRenderer.FogMode.FOG_SKY, gameRenderer.getRenderDistance(), isFoggy, partialTick);
-            });
-
-            Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
-            modelViewStack.pushMatrix();
-            modelViewStack.mul(poseStack.last().pose());
-            RenderSystem.applyModelViewMatrix();
-
-            //rendering the clouds
-            if (minecraft.options.getCloudsType() != CloudStatus.OFF) {
-                RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
-                levelRenderer.renderClouds(poseStack, event.getModelViewMatrix(), projectionMatrix, partialTick, cameraPosition.x, cameraPosition.y, cameraPosition.z);
-            }
-
-            //the rain!
-            RenderSystem.depthMask(false);
-            levelRenderer.renderSnowAndRain(gameRenderer.lightTexture(), partialTick, cameraPosition.x, cameraPosition.y, cameraPosition.z);
-            RenderSystem.depthMask(true);
-
-            modelViewStack.popMatrix();
-            RenderSystem.applyModelViewMatrix();
-            minecraft.getMainRenderTarget().bindWrite(true);
+    public static void release() {
+        ready = false;
+        if (skyTarget != null) {
+            Minecraft.getInstance().getTextureManager().release(SKY_TEXTURE);
+            skyTarget.destroyBuffers();
+            skyTarget = null;
         }
     }
 
-    public static void setupRenderTarget(int width, int height) {
-        if(skyRenderTarget != null){
-            skyRenderTarget.destroyBuffers();
+    private static final class CaptureTexture extends AbstractTexture {
+        private final TextureTarget target;
+
+        private CaptureTexture(TextureTarget target) {
+            this.target = target;
+            sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         }
-        skyRenderTarget = new TextureTarget(width, height, true, Minecraft.ON_OSX);
+
+        @Override
+        public GpuTexture getTexture() {
+            return target.getColorTexture();
+        }
+
+        @Override
+        public GpuTextureView getTextureView() {
+            return target.getColorTextureView();
+        }
     }
 }

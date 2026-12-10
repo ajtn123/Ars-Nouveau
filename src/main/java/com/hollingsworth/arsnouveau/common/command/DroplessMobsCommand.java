@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.command;
 
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -50,7 +51,7 @@ public class DroplessMobsCommand {
         outer: for (EntityType<?> ty : BuiltInRegistries.ENTITY_TYPE) {
             Entity e;
             try {
-                e = ty.create(level);
+                e = ty.create(level, EntitySpawnReason.COMMAND);
                 if (e == null) {
                     continue;
                 }

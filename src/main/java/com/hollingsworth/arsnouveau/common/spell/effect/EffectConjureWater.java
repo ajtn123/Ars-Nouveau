@@ -16,6 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlockContainer;
@@ -48,7 +49,7 @@ public class EffectConjureWater extends AbstractEffect implements IPotionEffect 
         if (entity instanceof LivingEntity livingEntity && spellStats.getDurationMultiplier() > 0) {
             applyConfigPotion(livingEntity, ModPotions.SOAKED_EFFECT, spellStats);
         }
-        if (spellStats.isSensitive() && !world.dimensionType().ultraWarm()) {
+        if (spellStats.isSensitive() && !world.environmentAttributes().getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES)) {
             placeWater((ServerLevel) world, shooter, spellContext, resolver, entity.blockPosition(), Direction.UP);
         }
 
@@ -58,7 +59,7 @@ public class EffectConjureWater extends AbstractEffect implements IPotionEffect 
     public void onResolveBlock(BlockHitResult rayTraceResult, Level world, @NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
         double aoeBuff = spellStats.getAoeMultiplier();
         List<BlockPos> posList = SpellUtil.calcAOEBlocks(shooter, rayTraceResult.getBlockPos(), rayTraceResult, aoeBuff, spellStats.getBuffCount(AugmentPierce.INSTANCE));
-        if (world.dimensionType().ultraWarm())
+        if (world.environmentAttributes().getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES))
             return;
         for (BlockPos pos1 : posList) {
             placeWater((ServerLevel) world, shooter, spellContext, resolver, pos1, rayTraceResult.getDirection());

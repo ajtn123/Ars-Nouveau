@@ -73,7 +73,7 @@ public class EffectBlink extends AbstractEffect {
             if (scrollData != null && scrollData.isValid() && scrollData.canTeleportWithDim(world)) {
                 warpEntity(rayTraceResult.getEntity(), scrollData);
             } else if (spellContext.level instanceof ServerLevel serverLevel) {
-                shooter.teleportTo(serverLevel, vec.x(), vec.y(), vec.z(), Set.of(), shooter.getYRot(), shooter.getXRot());
+                shooter.teleportTo(serverLevel, vec.x(), vec.y(), vec.z(), Set.of(), shooter.getYRot(), shooter.getXRot(), true);
             }
         } else if (spellContext.getCaster().getCasterType() == SpellContext.CasterType.RUNE && rayTraceResult.getEntity() instanceof LivingEntity living) {
             blinkForward(spellContext.level, living, distance);

@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -72,9 +72,10 @@ public class EffectSmelt extends AbstractEffect {
         if (!canBlockBeHarvested(spellStats, world, pos)) return;
         BlockState state = world.getBlockState(pos);
         if (!BlockUtil.destroyRespectsClaim(getPlayer(shooter, (ServerLevel) world), world, pos)) return;
-        Optional<RecipeHolder<SmeltingRecipe>> optional = RecipeLookup.find(world, RecipeType.SMELTING, new SingleRecipeInput(new ItemStack(state.getBlock().asItem(), 1)));
+        var input = new SingleRecipeInput(new ItemStack(state.getBlock().asItem(), 1));
+        var optional = RecipeLookup.find(world, RecipeType.SMELTING, input);
         if (optional.isPresent()) {
-            ItemStack itemstack = optional.get().value().getResultItem(world.registryAccess());
+            ItemStack itemstack = optional.get().value().assemble(input);
             if (!itemstack.isEmpty()) {
                 if (itemstack.getItem() instanceof BlockItem) {
                     world.setBlockAndUpdate(pos, ((BlockItem) itemstack.getItem()).getBlock().defaultBlockState());
@@ -93,18 +94,19 @@ public class EffectSmelt extends AbstractEffect {
         int numSmelted = 0;
         for (ItemEntity itemEntity : itemEntities) {
             if (numSmelted >= maxItemSmelt) break;
-            Optional optional;
+            var input = new SingleRecipeInput(itemEntity.getItem());
+            Optional<? extends RecipeHolder<? extends AbstractCookingRecipe>> optional;
 
             if (spellStats.hasBuff(AugmentDampen.INSTANCE)) {
-                optional = RecipeLookup.find(world, SMOKING, new SingleRecipeInput(itemEntity.getItem()));
+                optional = RecipeLookup.find(world, SMOKING, input);
             } else if (spellStats.hasBuff(AugmentAmplify.INSTANCE)) {
-                optional = RecipeLookup.find(world, RecipeType.BLASTING, new SingleRecipeInput(itemEntity.getItem()));
+                optional = RecipeLookup.find(world, RecipeType.BLASTING, input);
             } else {
-                optional = RecipeLookup.find(world, RecipeType.SMELTING, new SingleRecipeInput(itemEntity.getItem()));
+                optional = RecipeLookup.find(world, RecipeType.SMELTING, input);
             }
 
             if (optional.isPresent()) {
-                ItemStack result = ((RecipeHolder<?>)(optional.get())).value().getResultItem(world.registryAccess()).copy();
+                ItemStack result = optional.get().value().assemble(input);
                 if (result.isEmpty()) continue;
                 while (numSmelted < maxItemSmelt && !itemEntity.getItem().isEmpty()) {
                     itemEntity.getItem().shrink(1);

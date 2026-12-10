@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.SpellUtil;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.entity.WildenChimera;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -94,7 +95,7 @@ public class ChimeraLeapRamGoal extends Goal {
     }
 
     public void breakBlocks() {
-        if (!net.neoforged.neoforge.event.EventHooks.canEntityGrief(this.boss.level, this.boss)) {
+        if (!(boss.level() instanceof ServerLevel server) || !net.neoforged.neoforge.event.EventHooks.canEntityGrief(server, boss)) {
             return;
         }
         Direction facing = boss.getDirection();
@@ -129,11 +130,12 @@ public class ChimeraLeapRamGoal extends Goal {
     }
 
     protected void attack() {
+        if (!(boss.level() instanceof ServerLevel server)) return;
         List<LivingEntity> nearbyEntities = boss.level.getEntitiesOfClass(LivingEntity.class, new AABB(boss.blockPosition()).inflate(3, 3, 3));
         for (LivingEntity enemy : nearbyEntities) {
             if (enemy.equals(boss))
                 continue;
-            this.boss.doHurtTarget(enemy);
+            boss.doHurtTarget(server, enemy);
             enemy.knockback(3.0f, Mth.sin(boss.yRot * ((float) Math.PI / 180F)), -Mth.cos(boss.yRot * ((float) Math.PI / 180F)));
             hasHit = true;
         }

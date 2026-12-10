@@ -6,6 +6,7 @@ import com.hollingsworth.arsnouveau.api.entity.ISummon;
 import com.hollingsworth.arsnouveau.api.mob_jar.JarBehavior;
 import com.hollingsworth.arsnouveau.api.util.LevelPosMap;
 import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
@@ -41,9 +42,10 @@ public class WitherBehavior extends JarBehavior<WitherBoss> {
     }
 
     private void destroyBlocks(MobJarTile tile) {
+        if (!(tile.getLevel() instanceof ServerLevel server)) return;
         BlockPos pos = tile.getBlockPos();
         WitherBoss entity = entityFromJar(tile);
-        if (!EventHooks.canEntityGrief(tile.getLevel(), entity)) return;
+        if (!EventHooks.canEntityGrief(server, entity)) return;
         for (BlockPos block : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
             if (block.equals(pos)) continue;
             BlockState bs = tile.getLevel().getBlockState(block);

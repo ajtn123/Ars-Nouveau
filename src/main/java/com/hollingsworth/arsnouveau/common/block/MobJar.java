@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.redstone.Orientation;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
 import com.hollingsworth.arsnouveau.api.registry.JarBehaviorRegistry;
@@ -75,7 +76,7 @@ public class MobJar extends TickableModBlock implements EntityBlock, SimpleWater
         if (tile.getEntity() == null && !pLevel.isClientSide()) {
             if (stack.getItem() instanceof SpawnEggItem spawnEggItem) {
                 EntityType<?> type = spawnEggItem.getType(stack);
-                Entity entity = type.create(pLevel);
+                Entity entity = type.create(pLevel, EntitySpawnReason.LOAD);
                 if (entity != null) {
                     tile.setEntityData(entity);
                     stack.shrink(1);
@@ -94,7 +95,7 @@ public class MobJar extends TickableModBlock implements EntityBlock, SimpleWater
             && !JarBehaviorRegistry.containsEntity(tile.getEntity())
             && !(tile.getEntity() instanceof ContainerEntity)) {
             Entity tileEntity = tile.getEntity();
-            pPlayer.interactOn(tileEntity, pHand);
+            pPlayer.interactOn(tileEntity, pHand, tileEntity.position());
             if (!tileEntity.isAlive() || tileEntity.isRemoved()) {
                 tile.removeEntity();
             }

@@ -65,11 +65,13 @@ public class EffectWololo extends AbstractEffect {
 
         ItemStack dyeStack = getDye(shooter, spellStats, spellContext, player);
         if (dyeStack.isEmpty()) return;
+        DyeColor color = dyeStack.get(DataComponents.DYE);
+        if (color == null) return;
         DyeItem dye = (DyeItem) dyeStack.getItem();
 
         if (rayTraceResult.getEntity() instanceof ItemEntity itemEntity) {
             if (itemEntity.getItem().getItem() instanceof IDyeable iDyeable)
-                iDyeable.onDye(itemEntity.getItem(), dye.getDyeColor());
+                iDyeable.onDye(itemEntity.getItem(), color);
             else if (itemEntity.getItem().getItem() instanceof BlockItem blockItem) {
                 ItemStack result = getDyedResult((ServerLevel) world, makeContainer(dye, blockItem));
                 result.setCount(itemEntity.getItem().getCount());
@@ -79,15 +81,15 @@ public class EffectWololo extends AbstractEffect {
             }
         } else if (rayTraceResult.getEntity() instanceof LivingEntity living) {
             if (living instanceof Sheep sheep)
-                sheep.setColor(dye.getDyeColor());
+                sheep.setColor(color);
             else if (spellStats.isSensitive() || living instanceof ArmorStand) {
                 for (ItemStack armorStack : EquipmentUtil.armorItems(living)) {
                     if (!armorStack.isEmpty()) {
                         var dyeComponent = armorStack.get(DataComponents.DYED_COLOR);
                         if (dyeComponent != null) {
-                            armorStack.set(DataComponents.DYED_COLOR, new DyedItemColor(dye.getDyeColor().getTextureDiffuseColor(), false));
+                            armorStack.set(DataComponents.DYED_COLOR, new DyedItemColor(color.getTextureDiffuseColor()));
                         } else if (armorStack.getItem() instanceof IDyeable iDyeable) {
-                            iDyeable.onDye(armorStack, dye.getDyeColor());
+                            iDyeable.onDye(armorStack, color);
                         }
                     }
                 }
@@ -135,7 +137,7 @@ public class EffectWololo extends AbstractEffect {
 
             if (blockEntity instanceof SignBlockEntity sign) {
                 var player = getPlayer(shooter, (ServerLevel) world);
-                dye.tryApplyToSign(world, sign, sign.isFacingFrontText(player), player);
+                dye.tryApplyToSign(world, sign, sign.isFacingFrontText(player), dyeStack, player);
             } else {
                 // Try block + dye
                 BlockState hitBlock = world.getBlockState(blockPos);
@@ -159,9 +161,9 @@ public class EffectWololo extends AbstractEffect {
         Optional<CraftingRecipe> recipe = recipeCache.stream().filter(craftingRecipe -> craftingRecipe.matches(craftingcontainer.asCraftInput(), world)).findFirst();
         if (recipe.isPresent()) {
             recipeCache.add(recipe.get());
-            return recipe.get().assemble(craftingcontainer.asCraftInput(), world.registryAccess());
+            return recipe.get().assemble(craftingcontainer.asCraftInput());
         }
-        return RecipeLookup.find(world, RecipeType.CRAFTING, craftingcontainer.asCraftInput()).map(craftingRecipe -> craftingRecipe.value().assemble(craftingcontainer.asCraftInput(), world.registryAccess())).orElse(ItemStack.EMPTY);
+        return RecipeLookup.find(world, RecipeType.CRAFTING, craftingcontainer.asCraftInput()).map(craftingRecipe -> craftingRecipe.value().assemble(craftingcontainer.asCraftInput())).orElse(ItemStack.EMPTY);
     }
 
     private static CraftingContainer makeContainer(DyeItem targetColor, ItemLike blockToDye) {

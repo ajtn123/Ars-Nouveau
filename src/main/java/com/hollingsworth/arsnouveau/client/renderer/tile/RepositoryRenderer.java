@@ -1,40 +1,51 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.RenderPassInfo;
 import com.hollingsworth.arsnouveau.client.renderer.item.GenericItemBlockRenderer;
 import com.hollingsworth.arsnouveau.common.block.tile.RepositoryTile;
-import com.hollingsworth.arsnouveau.common.items.AnimBlockItem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.model.GeoModel;
 
 public class RepositoryRenderer extends ArsGeoBlockRenderer<RepositoryTile> {
-    public static GeoModel<RepositoryTile> model = new RepositoryModel();
+    private static final RepositoryModel MODEL = new RepositoryModel();
+    private static final DataTicket<Integer> FILL = DataTicket.create("ars_nouveau:repo_fill", Integer.class);
+    private static final DataTicket<Integer> CONFIGURATION = DataTicket.create("ars_nouveau:repo_configuration", Integer.class);
+    private static final int[] THRESHOLDS = {1, 3, 5, 7, 9, 11, 12, 13, 14, 15};
 
-    public RepositoryRenderer(BlockEntityRendererProvider.Context rendererProvider) {
-        super(rendererProvider, model);
+    public RepositoryRenderer(BlockEntityRendererProvider.Context context) {
+        super(context, MODEL);
+    }
+
+    @Override
+    public void addRenderData(RepositoryTile tile, Void related, State state, float partialTick) {
+        state.addGeckolibData(FILL, tile.fillLevel);
+        int configuration = tile.configuration;
+        state.addGeckolibData(CONFIGURATION, configuration >= 0 && configuration < RepositoryTile.CONFIGURATIONS.length ? configuration : 0);
+    }
+
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<State> pass, BoneSnapshots bones) {
+        super.adjustModelBonesForRender(pass, bones);
+        applyFill(bones, pass.getGeckolibData(FILL), pass.getGeckolibData(CONFIGURATION));
+    }
+
+    private static void applyFill(BoneSnapshots bones, int level, int configuration) {
+        String[] shelves = RepositoryTile.CONFIGURATIONS[configuration];
+        for (int i = 0; i < shelves.length; i++) {
+            boolean hidden = level < THRESHOLDS[i];
+            bones.ifPresent(shelves[i], bone -> bone.skipRender(hidden));
+        }
     }
 
     public static GenericItemBlockRenderer getISTER() {
-            return new GenericItemBlockRenderer(model) {
-                @Override
-                public void actuallyRender(PoseStack poseStack, AnimBlockItem animatable, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-                    int level = 0;
-                    model.getBone("1").get().setHidden(level == 0);
-                    model.getBone("2_3").get().setHidden(level < 3);
-                    model.getBone("4_6").get().setHidden(level < 5);
-                    model.getBone("7_9").get().setHidden(level < 7);
-                    model.getBone("10_12").get().setHidden(level < 9);
-                    model.getBone("13_15").get().setHidden(level < 11);
-                    model.getBone("16_18").get().setHidden(level < 12);
-                    model.getBone("19_21").get().setHidden(level < 13);
-                    model.getBone("22_24").get().setHidden(level < 14);
-                    model.getBone("25_27").get().setHidden(level < 15);
-                    super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-                }
-            };
+        return new GenericItemBlockRenderer(MODEL) {
+            @Override
+            public void adjustModelBonesForRender(RenderPassInfo<GeoRenderState> pass, BoneSnapshots bones) {
+                super.adjustModelBonesForRender(pass, bones);
+                applyFill(bones, 0, 0);
+            }
+        };
     }
 }

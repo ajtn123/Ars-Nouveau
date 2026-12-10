@@ -1,49 +1,42 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.RenderPassInfo;
 import com.hollingsworth.arsnouveau.common.block.tile.RotatingTurretTile;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.Direction;
-import com.geckolib.cache.model.BakedGeoModel;
+import net.minecraft.util.Mth;
 
-@SuppressWarnings("rawtypes")
 public class RotatingTurretRenderer extends ArsGeoBlockRenderer<RotatingTurretTile> {
+    private static final DataTicket<Float> PITCH = DataTicket.create("ars_nouveau:turret_pitch", Float.class);
+    private static final DataTicket<Float> YAW = DataTicket.create("ars_nouveau:turret_yaw", Float.class);
 
-    public RotatingTurretRenderer(BlockEntityRendererProvider.Context rendererDispatcherIn) {
-        super(rendererDispatcherIn, BasicTurretRenderer.model);
+    public RotatingTurretRenderer(BlockEntityRendererProvider.Context context) {
+        super(context, new GenericModel<>("basic_spell_turret"));
     }
 
     @Override
-    public void actuallyRender(PoseStack poseStack, RotatingTurretTile tile, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        super.actuallyRender(poseStack, tile, model, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-        float rotationX = tile.rotationX;
-        float neededRotationX = tile.clientNeededX;
-        float rotationY = tile.rotationY;
-        float neededRotationY = tile.clientNeededY;
-        float step = (0.1f + partialTick);
-        if(rotationX != neededRotationX){
-            float diff = neededRotationX - rotationX;
-            if(Math.abs(diff) < step){
-                tile.setRotationX(neededRotationX);
-            }else{
-                tile.setRotationX(rotationX + diff * step);
-            }
-        }
-        if(rotationY != neededRotationY){
-            float diff = neededRotationY - rotationY;
-            if(Math.abs(diff) < step){
-                tile.setRotationY(neededRotationY);
-            }else{
-                tile.setRotationY(rotationY + diff * step);
-            }
-        }
+    public void addRenderData(RotatingTurretTile tile, Void related, State state, float partialTick) {
+        float step = 0.1f + partialTick;
+        state.addGeckolibData(PITCH, tile.getRotationY() * Mth.DEG_TO_RAD);
+        state.addGeckolibData(YAW, (tile.getRotationX() + 90) * Mth.DEG_TO_RAD);
+        tile.setRotationX(approach(tile.rotationX, tile.clientNeededX, step));
+        tile.setRotationY(approach(tile.rotationY, tile.clientNeededY, step));
     }
 
-    //Disable geckolib automatic rotation based on blockstate
+    private static float approach(float rotation, float target, float step) {
+        float difference = target - rotation;
+        return Math.abs(difference) < step ? target : rotation + difference * step;
+    }
+
     @Override
-    protected void rotateBlock(Direction facing, PoseStack poseStack) {
+    public void adjustRenderPose(RenderPassInfo<State> pass) {
+        // The turret's own aim determines its orientation.
+    }
+
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<State> pass, BoneSnapshots bones) {
+        super.adjustModelBonesForRender(pass, bones);
+        bones.get("spell_turret").ifPresent(bone -> bone.setRotX(pass.getGeckolibData(PITCH)).setRotY(pass.getGeckolibData(YAW)));
     }
 }

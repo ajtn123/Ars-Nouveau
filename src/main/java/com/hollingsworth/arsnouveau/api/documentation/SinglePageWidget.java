@@ -43,7 +43,7 @@ public class SinglePageWidget extends AbstractWidget implements NestedWidgets, I
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
         return false;
     }
 

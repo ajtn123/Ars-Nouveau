@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity.goal.stalker;
 
 import com.hollingsworth.arsnouveau.common.entity.WildenStalker;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
@@ -53,8 +54,8 @@ public class DiveAttackGoal extends Goal {
     public void tick() {
         LivingEntity livingentity = stalker.getTarget();
         stalker.orbitOffset = new Vec3(livingentity.getX(), livingentity.getY(0.5D), livingentity.getZ());
-        if (stalker.getBoundingBox().inflate(0.2F).intersects(livingentity.getBoundingBox())) {
-            stalker.doHurtTarget(livingentity);
+        if (stalker.level() instanceof ServerLevel server && stalker.getBoundingBox().inflate(0.2F).intersects(livingentity.getBoundingBox())) {
+            stalker.doHurtTarget(server, livingentity);
             stalker.setFlying(false);
         } else if (stalker.horizontalCollision || stalker.hurtTime > 0) {
             stalker.setFlying(false);

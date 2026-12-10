@@ -1,5 +1,7 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.RenderPassInfo;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.client.renderer.item.GenericItemBlockRenderer;
 import com.hollingsworth.arsnouveau.common.block.ScribesBlock;
@@ -8,12 +10,14 @@ import com.hollingsworth.arsnouveau.common.block.tile.ScribesTile;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -23,174 +27,134 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.model.GeoModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ScribesRenderer extends ArsGeoBlockRenderer<ScribesTile> {
-    public static GeoModel model = new GenericModel<>("scribes_table");
+    private static final GenericModel<ScribesTile> MODEL = new GenericModel<>("scribes_table");
+    private static final DataTicket<Display> DISPLAY = DataTicket.create("ars_nouveau:scribes_display", Display.class);
+    private static final DataTicket<Direction> FACING = DataTicket.create("ars_nouveau:scribes_facing", Direction.class);
 
-    public ScribesRenderer(BlockEntityRendererProvider.Context rendererDispatcherIn) {
-        super(rendererDispatcherIn, model);
+    public ScribesRenderer(BlockEntityRendererProvider.Context context) {
+        super(context, MODEL);
+    }
+
+    private static boolean isHead(BlockState state) {
+        return state.is(BlockRegistry.SCRIBES_BLOCK.get()) && state.getValue(ScribesBlock.PART) == ThreePartBlock.HEAD;
     }
 
     @Override
-    public void preRender(PoseStack stack, ScribesTile tile, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        if (tile.getLevel().getBlockState(tile.getBlockPos()).getBlock() != BlockRegistry.SCRIBES_BLOCK.get())
-            return;
-        if (tile.getLevel().getBlockState(tile.getBlockPos()).getValue(ScribesBlock.PART) != ThreePartBlock.HEAD)
-            return;
-        stack.pushPose();
-//        Direction direction = tile.getLevel().getBlockState(tile.getBlockPos()).getValue(ScribesBlock.FACING);
-//        if (direction == Direction.NORTH) {
-//            stack.mulPose(Axis.YP.rotationDegrees(-90));
-//            stack.translate(1, 0, -1);
-//        }
-//
-//        if (direction == Direction.SOUTH) {
-//            stack.mulPose(Axis.YP.rotationDegrees(270));
-//            stack.translate(-1, 0, -1);
-//        }
-//
-//        if (direction == Direction.WEST) {
-//            stack.mulPose(Axis.YP.rotationDegrees(270));
-//
-//            stack.translate(0, 0, -2);
-//        }
-//
-//        if (direction == Direction.EAST) {
-//            stack.mulPose(Axis.YP.rotationDegrees(-90));
-//            stack.translate(0, 0, 0);
-//
-//        }
-        super.preRender(stack, tile, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-        stack.popPose();
+    public boolean shouldRender(ScribesTile tile, Vec3 cameraPosition) {
+        return isHead(tile.getBlockState()) && super.shouldRender(tile, cameraPosition);
     }
 
     @Override
-    public void actuallyRender(PoseStack stack, ScribesTile tile, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        if (tile.getLevel().getBlockState(tile.getBlockPos()).getBlock() != BlockRegistry.SCRIBES_BLOCK.get())
+    public void addRenderData(ScribesTile tile, Void related, State state, float partialTick) {
+        if (!isHead(tile.getBlockState())) {
             return;
-        if (tile.getLevel().getBlockState(tile.getBlockPos()).getValue(ScribesBlock.PART) != ThreePartBlock.HEAD)
-            return;
-        Direction direction = tile.getLevel().getBlockState(tile.getBlockPos()).getValue(ScribesBlock.FACING);
-        stack.pushPose();
-        stack.translate(-0.5, 0, 0.5);
-         if (direction == Direction.NORTH) {
-            stack.mulPose(Axis.YP.rotationDegrees(-90));
-            stack.translate(1, 0, -1);
         }
-
-        if (direction == Direction.SOUTH) {
-            stack.mulPose(Axis.YP.rotationDegrees(270));
-            stack.translate(-1, 0, -1);
+        state.addGeckolibData(FACING, tile.getBlockState().getValue(ScribesBlock.FACING));
+        ItemStack pressed = tile.getStack();
+        if (tile.crafting && tile.recipe != null) {
+            pressed = tile.craftingTicks < 40
+                    ? tile.recipe.value().output.getItem().getDefaultInstance()
+                    : ItemsRegistry.BLANK_GLYPH.get().getDefaultInstance();
         }
-
-        if (direction == Direction.WEST) {
-            stack.mulPose(Axis.YP.rotationDegrees(270));
-
-            stack.translate(0, 0, -2);
-        }
-
-        if (direction == Direction.EAST) {
-            stack.mulPose(Axis.YP.rotationDegrees(-90));
-            stack.translate(0, 0, 0);
-
-        }
-        super.actuallyRender(stack, tile, model, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-        stack.popPose();
-    }
-
-
-    @Override
-    public void renderFinal(PoseStack stack, ScribesTile tile, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay, int color) {
-        if (tile.getLevel().getBlockState(tile.getBlockPos()).getBlock() != BlockRegistry.SCRIBES_BLOCK.get())
-            return;
-        if (tile.getLevel().getBlockState(tile.getBlockPos()).getValue(ScribesBlock.PART) != ThreePartBlock.HEAD)
-            return;
-
-        renderPressedItem(tile, tile.crafting ? tile.craftingTicks < 40 ? tile.recipe.value().output.getItem().getDefaultInstance() : ItemsRegistry.BLANK_GLYPH.get().getDefaultInstance() : tile.getStack(), stack, bufferSource, packedLight, packedOverlay, ClientInfo.ticksInGame + partialTick);
-    }
-
-    public void renderPressedItem(ScribesTile tile, ItemStack itemToRender, PoseStack matrixStack, MultiBufferSource iRenderTypeBuffer, int packedLight, int packedOverlay, float partialTicks) {
-        Direction direction = tile.getLevel().getBlockState(tile.getBlockPos()).getValue(ScribesBlock.FACING);
-
-        matrixStack.pushPose();
-        matrixStack.translate(0, 1.D, 0);
-        BlockState state = tile.getLevel().getBlockState(tile.getBlockPos());
-        if (!(state.getBlock() instanceof ScribesBlock))
-            return;
-        Quaternionf quat = Axis.ZP.rotationDegrees(90f);
-        Vec3 translationOffset = new Vec3(0, 0, 0);
-        if (direction == Direction.WEST) {
-            matrixStack.translate(1, 0, 0.5f);
-            quat = Axis.ZP.rotationDegrees(90f);
-
-            translationOffset = new Vec3(1, 0, 0.5f);
-        }
-        if (direction == Direction.EAST) {
-            matrixStack.translate(0, 0, 0.5f);
-            quat = Axis.ZP.rotationDegrees(180);
-            translationOffset = new Vec3(0, 0, 0.5f);
-        }
-        if (direction == Direction.SOUTH) {
-            matrixStack.translate(0.5f, 0, 0);
-            quat = Axis.ZP.rotationDegrees(180);
-            translationOffset = new Vec3(0.5f, 0, 0);
-        }
-        if (direction == Direction.NORTH) {
-            matrixStack.translate(0.5f, 0, 1);
-            quat = Axis.ZP.rotationDegrees(90f);
-            translationOffset = new Vec3(0.5f, 0, 1);
-        }
-
-        float y = state.getValue(ScribesBlock.FACING).getClockWise().toYRot();
-        matrixStack.mulPose(Axis.YP.rotationDegrees(-y + 90f));
-        matrixStack.mulPose(Axis.XP.rotationDegrees(90f));
-        matrixStack.mulPose(Axis.ZP.rotationDegrees(180F));
-        matrixStack.mulPose(quat);
-        matrixStack.scale(0.6f, 0.6f, 0.3f);
-        Minecraft.getInstance().getItemRenderer().renderStatic(itemToRender, ItemDisplayContext.FIXED, packedLight, packedOverlay, matrixStack, Minecraft.getInstance().renderBuffers().bufferSource(), tile.getLevel(), (int) tile.getBlockPos().asLong());
-        matrixStack.popPose();
+        List<OrbitingItem> ingredients = new ArrayList<>();
         if (tile.recipe != null && !tile.crafting) {
             List<Ingredient> inputs = tile.getRemainingRequired();
-            float ticks = (partialTicks + (float) ClientInfo.ticksInGame);
-            float angleBetweenEach = 360.0f / inputs.size();
-            // How far away from the center should they be.
-            Vec3 distanceVec = new Vec3(1, -0.5, 1);
             for (int i = 0; i < inputs.size(); i++) {
-                Ingredient ingredient = inputs.get(i);
-                ItemStack stack = ingredient.getItems()[(ClientInfo.ticksInGame / 20) % ingredient.getItems().length];
-                matrixStack.pushPose();
-                matrixStack.translate(0,2, 0);
-                matrixStack.translate(translationOffset.x, translationOffset.y, translationOffset.z);
-                matrixStack.scale(0.25f, 0.25f, 0.25f);
-                // This spaces them out from each other
-                matrixStack.mulPose(Axis.YP.rotationDegrees(ticks + (i * angleBetweenEach)));
-                // Controls the distance from the center, also makes them float up and down
-                matrixStack.translate(distanceVec.x(), distanceVec.y() + ((i % 2 == 0 ? -i : i) * Mth.sin(ticks / 60) * 0.0625), distanceVec.z());
-                // This rotates the individual stacks, with every 2nd stack rotating a different direction
-                matrixStack.mulPose((i % 2 == 0 ? Axis.ZP : Axis.XP).rotationDegrees(ticks));
-                Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.FIXED, packedLight, packedOverlay, matrixStack,  Minecraft.getInstance().renderBuffers().bufferSource(),  tile.getLevel(), (int) tile.getBlockPos().asLong());
-                matrixStack.popPose();
-
+                var choices = inputs.get(i).items().toList();
+                if (!choices.isEmpty()) {
+                    var choice = choices.get(Math.floorMod(ClientInfo.ticksInGame / 20, choices.size()));
+                    ingredients.add(new OrbitingItem(captureItem(tile, choice.value().getDefaultInstance(), ItemDisplayContext.FIXED),
+                            i, i * 360f / inputs.size()));
+                }
             }
+        }
+        state.addGeckolibData(DISPLAY, new Display(captureItem(tile, pressed, ItemDisplayContext.FIXED),
+                ingredients, 2f * ClientInfo.ticksInGame + partialTick));
+    }
+
+    @Override
+    public void preRenderPass(RenderPassInfo<State> pass, SubmitNodeCollector collector) {
+        // The facing-specific pose is relative to the corner of the table's head block.
+    }
+
+    @Override
+    public void adjustRenderPose(RenderPassInfo<State> pass) {
+        PoseStack pose = pass.poseStack();
+        pose.translate(-0.5, 0, 0.5);
+        switch (pass.getGeckolibData(FACING)) {
+            case NORTH -> {
+                pose.mulPose(Axis.YP.rotationDegrees(-90));
+                pose.translate(1, 0, -1);
+            }
+            case SOUTH -> {
+                pose.mulPose(Axis.YP.rotationDegrees(270));
+                pose.translate(-1, 0, -1);
+            }
+            case WEST -> {
+                pose.mulPose(Axis.YP.rotationDegrees(270));
+                pose.translate(0, 0, -2);
+            }
+            case EAST -> pose.mulPose(Axis.YP.rotationDegrees(-90));
+            default -> {}
+        }
+    }
+
+    @Override
+    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        Display display = state.getGeckolibData(DISPLAY);
+        if (display == null) {
+            return;
+        }
+        super.submit(state, pose, collector, camera);
+        Direction facing = state.getGeckolibData(FACING);
+        Vec3 offset = switch (facing) {
+            case WEST -> new Vec3(1, 0, 0.5);
+            case EAST -> new Vec3(0, 0, 0.5);
+            case SOUTH -> new Vec3(0.5, 0, 0);
+            default -> new Vec3(0.5, 0, 1);
+        };
+        if (!display.pressed().isEmpty()) {
+            pose.pushPose();
+            pose.translate(offset.x, 1, offset.z);
+            pose.mulPose(Axis.YP.rotationDegrees(90 - facing.getClockWise().toYRot()));
+            pose.mulPose(Axis.XP.rotationDegrees(90));
+            pose.mulPose(Axis.ZP.rotationDegrees(facing == Direction.WEST || facing == Direction.NORTH ? 270 : 360));
+            pose.scale(0.6f, 0.6f, 0.3f);
+            display.pressed().submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            pose.popPose();
+        }
+
+        float ticks = display.ticks();
+        for (OrbitingItem ingredient : display.ingredients()) {
+            int i = ingredient.index();
+            boolean even = i % 2 == 0;
+            pose.pushPose();
+            pose.translate(offset.x, 2, offset.z);
+            pose.scale(0.25f, 0.25f, 0.25f);
+            pose.mulPose(Axis.YP.rotationDegrees(ticks + ingredient.angle()));
+            pose.translate(1, -0.5 + (even ? -i : i) * Mth.sin(ticks / 60) * 0.0625, 1);
+            pose.mulPose((even ? Axis.ZP : Axis.XP).rotationDegrees(ticks));
+            ingredient.item().submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            pose.popPose();
         }
     }
 
     public static GenericItemBlockRenderer getISTER() {
-        return new GenericItemBlockRenderer(model);
+        return new GenericItemBlockRenderer(MODEL);
     }
 
     @Override
-    public RenderType getRenderType(ScribesTile animatable, Identifier texture, @org.jetbrains.annotations.Nullable MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.entityTranslucent(texture);
+    public RenderType getRenderType(State state, Identifier texture) {
+        return RenderTypes.entityTranslucent(texture);
     }
 
     @Override
-    public boolean shouldRenderOffScreen(ScribesTile pBlockEntity) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 
@@ -200,7 +164,10 @@ public class ScribesRenderer extends ArsGeoBlockRenderer<ScribesTile> {
     }
 
     @Override
-    public AABB getRenderBoundingBox(ScribesTile blockEntity) {
+    public AABB getRenderBoundingBox(ScribesTile tile) {
         return AABB.INFINITE;
     }
+
+    private record Display(ItemStackRenderState pressed, List<OrbitingItem> ingredients, float ticks) {}
+    private record OrbitingItem(ItemStackRenderState item, int index, float angle) {}
 }

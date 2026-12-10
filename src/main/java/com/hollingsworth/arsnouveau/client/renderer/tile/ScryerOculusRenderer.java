@@ -1,44 +1,33 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.RenderPassInfo;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.client.renderer.item.GenericItemBlockRenderer;
 import com.hollingsworth.arsnouveau.common.block.tile.ScryersOculusTile;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.util.Mth;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.cache.model.GeoBone;
-
 
 public class ScryerOculusRenderer extends ArsGeoBlockRenderer<ScryersOculusTile> {
+    private static final DataTicket<Float> YAW = DataTicket.create("ars_nouveau:oculus_yaw", Float.class);
+    private static final DataTicket<Float> HEIGHT = DataTicket.create("ars_nouveau:oculus_height", Float.class);
 
-    public ScryerOculusRenderer(BlockEntityRendererProvider.Context rendererDispatcherIn, ScryersEyeModel model) {
-        super(rendererDispatcherIn, model);
+    public ScryerOculusRenderer(BlockEntityRendererProvider.Context context, ScryersEyeModel model) {
+        super(context, model);
     }
 
-
+    @Override
+    public void addRenderData(ScryersOculusTile tile, Void related, State state, float partialTick) {
+        float yawDelta = Mth.wrapDegrees((tile.rot - tile.oRot) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
+        state.addGeckolibData(YAW, 4.7f - tile.oRot - yawDelta * partialTick);
+        state.addGeckolibData(HEIGHT, Mth.sin((ClientInfo.ticksInGame + partialTick) / 10f) / 2f);
+    }
 
     @Override
-    public void actuallyRender(PoseStack poseStack, ScryersOculusTile pBlockEntity, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        GeoBone eye = this.getGeoModel().getBone("eye").orElse(null);
-        if (eye == null)
-            return;
-
-        // Taken from enchantment table
-        float f1;
-        for (f1 = pBlockEntity.rot - pBlockEntity.oRot; f1 >= (float) Math.PI; f1 -= ((float) Math.PI * 2F)) {
-        }
-
-        while (f1 < -(float) Math.PI) {
-            f1 += ((float) Math.PI * 2F);
-        }
-        float f2 = pBlockEntity.oRot + f1 * ClientInfo.partialTicks - 4.7f;
-        eye.setRotY(-f2);
-        eye.setPosY((Mth.sin((ClientInfo.ticksInGame + ClientInfo.partialTicks) / 10.0f)) / 2f);
-        super.actuallyRender(poseStack, pBlockEntity, model, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
+    public void adjustModelBonesForRender(RenderPassInfo<State> pass, BoneSnapshots bones) {
+        super.adjustModelBonesForRender(pass, bones);
+        bones.get("eye").ifPresent(bone -> bone.setRotY(pass.getGeckolibData(YAW)).setTranslateY(pass.getGeckolibData(HEIGHT)));
     }
 
     public static GenericItemBlockRenderer getISTER() {

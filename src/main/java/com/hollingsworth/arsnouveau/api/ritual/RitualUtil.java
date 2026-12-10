@@ -40,7 +40,7 @@ public class RitualUtil {
     }
 
     public static void changeBiome(Level level, BlockPos pos, ResourceKey<Biome> target) {
-        Holder<Biome> biome = level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(target);
+        Holder<Biome> biome = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(target);
         BlockPos dPos = pos;
 
         if (level.getBiome(dPos).is(target))

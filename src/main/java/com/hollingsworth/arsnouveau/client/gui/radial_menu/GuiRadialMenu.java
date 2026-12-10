@@ -6,15 +6,22 @@ import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.client.registry.ModKeyBindings;
 import com.hollingsworth.arsnouveau.setup.config.Config;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
+import com.hollingsworth.arsnouveau.common.mixin.ClientInputAccessor;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.player.Input;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.phys.Vec2;
+import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +50,6 @@ public class GuiRadialMenu<T> extends Screen {
      * Zero-Based index
      */
     private int selectedItem;
-    public ItemRenderer itemRenderer;
 
     public GuiRadialMenu(RadialMenu<T> radialMenu) {
         super(Component.literal(""));
@@ -51,32 +57,29 @@ public class GuiRadialMenu<T> extends Screen {
         this.radialMenuSlots = this.radialMenu.getRadialMenuSlots();
         this.closing = false;
         this.holdToOpenGUI = !Config.TOGGLE_RADIAL_HUD.get();
-        this.minecraft = Minecraft.getInstance();
         this.selectedItem = -1;
-        itemRenderer = Minecraft.getInstance().getItemRenderer();
     }
 
     @SubscribeEvent
     public static void updateInputEvent(MovementInputUpdateEvent event) {
-        if (Minecraft.getInstance().screen instanceof GuiRadialMenu) {
+        Minecraft client = Minecraft.getInstance();
+        if (!(client.screen instanceof GuiRadialMenu<?>)) return;
 
-            Options settings = Minecraft.getInstance().options;
-            Input eInput = event.getInput();
-            long window = Minecraft.getInstance().getWindow().handle();
-            eInput.up = InputConstants.isKeyDown(window, settings.keyUp.getKey().getValue());
-            eInput.down = InputConstants.isKeyDown(window, settings.keyDown.getKey().getValue());
-            eInput.left = InputConstants.isKeyDown(window, settings.keyLeft.getKey().getValue());
-            eInput.right = InputConstants.isKeyDown(window, settings.keyRight.getKey().getValue());
-
-            eInput.forwardImpulse = eInput.up == eInput.down ? 0.0F : (eInput.up ? 1.0F : -1.0F);
-            eInput.leftImpulse = eInput.left == eInput.right ? 0.0F : (eInput.left ? 1.0F : -1.0F);
-            eInput.jumping = InputConstants.isKeyDown(window, settings.keyJump.getKey().getValue());
-            eInput.shiftKeyDown = InputConstants.isKeyDown(window, settings.keyShift.getKey().getValue());
-            if (Minecraft.getInstance().player.isMovingSlowly()) {
-                eInput.leftImpulse = (float) ((double) eInput.leftImpulse * 0.3D);
-                eInput.forwardImpulse = (float) ((double) eInput.forwardImpulse * 0.3D);
-            }
-        }
+        Options options = client.options;
+        var window = client.getWindow();
+        var input = event.getInput();
+        Input keys = new Input(
+                InputConstants.isKeyDown(window, options.keyUp.getKey().getValue()),
+                InputConstants.isKeyDown(window, options.keyDown.getKey().getValue()),
+                InputConstants.isKeyDown(window, options.keyLeft.getKey().getValue()),
+                InputConstants.isKeyDown(window, options.keyRight.getKey().getValue()),
+                InputConstants.isKeyDown(window, options.keyJump.getKey().getValue()),
+                InputConstants.isKeyDown(window, options.keyShift.getKey().getValue()),
+                input.keyPresses.sprint());
+        input.keyPresses = keys;
+        float forward = (keys.forward() ? 1 : 0) - (keys.backward() ? 1 : 0);
+        float sideways = (keys.left() ? 1 : 0) - (keys.right() ? 1 : 0);
+        ((ClientInputAccessor) input).arsNouveau$setMoveVector(new Vec2(sideways, forward).normalized());
     }
 
     @Override
@@ -100,7 +103,6 @@ public class GuiRadialMenu<T> extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        PoseStack ms = graphics.pose();
         float openAnimation = closing ? 1.0f - totalTime / OPEN_ANIMATION_LENGTH : totalTime / OPEN_ANIMATION_LENGTH;
 
         float currTick = ClientInfo.partialTicks;
@@ -118,6 +120,7 @@ public class GuiRadialMenu<T> extends Screen {
         int centerOfScreenX = width / 2;
         int centerOfScreenY = height / 2;
         int numberOfSlices = Math.min(MAX_SLOTS, radialMenuSlots.size());
+        if (numberOfSlices == 0) return;
 
         double mousePositionInDegreesInRelationToCenterOfScreen = Math.toDegrees(Math.atan2(mouseY - centerOfScreenY, mouseX - centerOfScreenX));
         double mouseDistanceToCenterOfScreen = Math.sqrt(Math.pow(mouseX - centerOfScreenX, 2) + Math.pow(mouseY - centerOfScreenY, 2));
@@ -126,14 +129,12 @@ public class GuiRadialMenu<T> extends Screen {
             mousePositionInDegreesInRelationToCenterOfScreen += 360;
         }
 
-        ms.pushPose();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
 
-        BufferBuilder tessellator = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+
+
+
+
         boolean hasMouseOver = false;
         int mousedOverSlot = -1;
 
@@ -154,22 +155,20 @@ public class GuiRadialMenu<T> extends Screen {
             float sliceBorderLeft = (((i - 0.5f) / (float) numberOfSlices) + 0.25f) * 360;
             float sliceBorderRight = (((i + 0.5f) / (float) numberOfSlices) + 0.25f) * 360;
             if (selectedItem == i) {
-                drawSlice(tessellator, centerOfScreenX, centerOfScreenY, 10, radiusIn, radiusOut, sliceBorderLeft, sliceBorderRight, 63, 161, 191, 60);
+                drawSlice(graphics, centerOfScreenX, centerOfScreenY, radiusIn, radiusOut, sliceBorderLeft, sliceBorderRight, 0x3c3fa1bf);
                 hasMouseOver = true;
                 mousedOverSlot = selectedItem;
             } else
-                drawSlice(tessellator, centerOfScreenX, centerOfScreenY, 10, radiusIn, radiusOut, sliceBorderLeft, sliceBorderRight, 0, 0, 0, 64);
+                drawSlice(graphics, centerOfScreenX, centerOfScreenY, radiusIn, radiusOut, sliceBorderLeft, sliceBorderRight, 0x40000000);
         }
 
-        BufferUploader.drawWithShader(tessellator.buildOrThrow());
-        RenderSystem.disableBlend();
+
         if (hasMouseOver && mousedOverSlot != -1) {
             int adjusted = ((mousedOverSlot + (numberOfSlices / 2 + 1)) % numberOfSlices) - 1;
             adjusted = adjusted == -1 ? numberOfSlices - 1 : adjusted;
             graphics.centeredText(font, radialMenuSlots.get(adjusted).slotName(), width / 2, (height - font.lineHeight) / 2, (16777215 | 0xFF000000));
         }
 
-        ms.popPose();
         for (int i = 0; i < numberOfSlices; i++) {
             ItemStack stack = new ItemStack(Blocks.DIRT);
             float angle1 = ((i / (float) numberOfSlices) - 0.25f) * 2 * (float) Math.PI;
@@ -178,9 +177,8 @@ public class GuiRadialMenu<T> extends Screen {
             }
             float posX = centerOfScreenX - 8 + itemRadius * (float) Math.cos(angle1);
             float posY = centerOfScreenY - 8 + itemRadius * (float) Math.sin(angle1);
-            RenderSystem.disableDepthTest();
 
-//            graphics.item(new ItemStack(Items.DIAMOND_PICKAXE), (int) posX, (int) posY);
+
             T primarySlotIcon = radialMenuSlots.get(i).primarySlotIcon();
             List<T> secondarySlotIcons = radialMenuSlots.get(i).secondarySlotIcons();
             if (primarySlotIcon != null) {
@@ -189,10 +187,7 @@ public class GuiRadialMenu<T> extends Screen {
                     drawSecondaryIcons(graphics, (int) posX, (int) posY, secondarySlotIcons);
                 }
             }
-            ms.pushPose();
-            ms.translate(0, 0, 9999);
             drawSliceName(graphics, String.valueOf(i + 1), stack, (int) posX, (int) posY);
-            ms.popPose();
         }
 
         if (mousedOverSlot != -1) {
@@ -262,32 +257,48 @@ public class GuiRadialMenu<T> extends Screen {
         }
     }
 
-    public void drawSlice(
-            BufferBuilder buffer, float x, float y, float z, float radiusIn, float radiusOut, float startAngle, float endAngle, int r, int g, int b, int a) {
-        float angle = endAngle - startAngle;
-        int sections = Math.max(1, Mth.ceil(angle / PRECISION));
+    private static void drawSlice(GuiGraphicsExtractor graphics, float x, float y, float radiusIn, float radiusOut,
+                                  float startAngle, float endAngle, int color) {
+        var pose = new Matrix3x2f(graphics.pose());
+        var scissor = graphics.peekScissorStack();
+        int radius = Mth.ceil(radiusOut);
+        var bounds = new ScreenRectangle(Mth.floor(x) - radius, Mth.floor(y) - radius, radius * 2 + 1, radius * 2 + 1)
+                .transformMaxBounds(pose);
+        graphics.submitGuiElementRenderState(new Slice(pose, x, y, radiusIn, radiusOut, startAngle, endAngle, color,
+                scissor, scissor == null ? bounds : scissor.intersection(bounds)));
+    }
 
-        startAngle = (float) Math.toRadians(startAngle);
-        endAngle = (float) Math.toRadians(endAngle);
-        angle = endAngle - startAngle;
+    private record Slice(Matrix3x2fc pose, float x, float y, float innerRadius, float outerRadius,
+                         float startAngle, float endAngle, int color, @Nullable ScreenRectangle scissorArea,
+                         @Nullable ScreenRectangle bounds) implements GuiElementRenderState {
+        @Override
+        public RenderPipeline pipeline() {
+            return RenderPipelines.GUI;
+        }
 
-        for (int i = 0; i < sections; i++) {
-            float angle1 = startAngle + (i / (float) sections) * angle;
-            float angle2 = startAngle + ((i + 1) / (float) sections) * angle;
+        @Override
+        public TextureSetup textureSetup() {
+            return TextureSetup.noTexture();
+        }
 
-            float pos1InX = x + radiusIn * (float) Math.cos(angle1);
-            float pos1InY = y + radiusIn * (float) Math.sin(angle1);
-            float pos1OutX = x + radiusOut * (float) Math.cos(angle1);
-            float pos1OutY = y + radiusOut * (float) Math.sin(angle1);
-            float pos2OutX = x + radiusOut * (float) Math.cos(angle2);
-            float pos2OutY = y + radiusOut * (float) Math.sin(angle2);
-            float pos2InX = x + radiusIn * (float) Math.cos(angle2);
-            float pos2InY = y + radiusIn * (float) Math.sin(angle2);
+        @Override
+        public void buildVertices(VertexConsumer vertices) {
+            int sections = Math.max(1, Mth.ceil((endAngle - startAngle) / PRECISION));
+            double start = Math.toRadians(startAngle);
+            double step = Math.toRadians(endAngle - startAngle) / sections;
+            for (int i = 0; i < sections; i++) {
+                double first = start + i * step;
+                double second = first + step;
+                vertex(vertices, first, outerRadius);
+                vertex(vertices, first, innerRadius);
+                vertex(vertices, second, innerRadius);
+                vertex(vertices, second, outerRadius);
+            }
+        }
 
-            buffer.addVertex(pos1OutX, pos1OutY, z).setColor(r, g, b, a);
-            buffer.addVertex(pos1InX, pos1InY, z).setColor(r, g, b, a);
-            buffer.addVertex(pos2InX, pos2InY, z).setColor(r, g, b, a);
-            buffer.addVertex(pos2OutX, pos2OutY, z).setColor(r, g, b, a);
+        private void vertex(VertexConsumer vertices, double angle, float radius) {
+            vertices.addVertexWith2DPose(pose, x + radius * (float) Math.cos(angle), y + radius * (float) Math.sin(angle))
+                    .setColor(color);
         }
     }
 

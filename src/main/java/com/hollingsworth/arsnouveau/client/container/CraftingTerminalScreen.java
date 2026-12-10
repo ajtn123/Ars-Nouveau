@@ -1,34 +1,32 @@
 package com.hollingsworth.arsnouveau.client.container;
 
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.client.gui.buttons.GuiImageButton;
 import com.hollingsworth.arsnouveau.setup.config.Config;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.recipebook.GhostRecipe;
-import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
 public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<CraftingTerminalMenu> implements RecipeUpdateListener {
 	private static final Identifier gui = ArsNouveau.prefix( "textures/gui/crafting_terminal.png");
 	private static final Identifier gui_expanded = ArsNouveau.prefix( "textures/gui/crafting_terminal_expanded.png");
-	private final RecipeBookComponent recipeBookGui;
+	private final TerminalRecipeBook recipeBookGui;
 	private boolean widthTooNarrow;
 	private static final Identifier RECIPE_BUTTON_TEXTURE = ArsNouveau.prefix( "textures/gui/recipe_book.png");
 	private static final Identifier CLEAR_CRAFT_TEXTURE = ArsNouveau.prefix( "textures/gui/craft_clear.png");
 	private static final Identifier EXPAND_TEXTURE = ArsNouveau.prefix( "textures/gui/expand_inventory.png");
 	private static final Identifier COLLAPSE_TEXTURE = ArsNouveau.prefix( "textures/gui/collapse_inventory.png");
-	private EditBox recipeBookSearch;
-	private GhostRecipe ghostRecipe;
 
 	public GuiImageButton btnClr;
 
@@ -39,13 +37,7 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 	public CraftingTerminalScreen(CraftingTerminalMenu screenContainer, Inventory inv, Component titleIn) {
 		super(screenContainer, inv, titleIn);
 
-		recipeBookGui = new RecipeBookComponent();
-		try {
-			recipeBookGui.stackedContents = getMenu().new TerminalRecipeItemHelper();
-			ghostRecipe = recipeBookGui.ghostRecipe;
-		} catch (Exception e) {
-			throw new RuntimeException(e);
-		}
+		recipeBookGui = new TerminalRecipeBook(screenContainer);
 	}
 
 	@Override
@@ -55,24 +47,19 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 
 	@Override
 	protected void onUpdateSearch(String text) {
-		if(IAutoFillTerminal.hasSync() || searchType == 1) {
-			if(recipeBookSearch != null) {
-				recipeBookSearch.setValue(text);
-			}
-			recipeBookGui.recipesUpdated();
+		if (IAutoFillTerminal.hasSync() || searchType == 1) {
+			recipeBookGui.setSearchQuery(text);
 		}
 	}
 
 	@Override
 	protected void init() {
-		imageWidth = 202;
-		imageHeight = 248;
 		rowCount = 3;
 		super.init();
 		this.widthTooNarrow = this.width < 379;
-		this.recipeBookGui.init(this.width, this.height + 30, this.minecraft, this.widthTooNarrow, this.menu);
+		this.recipeBookGui.init(this.width, this.height + 30, this.minecraft, this.widthTooNarrow);
 		this.leftPos = this.recipeBookGui.updateScreenPosition(this.width, this.imageWidth);
-		addRenderableWidget(recipeBookGui);
+		addWidget(recipeBookGui);
 		this.setInitialFocus(this.recipeBookGui);
 		int recipeButtonY = this.height / 2 - 34;
 		int collapseButtonY = this.height / 2 + 23;
@@ -84,34 +71,32 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 		addRenderableWidget(btnClr);
 		addRenderableWidget(btnCollapse);
 		addRenderableWidget(btnExpand);
-		btnRecipeBook = addRenderableWidget(new GuiImageButton( this.leftPos + 98, recipeButtonY , 0, 0, 9, 9, 9,9, RECIPE_BUTTON_TEXTURE, (thisButton) -> {
-			this.recipeBookGui.initVisuals();
-			recipeBookSearch = recipeBookGui.searchBox;
-
-			this.recipeBookGui.toggleVisibility();
-			this.leftPos = this.recipeBookGui.updateScreenPosition(this.width, this.imageWidth);
-			((GuiImageButton)thisButton).setPosition(this.leftPos + 98, recipeButtonY);
-
-			super.searchField.setX(this.leftPos + 115);
-			btnClr.setX(this.leftPos + 86);
-			buttonSortingType.setX(leftPos - 18);
-			buttonDirection.setX(leftPos - 18);
-			buttonSearchType.setX(leftPos - 18);
-
-			btnCollapse.setX(leftPos + 86);
-			btnExpand.setX(leftPos + 86);
-		}));
-		if(recipeBookGui.isVisible()) {
-			buttonSortingType.setX(leftPos - 18);
-			buttonDirection.setX(leftPos - 18);
-			buttonSearchType.setX(leftPos - 18);
-			super.searchField.setX(this.leftPos + 115);
-			recipeBookSearch = recipeBookGui.searchBox;
-			btnCollapse.setX(leftPos + 86);
-			btnExpand.setX(leftPos + 86);
-		}
+		btnRecipeBook = addRenderableWidget(new GuiImageButton(leftPos + 98, recipeButtonY, 0, 0, 9, 9, 9, 9,
+				RECIPE_BUTTON_TEXTURE, button -> toggleRecipeBook()));
+		updateWidgetPositions();
 		btnRecipeBook.visible = Config.SHOW_RECIPE_BOOK.get();
 		onPacket();
+	}
+
+	private void toggleRecipeBook() {
+		recipeBookGui.toggleVisibility();
+		leftPos = recipeBookGui.updateScreenPosition(width, imageWidth);
+		updateWidgetPositions();
+		onUpdateSearch(searchField.getValue());
+	}
+
+	private void updateWidgetPositions() {
+		searchField.setX(leftPos + 115);
+		btnRecipeBook.setX(leftPos + 98);
+		btnClr.setX(leftPos + 86);
+		btnCollapse.setX(leftPos + 86);
+		btnExpand.setX(leftPos + 86);
+		buttonSortingType.setX(leftPos - 18);
+		buttonDirection.setX(leftPos - 18);
+		buttonSearchType.setX(leftPos - 18);
+		for (var tab : tabButtons) {
+			tab.setX(leftPos - 13);
+		}
 	}
 
 	@Override
@@ -134,7 +119,7 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 		rowCount = 7;
 		this.expanded = true;
 		if(this.recipeBookGui.isVisible()){
-			btnRecipeBook.onPress();
+			toggleRecipeBook();
 		}
 		onExpandedChanged(true);
 		syncSortSettings();
@@ -148,18 +133,29 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		this.renderBackground(graphics, mouseX, mouseY, partialTicks);
-		if (this.recipeBookGui.isVisible() && this.widthTooNarrow) {
-			this.renderBg(graphics, partialTicks, mouseX, mouseY);
-			this.recipeBookGui.render(graphics, mouseX, mouseY, partialTicks);
+		if (recipeBookGui.isVisible() && widthTooNarrow) {
+			extractBackground(graphics, mouseX, mouseY, partialTicks);
+			hoveredSlot = null;
+			slotIDUnderMouse = -1;
 		} else {
-			this.recipeBookGui.render(graphics, mouseX, mouseY, partialTicks);
-			super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-			this.recipeBookGui.renderGhostRecipe(graphics, this.leftPos, this.topPos, true, partialTicks);
+			super.extractContents(graphics, mouseX, mouseY, partialTicks);
 		}
-		this.renderTooltip(graphics, mouseX, mouseY);
-		this.recipeBookGui.renderTooltip(graphics, this.leftPos, this.topPos, mouseX, mouseY);
-		this.setInitialFocus(this.recipeBookGui);
+		graphics.nextStratum();
+		recipeBookGui.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		NeoForge.EVENT_BUS.post(new ScreenEvent.Render.Foreground(this, graphics, mouseX, mouseY, partialTicks));
+		graphics.nextStratum();
+		extractCarriedItem(graphics, mouseX, mouseY);
+		extractSnapbackItem(graphics);
+		if (!widthTooNarrow || !recipeBookGui.isVisible()) {
+			extractTooltip(graphics, mouseX, mouseY);
+		}
+		recipeBookGui.extractTooltip(graphics, mouseX, mouseY, hoveredSlot);
+	}
+
+	@Override
+	protected void extractSlots(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		super.extractSlots(graphics, mouseX, mouseY);
+		if (!expanded) recipeBookGui.extractGhostRecipe(graphics, true);
 	}
 
 	@Override
@@ -170,6 +166,7 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
 		if (this.recipeBookGui.mouseClicked(event, doubleClick)) {
+			this.setFocused(recipeBookGui);
 			return true;
 		} else {
 			return this.widthTooNarrow && this.recipeBookGui.isVisible() || super.mouseClicked(event, doubleClick);
@@ -177,16 +174,16 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 	}
 
 	@Override
-	protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeftIn, int guiTopIn, int mouseButton) {
+	protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeftIn, int guiTopIn) {
 		boolean flag = mouseX < guiLeftIn || mouseY < guiTopIn || mouseX >= guiLeftIn + this.imageWidth || mouseY >= guiTopIn + this.imageHeight;
-		return this.recipeBookGui.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, this.imageWidth, this.imageHeight, mouseButton) && flag;
+		return this.recipeBookGui.hasClickedOutside(mouseX, mouseY, this.leftPos, this.topPos, this.imageWidth, this.imageHeight) && flag;
 	}
 
 	/**
 	 * Called when the mouse is clicked over a slot or outside the gui.
 	 */
 	@Override
-	protected void slotClicked(Slot slotIn, int slotId, int mouseButton, ClickType type) {
+	protected void slotClicked(Slot slotIn, int slotId, int mouseButton, ContainerInput type) {
 		super.slotClicked(slotIn, slotId, mouseButton, type);
 		this.recipeBookGui.slotClicked(slotIn);
 	}
@@ -197,8 +194,8 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 	}
 
 	@Override
-	public RecipeBookComponent getRecipeBookComponent() {
-		return this.recipeBookGui;
+	public void fillGhostRecipe(RecipeDisplay recipe) {
+		this.recipeBookGui.fillGhostRecipe(recipe);
 	}
 
 	private void clearGrid() {
@@ -207,24 +204,24 @@ public class CraftingTerminalScreen extends AbstractStorageTerminalScreen<Crafti
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-	    int code = event.key();
-		if(code == GLFW.GLFW_KEY_S && hoveredSlot != null) {
-			ItemStack itemstack = null;
-
-			for (int i = 0; i < this.ghostRecipe.size(); ++i) {
-				GhostRecipe.GhostIngredient ghostrecipe$ghostingredient = this.ghostRecipe.get(i);
-				int j = ghostrecipe$ghostingredient.getX();
-				int k = ghostrecipe$ghostingredient.getY();
-				if (j == hoveredSlot.x && k == hoveredSlot.y) {
-					itemstack = ghostrecipe$ghostingredient.getItem();
-				}
-			}
-			if(itemstack != null) {
-				super.searchField.setValue(itemstack.getHoverName().getString());
-				super.searchField.setFocused(false);
+		if (event.key() == GLFW.GLFW_KEY_S && hoveredSlot != null) {
+			var ingredient = recipeBookGui.ghostItem(hoveredSlot);
+			if (!ingredient.isEmpty()) {
+				searchField.setValue(ingredient.getHoverName().getString());
+				searchField.setFocused(false);
 				return true;
 			}
 		}
-		return super.keyPressed(event);
+		return recipeBookGui.keyPressed(event) || super.keyPressed(event);
+	}
+
+	@Override
+	public boolean charTyped(CharacterEvent event) {
+		return recipeBookGui.charTyped(event) || super.charTyped(event);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double x, double y) {
+		return recipeBookGui.mouseDragged(event, x, y) || super.mouseDragged(event, x, y);
 	}
 }

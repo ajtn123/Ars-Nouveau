@@ -142,7 +142,8 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
     }
 
     public @Nullable IItemHandler getItemCapFromTile(BlockPos pos, @Nullable Direction face) {
-        return starbuncle.level.getCapability(Capabilities.Item.BLOCK, pos, face);
+        var handler = starbuncle.level.getCapability(Capabilities.Item.BLOCK, pos, face);
+        return handler == null ? null : IItemHandler.of(handler);
     }
 
     public @Nullable BlockPos getValidTakePos() {
@@ -244,7 +245,7 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
         super.onFinishedConnectionFirst(storedPos, side, storedEntity, playerEntity);
         if (storedPos == null)
             return;
-        IItemHandler cap = level.getCapability(Capabilities.Item.BLOCK, storedPos, side);
+        var cap = level.getCapability(Capabilities.Item.BLOCK, storedPos, side);
         if (cap != null) {
             PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.starbuncle.store"));
             addToPos(storedPos, side);
@@ -257,7 +258,7 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
         if (storedPos == null)
             return;
 
-        IItemHandler cap = level.getCapability(Capabilities.Item.BLOCK, storedPos, side);
+        var cap = level.getCapability(Capabilities.Item.BLOCK, storedPos, side);
         if (cap != null) {
             PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.starbuncle.take"));
             addFromPos(storedPos, side);

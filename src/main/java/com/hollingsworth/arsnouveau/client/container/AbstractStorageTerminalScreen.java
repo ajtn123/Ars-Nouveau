@@ -18,7 +18,6 @@ import com.hollingsworth.arsnouveau.common.network.ClientToServerStoragePacket;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.SetTerminalSettingsPacket;
 import com.hollingsworth.arsnouveau.common.util.ANCodecs;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -26,7 +25,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -66,7 +64,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 
 	private static final LoadingCache<StoredItemStack, List<String>> tagCache =
 			CacheBuilder.newBuilder().expireAfterAccess(5, TimeUnit.SECONDS).build(CacheLoader.from(
-					key -> key.getStack().getTags().map(t -> t.location().toString()).toList()
+					key -> key.getStack().typeHolder().tags().map(t -> t.location().toString()).toList()
 			));
 
 	protected Minecraft mc = Minecraft.getInstance();
@@ -105,7 +103,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	List<StoredItemStack> itemsUnsorted = new ArrayList<>();
 
 	public AbstractStorageTerminalScreen(T screenContainer, Inventory inv, Component titleIn) {
-		super(screenContainer, inv, titleIn);
+		super(screenContainer, inv, titleIn, 202, 248);
 	}
 
 	public void receiveSettings(SortSettings settings){
@@ -344,8 +342,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-		var st = graphics.pose();
+	public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
 		boolean flag = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) != GLFW.GLFW_RELEASE;
 		int i = this.leftPos;
 		int j = this.topPos;
@@ -386,16 +383,19 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			this.currentScroll = Mth.clamp(this.currentScroll, 0.0F, 1.0F);
 			this.scrollTo(this.currentScroll);
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		super.extractContents(graphics, mouseX, mouseY, partialTicks);
 
-		RenderSystem.setShader(GameRenderer::getPositionTexShader);
-		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+
 		i = k;
 		j = l;
 		k = j1;
 		graphics.blit(RenderPipelines.GUI_TEXTURED, scrollBall, i, j + 3 + (int) ((k - j - 14) * this.currentScroll), 0, 0, 12, 12, 12, 12);
 
 
+	}
+
+	@Override
+	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		if(this.menu.getCarried().isEmpty() && slotIDUnderMouse != -1) {
 			SlotStorage slot = getMenu().storageSlotList.get(slotIDUnderMouse);
 			if(slot.stack() != null) {
@@ -406,7 +406,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 				ClientInfo.setTooltip();
 			}
 		} else
-			this.renderTooltip(graphics, mouseX, mouseY);
+			super.extractTooltip(graphics, mouseX, mouseY);
 
 		if (buttonSortingType.isHovered()) {
 			graphics.setTooltipForNextFrame(font, Component.translatable("tooltip.ars_nouveau.sorting_" + buttonSortingType.state), mouseX, mouseY);
@@ -463,7 +463,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			int l = slot.xPosition();
 			int t = slot.yPosition();
 
-			renderSlotHighlight(st, l, t, 0);
+			st.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("container/slot_highlight_front"), l - 4, t - 4, 24, 24);
 			return true;
 		}
 		return false;
@@ -471,8 +471,8 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 
 	private void drawStackSize(GuiGraphicsExtractor graphics, Font fr, long size, int x, int y) {
 		float scaleFactor = 0.6f;
-		RenderSystem.disableDepthTest();
-		RenderSystem.disableBlend();
+
+
 		String stackSize = NumberFormatUtil.formatNumber(size);
 		var st = graphics.pose();
 		st.pushMatrix();
@@ -481,9 +481,9 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		float inverseScaleFactor = 1.0f / scaleFactor;
 		int X = (int) (((float) x + 0 + 16.0f - fr.width(stackSize) * scaleFactor) * inverseScaleFactor);
 		int Y = (int) (((float) y + 0 + 16.0f - 7.0f * scaleFactor) * inverseScaleFactor);
-		graphics.text(font, stackSize, X, Y, 16777215);
+		graphics.text(font, stackSize, X, Y, 0xffffffff);
 		st.popMatrix();
-		RenderSystem.enableDepthTest();
+
 	}
 
 	protected boolean needsScrollBars() {
@@ -594,7 +594,8 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	public abstract Identifier getGui();
 
 	@Override
-	protected void renderBg(GuiGraphicsExtractor graphics, float partialTicks, int mouseX, int mouseY) {
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+		super.extractBackground(graphics, mouseX, mouseY, partialTicks);
 		graphics.blit(RenderPipelines.GUI_TEXTURED, getGui(), this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 		graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix( "textures/gui/search_paper.png"), this.leftPos + 102, this.topPos + 3, 0, 0, 72, 15, 72, 15);
 	}
@@ -605,11 +606,11 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 		menu.receiveClientNBTPacket(tag);
 		refreshItemList = true;
 		if(tag.contains("tabs")){
-			ListTag tabs = tag.getList("tabs", 10);
+			ListTag tabs = tag.getListOrEmpty("tabs");
 			tabNames = new ArrayList<>();
 			Set<String> nameSet = new HashSet<>();
 			for(int i = 0; i < tabs.size(); i++){
-				nameSet.add(tabs.getCompound(i).getString("name"));
+				nameSet.add(tabs.getCompoundOrEmpty(i).getStringOr("name", ""));
 			}
 			tabNames.addAll(new ArrayList<>(nameSet).subList(0, Math.min(nameSet.size(), 11)));
 			Collections.sort(tabNames);

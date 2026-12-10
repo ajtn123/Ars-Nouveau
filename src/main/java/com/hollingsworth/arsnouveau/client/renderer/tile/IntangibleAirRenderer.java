@@ -1,102 +1,85 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
+import com.hollingsworth.arsnouveau.client.registry.ShaderRegistry;
 import com.hollingsworth.arsnouveau.common.block.IntangibleAirBlock;
 import com.hollingsworth.arsnouveau.common.block.tile.IntangibleAirTile;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class IntangibleAirRenderer implements BlockEntityRenderer<IntangibleAirTile> {
+public class IntangibleAirRenderer implements BlockEntityRenderer<IntangibleAirTile, IntangibleAirRenderer.State> {
+    public IntangibleAirRenderer(BlockEntityRendererProvider.Context context) {}
 
-    public IntangibleAirRenderer(BlockEntityRendererProvider.Context rendererDispatcherIn) {
-
+    @Override
+    public State createRenderState() {
+        return new State();
     }
 
-    static class DummyRender extends net.minecraft.client.renderer.RenderType {
-        public static final RenderType RenderBlock = create("IntangibleRenderBlock",
-                DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 256, false, false,
-                RenderType.CompositeState.builder()
-                        .setShaderState(ShaderStateShard.RENDERTYPE_CRUMBLING_SHADER)
-                        .setLightmapState(LIGHTMAP)
-                        .setTextureState(BLOCK_SHEET_MIPPED)
-                        .setLayeringState(VIEW_OFFSET_Z_LAYERING)
-                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                        .setDepthTestState(LEQUAL_DEPTH_TEST)
-                        .setCullState(CULL)
-                        .setWriteMaskState(COLOR_WRITE)
-                        .createCompositeState(false));
-
-
-        public DummyRender(String p_173178_, VertexFormat p_173179_, VertexFormat.Mode p_173180_, int p_173181_, boolean p_173182_, boolean p_173183_, Runnable p_173184_, Runnable p_173185_) {
-            super(p_173178_, p_173179_, p_173180_, p_173181_, p_173182_, p_173183_, p_173184_, p_173185_);
-        }
-    }
-
-
-    private void renderModelBrightnessColorQuads(PoseStack.Pose matrixEntry, VertexConsumer builder, float red, float green, float blue, float alpha, List<BakedQuad> listQuads, int combinedLightsIn, int combinedOverlayIn) {
-        for (BakedQuad bakedquad : listQuads) {
-            float f;
-            float f1;
-            float f2;
-
-            if (bakedquad.isTinted()) {
-                f = red;
-                f1 = green;
-                f2 = blue;
-            } else {
-                f = 1f;
-                f1 = 1f;
-                f2 = 1f;
+    @Override
+    public void extractRenderState(IntangibleAirTile tile, State state, float partialTick, Vec3 cameraPosition,
+                                   ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(tile, state, partialTick, cameraPosition, breakProgress);
+        state.quads.clear();
+        var block = Block.stateById(tile.stateID);
+        if (!(tile.getLevel() instanceof ClientLevel level) || block.getRenderShape() != RenderShape.MODEL
+                || tile.maxLength <= 0 || tile.duration <= 0) return;
+        var client = Minecraft.getInstance();
+        var model = client.getModelManager().getBlockStateModelSet().get(block);
+        var tintSources = client.getBlockColors().getTintSources(block);
+        List<BlockStateModelPart> parts = new ArrayList<>();
+        model.collectParts(level, state.blockPos, block, RandomSource.create(Mth.getSeed(state.blockPos)), parts);
+        float alpha = Mth.clamp((float) tile.duration / tile.maxLength, 0, 1);
+        for (Direction direction : Direction.values()) {
+            if (level.getBlockState(state.blockPos.relative(direction)).getBlock() instanceof IntangibleAirBlock) continue;
+            for (var part : parts) {
+                for (BakedQuad quad : part.getQuads(direction)) {
+                    int tintIndex = quad.materialInfo().tintIndex();
+                    int color = tintIndex >= 0 && tintIndex < tintSources.size()
+                            ? tintSources.get(tintIndex).colorInWorld(block, level, state.blockPos) : -1;
+                    state.quads.add(new GhostQuad(quad, ARGB.color(alpha, color)));
+                }
             }
-            builder.putBulkData(matrixEntry, bakedquad, f, f1, f2, alpha, combinedLightsIn, combinedOverlayIn, true);
         }
     }
 
     @Override
-    public void render(IntangibleAirTile tileEntityIn, float partialTicks, PoseStack matrixStackIn, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn) {
-        BlockState renderState = Block.stateById(tileEntityIn.stateID);
-        if (renderState == null)
-            return;
-        double scale = ((double) tileEntityIn.duration) / (double) tileEntityIn.maxLength;
-
-        BlockRenderDispatcher blockrendererdispatcher = Minecraft.getInstance().getBlockRenderer();
-        RenderSystem.setShaderTexture(0, InventoryMenu.BLOCK_ATLAS);
-        BakedModel ibakedmodel = blockrendererdispatcher.getBlockModel(renderState);
-        BlockColors blockColors = Minecraft.getInstance().getBlockColors();
-        int color = blockColors.getColor(renderState, tileEntityIn.getLevel(), tileEntityIn.getBlockPos(), 0);
-        float f = (float) (color >> 16 & 255) / 255.0F;
-        float f1 = (float) (color >> 8 & 255) / 255.0F;
-        float f2 = (float) (color & 255) / 255.0F;
-        matrixStackIn.pushPose();
-
-
-        for (Direction direction : Direction.values()) {
-            if (!(tileEntityIn.getLevel().getBlockState(tileEntityIn.getBlockPos().relative(direction)).getBlock() instanceof IntangibleAirBlock)) {
-                renderModelBrightnessColorQuads(matrixStackIn.last(), bufferIn.getBuffer(DummyRender.RenderBlock), f, f1, f2, (float) scale, ibakedmodel.getQuads(renderState, direction,
-                        RandomSource.create(Mth.getSeed(tileEntityIn.getBlockPos())), ModelData.EMPTY, null), combinedLightIn, combinedOverlayIn);
+    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (state.quads.isEmpty()) return;
+        collector.submitCustomGeometry(pose, ShaderRegistry.INTANGIBLE_AIR, (matrix, vertices) -> {
+            QuadInstance instance = new QuadInstance();
+            instance.setLightCoords(state.lightCoords);
+            instance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+            for (GhostQuad quad : state.quads) {
+                instance.setColor(quad.color());
+                vertices.putBakedQuad(matrix, quad.quad(), instance);
             }
-        }
-
-        matrixStackIn.popPose();
+        });
     }
+
+    public static class State extends BlockEntityRenderState {
+        private final List<GhostQuad> quads = new ArrayList<>();
+    }
+
+    private record GhostQuad(BakedQuad quad, int color) {}
 }

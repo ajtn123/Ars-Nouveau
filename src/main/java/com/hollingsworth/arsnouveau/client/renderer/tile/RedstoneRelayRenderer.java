@@ -1,78 +1,42 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
+import com.hollingsworth.arsnouveau.client.renderer.item.BoneTintLayer;
 import com.hollingsworth.arsnouveau.client.renderer.item.GenericItemBlockRenderer;
 import com.hollingsworth.arsnouveau.common.block.tile.RedstoneRelayTile;
 import com.hollingsworth.arsnouveau.common.items.AnimBlockItem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.RedStoneWireBlock;
-import com.geckolib.cache.model.BakedGeoModel;
-import com.geckolib.cache.model.GeoBone;
-import software.bernie.geckolib.util.Color;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 
-public class RedstoneRelayRenderer extends ArsGeoBlockRenderer<RedstoneRelayTile>{
+public class RedstoneRelayRenderer extends ArsGeoBlockRenderer<RedstoneRelayTile> {
+    private static final String MODEL = "redstone_relay";
+    private static final Map<String, Integer> NEUTRAL_BONES = Map.of(
+            "framework_input", -1, "bone", -1, "bone2", -1, "bone3", -1, "bone4", -1);
 
-    public RedstoneRelayRenderer(BlockEntityRendererProvider.Context rendererDispatcherIn) {
-        super(rendererDispatcherIn, new GenericModel<>("redstone_relay"));
+    public RedstoneRelayRenderer(BlockEntityRendererProvider.Context context) {
+        super(context, new GenericModel<>(MODEL));
+        withRenderLayer(new BoneTintLayer<>(this, state -> NEUTRAL_BONES));
     }
 
     @Override
-    public void renderRecursively(PoseStack poseStack, RedstoneRelayTile animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        ArrayList<String> strings = new ArrayList<>(List.of(new String[]{
-                "framework_input",
-                "bone",
-                "bone2",
-                "bone3",
-                "bone4"
-        }));
-        if (strings.contains(bone.getName())) {
-            //NOTE: if the bone have a parent, the recursion will get here with the neutral color, making the color getter useless
-            super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, Color.WHITE.argbInt());
-        } else {
-            super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-        }
+    public int getRenderColor(RedstoneRelayTile tile, Void related, float partialTick) {
+        return tint(tile.getOutputPower());
     }
 
-    @Override
-    public void actuallyRender(PoseStack poseStack, RedstoneRelayTile animatable, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-    }
-
-    @Override
-    public Color getRenderColor(RedstoneRelayTile animatable, float partialTick, int packedLight) {
-        return new Color(0xFF000000 | RedStoneWireBlock.getColorForPower(Math.max(1, animatable.getOutputPower())));
+    private static int tint(int power) {
+        return ARGB.opaque(RedStoneWireBlock.getColorForPower(Math.max(1, power)));
     }
 
     public static GenericItemBlockRenderer getISTER() {
-        return new GenericItemBlockRenderer(new GenericModel<>("redstone_relay")){
-
+        var renderer = new GenericItemBlockRenderer(new GenericModel<>(MODEL)) {
             @Override
-            public void renderRecursively(PoseStack poseStack, AnimBlockItem animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay,int color) {
-                ArrayList<String> strings = new ArrayList<>(List.of(new String[]{
-                        "framework_input",
-                        "bone",
-                        "bone2",
-                        "bone3",
-                        "bone4"
-                }));
-                if (strings.contains(bone.getName())) {
-                    //NOTE: if the bone have a parent, the recursion will get here with the neutral color, making the color getter useless
-                    super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, Color.WHITE.argbInt());
-                } else {
-                    super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-                }
-            }
-
-            @Override
-            public Color getRenderColor(AnimBlockItem animatable, float partialTick, int packedLight) {
-                return Color.ofOpaque(RedStoneWireBlock.getColorForPower(1));
+            public int getRenderColor(AnimBlockItem item, RenderData data, float partialTick) {
+                return tint(1);
             }
         };
+        renderer.withRenderLayer(new BoneTintLayer<>(renderer, state -> NEUTRAL_BONES));
+        return renderer;
     }
 }

@@ -1,44 +1,44 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
-import com.hollingsworth.arsnouveau.common.block.tile.EnchantingApparatusTile;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import com.geckolib.cache.model.BakedGeoModel;
 import com.geckolib.cache.model.GeoBone;
-import com.geckolib.util.RenderUtil;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.renderer.base.PerBoneRender;
+import com.geckolib.renderer.base.RenderPassInfo;
+import com.geckolib.renderer.layer.GeoRenderLayer;
+import com.hollingsworth.arsnouveau.common.block.tile.EnchantingApparatusTile;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.ItemDisplayContext;
 
+import java.util.function.BiConsumer;
 
 public class EnchantingApparatusRenderer extends ArsGeoBlockRenderer<EnchantingApparatusTile> {
+    private static final DataTicket<ItemStackRenderState> DISPLAY = DataTicket.create("ars_nouveau:apparatus_item", ItemStackRenderState.class);
 
-    public EnchantingApparatusRenderer(BlockEntityRendererProvider.Context p_i226006_1_) {
-        super(p_i226006_1_, new GenericModel<>("enchanting_apparatus"));
+    public EnchantingApparatusRenderer(BlockEntityRendererProvider.Context context) {
+        super(context, new GenericModel<>("enchanting_apparatus"));
+        withRenderLayer(new GeoRenderLayer<EnchantingApparatusTile, Void, State>(this) {
+            @Override
+            public void addPerBoneRender(RenderPassInfo<State> pass, BiConsumer<GeoBone, PerBoneRender<State>> register) {
+                ItemStackRenderState item = pass.getGeckolibData(DISPLAY);
+                if (item == null || item.isEmpty()) {
+                    return;
+                }
+                pass.model().getBone("frame_all").ifPresent(frame -> register.accept(frame, (bonePass, bone, collector) -> {
+                    var pose = bonePass.poseStack();
+                    pose.pushPose();
+                    pose.translate(0.5, 0.4, 0.5);
+                    pose.scale(0.75f, 0.75f, 0.75f);
+                    item.submit(pose, collector, bonePass.packedLight(), OverlayTexture.NO_OVERLAY, 0);
+                    pose.popPose();
+                }));
+            }
+        });
     }
 
     @Override
-    public void renderFinal(PoseStack stack, EnchantingApparatusTile tile, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay, int color) {
-        super.renderFinal(stack, tile, model, bufferSource, buffer, partialTick, packedLight, packedOverlay, color);
-        GeoBone frame = model.getBone("frame_all").orElse(null);
-        if (frame != null && tile.getStack() != null) {
-            double x = tile.getBlockPos().getX();
-            double y = tile.getBlockPos().getY();
-            double z = tile.getBlockPos().getZ();
-            if (tile.renderEntity == null || !ItemStack.matches(tile.renderEntity.getItem(), tile.getStack())) {
-                tile.renderEntity = new ItemEntity(tile.getLevel(), x, y, z, tile.getStack());
-            }
-            stack.pushPose();
-            RenderUtil.translateMatrixToBone(stack, frame);
-            stack.translate(0.5, 0.4, 0.5);
-            stack.scale(0.75f, 0.75f, 0.75f);
-            ItemStack itemstack = tile.renderEntity.getItem();
-            Minecraft.getInstance().getItemRenderer().renderStatic(itemstack, ItemDisplayContext.GROUND, packedLight, OverlayTexture.NO_OVERLAY, stack, bufferSource, tile.getLevel(), (int) tile.getBlockPos().asLong());
-            stack.popPose();
-        }
+    public void addRenderData(EnchantingApparatusTile tile, Void related, State state, float partialTick) {
+        state.addGeckolibData(DISPLAY, captureItem(tile, tile.getStack(), ItemDisplayContext.GROUND));
     }
 }

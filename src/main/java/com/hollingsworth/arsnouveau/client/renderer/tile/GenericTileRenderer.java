@@ -3,14 +3,12 @@ package com.hollingsworth.arsnouveau.client.renderer.tile;
 import com.hollingsworth.arsnouveau.client.renderer.item.GenericItemBlockRenderer;
 import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import com.geckolib.animatable.GeoAnimatable;
-import com.geckolib.renderer.GeoBlockRenderer;
 
 import java.util.function.Supplier;
 
-public class GenericTileRenderer<T extends BlockEntity & GeoAnimatable> extends GeoBlockRenderer<T, BlockEntityRenderState> {
+public class GenericTileRenderer<T extends BlockEntity & GeoAnimatable> extends ArsGeoBlockRenderer<T> {
 
 
     public GenericTileRenderer(BlockEntityRendererProvider.Context rendererDispatcherIn, String loc) {

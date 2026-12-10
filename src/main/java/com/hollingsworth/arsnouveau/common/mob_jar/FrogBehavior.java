@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.api.mob_jar.JarBehavior;
 import com.hollingsworth.arsnouveau.api.nbt.AbstractData;
 import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,7 +20,7 @@ public class FrogBehavior extends JarBehavior<Frog> {
 
     @Override
     public void tick(MobJarTile tile) {
-        if(tile.getLevel().isClientSide()){
+        if (!(tile.getLevel() instanceof ServerLevel server)) {
             return;
         }
         ExtraData data = new ExtraData(tile.getExtraDataTag());
@@ -30,7 +31,7 @@ public class FrogBehavior extends JarBehavior<Frog> {
                     Frog frog = entityFromJar(tile);
                     livingEntity.playSound(SoundEvents.FROG_EAT,2.0F, 1.0f);
                     if (livingEntity.isAlive()) {
-                        frog.doHurtTarget(livingEntity);
+                        frog.doHurtTarget(server, livingEntity);
                         if (!livingEntity.isAlive()) {
                             livingEntity.remove(Entity.RemovalReason.KILLED);
                         }

@@ -3,36 +3,35 @@ package com.hollingsworth.arsnouveau.client.renderer.item;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.cache.model.GeoBone;
 import com.geckolib.cache.model.cuboid.CuboidGeoBone;
-import com.geckolib.renderer.GeoItemRenderer;
+import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.PerBoneRender;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.world.item.Item;
 
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
-final class BoneTintLayer<T extends Item & GeoAnimatable> extends GeoRenderLayer<T, GeoItemRenderer.RenderData, GeoRenderState> {
-    private final Function<GeoRenderState, Map<String, Integer>> colors;
+public final class BoneTintLayer<T extends GeoAnimatable, O, R extends GeoRenderState> extends GeoRenderLayer<T, O, R> {
+    private final Function<R, Map<String, Integer>> colors;
 
-    BoneTintLayer(GeoItemRenderer<T> renderer, Function<GeoRenderState, Map<String, Integer>> colors) {
+    public BoneTintLayer(GeoRenderer<T, O, R> renderer, Function<R, Map<String, Integer>> colors) {
         super(renderer);
         this.colors = colors;
     }
 
     @Override
-    public void preRender(RenderPassInfo<GeoRenderState> pass, SubmitNodeCollector collector) {
+    public void preRender(RenderPassInfo<R> pass, SubmitNodeCollector collector) {
         var tintedBones = colors.apply(pass.renderState()).keySet();
         pass.addBoneUpdater((current, bones) ->
                 tintedBones.forEach(name -> bones.ifPresent(name, bone -> bone.skipRender(true))));
     }
 
     @Override
-    public void addPerBoneRender(RenderPassInfo<GeoRenderState> pass, BiConsumer<GeoBone, PerBoneRender<GeoRenderState>> register) {
+    public void addPerBoneRender(RenderPassInfo<R> pass, BiConsumer<GeoBone, PerBoneRender<R>> register) {
         var state = pass.renderState();
         var type = renderer.getRenderType(state, renderer.getTextureLocation(state));
         if (type == null) {

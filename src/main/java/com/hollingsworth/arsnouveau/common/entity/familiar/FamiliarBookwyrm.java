@@ -84,7 +84,7 @@ public class FamiliarBookwyrm extends FlyingFamiliarEntity implements ISpellCast
                 var pickupEvent = NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerXpEvent.PickupXp(player, orb));
                 if (pickupEvent.isCanceled())
                     continue;
-                player.giveExperiencePoints(orb.value);
+                player.giveExperiencePoints(orb.getValue());
                 orb.remove(Entity.RemovalReason.DISCARDED);
             }
         }

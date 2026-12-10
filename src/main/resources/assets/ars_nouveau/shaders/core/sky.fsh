@@ -1,6 +1,4 @@
-#version 150
-
-#moj_import <matrix.glsl>
+#version 330
 
 uniform sampler2D Sampler0;
 

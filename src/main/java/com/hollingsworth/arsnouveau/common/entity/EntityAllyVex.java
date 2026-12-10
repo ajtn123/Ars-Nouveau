@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
 import com.hollingsworth.arsnouveau.setup.registry.DataSerializers;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.core.UUIDUtil;
@@ -105,7 +106,7 @@ public class EntityAllyVex extends Vex implements IFollowingSummon, ISummon {
         FlyingPathNavigation flyingpathnavigator = new FlyingPathNavigation(this, worldIn);
         flyingpathnavigator.setCanOpenDoors(false);
         flyingpathnavigator.setCanFloat(true);
-        flyingpathnavigator.setCanPassDoors(true);
+        flyingpathnavigator.getNodeEvaluator().setCanPassDoors(true);
         return flyingpathnavigator;
     }
 
@@ -183,8 +184,8 @@ public class EntityAllyVex extends Vex implements IFollowingSummon, ISummon {
          */
         public void tick() {
             LivingEntity livingentity = EntityAllyVex.this.getTarget();
-            if (EntityAllyVex.this.getBoundingBox().intersects(livingentity.getBoundingBox())) {
-                EntityAllyVex.this.doHurtTarget(livingentity);
+            if (EntityAllyVex.this.level() instanceof ServerLevel server && EntityAllyVex.this.getBoundingBox().intersects(livingentity.getBoundingBox())) {
+                EntityAllyVex.this.doHurtTarget(server, livingentity);
                 EntityAllyVex.this.setIsCharging(false);
             } else {
                 double d0 = EntityAllyVex.this.distanceToSqr(livingentity);

@@ -24,22 +24,31 @@ public class RitualCloudshaper extends AbstractRitual {
             if (getProgress() >= 18) {
                 ServerLevel world = (ServerLevel) getWorld();
                 if (!isStorm() && !isRain()) {
-                    world.setWeatherParameters(RAIN_DELAY.sample(world.getRandom()), 0, false, false);
+                    setWeather(world, RAIN_DELAY.sample(world.getRandom()), 0, false, false);
                     setFinished();
                 }
                 if (isStorm()) {
-                    world.setWeatherParameters(0, THUNDER_DURATION.sample(world.getRandom()), true, true);
+                    setWeather(world, 0, THUNDER_DURATION.sample(world.getRandom()), true, true);
                     setFinished();
                 }
 
                 if (isRain()) {
-                    world.setWeatherParameters(0, RAIN_DURATION.sample(world.getRandom()), true, false);
+                    setWeather(world, 0, RAIN_DURATION.sample(world.getRandom()), true, false);
                     setFinished();
                 }
 
             }
         }
 
+    }
+
+    private static void setWeather(ServerLevel world, int clearTime, int rainTime, boolean raining, boolean thundering) {
+        var weather = world.getWeatherData();
+        weather.setClearWeatherTime(clearTime);
+        weather.setRainTime(rainTime);
+        weather.setThunderTime(rainTime);
+        weather.setRaining(raining);
+        weather.setThundering(thundering);
     }
 
     public boolean isStorm() {

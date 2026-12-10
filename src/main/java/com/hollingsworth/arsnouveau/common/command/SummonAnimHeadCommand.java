@@ -9,6 +9,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.commands.arguments.CompoundTagArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -21,7 +23,7 @@ public class SummonAnimHeadCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("ars-skull").
                 requires(sender -> {
-                    return sender.hasPermission(4);
+                    return sender.permissions().hasPermission(Permissions.COMMANDS_OWNER);
                 })
                 .then(Commands.argument("player_name", StringArgumentType.word())
                         .then(Commands.argument("duration", IntegerArgumentType.integer())
@@ -37,8 +39,8 @@ public class SummonAnimHeadCommand {
     private static int summonSkull(CommandSourceStack source, String player_name, int duration, CompoundTag compoundTag, boolean dropSkull) {
         try {
             compoundTag.putString("id",ArsNouveau.prefix( "animated_head").toString());
-            Entity entity = EntityType.loadEntityRecursive(compoundTag, source.getLevel(), (p_138828_) -> {
-                p_138828_.moveTo(source.getPosition().x, source.getPosition().y, source.getPosition().z, p_138828_.getYRot(), p_138828_.getXRot());
+            Entity entity = EntityType.loadEntityRecursive(compoundTag, source.getLevel(), EntitySpawnReason.COMMAND, (p_138828_) -> {
+                p_138828_.snapTo(source.getPosition().x, source.getPosition().y, source.getPosition().z, p_138828_.getYRot(), p_138828_.getXRot());
                 return p_138828_;
             });
             AnimHeadSummon animHeadSummon = (AnimHeadSummon) entity;

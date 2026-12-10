@@ -112,7 +112,7 @@ public class WildenChimera extends Monster implements GeoEntity {
         FlyingPathNavigation flyingpathnavigator = new FlyingPathNavigation(this, level);
         flyingpathnavigator.setCanOpenDoors(true);
         flyingpathnavigator.setCanFloat(false);
-        flyingpathnavigator.setCanPassDoors(true);
+        flyingpathnavigator.getNodeEvaluator().setCanPassDoors(true);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
         this.flyingNavigator = flyingpathnavigator;
         this.waterNavigation = new WaterBoundPathNavigation(this, level);

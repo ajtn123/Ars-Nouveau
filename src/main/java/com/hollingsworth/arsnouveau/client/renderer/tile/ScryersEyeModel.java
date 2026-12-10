@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
+import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.block.tile.ScryersOculusTile;
@@ -17,9 +18,16 @@ public class ScryersEyeModel extends GeoModel<ScryersOculusTile> {
         return model;
     }
 
+    private static final DataTicket<Boolean> SQUINT = DataTicket.create("ars_nouveau:oculus_squint", Boolean.class);
+
     @Override
-    public Identifier getTextureResource(ScryersOculusTile object) {
-        return object != null && object.playerNear ? SQUINTING : IDLE;
+    public void addAdditionalStateData(ScryersOculusTile tile, Object related, GeoRenderState state) {
+        state.addGeckolibData(SQUINT, tile.playerNear);
+    }
+
+    @Override
+    public Identifier getTextureResource(GeoRenderState state) {
+        return state.getOrDefaultGeckolibData(SQUINT, false) ? SQUINTING : IDLE;
     }
 
     @Override

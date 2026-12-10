@@ -6,6 +6,11 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.recipebook.PlaceRecipeHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -153,17 +158,30 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 	}
 
 	@Override
-	public void fillCraftSlotsStackedContents(StackedItemContents itemHelperIn) {
-		this.craftMatrix.fillStackedContents(itemHelperIn);
+	public void fillCraftSlotsStackedContents(StackedItemContents contents) {
+		craftMatrix.fillStackedContents(contents);
+		itemList.forEach(entry -> contents.accountSimpleStack(entry.getStack()
+				.copyWithCount((int) Math.min(entry.getQuantity(), entry.getMaxStackSize()))));
 	}
 
-	public class TerminalRecipeItemHelper extends StackedItemContents {
-		@Override
-		public void clear() {
-			super.clear();
-			itemList.forEach(entry -> accountSimpleStack(entry.getStack()
-					.copyWithCount((int) Math.min(entry.getQuantity(), entry.getMaxStackSize()))));
+	@Override
+	public PostPlaceAction handlePlacement(boolean useMaxItems, boolean allowDroppingItemsToClear,
+			RecipeHolder<?> holder, ServerLevel level, Inventory inventory) {
+		if (!(te instanceof CraftingLecternTile lectern) || !(holder.value() instanceof CraftingRecipe recipe)
+				|| recipe.getType() != RecipeType.CRAFTING || !craftingResultSlot.active) {
+			return PostPlaceAction.NOTHING;
 		}
+		var placement = recipe.placementInfo();
+		if (placement.isImpossibleToPlace()) return PostPlaceAction.PLACE_GHOST_RECIPE;
+		ItemStack[][] inputs = new ItemStack[9][];
+		PlaceRecipeHelper.placeRecipe(3, 3, recipe, placement.slotsToIngredientIndex(), (ingredient, slot, x, y) -> {
+			if (slot < inputs.length && ingredient >= 0) {
+				inputs[slot] = placement.ingredients().get(ingredient).items()
+						.map(item -> item.value().getDefaultInstance()).toArray(ItemStack[]::new);
+			}
+		});
+		lectern.transferToGrid(inventory.player, inputs, tabs.get(inventory.player.getUUID()));
+		return craftingResultSlot.hasItem() ? PostPlaceAction.NOTHING : PostPlaceAction.PLACE_GHOST_RECIPE;
 	}
 
 	@Override

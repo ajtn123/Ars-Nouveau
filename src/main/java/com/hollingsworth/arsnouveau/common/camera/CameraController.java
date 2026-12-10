@@ -31,7 +31,7 @@ public class CameraController {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Pre event) {
-        Entity cameraEntity = Minecraft.getInstance().cameraEntity;
+        Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
 
         if (cameraEntity instanceof ScryerCamera cam) {
             Options options = Minecraft.getInstance().options;
@@ -60,7 +60,7 @@ public class CameraController {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
-        Entity cameraEntity = Minecraft.getInstance().cameraEntity;
+        Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
 
         if (cameraEntity instanceof ScryerCamera cam) {
             Options options = Minecraft.getInstance().options;

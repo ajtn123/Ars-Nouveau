@@ -18,8 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import com.hollingsworth.arsnouveau.api.item.inv.ItemTransfer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -87,14 +86,14 @@ public class EffectToss extends AbstractEffect {
             summonStack(shooter, spellContext, spellStats, world, pos, manager);
             return;
         }
-        IItemHandler targetInv = world.getCapability(Capabilities.Item.BLOCK, rayTraceResult.getBlockPos(), null);
+        var targetInv = world.getCapability(Capabilities.Item.BLOCK, rayTraceResult.getBlockPos(), null);
 
         if (targetInv == null) {
             return;
         }
 
         this.processStacks(shooter, spellContext, spellStats, manager, (stack) -> {
-            stack.stack = ItemHandlerHelper.insertItemStacked(targetInv, stack.getStack(), false);
+            stack.stack = ItemTransfer.insertStacked(targetInv, stack.getStack());
             stack.returnOrDrop(world, pos);
         });
     }

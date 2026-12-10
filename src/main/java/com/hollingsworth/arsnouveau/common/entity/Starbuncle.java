@@ -131,7 +131,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         reloadGoals();
         this.moveControl = new MovementHandler(this);
         this.setPathfindingMalus(PathType.DANGER_OTHER, 0.0F);
-        this.setPathfindingMalus(PathType.DAMAGE_OTHER, 0.0F);
+        this.setPathfindingMalus(PathType.DAMAGING, 0.0F);
     }
 
     public Starbuncle(Level world, boolean tamed) {

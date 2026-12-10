@@ -1092,7 +1092,7 @@ public abstract class AbstractPathJob implements Callable<Path> {
      */
     public static Direction getXZFacing(final BlockPos pos, final BlockPos neighbor) {
         final BlockPos vector = neighbor.subtract(pos);
-        return Direction.getNearest(vector.getX(), 0, vector.getZ());
+        return Direction.getNearest(vector.getX(), 0, vector.getZ(), Direction.NORTH);
     }
 
     private boolean checkHeadBlock(final ModNode parent, final BlockPos pos) {

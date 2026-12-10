@@ -3,6 +3,7 @@ package com.hollingsworth.arsnouveau.common.entity.goal;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketAnimEntity;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -180,9 +181,9 @@ public class AnimatedAttackGoal extends Goal {
     }
 
     protected void attack(LivingEntity target) {
-        if (BlockUtil.distanceFrom(target.position, this.mob.position) <= attackRange) {
+        if (this.mob.level() instanceof ServerLevel server && BlockUtil.distanceFrom(target.position, this.mob.position) <= attackRange) {
             this.ticksUntilNextAttack = 20;
-            this.mob.doHurtTarget(target);
+            this.mob.doHurtTarget(server, target);
         }
     }
 

@@ -11,6 +11,24 @@ public final class ItemTransfer {
     private ItemTransfer() {
     }
 
+    public static ItemStack insertStacked(ResourceHandler<ItemResource> inventory, ItemStack stack) {
+        if (stack.isEmpty()) return ItemStack.EMPTY;
+        ItemResource resource = ItemResource.of(stack);
+        int remaining = stack.getCount();
+        try (Transaction transaction = Transaction.openRoot()) {
+            for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
+                if (resource.equals(inventory.getResource(slot))) {
+                    remaining -= inventory.insert(slot, resource, remaining, transaction);
+                }
+            }
+            if (remaining > 0) {
+                remaining -= inventory.insert(resource, remaining, transaction);
+            }
+            transaction.commit();
+        }
+        return stack.copyWithCount(remaining);
+    }
+
     public static int countExtractable(ResourceHandler<ItemResource> inventory, int slot, ItemResource resource, int limit) {
         if (resource.isEmpty() || limit <= 0) {
             return 0;

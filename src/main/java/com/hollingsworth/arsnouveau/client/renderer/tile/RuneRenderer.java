@@ -1,84 +1,80 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
-import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
+import com.geckolib.renderer.base.RenderPassInfo;
 import com.hollingsworth.arsnouveau.client.renderer.item.GenericItemBlockRenderer;
 import com.hollingsworth.arsnouveau.common.block.BasicSpellTurret;
 import com.hollingsworth.arsnouveau.common.block.tile.RuneTile;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.Direction;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
-import org.jetbrains.annotations.Nullable;
-import com.geckolib.cache.model.BakedGeoModel;
-import software.bernie.geckolib.util.Color;
+import net.minecraft.util.ARGB;
 
 public class RuneRenderer extends ArsGeoBlockRenderer<RuneTile> {
+    private static final GenericModel<RuneTile> MODEL = new GenericModel<>("rune");
 
-    public static GenericModel model = new GenericModel("rune");
-
-    public RuneRenderer(BlockEntityRendererProvider.Context rendererDispatcherIn) {
-        super(rendererDispatcherIn, model);
+    public RuneRenderer(BlockEntityRendererProvider.Context context) {
+        super(context, MODEL);
     }
 
     @Override
-    public void preRender(PoseStack poseStack, RuneTile animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-
+    public void preRenderPass(RenderPassInfo<State> pass, SubmitNodeCollector collector) {
+        // The face-specific translations below place the rune directly on its supporting block.
     }
 
     @Override
-    public void renderFinal(PoseStack poseStack, RuneTile animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay, int color) {
-
+    protected net.minecraft.core.Direction getBlockStateDirection(RuneTile tile) {
+        return tile.getBlockState().getValue(BasicSpellTurret.FACING);
     }
 
     @Override
-    public void actuallyRender(PoseStack poseStack, RuneTile animatable, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        ParticleColor particleColor = animatable.spell.color();
-        poseStack.pushPose();
-        Direction direction = animatable.getBlockState().getValue(BasicSpellTurret.FACING);
-//        poseStack.translate(0.5, 0.5, 0);
-        if (direction == Direction.UP) {
-            poseStack.translate(0.5, 0, 0.5);
-
-            poseStack.mulPose(Axis.XP.rotationDegrees(-90));
-        } else if (direction == Direction.EAST) {
-            poseStack.translate(0, 0.5, 0.5);
-            poseStack.mulPose(Axis.YP.rotationDegrees(-90));
-            poseStack.mulPose(Axis.XP.rotationDegrees(-90));
-        }else if(direction == Direction.NORTH){
-            poseStack.translate(0.5, 0.5, 1);
-            poseStack.mulPose(Axis.XP.rotationDegrees(90));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180));
-        }else if(direction == Direction.DOWN){
-            poseStack.translate(0.5, 0.98, 0.5);
-            poseStack.mulPose(Axis.XP.rotationDegrees(90));
-        }else if(direction == Direction.WEST){
-            poseStack.translate(1, 0.5, 0.5);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(90));
-        }else if(direction == Direction.SOUTH){
-            poseStack.translate(0.5, 0.5, 0);
-            poseStack.mulPose(Axis.XP.rotationDegrees(-90));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(-180));
+    public void adjustRenderPose(RenderPassInfo<State> pass) {
+        PoseStack pose = pass.poseStack();
+        switch (pass.getGeckolibData(DIRECTION_FACING)) {
+            case UP -> {
+                pose.translate(0.5, 0, 0.5);
+                pose.mulPose(Axis.XP.rotationDegrees(-90));
+            }
+            case EAST -> {
+                pose.translate(0, 0.5, 0.5);
+                pose.mulPose(Axis.YP.rotationDegrees(-90));
+                pose.mulPose(Axis.XP.rotationDegrees(-90));
+            }
+            case NORTH -> {
+                pose.translate(0.5, 0.5, 1);
+                pose.mulPose(Axis.XP.rotationDegrees(90));
+                pose.mulPose(Axis.ZP.rotationDegrees(180));
+            }
+            case DOWN -> {
+                pose.translate(0.5, 0.98, 0.5);
+                pose.mulPose(Axis.XP.rotationDegrees(90));
+            }
+            case WEST -> {
+                pose.translate(1, 0.5, 0.5);
+                pose.mulPose(Axis.ZP.rotationDegrees(90));
+            }
+            case SOUTH -> {
+                pose.translate(0.5, 0.5, 0);
+                pose.mulPose(Axis.XP.rotationDegrees(-90));
+                pose.mulPose(Axis.ZP.rotationDegrees(-180));
+            }
         }
-        super.actuallyRender(poseStack, animatable, model, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay,  color);
-        poseStack.popPose();
     }
 
     @Override
-    public RenderType getRenderType(RuneTile animatable, Identifier texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
-        return RenderType.entityCutoutNoCull(texture);
+    public RenderType getRenderType(State state, Identifier texture) {
+        return RenderTypes.entityCutout(texture);
     }
 
     @Override
-    public Color getRenderColor(RuneTile animatable, float partialTick, int packedLight) {
-        var color = animatable.spell.color();
-        return animatable.isCharged ? Color.ofOpaque(color.getColor()) :  super.getRenderColor(animatable, partialTick, packedLight);
+    public int getRenderColor(RuneTile tile, Void related, float partialTick) {
+        return tile.isCharged ? ARGB.opaque(tile.spell.color().getColor()) : super.getRenderColor(tile, related, partialTick);
     }
 
     public static GenericItemBlockRenderer getISTER() {
-        return new GenericItemBlockRenderer(model);
+        return new GenericItemBlockRenderer(MODEL);
     }
 }

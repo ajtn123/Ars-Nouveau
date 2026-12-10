@@ -55,7 +55,7 @@ public class ChangeBiomePacket extends AbstractPacket {
         ClientLevel world = minecraft.level;
         LevelChunk chunkAt = (LevelChunk) world.getChunk(pos);
 
-        Holder<Biome> biome = world.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(biomeId);
+        Holder<Biome> biome = world.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(biomeId);
 
         int minY = QuartPos.fromBlock(world.getMinY());
         int maxY = minY + QuartPos.fromBlock(world.getHeight()) - 1;
@@ -65,10 +65,10 @@ public class ChangeBiomePacket extends AbstractPacket {
 
         for (LevelChunkSection section : chunkAt.getSections()) {
             for (int sy = 0; sy < 16; sy += 4) {
-                int y = Mth.clamp(QuartPos.fromBlock(chunkAt.getMinSection() + sy), minY, maxY);
+                int y = Mth.clamp(QuartPos.fromBlock(chunkAt.getMinSectionY() + sy), minY, maxY);
                 if (section.getBiomes() instanceof PalettedContainer<Holder<Biome>> container)
                     container.set(x & 3, y & 3, z & 3, biome);
-                SectionPos pos = SectionPos.of(this.pos.getX() >> 4, (chunkAt.getMinSection() >> 4) + sy, this.pos.getZ() >> 4);
+                SectionPos pos = SectionPos.of(this.pos.getX() >> 4, (chunkAt.getMinSectionY() >> 4) + sy, this.pos.getZ() >> 4);
                 world.setSectionDirtyWithNeighbors(pos.x(), pos.y(), pos.z());
             }
         }

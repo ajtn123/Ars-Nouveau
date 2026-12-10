@@ -21,9 +21,9 @@ public class LightEvents {
     public static void onTick(PlayerTickEvent.Post e) {
         if (e.getEntity().level.isClientSide())
             return;
-        if (e.getEntity().level.getGameTime() % 100 == 0 && e.getEntity().getServer() != null && e.getEntity() instanceof ServerPlayer serverPlayer) {
+        if (e.getEntity() instanceof ServerPlayer serverPlayer && serverPlayer.level().getGameTime() % 100 == 0) {
             List<Integer> litID = new ArrayList<>();
-            for (ServerPlayer player : serverPlayer.getServer().getPlayerList().getPlayers()) {
+            for (ServerPlayer player : serverPlayer.level().getServer().getPlayerList().getPlayers()) {
                 NonNullList<ItemStack> list = player.getInventory().getNonEquipmentItems();
                 for (int i = 0; i < 9; i++) {
                     ItemStack jar = list.get(i);

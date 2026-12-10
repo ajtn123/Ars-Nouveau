@@ -1,42 +1,43 @@
 package com.hollingsworth.arsnouveau.client.renderer.tile;
 
+import com.geckolib.constant.dataticket.DataTicket;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.common.block.tile.ImbuementTile;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
-import com.geckolib.cache.model.BakedGeoModel;
 
 public class ImbuementRenderer extends ArsGeoBlockRenderer<ImbuementTile> {
+    private static final DataTicket<ItemStackRenderState> DISPLAY = DataTicket.create("ars_nouveau:imbuement_item", ItemStackRenderState.class);
+    private static final DataTicket<Float> ROTATION = DataTicket.create("ars_nouveau:imbuement_rotation", Float.class);
 
-    public ImbuementRenderer(BlockEntityRendererProvider.Context p_i226006_1_) {
-        super(p_i226006_1_, new GenericModel<>("imbuement_chamber"));
+    public ImbuementRenderer(BlockEntityRendererProvider.Context context) {
+        super(context, new GenericModel<>("imbuement_chamber"));
     }
 
     @Override
-    public void actuallyRender(PoseStack matrixStack, ImbuementTile tileEntityIn, BakedGeoModel model, RenderType renderType, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int color) {
-        super.actuallyRender(matrixStack, tileEntityIn, model, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
-        if (tileEntityIn.getStack() == null || tileEntityIn.getStack().isEmpty()) return;
-
-        matrixStack.pushPose();
-        matrixStack.translate(0.f, 0.5f, 0.f);
-        matrixStack.scale(0.5f, 0.5f, 0.5f);
-        matrixStack.mulPose(Axis.YP.rotationDegrees((partialTick + (float) ClientInfo.ticksInGame) * 3f));
-        Minecraft.getInstance().getItemRenderer().renderStatic(tileEntityIn.getStack(),
-                ItemDisplayContext.FIXED,
-                packedLight,
-                packedOverlay,
-                matrixStack,
-                bufferSource,
-                tileEntityIn.getLevel(),
-                (int) tileEntityIn.getBlockPos().asLong());
-        matrixStack.popPose();
-
+    public void addRenderData(ImbuementTile tile, Void related, State state, float partialTick) {
+        state.addGeckolibData(DISPLAY, captureItem(tile, tile.getStack(), ItemDisplayContext.FIXED));
+        state.addGeckolibData(ROTATION, (ClientInfo.ticksInGame + partialTick) * 3f);
     }
 
+    @Override
+    public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        super.submit(state, pose, collector, camera);
+        ItemStackRenderState item = state.getGeckolibData(DISPLAY);
+        if (item == null || item.isEmpty()) {
+            return;
+        }
+        pose.pushPose();
+        pose.translate(0.5, 0.5, 0.5);
+        pose.scale(0.5f, 0.5f, 0.5f);
+        pose.mulPose(Axis.YP.rotationDegrees(state.getGeckolibData(ROTATION)));
+        item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        pose.popPose();
+    }
 }
