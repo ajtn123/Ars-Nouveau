@@ -19,6 +19,16 @@ public interface ISourceCap {
         return canAcceptSource(1);
     }
 
+    /** Whether nearby consumers may discover this storage without an explicit Dominion Wand link. */
+    default boolean allowsNearbyExtraction() {
+        return true;
+    }
+
+    /** Whether nearby Sourcelinks and depositor relays may discover this storage automatically. */
+    default boolean allowsNearbyInsertion() {
+        return true;
+    }
+
     int getSource();
 
     int getSourceCapacity();

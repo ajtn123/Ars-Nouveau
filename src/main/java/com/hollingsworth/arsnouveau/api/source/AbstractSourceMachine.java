@@ -18,6 +18,11 @@ import org.jetbrains.annotations.Nullable;
 //TODO: Make relevant source methods final and defaulted in interface
 public abstract class AbstractSourceMachine extends ModdedTile implements ISourceTile, IWololoable {
 
+    @Override
+    public ISourceCap getSourceCapability() {
+        return getSourceStorage();
+    }
+
     private ParticleColor color = ParticleColor.defaultParticleColor();
     public static final String SOURCE_TAG = SourceStorage.SOURCE_TAG;
     public static String COLOR_TAG = "color";
@@ -166,6 +171,11 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
      * @return The amount of source that was transferred.
      */
     public int transferSource(ISourceTile from, ISourceTile to) {
+        ISourceCap origin = from.getSourceCapability();
+        ISourceCap destination = to.getSourceCapability();
+        if (origin != null && destination != null) {
+            return transferSource(origin, destination);
+        }
         return transferSource(from, to, ISourceCap.clampToInt(from.getTransferRateLong()));
     }
 

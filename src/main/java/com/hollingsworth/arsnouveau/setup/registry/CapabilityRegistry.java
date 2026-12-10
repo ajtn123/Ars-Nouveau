@@ -79,7 +79,7 @@ public class CapabilityRegistry {
         }
         event.registerBlock(SOURCE_CAPABILITY, (level, pos, state, tile, side) -> {
             LargeSourceJarTile core = LargeSourceJarTile.coreAt(level, LargeSourceJar.corePos(state, pos));
-            return core == null ? null : core.getSourceStorage();
+            return core == null ? null : core.getSourceCapability();
         }, BlockRegistry.LARGE_SOURCE_JAR.get());
     }
 

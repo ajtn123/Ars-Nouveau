@@ -42,6 +42,11 @@ public class LargeSourceJarTile extends SourceJarTile {
         return lowestUnit().getBlockPos();
     }
 
+    @Override
+    public SourceStorage getSourceCapability() {
+        return lowestUnit().getSourceStorage();
+    }
+
     private LargeSourceJarTile lowestUnit() {
         LargeSourceJarTile unit = this;
         if (level != null && !isRemoved()) {

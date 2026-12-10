@@ -1,9 +1,15 @@
 package com.hollingsworth.arsnouveau.api.source;
 
+import org.jetbrains.annotations.Nullable;
+
 /**
  * Interface for a generic tile that holds source.
  */
 public interface ISourceTile {
+
+    default @Nullable ISourceCap getSourceCapability() {
+        return null;
+    }
 
     int getTransferRate();
 

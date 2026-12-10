@@ -1,6 +1,5 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
-import com.hollingsworth.arsnouveau.api.source.AbstractSourceMachine;
 import com.hollingsworth.arsnouveau.api.source.IMultiSourceTargetProvider;
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
 import com.hollingsworth.arsnouveau.client.particle.ColorPos;
@@ -8,7 +7,6 @@ import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.capability.SourceStorage;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
-import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -35,12 +33,12 @@ public class RelaySplitterTile extends RelayTile implements IMultiSourceTargetPr
 
     @Override
     public boolean setTakeFrom(BlockPos pos) {
-        return closeEnough(pos) && fromList.add(pos) && updateBlock();
+        return closeEnough(pos) && sourceAt(pos) != null && !fromList.contains(pos) && fromList.add(pos) && updateBlock();
     }
 
     @Override
     public boolean setSendTo(BlockPos pos) {
-        return closeEnough(pos) && toList.add(pos) && updateBlock();
+        return closeEnough(pos) && sourceAt(pos) != null && !toList.contains(pos) && toList.add(pos) && updateBlock();
     }
 
     @Override
@@ -73,18 +71,13 @@ public class RelaySplitterTile extends RelayTile implements IMultiSourceTargetPr
         for (BlockPos fromPos : fromList) {
             if (!level.isLoaded(fromPos))
                 continue;
-            int transfer;
-            if (level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, fromPos, null) instanceof ISourceCap sourceHandler) {
-                transfer = transferSource(sourceHandler, this.getSourceStorage(), ratePer);
-            } else if (level.getBlockEntity(fromPos) instanceof AbstractSourceMachine fromTile) {
-                int fromRate = Math.min(ratePer, getTransferRate(fromTile, this));
-                transfer = transferSource(fromTile, this, fromRate);
-            } else {
+            ISourceCap source = sourceAt(fromPos);
+            if (source == null) {
                 stale.add(fromPos);
                 continue;
             }
 
-            if (transfer > 0) {
+            if (transferSource(source, getSourceStorage(), ratePer) > 0) {
                 createParticles(fromPos, worldPosition);
             }
         }
@@ -110,17 +103,13 @@ public class RelaySplitterTile extends RelayTile implements IMultiSourceTargetPr
         for (BlockPos toPos : toList) {
             if (!level.isLoaded(toPos))
                 continue;
-            int transfer;
-            if (level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, toPos, null) instanceof ISourceCap sourceHandler) {
-                transfer = transferSource(this.getSourceStorage(), sourceHandler, ratePer);
-            } else if (level.getBlockEntity(toPos) instanceof AbstractSourceMachine toTile) {
-                transfer = transferSource(this, toTile, ratePer);
-            } else {
+            ISourceCap target = sourceAt(toPos);
+            if (target == null) {
                 stale.add(toPos);
                 continue;
             }
 
-            if (transfer > 0) {
+            if (transferSource(getSourceStorage(), target, ratePer) > 0) {
                 createParticles(worldPosition, toPos);
             }
         }

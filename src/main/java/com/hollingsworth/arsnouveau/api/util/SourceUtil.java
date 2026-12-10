@@ -5,9 +5,13 @@ import com.hollingsworth.arsnouveau.common.block.tile.LargeSourceJarTile;
 import com.hollingsworth.arsnouveau.common.block.LargeSourceJar;
 import com.hollingsworth.arsnouveau.api.source.*;
 import com.hollingsworth.arsnouveau.common.block.tile.CreativeSourceJarTile;
+import com.hollingsworth.arsnouveau.common.block.tile.ImbuementTile;
 import com.hollingsworth.arsnouveau.common.block.tile.SourceJarTile;
 import com.hollingsworth.arsnouveau.common.entity.EntityFollowProjectile;
+import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
@@ -17,21 +21,87 @@ import java.util.*;
 public class SourceUtil {
 
     public static List<ISpecialSourceProvider> canGiveSource(BlockPos pos, Level world, int range) {
-        List<ISpecialSourceProvider> posList = findJars(pos, world, range, SourceJarTile::canAcceptSource);
-        List<ISpecialSourceProvider> provider = SourceManager.INSTANCE.canGiveSourceNearby(pos, world, range);
-        for(ISpecialSourceProvider p : provider){
-            posList.add(new SourceProvider(p));
-        }
-        return posList;
+        return findProviders(pos, world, range, true);
     }
 
     public static List<ISpecialSourceProvider> canTakeSource(BlockPos pos, Level world, int range) {
-        List<ISpecialSourceProvider> posList = findJars(pos, world, range, jar -> jar.getSourceLong() > 0);
-        List<ISpecialSourceProvider> provider = SourceManager.INSTANCE.canTakeSourceNearby(pos, world, range);
-        for(ISpecialSourceProvider p : provider){
-            posList.add(new SourceProvider(p));
+        return findProviders(pos, world, range, false);
+    }
+
+    private static List<ISpecialSourceProvider> findProviders(BlockPos center, Level level, int range, boolean insert) {
+        var providers = findJars(center, level, range, insert ? SourceJarTile::canAcceptSource : jar -> jar.getSourceLong() > 0);
+        var nearby = new ArrayList<ISpecialSourceProvider>();
+
+        int minX = SectionPos.blockToSectionCoord(center.getX() - range);
+        int maxX = SectionPos.blockToSectionCoord(center.getX() + range);
+        int minZ = SectionPos.blockToSectionCoord(center.getZ() - range);
+        int maxZ = SectionPos.blockToSectionCoord(center.getZ() + range);
+        for (int chunkX = minX; chunkX <= maxX; chunkX++) {
+            for (int chunkZ = minZ; chunkZ <= maxZ; chunkZ++) {
+                var chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+                if (chunk == null) {
+                    continue;
+                }
+                for (var entry : chunk.getBlockEntities().entrySet()) {
+                    BlockPos pos = entry.getKey();
+                    var tile = entry.getValue();
+                    if (tile.isRemoved() || tile instanceof SourceJarTile || tile instanceof ImbuementTile
+                            || pos.equals(center) || Math.abs(pos.getX() - center.getX()) > range
+                            || Math.abs(pos.getY() - center.getY()) > range || Math.abs(pos.getZ() - center.getZ()) > range) {
+                        continue;
+                    }
+                    boolean internalMachine = tile instanceof AbstractSourceMachine;
+                    if (insert && internalMachine) {
+                        continue;
+                    }
+                    ISourceCap capability = sourceCapabilityAt(level, center, pos);
+                    if (capability != null && (insert ? capability.allowsNearbyInsertion() && capability.canReceive()
+                            : capability.allowsNearbyExtraction() && capability.canExtract())) {
+                        nearby.add(tile instanceof AbstractSourceMachine machine && capability == machine.getSourceStorage()
+                                ? new SourceProvider(machine, pos) : SourceProvider.fromCapability(capability, pos));
+                    }
+                }
+            }
         }
-        return posList;
+
+        nearby.sort(Comparator.comparingInt((ISpecialSourceProvider provider) -> provider.getCurrentPos().distManhattan(center))
+                .thenComparing(ISpecialSourceProvider::getCurrentPos));
+        if (insert) {
+            nearby.addAll(SourceManager.INSTANCE.canGiveSourceNearby(center, level, range));
+        } else {
+            SourceManager.INSTANCE.canTakeSourceNearby(center, level, range).stream()
+                    .filter(provider -> provider.getSource().getSourceLong() > 0).forEach(nearby::add);
+        }
+        var usedCapabilities = Collections.newSetFromMap(new IdentityHashMap<ISourceCap, Boolean>());
+        Set<BlockPos> usedPositions = new HashSet<>();
+        for (ISpecialSourceProvider provider : providers) {
+            usedCapabilities.add(provider.getSource().getSourceCapability());
+            usedPositions.add(provider.getCurrentPos());
+        }
+        for (ISpecialSourceProvider provider : nearby) {
+            BlockPos pos = provider.getCurrentPos();
+            ISourceCap capability = provider.getSource().getSourceCapability();
+            if (!pos.equals(center) && !usedPositions.contains(pos) && (capability == null || usedCapabilities.add(capability))) {
+                providers.add(provider);
+                usedPositions.add(pos);
+            }
+        }
+        return providers;
+    }
+
+    public static @Nullable ISourceCap sourceCapabilityAt(Level level, BlockPos origin, BlockPos position) {
+        if (!level.isLoaded(position)) {
+            return null;
+        }
+        Direction side = Direction.getApproximateNearest(origin.getX() - position.getX(), origin.getY() - position.getY(), origin.getZ() - position.getZ());
+        ISourceCap capability = level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, position, side);
+        if (capability == null) {
+            capability = level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, position, null);
+        }
+        if (capability == null && level.getBlockEntity(position) instanceof AbstractSourceMachine machine) {
+            return machine.getSourceCapability();
+        }
+        return capability;
     }
 
     private static List<ISpecialSourceProvider> findJars(BlockPos center, Level level, int range, Predicate<SourceJarTile> filter) {
@@ -66,9 +136,14 @@ public class SourceUtil {
     public static @Nullable ISpecialSourceProvider takeSource(BlockPos pos, Level level, int range, int source){
         List<ISpecialSourceProvider> providers = canTakeSource(pos, level, range);
         for(ISpecialSourceProvider provider : providers){
-            if(provider.getSource().getSourceLong() >= source){
-                provider.getSource().removeSourceLong(source);
-                return provider;
+            ISourceTile tile = provider.getSource();
+            long available = tile.getSourceLong();
+            if (available >= source) {
+                long taken = extract(tile, source, available);
+                if (taken == source) {
+                    return provider;
+                }
+                refund(tile, taken);
             }
         }
         return null;
@@ -94,17 +169,33 @@ public class SourceUtil {
             if (needed <= 0) break;
             ISourceTile tile = provider.getSource();
             long initial = tile.getSourceLong();
-            long extracted = initial - tile.removeSourceLong(Math.min(needed, initial));
+            long extracted = extract(tile, Math.min(needed, initial), initial);
             if (extracted > 0) {
                 needed -= extracted;
                 takenFrom.put(provider, extracted);
             }
         }
         if (needed > 0) {
-            takenFrom.forEach((provider, amount) -> provider.getSource().addSourceLong(amount));
+            takenFrom.forEach((provider, amount) -> refund(provider.getSource(), amount));
             return null;
         }
         return new ArrayList<>(takenFrom.keySet());
+    }
+
+    private static long extract(ISourceTile tile, long amount, long initial) {
+        ISourceCap capability = tile.getSourceCapability();
+        return capability == null ? initial - tile.removeSourceLong(amount) : capability.extractSource(amount, false);
+    }
+
+    private static void refund(ISourceTile tile, long amount) {
+        if (amount <= 0 || tile instanceof CreativeSourceJarTile) {
+            return;
+        }
+        if (tile.getSourceCapability() == null) {
+            tile.addSourceLong(amount);
+        } else {
+            tile.setSourceLong(tile.getSourceLong() + amount);
+        }
     }
     /**
      * @deprecated Use {@link SourceUtil#takeSourceMultipleWithParticles(BlockPos, Level, int, int)}

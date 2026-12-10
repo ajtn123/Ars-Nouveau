@@ -4,7 +4,9 @@ import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
 import com.hollingsworth.arsnouveau.api.source.AbstractSourceMachine;
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
+import com.hollingsworth.arsnouveau.api.source.ISpecialSourceProvider;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
+import com.hollingsworth.arsnouveau.api.util.SourceUtil;
 import com.hollingsworth.arsnouveau.client.particle.ColorPos;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
@@ -13,7 +15,6 @@ import com.hollingsworth.arsnouveau.common.capability.SourceStorage;
 import com.hollingsworth.arsnouveau.common.items.DominionWand;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
-import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -67,7 +68,7 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
     public boolean disabled;
 
     public boolean setTakeFrom(BlockPos pos) {
-        if (BlockUtil.distanceFrom(pos, this.worldPosition) > getMaxDistance() || pos.equals(getBlockPos())) {
+        if (!closeEnough(pos) || sourceAt(pos) == null) {
             return false;
         }
         this.fromPos = pos;
@@ -76,10 +77,7 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
     }
 
     public boolean setSendTo(BlockPos pos) {
-        if (BlockUtil.distanceFrom(pos, this.worldPosition) > getMaxDistance() || pos.equals(getBlockPos())) {
-            return false;
-        }
-        if (!(level.getBlockEntity(pos) instanceof AbstractSourceMachine) && level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, pos, null) == null) {
+        if (!closeEnough(pos) || sourceAt(pos) == null) {
             return false;
         }
         this.toPos = pos;
@@ -106,12 +104,25 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
         return BlockUtil.distanceFrom(pos, this.worldPosition) <= getMaxDistance() && !pos.equals(getBlockPos());
     }
 
+    protected @Nullable ISourceCap sourceAt(BlockPos pos) {
+        return SourceUtil.sourceCapabilityAt(level, worldPosition, pos);
+    }
+
+    protected boolean isExplicitlyLinked(ISpecialSourceProvider provider) {
+        ISourceCap source = provider.getSource().getSourceCapability();
+        return isLinkedTo(provider.getCurrentPos(), source, getFromPos()) || isLinkedTo(provider.getCurrentPos(), source, getToPos());
+    }
+
+    private boolean isLinkedTo(BlockPos provider, @Nullable ISourceCap source, @Nullable BlockPos link) {
+        return link != null && (link.equals(provider) || (source != null && source == sourceAt(link)));
+    }
+
     @Override
     public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
         if (storedPos == null || level.isClientSide() || storedPos.equals(getBlockPos())) {
             return;
         }
-        if (!(level.getBlockEntity(storedPos) instanceof AbstractSourceMachine) && level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, storedPos, null) == null) {
+        if (sourceAt(storedPos) == null) {
             return;
         }
         // Let relays take from us, no action needed.
@@ -127,7 +138,7 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
     public void onFinishedConnectionLast(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
         if (storedPos == null || storedPos.equals(getBlockPos()) || level.getBlockEntity(storedPos) instanceof RelayTile)
             return;
-        if (!(level.getBlockEntity(storedPos) instanceof AbstractSourceMachine) && level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, storedPos, null) == null) {
+        if (sourceAt(storedPos) == null) {
             return;
         }
         if (this.setTakeFrom(storedPos.immutable())) {
@@ -164,41 +175,26 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
             return;
 
         if (fromPos != null && level.isLoaded(fromPos)) {
-            // Block has been removed
-            if (!(level.getBlockEntity(fromPos) instanceof AbstractSourceMachine) && level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, fromPos, null) == null) {
+            ISourceCap source = sourceAt(fromPos);
+            if (source == null) {
                 fromPos = null;
                 updateBlock();
                 return;
-            } else if (level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, fromPos, null) instanceof ISourceCap sourceHandler) {
-                // Transfer mana fromPos to this
-                if (transferSource(sourceHandler, getSourceStorage()) > 0) {
-                    ParticleUtil.spawnFollowProjectile(level, fromPos, worldPosition, this.getColor());
-                }
-            } else if (level.getBlockEntity(fromPos) instanceof AbstractSourceMachine fromTile) {
-                // Transfer mana fromPos to this
-                if (transferSource(fromTile, this) > 0) {
-                    updateBlock();
-                    ParticleUtil.spawnFollowProjectile(level, fromPos, worldPosition, this.getColor());
-                }
+            }
+            if (transferSource(source, getSourceStorage()) > 0) {
+                ParticleUtil.spawnFollowProjectile(level, fromPos, worldPosition, this.getColor());
             }
         }
 
         if (toPos != null && level.isLoaded(toPos)) {
-            if (!(level.getBlockEntity(toPos) instanceof AbstractSourceMachine) && level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, toPos, null) == null) {
+            ISourceCap target = sourceAt(toPos);
+            if (target == null) {
                 toPos = null;
                 updateBlock();
                 return;
             }
-            if (level.getCapability(CapabilityRegistry.SOURCE_CAPABILITY, toPos, null) instanceof ISourceCap sourceHandler) {
-                // Transfer mana from this to toPos
-                if (transferSource(this.getSourceStorage(), sourceHandler) > 0) {
-                    ParticleUtil.spawnFollowProjectile(level, worldPosition, toPos, this.getColor());
-                }
-            } else if (level.getBlockEntity(toPos) instanceof AbstractSourceMachine toTile) {
-                // Transfer mana from this to toPos
-                if (transferSource(this, toTile) > 0) {
-                    ParticleUtil.spawnFollowProjectile(level, worldPosition, toPos, this.getColor());
-                }
+            if (transferSource(getSourceStorage(), target) > 0) {
+                ParticleUtil.spawnFollowProjectile(level, worldPosition, toPos, this.getColor());
             }
         }
     }
