@@ -49,6 +49,7 @@ public class Networking {
         reg.playToServer(PacketReactiveSpell.TYPE, PacketReactiveSpell.CODEC, Networking::handle);
         reg.playToServer(PacketSetCasterSlot.TYPE, PacketSetCasterSlot.CODEC, Networking::handle);
         reg.playToClient(PacketSetCameraView.TYPE, PacketSetCameraView.CODEC, Networking::handle);
+        reg.playToClient(RemoteMenuChunkPacket.TYPE, RemoteMenuChunkPacket.CODEC, Networking::handle);
         reg.playToServer(PacketSetScribeRecipe.TYPE, PacketSetScribeRecipe.CODEC, Networking::handle);
         reg.playToServer(PacketSetSound.TYPE, PacketSetSound.CODEC, Networking::handle);
         reg.playToServer(PacketSummonFamiliar.TYPE, PacketSummonFamiliar.CODEC, Networking::handle);

@@ -16,7 +16,8 @@
     "light.ClientMixin",
     "light.EntityRendererMixin",
     "light.LevelRendererMixin",
-    "light.LightEntityMixin"
+    "light.LightEntityMixin",
+    "remote.RemoteMenuChunkMixin"
   ],
   "mixins": [
     "BlockBehaviourAccessor",
@@ -38,6 +39,11 @@
     "perks.PerkLivingEntity",
     "perks.StatusEffectCureMixin",
     "redstone.RedstoneLevelMixin",
+    "remote.RemoteMenuDistanceMixin",
+    "remote.RemoteMenuOriginMixin",
+    "remote.RemoteMenuPacketMixin",
+    "remote.RemoteMenuPlayerRangeMixin",
+    "remote.RemoteMenuServerPlayerMixin",
     "rewind.RewindEntityMixin",
     "structure.StructureProcessorAccessor",
     "structure.StructureTemplateAccessor",

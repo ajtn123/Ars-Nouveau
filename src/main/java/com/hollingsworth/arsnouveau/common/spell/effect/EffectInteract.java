@@ -9,6 +9,8 @@ import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.common.datagen.BlockTagProvider;
 import com.hollingsworth.arsnouveau.common.lib.GlyphLib;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentSensitive;
+import com.hollingsworth.arsnouveau.common.spell.method.MethodTouch;
+import com.hollingsworth.arsnouveau.common.util.RemoteMenuAccess;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -33,6 +35,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -160,26 +163,43 @@ public class EffectInteract extends AbstractEffect {
     }
 
     @Override
-    public void onResolveBlock(BlockHitResult rayTraceResult, Level world,@NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
-        BlockPos blockPos = rayTraceResult.getBlockPos();
+    public void onResolveBlock(BlockHitResult hit, Level world,@NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
+        BlockPos blockPos = hit.getBlockPos();
+        if (!(world instanceof ServerLevel serverLevel) || !serverLevel.isLoaded(blockPos)) {
+            return;
+        }
         BlockState blockState = world.getBlockState(blockPos);
-        if (!BlockUtil.destroyRespectsClaim(getPlayer(shooter, (ServerLevel) world), world, blockPos))
+        if (!BlockUtil.destroyRespectsClaim(getPlayer(shooter, serverLevel), world, blockPos))
             return;
         if(blockState.is(BlockTagProvider.INTERACT_BLACKLIST)){
             return;
         }
-        Player player = getPlayer(shooter, (ServerLevel) world);
-        if(isRealPlayer(shooter)){
-            useOnBlock(player, spellStats, blockPos, blockState, world, rayTraceResult);
+        boolean turretTouch = resolver.castType == MethodTouch.INSTANCE && spellContext.getCaster().getCasterType() == SpellContext.CasterType.TURRET;
+        BlockHitResult rayTraceResult = centerSyntheticHit(hit, blockState, world, turretTouch);
+        if (shooter instanceof ServerPlayer caster && isRealPlayer(caster)) {
+            RemoteMenuAccess.interact(caster, serverLevel, blockPos,
+                    () -> useOnBlock(caster, spellStats, blockPos, blockState, world, rayTraceResult));
         }else{
             InventoryManager manager = spellContext.getCaster().getInvManager();
-            player = setupFakeInventory(spellContext, world);
+            Player player = setupFakeInventory(spellContext, world);
             useOnBlock(player, spellStats, blockPos, blockState, world, rayTraceResult);
             for(ItemStack i : player.getInventory().getNonEquipmentItems()){
                 manager.insertOrDrop(i, world, rayTraceResult.getBlockPos());
             }
             manager.insertOrDrop(player.getOffhandItem(), world, rayTraceResult.getBlockPos());
         }
+    }
+
+    private static BlockHitResult centerSyntheticHit(BlockHitResult hit, BlockState state, Level level, boolean turretTouch) {
+        BlockPos pos = hit.getBlockPos();
+        VoxelShape shape = state.getShape(level, pos);
+        Vec3 local = hit.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
+        if (!turretTouch && (shape.isEmpty() || shape.toAabbs().stream().anyMatch(box -> box.inflate(0.001).contains(local)))) {
+            return hit;
+        }
+        Vec3 center = Vec3.atCenterOf(pos);
+        BlockHitResult onShape = shape.clip(center.relative(hit.getDirection(), 1.0), center, pos);
+        return onShape != null ? onShape : new BlockHitResult(center.relative(hit.getDirection(), 0.5), hit.getDirection(), pos, false);
     }
 
     public FakePlayer setupFakeInventory(SpellContext context, Level level){
