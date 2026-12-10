@@ -63,7 +63,8 @@ public class BlockTagProvider extends IntrinsicHolderTagsProvider<Block> {
         this.tag(BlockTags.FIRE).add(BlockRegistry.MAGIC_FIRE.get());
         this.tag(OCCLUDES_SPELL_SENSOR).add(BlockRegistry.MAGEBLOOM_BLOCK.get());
         this.tag(RELOCATION_NOT_SUPPORTED);
-        this.tag(BUDDING_BLOCKS).add(Blocks.BUDDING_AMETHYST);
+        this.tag(BUDDING_BLOCKS).add(Blocks.BUDDING_AMETHYST)
+                .addOptionalTag(BlockTags.create(Identifier.fromNamespaceAndPath("c", "budding_blocks")));
         this.tag(CLUSTER_BLOCKS).add(Blocks.AMETHYST_CLUSTER);
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
                 BlockRegistry.RELAY.get(),

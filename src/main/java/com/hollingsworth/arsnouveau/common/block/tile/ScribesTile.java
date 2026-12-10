@@ -8,6 +8,7 @@ import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
 import com.hollingsworth.arsnouveau.common.block.ScribesBlock;
 import com.hollingsworth.arsnouveau.common.block.ThreePartBlock;
+import com.hollingsworth.arsnouveau.common.compat.ae2.ScribesNetworkSource;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.GlyphRecipe;
 import com.hollingsworth.arsnouveau.common.entity.EntityFlyingItem;
 import com.hollingsworth.arsnouveau.common.network.Networking;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.NotNull;
@@ -121,7 +123,8 @@ public class ScribesTile extends ModdedTile implements GeoBlockEntity, ITickable
     }
 
     public void takeNearby() {
-        for (BlockPos bPos : BlockPos.betweenClosed(worldPosition.north(6).east(6).below(2), worldPosition.south(6).west(6).above(2))) {
+        for (BlockPos bPos : nearbyIngredientPositions()) {
+            if (!level.isLoaded(bPos)) continue;
             var handler = level.getCapability(Capabilities.Item.BLOCK, bPos, null);
             if (handler == null) continue;
             for (int slot = 0; slot < handler.size(); slot++) {
@@ -142,6 +145,13 @@ public class ScribesTile extends ModdedTile implements GeoBlockEntity, ITickable
                 return;
             }
         }
+        if (ModList.get().isLoaded("ae2")) {
+            ScribesNetworkSource.takeFromNearbyStorage(this);
+        }
+    }
+
+    public Iterable<BlockPos> nearbyIngredientPositions() {
+        return BlockPos.betweenClosed(worldPosition.offset(-6, -2, -6), worldPosition.offset(6, 2, 6));
     }
 
     public boolean consumeStack(ItemStack stack) {

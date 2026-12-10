@@ -69,6 +69,7 @@ dependencies {
     implementation 'maven.modrinth:terrablender:cWLGFrxw'
     compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
     compileOnly 'curse.maven:jade-324717:9156414'
+    compileOnly 'curse.maven:applied-energistics-2-223794:9676909'
 
     shade 'org.apache.lucene:lucene-core:10.1.0'
     shade 'org.apache.lucene:lucene-analysis-common:10.1.0'
