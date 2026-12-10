@@ -6,6 +6,7 @@ import com.hollingsworth.arsnouveau.api.util.SpellUtil;
 import com.hollingsworth.arsnouveau.common.datagen.BlockTagProvider;
 import com.hollingsworth.arsnouveau.common.items.curios.ShapersFocus;
 import com.hollingsworth.arsnouveau.common.lib.GlyphLib;
+import com.hollingsworth.arsnouveau.common.spell.TurretBreakDrops;
 import com.hollingsworth.arsnouveau.common.spell.augment.*;
 import com.hollingsworth.arsnouveau.common.util.HolderHelper;
 import net.minecraft.core.BlockPos;
@@ -51,7 +52,6 @@ public class EffectBreak extends AbstractEffect {
     @Override
     public void onResolveBlock(BlockHitResult rayTraceResult, Level world, @NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
         BlockPos pos = rayTraceResult.getBlockPos();
-        BlockState state;
 
         MobEffectInstance miningFatigue = shooter.getEffect(MobEffects.MINING_FATIGUE);
         if (miningFatigue != null)
@@ -70,17 +70,28 @@ public class EffectBreak extends AbstractEffect {
         if (numSilkTouch > 0 && stack.getEnchantmentLevel(HolderHelper.unwrap(world,Enchantments.SILK_TOUCH)) < numSilkTouch) {
             stack.enchant(HolderHelper.unwrap(world,Enchantments.SILK_TOUCH), numSilkTouch);
         }
+
+        Runnable breakBlocks = () -> breakBlocks(posList, stack, rayTraceResult, (ServerLevel) world, shooter, spellStats, spellContext, resolver);
+        if (spellContext.getCaster().getCasterType() == SpellContext.CasterType.TURRET) {
+            TurretBreakDrops.collect((ServerLevel) world, breakBlocks);
+        } else {
+            breakBlocks.run();
+        }
+    }
+
+    private void breakBlocks(List<BlockPos> posList, ItemStack stack, BlockHitResult rayTraceResult, ServerLevel world,
+                             LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
         for (BlockPos pos1 : posList) {
             if (world.isOutsideBuildHeight(pos1) || world.getRandom().nextFloat() < spellStats.getBuffCount(AugmentRandomize.INSTANCE) * 0.25F) {
                 continue;
             }
-            state = world.getBlockState(pos1);
+            BlockState state = world.getBlockState(pos1);
 
-            if (!canBlockBeHarvested(spellStats, world, pos1) || !BlockUtil.destroyRespectsClaim(getPlayer(shooter, (ServerLevel) world), world, pos1) || state.is(BlockTagProvider.BREAK_BLACKLIST)) {
+            if (!canBlockBeHarvested(spellStats, world, pos1) || !BlockUtil.destroyRespectsClaim(getPlayer(shooter, world), world, pos1) || state.is(BlockTagProvider.BREAK_BLACKLIST)) {
                 continue;
             }
 
-            if (!BlockUtil.breakExtraBlock((ServerLevel) world, pos1, stack, shooter.getUUID(), true)) {
+            if (!BlockUtil.breakExtraBlock(world, pos1, stack, shooter.getUUID(), true)) {
                 continue;
             }
 
@@ -117,7 +128,7 @@ public class EffectBreak extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Breaks blocks of an average hardness. Can be amplified to increase the harvest level. Sensitive will simulate breaking blocks with Shears instead of a pickaxe.";
+        return "Breaks blocks of an average hardness. Can be amplified to increase the harvest level. Sensitive will simulate breaking blocks with Shears instead of a pickaxe. Spell turrets combine item drops at the center of the broken area.";
     }
 
     @Override
