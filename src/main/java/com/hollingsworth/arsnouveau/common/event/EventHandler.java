@@ -28,7 +28,6 @@ import com.hollingsworth.arsnouveau.common.network.PacketJoinedServer;
 import com.hollingsworth.arsnouveau.common.network.PotionSyncPacket;
 import com.hollingsworth.arsnouveau.common.perk.JumpHeightPerk;
 import com.hollingsworth.arsnouveau.common.ritual.DenySpawnRitual;
-import com.hollingsworth.arsnouveau.common.ritual.RitualFlight;
 import com.hollingsworth.arsnouveau.common.ritual.RitualGravity;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectWololo;
 import com.hollingsworth.arsnouveau.setup.config.Config;
@@ -214,25 +213,11 @@ public class EventHandler {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onGlideTick(PlayerTickEvent.Pre event) {
         var player = event.getEntity();
-        if (player.hasEffect(ModPotions.FLIGHT_EFFECT)
-                && player.level.getGameTime() % 20 == 0
-                && player.getEffect(ModPotions.FLIGHT_EFFECT).getDuration() <= 30 * 20
-                && player instanceof ServerPlayer serverPlayer) {
-            RitualEventQueue.getRitual(player.level, RitualFlight.class, flight -> flight.attemptRefresh(serverPlayer));
-        }
-
         if (player.level.getGameTime() % RitualGravity.renewInterval == 0 && player instanceof ServerPlayer serverPlayer) {
             MobEffectInstance gravity = player.getEffect(ModPotions.GRAVITY_EFFECT);
             if (gravity == null || gravity.getDuration() <= RitualGravity.renewThreshold) {
                 RitualEventQueue.getRitual(player.level, RitualGravity.class, ritual -> !serverPlayer.isCreative() && ritual.attemptRefresh(serverPlayer));
             }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onJump(LivingEvent.LivingJumpEvent event) {
-        if (!event.getEntity().level.isClientSide() && event.getEntity() instanceof Player entity) {
-            RitualEventQueue.getRitual(entity.level, RitualFlight.class, flight -> flight.onJumpEvent(event));
         }
     }
 
