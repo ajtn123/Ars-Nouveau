@@ -14,13 +14,13 @@ public class CreativeSourceJarTile extends SourceJarTile {
 
             // Acts as void or infinite source, overrides method without doing checks or changes
             @Override
-            public int receiveSource(int toReceive, boolean simulate) {
-                return toReceive;
+            public long receiveSource(long toReceive, boolean simulate) {
+                return Math.max(0, toReceive);
             }
 
             @Override
-            public int extractSource(int toExtract, boolean simulate) {
-                return toExtract;
+            public long extractSource(long toExtract, boolean simulate) {
+                return Math.max(0, toExtract);
             }
 
             @Override

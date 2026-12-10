@@ -1,24 +1,23 @@
 package com.hollingsworth.arsnouveau.common.capability;
 
 import com.hollingsworth.arsnouveau.api.source.ISourceCap;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.util.ValueIOSerializable;
 
 public class SourceStorage implements ISourceCap, ValueIOSerializable {
     public static final String SOURCE_TAG = "source";
-    protected int source;
-    protected int capacity;
-    protected int maxReceive;
-    protected int maxExtract;
+    protected long source;
+    protected long capacity;
+    protected long maxReceive;
+    protected long maxExtract;
 
     /**
      * Constructor for creating a new empty source storage, with maximum transfer rate.
      *
      * @param capacity The maximum amount of source that can be stored.
      */
-    public SourceStorage(int capacity) {
+    public SourceStorage(long capacity) {
         this(capacity, capacity, capacity, 0);
     }
 
@@ -28,7 +27,7 @@ public class SourceStorage implements ISourceCap, ValueIOSerializable {
      * @param capacity    The maximum amount of source that can be stored.
      * @param maxTransfer The maximum amount of source that can be transferred per operation.
      */
-    public SourceStorage(int capacity, int maxTransfer) {
+    public SourceStorage(long capacity, long maxTransfer) {
         this(capacity, maxTransfer, maxTransfer, 0);
     }
 
@@ -39,7 +38,7 @@ public class SourceStorage implements ISourceCap, ValueIOSerializable {
      * @param maxReceive The maximum amount of source that can be received per operation.
      * @param maxExtract The maximum amount of source that can be extracted per operation.
      */
-    public SourceStorage(int capacity, int maxReceive, int maxExtract) {
+    public SourceStorage(long capacity, long maxReceive, long maxExtract) {
         this(capacity, maxReceive, maxExtract, 0);
     }
 
@@ -51,11 +50,11 @@ public class SourceStorage implements ISourceCap, ValueIOSerializable {
      * @param maxExtract The maximum amount of source that can be extracted per operation.
      * @param source     The initial amount of source to create the storage with.
      */
-    public SourceStorage(int capacity, int maxReceive, int maxExtract, int source) {
-        this.capacity = capacity;
-        this.maxReceive = maxReceive;
-        this.maxExtract = maxExtract;
-        this.source = Math.max(0, Math.min(capacity, source));
+    public SourceStorage(long capacity, long maxReceive, long maxExtract, long source) {
+        this.capacity = Math.max(0, capacity);
+        this.maxReceive = Math.max(0, maxReceive);
+        this.maxExtract = Math.max(0, maxExtract);
+        this.source = Math.clamp(source, 0, this.capacity);
     }
 
     /**
@@ -63,8 +62,8 @@ public class SourceStorage implements ISourceCap, ValueIOSerializable {
      *
      * @param maxExtract The maximum amount of source that can be extracted per operation.
      */
-    public void setMaxExtract(int maxExtract) {
-        this.maxExtract = maxExtract;
+    public void setMaxExtract(long maxExtract) {
+        this.maxExtract = Math.max(0, maxExtract);
     }
 
     /**
@@ -72,20 +71,37 @@ public class SourceStorage implements ISourceCap, ValueIOSerializable {
      *
      * @param maxReceive The maximum amount of source that can be received per operation.
      */
-    public void setMaxReceive(int maxReceive) {
-        this.maxReceive = maxReceive;
+    public void setMaxReceive(long maxReceive) {
+        this.maxReceive = Math.max(0, maxReceive);
     }
 
+    @Override
     public int getMaxExtract() {
+        return ISourceCap.clampToInt(getMaxExtractLong());
+    }
+
+    @Override
+    public int getMaxReceive() {
+        return ISourceCap.clampToInt(getMaxReceiveLong());
+    }
+
+    @Override
+    public long getMaxExtractLong() {
         return maxExtract;
     }
 
-    public int getMaxReceive() {
+    @Override
+    public long getMaxReceiveLong() {
         return maxReceive;
     }
 
     @Override
     public void setSource(int source) {
+        setSource((long) source);
+    }
+
+    @Override
+    public void setSource(long source) {
         this.source = Math.clamp(source, 0, this.capacity);
     }
 
@@ -99,12 +115,17 @@ public class SourceStorage implements ISourceCap, ValueIOSerializable {
      */
     @Override
     public int receiveSource(int toReceive, boolean simulate) {
+        return ISourceCap.clampToInt(receiveSource((long) toReceive, simulate));
+    }
+
+    @Override
+    public long receiveSource(long toReceive, boolean simulate) {
         if (!canReceive() || toReceive <= 0) {
             return 0;
         }
 
-        int sourceReceived = Mth.clamp(this.capacity - this.source, 0, Math.min(this.maxReceive, toReceive));
-        if (!simulate) {
+        long sourceReceived = Math.min(this.capacity - this.source, Math.min(this.maxReceive, toReceive));
+        if (!simulate && sourceReceived > 0) {
             this.source += sourceReceived;
             onContentsChanged();
         }
@@ -122,12 +143,17 @@ public class SourceStorage implements ISourceCap, ValueIOSerializable {
      */
     @Override
     public int extractSource(int toExtract, boolean simulate) {
+        return ISourceCap.clampToInt(extractSource((long) toExtract, simulate));
+    }
+
+    @Override
+    public long extractSource(long toExtract, boolean simulate) {
         if (!canExtract() || toExtract <= 0) {
             return 0;
         }
 
-        int sourceExtracted = Math.min(this.source, Math.min(this.maxExtract, toExtract));
-        if (!simulate) {
+        long sourceExtracted = Math.min(this.source, Math.min(this.maxExtract, toExtract));
+        if (!simulate && sourceExtracted > 0) {
             this.source -= sourceExtracted;
             onContentsChanged();
         }
@@ -137,17 +163,36 @@ public class SourceStorage implements ISourceCap, ValueIOSerializable {
 
     @Override
     public int getSource() {
-        return this.source;
+        return ISourceCap.clampToInt(getSourceLong());
+    }
+
+    @Override
+    public long getSourceLong() {
+        return source;
     }
 
     @Override
     public void setMaxSource(int max) {
-        this.capacity = max;
+        setMaxSource((long) max);
+    }
+
+    @Override
+    public void setMaxSource(long max) {
+        capacity = Math.max(0, max);
+        if (source > capacity) {
+            source = capacity;
+            onContentsChanged();
+        }
     }
 
     @Override
     public int getSourceCapacity() {
-        return this.capacity;
+        return ISourceCap.clampToInt(getSourceCapacityLong());
+    }
+
+    @Override
+    public long getSourceCapacityLong() {
+        return capacity;
     }
 
     /*
@@ -175,12 +220,12 @@ public class SourceStorage implements ISourceCap, ValueIOSerializable {
 
     @Override
     public void serialize(ValueOutput output) {
-        output.putInt(SOURCE_TAG, getSource());
+        output.putLong(SOURCE_TAG, getSourceLong());
     }
 
     @Override
     public void deserialize(ValueInput input) {
-        input.getInt(SOURCE_TAG).ifPresent(this::setSource);
+        input.getLong(SOURCE_TAG).ifPresent(this::setSource);
     }
 
     /**

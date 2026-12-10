@@ -61,9 +61,14 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
 
     @Override
     public int setSource(int source) {
-        this.getSourceStorage().setSource(Math.clamp(source, 0, this.getMaxSource()));
+        return ISourceCap.clampToInt(setSourceLong(source));
+    }
+
+    @Override
+    public long setSourceLong(long source) {
+        getSourceStorage().setSource(source);
         updateBlock();
-        return this.getSourceStorage().getSource();
+        return getSourceLong();
     }
 
     public boolean updateBlock() {
@@ -84,17 +89,33 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
 
     @Override
     public int addSource(int source) {
-        return this.setSource(this.getSource() + source);
+        return ISourceCap.clampToInt(addSourceLong(source));
+    }
+
+    @Override
+    public long addSourceLong(long source) {
+        long current = getSourceLong();
+        return setSourceLong(current + Math.clamp(source, -current, getMaxSourceLong() - current));
     }
 
     @Override
     public int getSource() {
-        return this.getSourceStorage().getSource();
+        return ISourceCap.clampToInt(getSourceLong());
+    }
+
+    @Override
+    public long getSourceLong() {
+        return getSourceStorage().getSourceLong();
     }
 
     @Override
     public int getTransferRate() {
-        return this.getSourceStorage().getMaxExtract();
+        return ISourceCap.clampToInt(getTransferRateLong());
+    }
+
+    @Override
+    public long getTransferRateLong() {
+        return getSourceStorage().getMaxExtractLong();
     }
 
     @Override
@@ -104,24 +125,34 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
 
     @Override
     public int removeSource(int source) {
-        if (source == 0)
-            return this.getSource();
-        this.setSource(this.getSource() - source);
-        //updateBlock(); updateBlock is called in setSource
-        return this.getSource();
+        return ISourceCap.clampToInt(removeSourceLong(source));
+    }
+
+    @Override
+    public long removeSourceLong(long source) {
+        long current = getSourceLong();
+        if (source == 0) {
+            return current;
+        }
+        return setSourceLong(current - Math.clamp(source, current - getMaxSourceLong(), current));
     }
 
     @Override
     public int getMaxSource() {
-        return this.getSourceStorage().getSourceCapacity();
+        return ISourceCap.clampToInt(getMaxSourceLong());
+    }
+
+    @Override
+    public long getMaxSourceLong() {
+        return getSourceStorage().getSourceCapacityLong();
     }
 
     public boolean canAcceptSource() {
-        return this.getSource() < this.getMaxSource();
+        return getSourceLong() < getMaxSourceLong();
     }
 
     public boolean canProvideSource() {
-        return this.getSource() > 0;
+        return getSourceLong() > 0;
     }
 
     public boolean canAcceptSource(int source) {
@@ -146,16 +177,28 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
      * checking the transfer rate of the source and destination via simulation.
      */
     public int transferSource(ISourceCap from, ISourceCap to) {
-        return transferSource(from, to, from.getMaxExtract());
+        return ISourceCap.clampToInt(transferSource(from, to, from.getMaxExtractLong()));
     }
 
     public int transferSource(ISourceCap from, ISourceCap to, int amount) {
-        int transfer = to.receiveSource(from.extractSource(amount, true), true);
-        if (transfer == 0)
+        return ISourceCap.clampToInt(transferSource(from, to, (long) amount));
+    }
+
+    public long transferSource(ISourceCap from, ISourceCap to, long amount) {
+        if (from == to || amount <= 0) {
             return 0;
-        from.extractSource(transfer, false);
-        to.receiveSource(transfer, false);
-        return transfer;
+        }
+        long accepted = to.receiveSource(from.extractSource(amount, true), true);
+        if (accepted <= 0) {
+            return 0;
+        }
+        long prior = from.getSourceLong();
+        long extracted = from.extractSource(accepted, false);
+        long delivered = to.receiveSource(extracted, false);
+        if (delivered < extracted && from.getSourceLong() < prior) {
+            from.setSource(Math.min(prior, from.getSourceLong() + (extracted - delivered)));
+        }
+        return delivered;
     }
 
     /**
@@ -196,13 +239,13 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
     protected void applyImplicitComponents(@NotNull DataComponentGetter pComponentInput) {
         super.applyImplicitComponents(pComponentInput);
         var fill = pComponentInput.getOrDefault(DataComponentRegistry.BLOCK_FILL_CONTENTS, new BlockFillContents(0));
-        this.getSourceStorage().setSource(fill.amount());
+        getSourceStorage().setSource(fill.amount());
     }
 
     @Override
     protected void collectImplicitComponents(DataComponentMap.@NotNull Builder pComponents) {
         super.collectImplicitComponents(pComponents);
-        pComponents.set(DataComponentRegistry.BLOCK_FILL_CONTENTS, new BlockFillContents(this.getSourceStorage().getSource()));
+        pComponents.set(DataComponentRegistry.BLOCK_FILL_CONTENTS, new BlockFillContents(getSourceLong()));
     }
 }
 

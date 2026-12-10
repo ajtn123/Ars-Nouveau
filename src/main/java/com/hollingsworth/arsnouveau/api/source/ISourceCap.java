@@ -37,6 +37,42 @@ public interface ISourceCap {
 
     int receiveSource(final int source, boolean simulate);
 
-    int extractSource(final int source, boolean simulate);
+    int extractSource(int source, boolean simulate);
+
+    default long getSourceLong() {
+        return getSource();
+    }
+
+    default long getSourceCapacityLong() {
+        return getSourceCapacity();
+    }
+
+    default long getMaxReceiveLong() {
+        return getMaxReceive();
+    }
+
+    default long getMaxExtractLong() {
+        return getMaxExtract();
+    }
+
+    default void setSource(long source) {
+        setSource(clampToInt(source));
+    }
+
+    default void setMaxSource(long capacity) {
+        setMaxSource(clampToInt(capacity));
+    }
+
+    default long receiveSource(long source, boolean simulate) {
+        return receiveSource(clampToInt(source), simulate);
+    }
+
+    default long extractSource(long source, boolean simulate) {
+        return extractSource(clampToInt(source), simulate);
+    }
+
+    static int clampToInt(long source) {
+        return Math.clamp(source, 0, Integer.MAX_VALUE);
+    }
 
 }

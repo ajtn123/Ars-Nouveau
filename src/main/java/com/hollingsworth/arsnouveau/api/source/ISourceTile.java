@@ -35,6 +35,30 @@ public interface ISourceTile {
 
     int removeSource(final int source);
 
+    default long getSourceLong() {
+        return getSource();
+    }
+
+    default long getMaxSourceLong() {
+        return getMaxSource();
+    }
+
+    default long getTransferRateLong() {
+        return getTransferRate();
+    }
+
+    default long setSourceLong(long source) {
+        return setSource(ISourceCap.clampToInt(source));
+    }
+
+    default long addSourceLong(long source) {
+        return addSource(ISourceCap.clampToInt(source));
+    }
+
+    default long removeSourceLong(long source) {
+        return removeSource(ISourceCap.clampToInt(source));
+    }
+
     /**
      * Removes source from the tile, can be simulated to check the max amount that can be removed.
      *
