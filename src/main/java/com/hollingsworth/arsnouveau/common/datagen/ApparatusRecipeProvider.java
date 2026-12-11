@@ -43,7 +43,7 @@ public class ApparatusRecipeProvider extends SimpleDataProvider {
         addEntries();
         for (ApparatusRecipeBuilder.RecipeWrapper<? extends EnchantingApparatusRecipe> wrapper : recipes) {
             Path path = getRecipePath(output, wrapper.id().getPath());
-            saveStable(pOutput, wrapper.serialize(), path);
+            saveStable(pOutput, wrapper.codec().encodeStart(registryOps(), wrapper.recipe()).getOrThrow(), path);
         }
     }
 

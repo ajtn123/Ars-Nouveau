@@ -8,7 +8,6 @@ import com.hollingsworth.arsnouveau.common.spell.effect.*;
 import com.hollingsworth.arsnouveau.common.spell.method.*;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.tags.ItemTags;
@@ -129,7 +128,7 @@ public class GlyphRecipeProvider extends SimpleDataProvider {
         add(get(EffectBubble.INSTANCE).withIngredient(Tags.Items.FEATHERS, 3).withItem(Items.WATER_BUCKET).withIngredient(ItemTags.BOATS, 1).withItem(ItemsRegistry.WATER_ESSENCE));
         for (GlyphRecipe recipe : recipes) {
             Path path = getScribeGlyphPath(output, recipe.getOutput().getItem());
-            saveStable(pOutput, GlyphRecipe.CODEC.encodeStart(JsonOps.INSTANCE, recipe).getOrThrow(), path);
+            saveStable(pOutput, GlyphRecipe.CODEC.encodeStart(registryOps(), recipe).getOrThrow(), path);
         }
     }
 

@@ -4,7 +4,6 @@ import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.google.gson.JsonElement;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.DyeRecipe;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.core.NonNullList;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
@@ -56,7 +55,7 @@ public class DyeRecipeDatagen extends SimpleDataProvider {
 
     public void addDyeRecipe(ItemLike inputItem) {
         var dyeRecipe = new DyeRecipe("", CraftingBookCategory.MISC, inputItem.asItem().getDefaultInstance(), java.util.List.of(RecipeIngredients.tag(Tags.Items.DYES), Ingredient.of(inputItem)));
-        files.add(new FileObj(resolvePath("data/ars_nouveau/recipe/dye_" + getRegistryName(inputItem.asItem()).getPath() + ".json"), DyeRecipe.CODEC.encodeStart(JsonOps.INSTANCE, dyeRecipe).getOrThrow()));
+        files.add(new FileObj(resolvePath("data/ars_nouveau/recipe/dye_" + getRegistryName(inputItem.asItem()).getPath() + ".json"), DyeRecipe.CODEC.encodeStart(registryOps(), dyeRecipe).getOrThrow()));
     }
 
     @Override

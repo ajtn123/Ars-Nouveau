@@ -3,7 +3,6 @@ package com.hollingsworth.arsnouveau.common.datagen;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.ScryRitualRecipe;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.resources.Identifier;
@@ -30,7 +29,7 @@ public class ScryRitualProvider extends SimpleDataProvider{
         addEntries();
         for (ScryRecipeWrapper recipe : recipes) {
             Path path = getRecipePath(output, recipe.id().getPath());
-            saveStable(pOutput, ScryRitualRecipe.CODEC.encodeStart(JsonOps.INSTANCE, recipe.recipe()).getOrThrow(), path);
+            saveStable(pOutput, ScryRitualRecipe.CODEC.encodeStart(registryOps(), recipe.recipe()).getOrThrow(), path);
         }
     }
 

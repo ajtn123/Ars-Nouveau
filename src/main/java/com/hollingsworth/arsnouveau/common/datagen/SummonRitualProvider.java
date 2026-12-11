@@ -3,7 +3,6 @@ package com.hollingsworth.arsnouveau.common.datagen;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.SummonRitualRecipe;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.resources.Identifier;
@@ -31,7 +30,7 @@ public class SummonRitualProvider extends SimpleDataProvider{
         addEntries();
         for (SummonRitualRecipeWrapper recipe : recipes) {
             Path path = getRecipePath(output, recipe.id().getPath());
-            saveStable(pOutput, Recipe.CODEC.encodeStart(JsonOps.INSTANCE, recipe.recipe()).getOrThrow(), path);
+            saveStable(pOutput, Recipe.CODEC.encodeStart(registryOps(), recipe.recipe()).getOrThrow(), path);
         }
     }
 
