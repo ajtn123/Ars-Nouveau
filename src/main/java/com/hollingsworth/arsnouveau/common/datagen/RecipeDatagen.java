@@ -88,6 +88,11 @@ public class RecipeDatagen extends RecipeProvider {
                     .pattern("x x")
                     .pattern("yyy").define('x', Tags.Items.GLASS_BLOCKS).define('y', BlockRegistry.ARCHWOOD_SLABS).save(consumer);
 
+            shapedBuilder(BlockRegistry.LARGE_SOURCE_JAR)
+                    .pattern("xyx").pattern("yzy").pattern("xyx")
+                    .define('x', SOURCESTONE).define('y', BlockRegistry.SOURCE_JAR).define('z', SOURCE_GEM_BLOCK)
+                    .save(consumer);
+
             shaped(RecipeCategory.MISC, BlockRegistry.ARCANE_PEDESTAL.get()).unlockedBy("has_journal", InventoryChangeTrigger.TriggerInstance.hasItems(ItemsRegistry.WORN_NOTEBOOK))
                     .pattern("xzx")
                     .pattern("yxy")

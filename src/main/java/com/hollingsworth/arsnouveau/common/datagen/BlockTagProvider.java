@@ -77,6 +77,7 @@ public class BlockTagProvider extends IntrinsicHolderTagsProvider<Block> {
                 BlockRegistry.RUNE_BLOCK.get(),
                 BlockRegistry.IMBUEMENT_BLOCK.get(),
                 BlockRegistry.SOURCE_JAR.get(),
+                BlockRegistry.LARGE_SOURCE_JAR.get(),
                 BlockRegistry.RELAY_SPLITTER.get(),
                 BlockRegistry.ENCHANTED_SPELL_TURRET.get(),
                 BlockRegistry.VOLCANIC_BLOCK.get(),

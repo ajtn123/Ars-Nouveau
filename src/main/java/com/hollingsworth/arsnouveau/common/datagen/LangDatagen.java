@@ -1391,6 +1391,31 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.slots_armor", "Thread Slots and Tiers");
         add("ars_nouveau.thread_tier", "Tier %s thread slot");
         add("ars_nouveau.search_desc", "Search for any entry, item, or concepts such as Glyph, Familiar, Ritual, Spell School, etc.");
+
+        add("ars_nouveau.large_source_jar.amount", "%s / %s source");
+        add("ars_nouveau.large_source_jar.capacity", "Capacity per jar: %s");
+        add("ars_nouveau.large_source_jar.stacking", "Occupies %sx%sx%s; jars stacked with aligned centers share storage");
+        add("ars_nouveau.large_source_jar.stored", "Stored: %s");
+        add("ars_nouveau.page.large_source_jar", "A Large Source Jar is a much bigger Source Jar; its capacity is shown on the item. Large Source Jars placed directly on top of each other with aligned centers join into one column that shares its storage and fills from the bottom layer up. Breaking any block of a jar breaks that whole layer, and the dropped jar keeps only the source stored in that layer. Comparators read the fill level of the whole column, and devices that look for nearby jars count a column once.");
+        add("block.ars_nouveau.large_source_jar", "Large Source Jar");
+        add("ars_nouveau.source_cell.not_empty", "Empty the Source cell before disassembling it.");
+        add("block.ars_nouveau.me_source_jar", "ME Source Jar");
+        add("block.ars_nouveau.source_acceptor", "ME Source Converter");
+        add("item.ars_nouveau.cable_source_acceptor", "ME Source Acceptor");
+        add("item.ars_nouveau.source_cell_housing", "ME Source Cell Housing");
+        add("item.ars_nouveau.creative_source_cell", "Creative ME Source Cell");
+        add("item.ars_nouveau.source_p2p_tunnel", "Source P2P Tunnel");
+        add("item.ars_nouveau.spell_p2p_tunnel", "Spell P2P Tunnel");
+        add("item.ars_nouveau.source_storage_cell_1k", "1k ME Source Storage Cell");
+        add("item.ars_nouveau.portable_source_cell_1k", "1k Portable Source Cell");
+        add("item.ars_nouveau.source_storage_cell_4k", "4k ME Source Storage Cell");
+        add("item.ars_nouveau.portable_source_cell_4k", "4k Portable Source Cell");
+        add("item.ars_nouveau.source_storage_cell_16k", "16k ME Source Storage Cell");
+        add("item.ars_nouveau.portable_source_cell_16k", "16k Portable Source Cell");
+        add("item.ars_nouveau.source_storage_cell_64k", "64k ME Source Storage Cell");
+        add("item.ars_nouveau.portable_source_cell_64k", "64k Portable Source Cell");
+        add("item.ars_nouveau.source_storage_cell_256k", "256k ME Source Storage Cell");
+        add("item.ars_nouveau.portable_source_cell_256k", "256k Portable Source Cell");
     }
 
     public void addCategory(String key, String value){
