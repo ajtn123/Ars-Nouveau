@@ -18,7 +18,6 @@ import com.hollingsworth.arsnouveau.common.network.PacketSetLauncher;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.common.util.PotionUtil;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
-import net.minecraft.client.Minecraft;
 import com.geckolib.renderer.GeoItemRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -134,7 +133,7 @@ public abstract class FlaskCannon extends ModItem implements IRadialProvider, Ge
             slots.add(new RadialMenuSlot<>(item.getHoverName().getString(), new AlchemistsCrown.SlotData(i, item)));
         }
         if(slots.isEmpty()) {
-            PortUtil.sendMessage(Minecraft.getInstance().player, Component.translatable("ars_nouveau.alchemists_crown.no_flasks"));
+            PortUtil.sendMessage(player, Component.translatable("ars_nouveau.alchemists_crown.no_flasks"));
             return;
         }
         GuiRadialMenu.open(new RadialMenu<>((int index) -> {
