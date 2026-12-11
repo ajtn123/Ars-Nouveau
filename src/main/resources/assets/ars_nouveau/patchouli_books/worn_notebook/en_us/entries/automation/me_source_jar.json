@@ -1,0 +1,16 @@
+{
+  "flag": "mod:ae2",
+  "category": "ars_nouveau:automation",
+  "icon": "ars_nouveau:me_source_jar",
+  "name": "block.ars_nouveau.me_source_jar",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "An active ME Source Jar reads and writes the Source stored in its connected ME network. Install Source cells to give the network capacity."
+    },
+    {
+      "type": "ars_nouveau:apparatus_recipe",
+      "recipe": "ars_nouveau:ae2/me_source_jar"
+    }
+  ]
+}

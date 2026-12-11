@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "ae2:model",
+    "model": "ars_nouveau:part/cable_source_acceptor"
+  }
+}

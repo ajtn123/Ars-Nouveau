@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "ars_nouveau:block/smooth_sourcestone",
+    "down": "ars_nouveau:block/smooth_sourcestone",
+    "east": "ars_nouveau:block/source_acceptor",
+    "west": "ars_nouveau:block/source_acceptor",
+    "north": "ars_nouveau:block/source_acceptor",
+    "south": "ars_nouveau:block/source_acceptor",
+    "particle": "ars_nouveau:block/smooth_sourcestone"
+  }
+}

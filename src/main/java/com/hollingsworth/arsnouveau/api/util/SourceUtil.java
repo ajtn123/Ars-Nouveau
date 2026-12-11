@@ -72,16 +72,17 @@ public class SourceUtil {
             SourceManager.INSTANCE.canTakeSourceNearby(center, level, range).stream()
                     .filter(provider -> provider.getSource().getSourceLong() > 0).forEach(nearby::add);
         }
-        var usedCapabilities = Collections.newSetFromMap(new IdentityHashMap<ISourceCap, Boolean>());
+        Set<Object> usedStorages = Collections.newSetFromMap(new IdentityHashMap<>());
         Set<BlockPos> usedPositions = new HashSet<>();
         for (ISpecialSourceProvider provider : providers) {
-            usedCapabilities.add(provider.getSource().getSourceCapability());
+            ISourceCap capability = provider.getSource().getSourceCapability();
+            if (capability != null) usedStorages.add(capability.storageIdentity());
             usedPositions.add(provider.getCurrentPos());
         }
         for (ISpecialSourceProvider provider : nearby) {
             BlockPos pos = provider.getCurrentPos();
             ISourceCap capability = provider.getSource().getSourceCapability();
-            if (!pos.equals(center) && !usedPositions.contains(pos) && (capability == null || usedCapabilities.add(capability))) {
+            if (!pos.equals(center) && !usedPositions.contains(pos) && (capability == null || usedStorages.add(capability.storageIdentity()))) {
                 providers.add(provider);
                 usedPositions.add(pos);
             }
@@ -191,10 +192,11 @@ public class SourceUtil {
         if (amount <= 0 || tile instanceof CreativeSourceJarTile) {
             return;
         }
-        if (tile.getSourceCapability() == null) {
+        ISourceCap capability = tile.getSourceCapability();
+        if (capability == null) {
             tile.addSourceLong(amount);
         } else {
-            tile.setSourceLong(tile.getSourceLong() + amount);
+            capability.refundSource(amount);
         }
     }
     /**

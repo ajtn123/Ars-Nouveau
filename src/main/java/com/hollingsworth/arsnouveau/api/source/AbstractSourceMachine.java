@@ -192,18 +192,18 @@ public abstract class AbstractSourceMachine extends ModdedTile implements ISourc
     }
 
     public long transferSource(ISourceCap from, ISourceCap to, long amount) {
-        if (from == to || amount <= 0) {
+        if (from.storageIdentity() == to.storageIdentity() || amount <= 0) {
             return 0;
         }
         long accepted = to.receiveSource(from.extractSource(amount, true), true);
         if (accepted <= 0) {
             return 0;
         }
-        long prior = from.getSourceLong();
         long extracted = from.extractSource(accepted, false);
+        if (extracted <= 0) return 0;
         long delivered = to.receiveSource(extracted, false);
-        if (delivered < extracted && from.getSourceLong() < prior) {
-            from.setSource(Math.min(prior, from.getSourceLong() + (extracted - delivered)));
+        if (delivered < extracted) {
+            from.refundSource(extracted - delivered);
         }
         return delivered;
     }

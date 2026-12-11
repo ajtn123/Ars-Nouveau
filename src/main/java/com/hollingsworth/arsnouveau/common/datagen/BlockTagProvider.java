@@ -109,7 +109,7 @@ public class BlockTagProvider extends IntrinsicHolderTagsProvider<Block> {
                 BlockRegistry.ROTATING_TURRET.get(),
                 BlockRegistry.RELAY_COLLECTOR.get(),
                 BlockRegistry.SPELL_SENSOR.get()
-        );
+        ).addOptional(ArsNouveau.prefix("me_source_jar")).addOptional(ArsNouveau.prefix("source_acceptor"));
 
         this.tag(BlockTags.MINEABLE_WITH_AXE).add(
                 BlockRegistry.SCRIBES_BLOCK.get(),

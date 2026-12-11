@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "fill_signal=0": {
+      "model": "ars_nouveau:block/me_source_jar_0"
+    },
+    "fill_signal=1": {
+      "model": "ars_nouveau:block/me_source_jar_sliver"
+    },
+    "fill_signal=2": {
+      "model": "ars_nouveau:block/me_source_jar_0"
+    },
+    "fill_signal=3": {
+      "model": "ars_nouveau:block/me_source_jar_10"
+    },
+    "fill_signal=4": {
+      "model": "ars_nouveau:block/me_source_jar_20"
+    },
+    "fill_signal=5": {
+      "model": "ars_nouveau:block/me_source_jar_20"
+    },
+    "fill_signal=6": {
+      "model": "ars_nouveau:block/me_source_jar_30"
+    },
+    "fill_signal=7": {
+      "model": "ars_nouveau:block/me_source_jar_40"
+    },
+    "fill_signal=8": {
+      "model": "ars_nouveau:block/me_source_jar_50"
+    },
+    "fill_signal=9": {
+      "model": "ars_nouveau:block/me_source_jar_50"
+    },
+    "fill_signal=10": {
+      "model": "ars_nouveau:block/me_source_jar"
+    },
+    "fill_signal=11": {
+      "model": "ars_nouveau:block/me_source_jar_70"
+    },
+    "fill_signal=12": {
+      "model": "ars_nouveau:block/me_source_jar_70"
+    },
+    "fill_signal=13": {
+      "model": "ars_nouveau:block/me_source_jar_80"
+    },
+    "fill_signal=14": {
+      "model": "ars_nouveau:block/me_source_jar_90"
+    },
+    "fill_signal=15": {
+      "model": "ars_nouveau:block/me_source_jar_100"
+    }
+  }
+}

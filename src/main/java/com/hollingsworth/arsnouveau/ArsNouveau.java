@@ -5,6 +5,7 @@ import com.hollingsworth.arsnouveau.api.registry.*;
 import com.hollingsworth.arsnouveau.api.ritual.DispenserRitualBehavior;
 import com.hollingsworth.arsnouveau.client.registry.ClientHandler;
 import com.hollingsworth.arsnouveau.common.advancement.ANCriteriaTriggers;
+import com.hollingsworth.arsnouveau.common.compat.ae2.ArsAE2;
 import com.hollingsworth.arsnouveau.common.entity.BubbleEntity;
 import com.hollingsworth.arsnouveau.common.entity.pathfinding.ClientEventHandler;
 import com.hollingsworth.arsnouveau.common.entity.pathfinding.FMLEventHandler;
@@ -78,6 +79,10 @@ public class ArsNouveau {
         modContainer.registerConfig(ModConfig.Type.SERVER, ServerConfig.SERVER_CONFIG);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.COMMON_CONFIG);
         modContainer.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_CONFIG);
+        if (ModList.get().isLoaded("ae2")) {
+            ArsAE2.init(modEventBus);
+            modContainer.registerConfig(ModConfig.Type.COMMON, ArsAE2.CONFIG, "ars_nouveau-ae2.toml");
+        }
         if (FMLEnvironment.getDist().isClient()) {
             NeoForge.EVENT_BUS.register(ClientEventHandler.class);
         }

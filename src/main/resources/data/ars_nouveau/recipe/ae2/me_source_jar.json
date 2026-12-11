@@ -1,0 +1,20 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": false,
+  "pedestalItems": [
+    "ars_nouveau:manipulation_essence",
+    "#ae2:interface"
+  ],
+  "reagent": "ars_nouveau:source_jar",
+  "sourceCost": 0,
+  "result": {
+    "id": "ars_nouveau:me_source_jar",
+    "count": 1
+  }
+}

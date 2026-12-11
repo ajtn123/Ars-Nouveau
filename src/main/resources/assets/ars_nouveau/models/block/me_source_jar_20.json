@@ -1,0 +1,6 @@
+{
+  "parent": "ars_nouveau:block/source_jar/source_jar20",
+  "textures": {
+    "2": "ars_nouveau:block/me_source_jar"
+  }
+}

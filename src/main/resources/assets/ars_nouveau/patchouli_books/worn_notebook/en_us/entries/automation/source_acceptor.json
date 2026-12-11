@@ -1,0 +1,16 @@
+{
+  "flag": "mod:ae2",
+  "category": "ars_nouveau:automation",
+  "icon": "ars_nouveau:source_acceptor",
+  "name": "block.ars_nouveau.source_acceptor",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Connect this block to an ME network to convert delivered Source into AE power."
+    },
+    {
+      "type": "ars_nouveau:apparatus_recipe",
+      "recipe": "ars_nouveau:ae2/source_acceptor"
+    }
+  ]
+}

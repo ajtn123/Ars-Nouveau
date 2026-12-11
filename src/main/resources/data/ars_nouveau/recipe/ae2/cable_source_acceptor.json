@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "ars_nouveau:source_acceptor"
+  ],
+  "result": {
+    "id": "ars_nouveau:cable_source_acceptor",
+    "count": 1
+  }
+}

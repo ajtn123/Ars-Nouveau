@@ -1,0 +1,6 @@
+{
+  "parent": "ae2:part/energy_acceptor",
+  "textures": {
+    "front": "ars_nouveau:block/source_acceptor"
+  }
+}

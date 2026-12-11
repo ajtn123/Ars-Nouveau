@@ -114,7 +114,10 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
     }
 
     private boolean isLinkedTo(BlockPos provider, @Nullable ISourceCap source, @Nullable BlockPos link) {
-        return link != null && (link.equals(provider) || (source != null && source == sourceAt(link)));
+        if (link == null) return false;
+        if (link.equals(provider)) return true;
+        ISourceCap linked = sourceAt(link);
+        return source != null && linked != null && source.storageIdentity() == linked.storageIdentity();
     }
 
     @Override

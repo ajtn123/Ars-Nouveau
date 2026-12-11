@@ -29,6 +29,11 @@ public interface ISourceCap {
         return true;
     }
 
+    /** Identity of the underlying storage, shared by proxies to the same contents. */
+    default Object storageIdentity() {
+        return this;
+    }
+
     int getSource();
 
     int getSourceCapacity();
@@ -79,6 +84,14 @@ public interface ISourceCap {
 
     default long extractSource(long source, boolean simulate) {
         return extractSource(clampToInt(source), simulate);
+    }
+
+    /** Restore a previously extracted amount. Capacity limits still apply, transfer limits do not. */
+    default long refundSource(long amount) {
+        if (amount <= 0) return 0;
+        long starting = getSourceLong();
+        setSource(starting + Math.min(amount, Long.MAX_VALUE - starting));
+        return Math.max(0, getSourceLong() - starting);
     }
 
     static int clampToInt(long source) {
