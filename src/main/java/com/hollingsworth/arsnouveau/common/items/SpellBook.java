@@ -134,7 +134,7 @@ public class SpellBook extends ModItem implements GeoItem, ICasterTool, IDyeable
             return;
         }
         if(ArsNouveau.proxy.isClientSide()) {
-            ArsNouveau.proxy.getMinecraft().setScreen(new GuiSpellBook(hand));
+            GuiSpellBook.open(hand);
         }
     }
 
@@ -142,7 +142,7 @@ public class SpellBook extends ModItem implements GeoItem, ICasterTool, IDyeable
 
     public void onRadialKeyPressed(ItemStack stack, Player player) {
         if(ArsNouveau.proxy.isClientSide()) {
-            ArsNouveau.proxy.getMinecraft().setScreen(new GuiRadialMenu<>(getRadialMenuProviderForSpellpart(stack)));
+            GuiRadialMenu.open(getRadialMenuProviderForSpellpart(stack));
         }
     }
 

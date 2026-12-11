@@ -58,9 +58,9 @@ public class AlchemistsCrown extends ModItem implements IRadialProvider {
             PortUtil.sendMessage(Minecraft.getInstance().player, Component.translatable("ars_nouveau.alchemists_crown.no_flasks"));
             return;
         }
-        Minecraft.getInstance().setScreen(new GuiRadialMenu<>(new RadialMenu<>((int index) -> {
+        GuiRadialMenu.open(new RadialMenu<>((int index) -> {
             Networking.sendToServer(new PacketConsumePotion(slots.get(index).primarySlotIcon().slot));
-        }, slots, (slotData, posestack, positionx, posy, size, transparent) -> RenderUtils.drawItemAsIcon(slotData.stack, posestack, positionx, posy, size, transparent), 3)));
+        }, slots, (slotData, posestack, positionx, posy, size, transparent) -> RenderUtils.drawItemAsIcon(slotData.stack, posestack, positionx, posy, size, transparent), 3));
     }
 
     public record SlotData(int slot, ItemStack stack){

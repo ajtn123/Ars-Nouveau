@@ -137,9 +137,9 @@ public abstract class FlaskCannon extends ModItem implements IRadialProvider, Ge
             PortUtil.sendMessage(Minecraft.getInstance().player, Component.translatable("ars_nouveau.alchemists_crown.no_flasks"));
             return;
         }
-        Minecraft.getInstance().setScreen(new GuiRadialMenu<>(new RadialMenu<>((int index) -> {
+        GuiRadialMenu.open(new RadialMenu<>((int index) -> {
             Networking.sendToServer(new PacketSetLauncher(slots.get(index).primarySlotIcon().getSlot()));
-        }, slots, (slotData, posestack, positionx, posy, size, transparent) -> RenderUtils.drawItemAsIcon(slotData.getStack(), posestack, positionx, posy, size, transparent), 3)));
+        }, slots, (slotData, posestack, positionx, posy, size, transparent) -> RenderUtils.drawItemAsIcon(slotData.getStack(), posestack, positionx, posy, size, transparent), 3));
     }
 
     public AnimatableInstanceCache factory = GeckoLibUtil.createInstanceCache(this);
