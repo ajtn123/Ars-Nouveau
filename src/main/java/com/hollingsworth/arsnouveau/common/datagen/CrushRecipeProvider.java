@@ -4,7 +4,6 @@ package com.hollingsworth.arsnouveau.common.datagen;
 import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.CrushRecipe;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.resources.Identifier;
@@ -61,7 +60,7 @@ public class CrushRecipeProvider extends SimpleDataProvider {
 
         for (CrushWrapper g : recipes) {
             Path path = getRecipePath(output, g.path.getPath());
-            saveStable(pOutput, CrushRecipe.CODEC.encodeStart(JsonOps.INSTANCE, g.asRecipe()).getOrThrow(), path);
+            saveStable(pOutput, CrushRecipe.CODEC.encodeStart(registryOps(), g.asRecipe()).getOrThrow(), path);
         }
     }
 

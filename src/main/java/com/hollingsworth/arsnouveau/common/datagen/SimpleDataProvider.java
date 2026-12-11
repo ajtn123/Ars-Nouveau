@@ -2,9 +2,11 @@ package com.hollingsworth.arsnouveau.common.datagen;
 
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonElement;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.resources.RegistryOps;
 import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Path;
@@ -30,6 +32,10 @@ public abstract class SimpleDataProvider implements DataProvider {
 
     public void saveStable(CachedOutput pOutput, JsonElement jsonElement, Path path){
         futuresBuilder.add(DataProvider.saveStable(pOutput, jsonElement, path));
+    }
+
+    protected static RegistryOps<JsonElement> registryOps() {
+        return ModDatagen.registries.join().createSerializationContext(JsonOps.INSTANCE);
     }
 
 }

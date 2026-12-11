@@ -3,7 +3,6 @@ package com.hollingsworth.arsnouveau.common.datagen;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.DispelEntityRecipe;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.advancements.criterion.EntityFlagsPredicate;
 import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.data.CachedOutput;
@@ -31,7 +30,7 @@ public class DispelEntityProvider extends SimpleDataProvider{
         addEntries();
         for (Wrapper recipe : recipes) {
             Path path = getRecipePath(output, recipe.location().getPath());
-            saveStable(pOutput, DispelEntityRecipe.CODEC.encodeStart(JsonOps.INSTANCE, recipe.recipe).getOrThrow(), path);
+            saveStable(pOutput, DispelEntityRecipe.CODEC.encodeStart(registryOps(), recipe.recipe).getOrThrow(), path);
         }
     }
 

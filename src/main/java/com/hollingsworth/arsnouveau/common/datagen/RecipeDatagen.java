@@ -647,8 +647,8 @@ public class RecipeDatagen extends RecipeProvider {
                         .unlockedBy("has_journal", InventoryChangeTrigger.TriggerInstance.hasItems(ItemsRegistry.WORN_NOTEBOOK))
                         .save(consumer, ArsNouveau.prefix( s + "_stone_cutterslab").toString());
 
-                shapedWoodenStairs(consumer, stair, BlockRegistry.getBlock(s), s + "_stairs");
-                shapedWoodenSlab(consumer, slab, BlockRegistry.getBlock(s), s + "_slab");
+                shapedWoodenStairs(consumer, stair, BlockRegistry.getBlock(s));
+                shapedWoodenSlab(consumer, slab, BlockRegistry.getBlock(s));
 
             }
 
@@ -833,16 +833,6 @@ public class RecipeDatagen extends RecipeProvider {
                 .save(recipeConsumer);
 
     }
-    public void shapedWoodenStairs(RecipeOutput recipeConsumer, ItemLike stairs, ItemLike input, String name) {
-        shaped(RecipeCategory.MISC,stairs, 4)
-                .define('#', input)
-                .pattern("#  ")
-                .pattern("## ")
-                .pattern("###").unlockedBy("has_journal", InventoryChangeTrigger.TriggerInstance.hasItems(ItemsRegistry.WORN_NOTEBOOK))
-                .save(recipeConsumer, ArsNouveau.prefix( name).toString());
-
-    }
-
     private void shapelessWoodenButton(RecipeOutput recipeConsumer, ItemLike button, ItemLike input) {
         shapeless(RecipeCategory.BUILDING_BLOCKS, button).requires(input)
                 .unlockedBy("has_journal", InventoryChangeTrigger.TriggerInstance.hasItems(ItemsRegistry.WORN_NOTEBOOK))
@@ -883,12 +873,6 @@ public class RecipeDatagen extends RecipeProvider {
         shaped(RecipeCategory.BUILDING_BLOCKS, slab, 6).define('#', input).pattern("###").group("wooden_slab")
                 .unlockedBy("has_journal", InventoryChangeTrigger.TriggerInstance.hasItems(ItemsRegistry.WORN_NOTEBOOK))
                 .save(recipeConsumer);
-    }
-
-    private void shapedWoodenSlab(RecipeOutput recipeConsumer, ItemLike slab, ItemLike input, String name) {
-        shaped(RecipeCategory.BUILDING_BLOCKS, slab, 6).define('#', input).pattern("###").group("wooden_slab")
-                .unlockedBy("has_journal", InventoryChangeTrigger.TriggerInstance.hasItems(ItemsRegistry.WORN_NOTEBOOK))
-                .save(recipeConsumer, ArsNouveau.prefix( name).toString());
     }
 
     public ShapelessRecipeBuilder shapelessBuilder(ItemLike result) {

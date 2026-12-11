@@ -6,7 +6,6 @@ import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.BookUpgradeRecipe;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.PotionFlaskRecipe;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.core.NonNullList;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
@@ -35,7 +34,7 @@ public class OneOffRecipesProvider extends SimpleDataProvider{
 
         for(int i = 0; i < flasks.length; i++){
             var flaskRecipe = new PotionFlaskRecipe("", flasks[i].getDefaultInstance(), flasks[i].getDefaultInstance());
-            saveStable(pOutput, PotionFlaskRecipe.CODEC.encodeStart(JsonOps.INSTANCE, flaskRecipe).getOrThrow(), getRecipePath(output, "fill_potion_flask_" + i));
+            saveStable(pOutput, PotionFlaskRecipe.CODEC.encodeStart(registryOps(), flaskRecipe).getOrThrow(), getRecipePath(output, "fill_potion_flask_" + i));
         }
 
         BookUpgradeRecipe apprentice = new BookUpgradeRecipe("", CraftingBookCategory.MISC, ItemsRegistry.APPRENTICE_SPELLBOOK.get().getDefaultInstance(),
@@ -63,9 +62,9 @@ public class OneOffRecipesProvider extends SimpleDataProvider{
                         Ingredient.of(Items.NETHER_STAR),
                         Ingredient.of(ItemsRegistry.WILDEN_TRIBUTE)
                 )));
-        saveStable(pOutput, BookUpgradeRecipe.CODEC.encodeStart(JsonOps.INSTANCE, apprentice).getOrThrow(), getRecipePath(output, "apprentice_book_upgrade"));
+        saveStable(pOutput, BookUpgradeRecipe.CODEC.encodeStart(registryOps(), apprentice).getOrThrow(), getRecipePath(output, "apprentice_book_upgrade"));
 
-        saveStable(pOutput, BookUpgradeRecipe.CODEC.encodeStart(JsonOps.INSTANCE, archmage).getOrThrow(), getRecipePath(output, "archmage_book_upgrade"));
+        saveStable(pOutput, BookUpgradeRecipe.CODEC.encodeStart(registryOps(), archmage).getOrThrow(), getRecipePath(output, "archmage_book_upgrade"));
     }
 
 
