@@ -51,6 +51,10 @@ public class GuiRadialMenu<T> extends Screen {
      */
     private int selectedItem;
 
+    public static <T> void open(RadialMenu<T> radialMenu) {
+        Minecraft.getInstance().setScreen(new GuiRadialMenu<>(radialMenu));
+    }
+
     public GuiRadialMenu(RadialMenu<T> radialMenu) {
         super(Component.literal(""));
         this.radialMenu = radialMenu;

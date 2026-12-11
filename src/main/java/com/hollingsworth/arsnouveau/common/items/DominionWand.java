@@ -18,7 +18,6 @@ import com.hollingsworth.arsnouveau.common.network.PacketUpdateDominionWand;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -194,7 +193,7 @@ public class DominionWand extends ModItem implements IRadialProvider {
 
     @Override
     public void onRadialKeyPressed(ItemStack stack, Player player) {
-        Minecraft.getInstance().setScreen(new GuiRadialMenu<>(getRadialMenuProviderForDominion(stack)));
+        GuiRadialMenu.open(getRadialMenuProviderForDominion(stack));
     }
 
     public RadialMenu<String> getRadialMenuProviderForDominion(ItemStack stack) {
