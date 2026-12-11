@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "ars_nouveau:item/spell_p2p_tunnel"
+    "layer0": "ars_nouveau:block/spell_p2p_tunnel"
   }
 }
