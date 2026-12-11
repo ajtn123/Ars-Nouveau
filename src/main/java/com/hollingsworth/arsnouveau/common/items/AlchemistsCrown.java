@@ -13,7 +13,6 @@ import com.hollingsworth.arsnouveau.common.network.PacketConsumePotion;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.common.util.PotionUtil;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArrowItem;
@@ -55,7 +54,7 @@ public class AlchemistsCrown extends ModItem implements IRadialProvider {
             slots.add(new RadialMenuSlot<>(item.getHoverName().getString(), new AlchemistsCrown.SlotData(i, item)));
         }
         if(slots.isEmpty()) {
-            PortUtil.sendMessage(Minecraft.getInstance().player, Component.translatable("ars_nouveau.alchemists_crown.no_flasks"));
+            PortUtil.sendMessage(player, Component.translatable("ars_nouveau.alchemists_crown.no_flasks"));
             return;
         }
         GuiRadialMenu.open(new RadialMenu<>((int index) -> {
