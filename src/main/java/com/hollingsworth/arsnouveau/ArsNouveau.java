@@ -70,6 +70,8 @@ public class ArsNouveau {
     public static boolean isDebug = false && !FMLEnvironment.isProduction();
     public ArsNouveau(IEventBus modEventBus, ModContainer modContainer){
         NeoForge.EVENT_BUS.addListener(FMLEventHandler::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(com.hollingsworth.arsnouveau.api.ANFakePlayer::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(com.hollingsworth.arsnouveau.api.ANFakePlayer::onServerStopped);
         terrablenderLoaded = ModList.get().isLoaded("terrablender");
         sodiumLoaded = ModList.get().isLoaded("rubidium");
         patchouliLoaded = ModList.get().isLoaded("patchouli");

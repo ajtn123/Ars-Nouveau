@@ -17,7 +17,6 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import org.jetbrains.annotations.Nullable;
 
-import java.lang.ref.WeakReference;
 import java.util.OptionalInt;
 import java.util.UUID;
 
@@ -31,8 +30,6 @@ public class ANFakePlayer extends FakePlayer {
     public static FakePlayer getPlayer(ServerLevel level, @Nullable UUID uuid) {
         return uuid != null ? FakePlayerFactory.get(level, new GameProfile(uuid, "")) : ANFakePlayer.getPlayer(level);
     }
-
-    private static final net.minecraft.network.Connection NETWORK_MANAGER = new net.minecraft.network.Connection(PacketFlow.CLIENTBOUND);
 
 
     public static final GameProfile PROFILE =
@@ -48,16 +45,20 @@ public class ANFakePlayer extends FakePlayer {
         return 4.5;
     }
 
-    private static WeakReference<ANFakePlayer> FAKE_PLAYER = null;
+    private static ANFakePlayer current;
 
     public static ANFakePlayer getPlayer(ServerLevel world) {
-        ANFakePlayer ret = FAKE_PLAYER != null ? FAKE_PLAYER.get() : null;
-        if (ret == null) {
-            ret = new ANFakePlayer(world);
-            FAKE_PLAYER = new WeakReference<>(ret);
-        }
-        FAKE_PLAYER.get().setLevel(world);
-        return FAKE_PLAYER.get();
+        // A player, its game mode and its connection must all belong to the same server level.
+        if (current == null || current.level() != world) current = new ANFakePlayer(world);
+        return current;
+    }
+
+    public static void onLevelUnload(net.neoforged.neoforge.event.level.LevelEvent.Unload event) {
+        if (current != null && current.level() == event.getLevel()) current = null;
+    }
+
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        if (current != null && current.level().getServer() == event.getServer()) current = null;
     }
 
 
@@ -73,7 +74,7 @@ public class ANFakePlayer extends FakePlayer {
 
     private static class FakePlayNetHandler extends ServerGamePacketListenerImpl {
         public FakePlayNetHandler(MinecraftServer server, ServerPlayer playerIn, CommonListenerCookie pCookie) {
-            super(server, NETWORK_MANAGER, playerIn, pCookie);
+            super(server, new net.minecraft.network.Connection(PacketFlow.CLIENTBOUND), playerIn, pCookie);
         }
 
         @Override
