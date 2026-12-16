@@ -1,35 +1,17 @@
-Repository for the Ars Nouveau mod.
+# Ars Nouveau
 
-https://www.arsnouveau.wiki/
+This is a fork by [GTOCEuM](https://github.com/ajtn123/GTOCEuM/).
 
-For more information or to download: https://www.curseforge.com/minecraft/mc-mods/ars-nouveau
+## About
 
-For developing an addon, consult this example addon project! https://github.com/baileyholl/Ars-Nouveau-Example-Addon
+A Minecraft magic mod that lets you design spells, summon familiars and automate tasks with magical devices. Explore the [Ars Nouveau wiki](https://www.arsnouveau.wiki/) to get started.
 
-The upstream Ars Nouveau code is licensed under LGPLv3.
+## Licensing & Credits
 
-The 26.1.2 port includes GPLv3-licensed MineColonies pathfinding. See [Third-party notices](THIRD-PARTY-NOTICES.md) for the licensing of the combined port.
-Every push to this repository is built and published to the [BlameJared](https://maven.blamejared.com) maven, to use
-these builds in your project, simply add the following code in your build.gradle
+* [Ars Nouveau](https://github.com/baileyholl/Ars-Nouveau) by BaileyH and contributors
+  - [![License](https://img.shields.io/badge/License-LGPLv3-blue.svg?style=flat-square)](license.txt)
+* Combined port, including [MineColonies](https://github.com/ldtteam/minecolonies) pathfinding by LDTTeam and contributors
+  - [![License](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](LICENSES/GPL-3.0.txt)
+  - See [third-party notices](THIRD-PARTY-NOTICES.md) for additional credits and license terms.
 
-```gradle
-repositories {
-    maven { url 'https://maven.blamejared.com' }
-}
-
-dependencies {
-
-    // Ars Nouveau
-    implementation "com.hollingsworth.ars_nouveau:ars_nouveau-[MC_VERSION]:[ARS_VERSION]"
-
-    // Ars dependencies, should be automatically downloaded by gradle but include them if they don't
-    implementation "software.bernie.geckolib:geckolib-neoforge-[MC_VERSION]:[GECKOLIB_VERSION]"
-    implementation 'top.theillusivec4.curios:curios-neoforge:[CURIO_VERSION]'
-
-}
-```
-
-Current version (1.21.1):
-[![Maven](https://img.shields.io/maven-metadata/v?label=&color=C71A36&metadataUrl=https%3A%2F%2Fmaven.blamejared.com%2Fcom%2Fhollingsworth%2Fars_nouveau%2Fars_nouveau-1.21.1%2Fmaven-metadata.xml&style=flat-square)](https://maven.blamejared.com/com/hollingsworth/ars_nouveau/ars_nouveau-1.21.1/)
-
-(remove the v)
+Thanks to all of the [contributors](https://github.com/baileyholl/Ars-Nouveau/graphs/contributors)!
