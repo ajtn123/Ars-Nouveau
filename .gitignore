@@ -1,32 +1,10 @@
-# eclipse
-bin
-*.launch
-.settings
-.metadata
-.classpath
-.project
+local/
 
+**/.gradle/
+**/build/
+**/run/
 
-# idea
-out
-*.ipr
-*.iws
-*.iml
-.idea
-/logs
-# gradle
-build
-.gradle
-
-# other
-eclipse
-runs
-server
-
-# Files from Forge MDK
-forge*changelog.txt
-
-run
-
-# Datagen cache
-/src/generated/resources/.cache/
+**/__pycache__/
+**/.cache/
+**/node_modules/
+**/.kotlin/
