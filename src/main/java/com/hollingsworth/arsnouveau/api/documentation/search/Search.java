@@ -2,11 +2,10 @@ package com.hollingsworth.arsnouveau.api.documentation.search;
 
 import com.hollingsworth.arsnouveau.api.documentation.entry.DocEntry;
 import com.hollingsworth.arsnouveau.api.registry.DocumentationRegistry;
-import com.hollingsworth.arsnouveau.client.documentation.DocDataLoader;
+import com.hollingsworth.arsnouveau.common.util.Log;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.en.EnglishAnalyzer;
 import org.apache.lucene.analysis.miscellaneous.PerFieldAnalyzerWrapper;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
@@ -23,10 +22,9 @@ import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.*;
 import org.apache.lucene.store.Directory;
-import org.apache.lucene.store.MMapDirectory;
+import org.apache.lucene.store.ByteBuffersDirectory;
+import org.apache.lucene.util.IOUtils;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -34,56 +32,66 @@ import java.util.Map;
 
 public class Search {
     public static IndexSearcher searcher;
-    public static PerFieldAnalyzerWrapper analyzer = new PerFieldAnalyzerWrapper(new StandardAnalyzer());
+    public static final PerFieldAnalyzerWrapper analyzer = new PerFieldAnalyzerWrapper(new StandardAnalyzer(), Map.of(
+            "title", new EnglishAnalyzer(), "titleGrams", new NGramAnalyzer(2, 3), "tags", new EnglishAnalyzer()));
     public static List<ConnectedSearch> connectedSearches = new ArrayList<>();
 
     public static void addConnectedSearch(ConnectedSearch connectedSearch){
         connectedSearches.add(connectedSearch);
     }
 
-    public static void initSearchIndex(){
+    // Documentation is rebuilt from localized entries on each login and data reload.
+    // Keep one in-memory index, with no shared configuration-directory lock or stale readers.
+    public static synchronized void initSearchIndex() {
         try {
-            Map<String, Analyzer> perFieldAnalyzer = Map.of("title", new EnglishAnalyzer(), "titleGrams", new NGramAnalyzer(2, 3), "tags", new EnglishAnalyzer());
-            analyzer = new PerFieldAnalyzerWrapper(new StandardAnalyzer(), perFieldAnalyzer);
-            Files.createDirectories(Path.of(DocDataLoader.DATA_FOLDER));
-            try(Directory directory = new MMapDirectory(Path.of(DocDataLoader.DATA_FOLDER + "search_index"))){
-                IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(analyzer));
-                writer.deleteAll();
-                for(DocEntry docEntry : DocumentationRegistry.getEntries()) {
-                    Document document = new Document();
-                    document.add(new StoredField("ID", docEntry.id().toString()));
-                    document.add(new TextField("title", docEntry.entryTitle().getString(), Field.Store.YES));
-                    document.add(new TextField("titleGrams", docEntry.entryTitle().getString(), Field.Store.YES));
-                    for(Component tag : docEntry.searchTags()){
-                        document.add(new TextField("tags", tag.getString(), Field.Store.YES));
-                    }
-                    writer.addDocument(document);
-                }
-                for(int i = 0; i < connectedSearches.size(); i++){
-                    ConnectedSearch connectedSearch = connectedSearches.get(i);
-                    Document document = new Document();
-                    document.add(new StoredField("ID", connectedSearch.entryId().toString()));
-                    document.add(new StoredField("connectedIndex", i));
-                    document.add(new TextField("title", connectedSearch.title().getString(), Field.Store.YES));
-                    document.add(new TextField("titleGrams", connectedSearch.title().getString(), Field.Store.YES));
-                    writer.addDocument(document);
-                }
-                writer.commit();
-                DirectoryReader reader = DirectoryReader.open(writer);
-                searcher = new IndexSearcher(reader);
-                writer.close();
+            if (searcher != null) {
+                var reader = (DirectoryReader) searcher.getIndexReader();
+                searcher = null;
+                IOUtils.close(reader, reader.directory());
             }
-        }catch (Exception e){
-            e.printStackTrace();
+            Directory directory = new ByteBuffersDirectory();
+            try {
+                try (var writer = new IndexWriter(directory, new IndexWriterConfig(analyzer))) {
+                    indexEntries(writer);
+                }
+                var reader = DirectoryReader.open(directory);
+                searcher = new IndexSearcher(reader);
+                Log.getLogger().info("Indexed {} guidebook documents", reader.numDocs());
+            } finally {
+                if (searcher == null) directory.close();
+            }
+        } catch (Exception e) {
+            Log.getLogger().error("Failed to build the guidebook search index", e);
         }
     }
 
-    public static List<Result> search(String query)
-    {
-        if(query == null || query.isEmpty()){
-            return new ArrayList<>();
+    private static void indexEntries(IndexWriter writer) throws java.io.IOException {
+        for (DocEntry docEntry : DocumentationRegistry.getEntries()) {
+            Document document = new Document();
+            document.add(new StoredField("ID", docEntry.id().toString()));
+            document.add(new TextField("title", docEntry.entryTitle().getString(), Field.Store.YES));
+            document.add(new TextField("titleGrams", docEntry.entryTitle().getString(), Field.Store.YES));
+            for (Component tag : docEntry.searchTags()) {
+                document.add(new TextField("tags", tag.getString(), Field.Store.YES));
+            }
+            writer.addDocument(document);
         }
-        query = query.trim().toLowerCase();
+        for (int i = 0; i < connectedSearches.size(); i++) {
+            ConnectedSearch connectedSearch = connectedSearches.get(i);
+            Document document = new Document();
+            document.add(new StoredField("ID", connectedSearch.entryId().toString()));
+            document.add(new StoredField("connectedIndex", i));
+            document.add(new TextField("title", connectedSearch.title().getString(), Field.Store.YES));
+            document.add(new TextField("titleGrams", connectedSearch.title().getString(), Field.Store.YES));
+            writer.addDocument(document);
+        }
+    }
+
+    public static synchronized List<Result> search(String query) {
+        if (searcher == null || query == null || query.isBlank()) {
+            return List.of();
+        }
+        query = query.trim().toLowerCase(Locale.ROOT);
         List<Result> results = new ArrayList<>();
         try{
             MultiFieldQueryParser parser = new MultiFieldQueryParser(new String[]{"title", "titleGrams", "tags"}, analyzer, Map.of("tags", 2.0f, "title", 4.0f, "titleGrams",  0.5f));

@@ -106,6 +106,8 @@ tasks.named('shadowJar') {
     archiveClassifier = ''
     configurations = [project.configurations.shade]
     relocate 'org.apache.lucene', 'org.apache.lucene.ars_nouveau'
+    // Both lucene-core and lucene-sandbox provide postings formats. Let Shadow merge both descriptors.
+    filesMatching('META-INF/services/**') { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
     mergeServiceFiles()
 }
 
