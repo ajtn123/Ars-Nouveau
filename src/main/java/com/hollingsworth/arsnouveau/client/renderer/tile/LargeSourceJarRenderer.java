@@ -45,7 +45,7 @@ public final class LargeSourceJarRenderer implements BlockEntityRenderer<LargeSo
             return;
         }
         int unitOffset = (tile.getBlockPos().getY() - tile.columnOrigin().getY()) * 16;
-        long units = capacity / LargeSourceJar.UNIT_CAPACITY;
+        long units = capacity / tile.unitCapacity();
         long fillSpan = units * UNIT_PIXELS - LargeSourceJar.BASE_PIXELS - LargeSourceJar.TOP_PIXELS;
         long surface = Math.max(LargeSourceJar.BASE_PIXELS + 1, LargeSourceJar.BASE_PIXELS + source * fillSpan / capacity);
         int top = Math.clamp(surface - unitOffset, 0, UNIT_PIXELS);

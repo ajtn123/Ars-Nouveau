@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -16,13 +17,19 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.hollingsworth.arsnouveau.common.block.LargeSourceJar.UNIT_CAPACITY;
-
 public class LargeSourceJarTile extends SourceJarTile {
     private long unitSource;
 
     public LargeSourceJarTile(BlockPos pos, BlockState state) {
-        super(BlockRegistry.LARGE_SOURCE_JAR_TILE.get(), pos, state);
+        this(BlockRegistry.LARGE_SOURCE_JAR_TILE.get(), pos, state);
+    }
+
+    protected LargeSourceJarTile(BlockEntityType<? extends LargeSourceJarTile> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    public long unitCapacity() {
+        return ((LargeSourceJar) getBlockState().getBlock()).unitCapacity();
     }
 
     @Nullable
@@ -83,7 +90,7 @@ public class LargeSourceJarTile extends SourceJarTile {
     }
 
     public void initializeUnit(long amount) {
-        setUnitSource(Math.clamp(amount, 0, UNIT_CAPACITY));
+        setUnitSource(Math.clamp(amount, 0, unitCapacity()));
         List<LargeSourceJarTile> units = column();
         distribute(units, total(units));
         units.forEach(LargeSourceJarTile::notifyComparators);
@@ -126,11 +133,11 @@ public class LargeSourceJarTile extends SourceJarTile {
         return units.stream().mapToLong(LargeSourceJarTile::getUnitSource).sum();
     }
 
-    private static void distribute(List<LargeSourceJarTile> units, long amount) {
+    private void distribute(List<LargeSourceJarTile> units, long amount) {
         int oldSignal = comparatorSignal(total(units), units.size());
         long remaining = amount;
         for (LargeSourceJarTile unit : units) {
-            long share = Math.min(UNIT_CAPACITY, remaining);
+            long share = Math.min(unitCapacity(), remaining);
             unit.setUnitSource(share);
             remaining -= share;
         }
@@ -144,22 +151,22 @@ public class LargeSourceJarTile extends SourceJarTile {
         return comparatorSignal(total(units), units.size());
     }
 
-    private static int comparatorSignal(long source, int units) {
-        return source <= 0 ? 0 : (int) Math.min(15, (source - 1) / ((units * UNIT_CAPACITY - 1) / 14) + 1);
+    private int comparatorSignal(long source, int units) {
+        return source <= 0 ? 0 : (int) Math.min(15, (source - 1) / ((units * unitCapacity() - 1) / 14) + 1);
     }
 
     @Override
     public void getTooltip(List<Component> tooltip) {
         List<LargeSourceJarTile> units = column();
         long stored = total(units);
-        long capacity = units.size() * UNIT_CAPACITY;
+        long capacity = units.size() * unitCapacity();
         tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness", stored * 100 / capacity));
         tooltip.add(Component.translatable("ars_nouveau.large_source_jar.amount", stored, capacity));
     }
 
     private class ColumnStorage extends SourceStorage {
         ColumnStorage() {
-            super(UNIT_CAPACITY);
+            super(unitCapacity());
         }
 
         @Override
@@ -169,20 +176,20 @@ public class LargeSourceJarTile extends SourceJarTile {
 
         @Override
         public long getSourceCapacityLong() {
-            return column().size() * UNIT_CAPACITY;
+            return column().size() * unitCapacity();
         }
 
         @Override
         public void setSource(long amount) {
             List<LargeSourceJarTile> units = column();
-            distribute(units, Math.clamp(amount, 0, units.size() * UNIT_CAPACITY));
+            distribute(units, Math.clamp(amount, 0, units.size() * unitCapacity()));
         }
 
         @Override
         public long receiveSource(long amount, boolean simulate) {
             List<LargeSourceJarTile> units = column();
             long current = total(units);
-            long accepted = Math.clamp(amount, 0, Math.min(getMaxReceiveLong(), units.size() * UNIT_CAPACITY - current));
+            long accepted = Math.clamp(amount, 0, Math.min(getMaxReceiveLong(), units.size() * unitCapacity() - current));
             if (!simulate && accepted > 0) {
                 distribute(units, current + accepted);
             }
@@ -212,7 +219,7 @@ public class LargeSourceJarTile extends SourceJarTile {
 
         @Override
         public void deserialize(ValueInput input) {
-            unitSource = Math.clamp(input.getLongOr(SOURCE_TAG, 0), 0, UNIT_CAPACITY);
+            unitSource = Math.clamp(input.getLongOr(SOURCE_TAG, 0), 0, unitCapacity());
         }
     }
 }

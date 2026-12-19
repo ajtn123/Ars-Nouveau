@@ -24,9 +24,14 @@ public class SourceJarTile extends AbstractSourceMachine implements ITooltipProv
         super(tileTileEntityType, pos, state);
     }
 
+    private int jarCapacity() {
+        return getBlockState().getBlock() instanceof SourceJar jar ? jar.capacity() : 10_000;
+    }
+
     @Override
     protected @NotNull SourceStorage createDefaultStorage() {
-        return new SourceStorage(10000, 10000){
+        int capacity = jarCapacity();
+        return new SourceStorage(capacity, capacity){
             @Override
             public void onContentsChanged() {
                 SourceJarTile.this.updateBlock();
@@ -39,10 +44,11 @@ public class SourceJarTile extends AbstractSourceMachine implements ITooltipProv
         super.updateBlock();
         BlockState state = level.getBlockState(worldPosition);
         int fillState = 0;
-        if (this.getSource() > 0 && this.getSource() < 1000)
+        int step = jarCapacity() / 10;
+        if (this.getSource() > 0 && this.getSource() < step)
             fillState = 1;
         else if (this.getSource() != 0) {
-            fillState = (this.getSource() / 1000) + 1;
+            fillState = (this.getSource() / step) + 1;
         }
         if (state.hasProperty(SourceJar.fill))
             level.setBlock(worldPosition, state.setValue(SourceJar.fill, Math.min(fillState, 11)), 3);
@@ -51,6 +57,6 @@ public class SourceJarTile extends AbstractSourceMachine implements ITooltipProv
 
     @Override
     public void getTooltip(List<Component> tooltip) {
-        tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness", (getSource() * 100) / this.getMaxSource()));
+        tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness", getSourceLong() * 100 / getMaxSourceLong()));
     }
 }

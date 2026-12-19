@@ -56,6 +56,11 @@ public class SourceJar extends SourceBlock implements SimpleWaterloggedBlock {
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
+    /** The Source this jar holds. Subclasses with another capacity also supply their own block entity type. */
+    public int capacity() {
+        return 10_000;
+    }
+
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new SourceJarTile(pos, state);
@@ -93,7 +98,7 @@ public class SourceJar extends SourceBlock implements SimpleWaterloggedBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
-        context.getLevel().scheduleTick(context.getClickedPos(), BlockRegistry.SOURCE_JAR.get(), 1);
+        context.getLevel().scheduleTick(context.getClickedPos(), this, 1);
         return this.defaultBlockState().setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
     }
 

@@ -109,7 +109,7 @@ public class LargeSourceJarItem extends ModBlockItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, context, display, lines, flag);
-        lines.accept(Component.translatable("ars_nouveau.large_source_jar.capacity", LargeSourceJar.UNIT_CAPACITY).withStyle(ChatFormatting.GRAY));
+        lines.accept(Component.translatable("ars_nouveau.large_source_jar.capacity", ((LargeSourceJar) getBlock()).unitCapacity()).withStyle(ChatFormatting.GRAY));
         lines.accept(Component.translatable("ars_nouveau.large_source_jar.stacking", 3, 3, 3).withStyle(ChatFormatting.GRAY));
         long source = BlockFillContents.getLong(stack);
         if (source > 0) {

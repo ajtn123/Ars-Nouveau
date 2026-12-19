@@ -17,8 +17,8 @@ import org.jetbrains.annotations.Nullable;
 final class SourceJarItems implements ContainerItemStrategy<SourceKey, SourceJarItems.Context> {
     private static long capacity(ItemStack stack) {
         if (!(stack.getItem() instanceof BlockItem item)) return 0;
-        if (item.getBlock() instanceof LargeSourceJar) return LargeSourceJar.UNIT_CAPACITY;
-        return item.getBlock() instanceof SourceJar ? 10_000 : 0;
+        if (item.getBlock() instanceof LargeSourceJar jar) return jar.unitCapacity();
+        return item.getBlock() instanceof SourceJar jar ? jar.capacity() : 0;
     }
 
     private static boolean creative(ItemStack stack) {

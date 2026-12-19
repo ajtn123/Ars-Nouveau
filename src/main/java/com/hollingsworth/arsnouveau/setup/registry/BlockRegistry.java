@@ -480,15 +480,20 @@ public class BlockRegistry {
     }
 
     private static ModBlockItem sourceJarItem(SourceJar block) {
-        return new ModBlockItem(block, defaultItemProperties()) {
+        return sourceJarItem(block, defaultItemProperties());
+    }
+
+    public static ModBlockItem sourceJarItem(SourceJar block, Item.Properties properties) {
+        return new ModBlockItem(block, properties) {
             @Override
             public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                         java.util.function.Consumer<Component> lines, TooltipFlag flag) {
                 super.appendHoverText(stack, context, display, lines, flag);
-                int source = block instanceof CreativeSourceJar ? 10000 : BlockFillContents.get(stack);
-                lines.accept(Component.translatable("ars_nouveau.source_jar.fullness", source * 100 / 10000));
+                long capacity = block.capacity();
+                long source = block instanceof CreativeSourceJar ? capacity : BlockFillContents.getLong(stack);
+                lines.accept(Component.translatable("ars_nouveau.source_jar.fullness", source * 100 / capacity));
                 if (!(block instanceof CreativeSourceJar)) {
-                    lines.accept(Component.translatable("ars_nouveau.large_source_jar.capacity", 10_000));
+                    lines.accept(Component.translatable("ars_nouveau.large_source_jar.capacity", capacity));
                 }
             }
         };

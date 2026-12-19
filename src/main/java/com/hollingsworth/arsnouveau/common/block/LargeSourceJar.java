@@ -59,12 +59,24 @@ public class LargeSourceJar extends ModBlock implements EntityBlock {
                         SHAPES[shapeIndex(x, y, z, j == 1)] = partShape(x, y, z, j == 1);
     }
 
+    private final long unitCapacity;
+
     public LargeSourceJar(ResourceKey<Block> id) {
+        this(id, UNIT_CAPACITY);
+    }
+
+    /** Subclasses with their own capacity also supply their own block entity type in {@link #newBlockEntity}. */
+    protected LargeSourceJar(ResourceKey<Block> id, long unitCapacity) {
         super(Properties.of().setId(id).sound(SoundType.GLASS).strength(2.0F, 6.0F)
                 .mapColor(MapColor.COLOR_PURPLE).noOcclusion().pushReaction(PushReaction.BLOCK)
                 .isViewBlocking((state, level, pos) -> false).isSuffocating((state, level, pos) -> false));
         registerDefaultState(stateDefinition.any().setValue(PART_X, 1).setValue(PART_Y, 1)
                 .setValue(PART_Z, 1).setValue(JOINED, false));
+        this.unitCapacity = unitCapacity;
+    }
+
+    public final long unitCapacity() {
+        return unitCapacity;
     }
 
     public static boolean isCore(BlockState state) {
