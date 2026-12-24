@@ -61,7 +61,9 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
             if(serverWorld == null){
                 return;
             }
-            Networking.sendToNearbyClient(serverWorld, e, new PacketWarpPosition(e.getId(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, rotationVec.x, rotationVec.y));
+            float rotX = rotationVec != null ? rotationVec.x : e.getXRot();
+            float rotY = rotationVec != null ? rotationVec.y : e.getYRot();
+            Networking.sendToNearbyClient(serverWorld, e, new PacketWarpPosition(e.getId(), e.getX() + 0.5, e.getY(), e.getZ() + 0.5, rotX, rotY));
             serverLevel.sendParticles(ParticleTypes.PORTAL, warpPos.getX(), warpPos.getY() + 1, warpPos.getZ(),
                     4, (serverWorld.getRandom().nextDouble() - 0.5D) * 2.0D, -serverWorld.getRandom().nextDouble(), (serverWorld.getRandom().nextDouble() - 0.5D) * 2.0D, 0.1f);
         }
@@ -161,11 +163,15 @@ public class PortalTile extends ModdedTile implements ITickable, ITooltipProvide
             }
             return entity;
         }
+        if (entity.isRemoved() || !entity.canTeleport(entity.level(), targetWorld)) {
+            return null;
+        }
         Vec3 destination = new Vec3(target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
         //Note: We grab the passengers here instead of in placeEntity as changeDimension starts by removing any passengers
         List<Entity> passengers = entity.getPassengers();
         return entity.teleport(new TeleportTransition((ServerLevel) targetWorld, destination, Vec3.ZERO,
-                rotationVec.y, rotationVec.x, TeleportTransition.DO_NOTHING));
+                rotationVec != null ? rotationVec.y : entity.getYRot(),
+                rotationVec != null ? rotationVec.x : entity.getXRot(), TeleportTransition.DO_NOTHING));
     }
 
     @Override
