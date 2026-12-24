@@ -96,7 +96,12 @@ public class EffectExchange extends AbstractEffect {
             if (firstBlock == null && extractedStack.stack.getItem() instanceof BlockItem blockItem) {
                 firstBlock = blockItem.getBlock();
             }
-            attemptPlace(extractedStack.getStack(), world, pos1, result, shooter, fakePlayer, spellContext, resolver);
+            try {
+                attemptPlace(extractedStack.getStack(), world, pos1, result, shooter, fakePlayer, spellContext, resolver);
+            } finally {
+                // The stack goes back to the caster, so the shared fake player must not keep it.
+                fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            }
             extractedStack.replaceAndReturnOrDrop(extractedStack.getStack(), world, shooter.getOnPos());
         }
     }

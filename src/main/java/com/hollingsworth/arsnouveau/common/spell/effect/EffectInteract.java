@@ -39,6 +39,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -56,9 +58,10 @@ public class EffectInteract extends AbstractEffect {
         if (!isRealPlayer(shooter)) {
             InventoryManager manager = spellContext.getCaster().getInvManager();
             player = setupFakeInventory(spellContext, world);
-            useOnEntity(player, spellStats, e);
-            for(ItemStack i : player.getInventory().getNonEquipmentItems()){
-                manager.insertOrDrop(i, world, e.blockPosition());
+            try {
+                useOnEntity(player, spellStats, e);
+            } finally {
+                returnFakeInventory(player, manager, world, e.blockPosition());
             }
         }else {
             useOnEntity(player, spellStats, e);
@@ -182,11 +185,11 @@ public class EffectInteract extends AbstractEffect {
         }else{
             InventoryManager manager = spellContext.getCaster().getInvManager();
             Player player = setupFakeInventory(spellContext, world);
-            useOnBlock(player, spellStats, blockPos, blockState, world, rayTraceResult);
-            for(ItemStack i : player.getInventory().getNonEquipmentItems()){
-                manager.insertOrDrop(i, world, rayTraceResult.getBlockPos());
+            try {
+                useOnBlock(player, spellStats, blockPos, blockState, world, rayTraceResult);
+            } finally {
+                returnFakeInventory(player, manager, world, rayTraceResult.getBlockPos());
             }
-            manager.insertOrDrop(player.getOffhandItem(), world, rayTraceResult.getBlockPos());
         }
     }
 
@@ -200,6 +203,20 @@ public class EffectInteract extends AbstractEffect {
         Vec3 center = Vec3.atCenterOf(pos);
         BlockHitResult onShape = shape.clip(center.relative(hit.getDirection(), 1.0), center, pos);
         return onShape != null ? onShape : new BlockHitResult(center.relative(hit.getDirection(), 0.5), hit.getDirection(), pos, false);
+    }
+
+    // Hands everything back to the caster. The fake player is shared, so it is emptied before the items move on.
+    private static void returnFakeInventory(Player player, InventoryManager manager, Level level, BlockPos dropPos) {
+        List<ItemStack> items = new ArrayList<>(player.getInventory().getNonEquipmentItems());
+        items.add(player.getOffhandItem());
+        player.getInventory().clearContent();
+        player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        player.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        for (ItemStack stack : items) {
+            if (!stack.isEmpty()) {
+                manager.insertOrDrop(stack, level, dropPos);
+            }
+        }
     }
 
     public FakePlayer setupFakeInventory(SpellContext context, Level level){

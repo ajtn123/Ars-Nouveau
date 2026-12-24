@@ -339,8 +339,16 @@ public class BlockUtil {
             }
         }
 
-        player.getInventory().setSelectedItem(mainhand);
+        // Fake players are shared, so the tool only stays in the hand while the block breaks.
+        ItemStack previous = player.getInventory().setSelectedItem(mainhand);
+        try {
+            return breakWithSelectedItem(level, pos, state, player, bypassTool);
+        } finally {
+            player.getInventory().setSelectedItem(previous);
+        }
+    }
 
+    private static boolean breakWithSelectedItem(ServerLevel level, BlockPos pos, BlockState state, FakePlayer player, boolean bypassTool) {
         if (!bypassTool && (state.getDestroySpeed(level, pos) < 0 || !state.canHarvestBlock(level, pos, player ))) {
             return false;
         }

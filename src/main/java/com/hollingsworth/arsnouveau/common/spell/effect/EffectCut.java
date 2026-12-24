@@ -77,15 +77,24 @@ public class EffectCut extends AbstractEffect implements IDamageEffect {
     }
 
     public void doStrip(BlockPos p, BlockHitResult rayTraceResult, Level world,@NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver){
-        ItemStack axe = new ItemStack(Items.DIAMOND_AXE);
-        applyEnchantments(world, spellStats, axe);
-        Player entity = ANFakePlayer.getPlayer((ServerLevel) world);
-        entity.setItemInHand(InteractionHand.MAIN_HAND, axe);
         // TODO Replace with AN shears
         if (dupeCheck(world, p)) return;
-        entity.setPos(p.getX(), p.getY(), p.getZ());
-        world.getBlockState(p).useItemOn(axe, world, entity, InteractionHand.MAIN_HAND, rayTraceResult);
-        axe.useOn(new UseOnContext(entity, InteractionHand.MAIN_HAND, rayTraceResult));
+        ItemStack axe = new ItemStack(Items.DIAMOND_AXE);
+        applyEnchantments(world, spellStats, axe);
+        useTool(p, rayTraceResult, (ServerLevel) world, axe);
+    }
+
+    // The fake player is shared, so it must not keep the tool.
+    private static void useTool(BlockPos p, BlockHitResult rayTraceResult, ServerLevel world, ItemStack tool) {
+        Player entity = ANFakePlayer.getPlayer(world);
+        entity.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        try {
+            entity.setPos(p.getX(), p.getY(), p.getZ());
+            world.getBlockState(p).useItemOn(tool, world, entity, InteractionHand.MAIN_HAND, rayTraceResult);
+            tool.useOn(new UseOnContext(entity, InteractionHand.MAIN_HAND, rayTraceResult));
+        } finally {
+            entity.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        }
     }
 
     public void doShear(BlockPos p, BlockHitResult rayTraceResult, Level world,@NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver){
@@ -96,13 +105,9 @@ public class EffectCut extends AbstractEffect implements IDamageEffect {
             List<ItemStack> items = shearable.onSheared(getPlayer(shooter, (ServerLevel) world), shears, world, p);
             items.forEach(i -> world.addFreshEntity(new ItemEntity(world, p.getX(), p.getY(), p.getZ(), i)));
         }
-        Player entity = ANFakePlayer.getPlayer((ServerLevel) world);
-        entity.setItemInHand(InteractionHand.MAIN_HAND, shears);
         // TODO Replace with AN shears
         if (dupeCheck(world, p)) return;
-        entity.setPos(p.getX(), p.getY(), p.getZ());
-        world.getBlockState(p).useItemOn(shears, world, entity, InteractionHand.MAIN_HAND, rayTraceResult);
-        shears.useOn(new UseOnContext(entity, InteractionHand.MAIN_HAND, rayTraceResult));
+        useTool(p, rayTraceResult, (ServerLevel) world, shears);
     }
 
     @Override
