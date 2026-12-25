@@ -30,12 +30,19 @@ repositories {
     }
 }
 
-sourceSets.main.resources.srcDir 'src/generated/resources'
+sourceSets {
+    main.resources.srcDir 'src/generated/resources'
+    gameTest {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
+}
 
 configurations {
     // Lucene, which the guidebook search needs, goes into the JAR.
     shade
     implementation.extendsFrom shade
+    gameTestImplementation.extendsFrom implementation
 }
 
 dependencies {
@@ -53,9 +60,13 @@ dependencies {
 
 neoForge {
     version = neo_version
+    addModdingDependenciesTo(sourceSets.gameTest)
 
     mods {
-        ars_nouveau { sourceSet sourceSets.main }
+        ars_nouveau {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gameTest
+        }
     }
 
     runs {
@@ -68,6 +79,10 @@ neoForge {
         server {
             server()
             programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            programArguments.addAll '--tests', 'ars_nouveau:*', '--report', 'gametest-report.xml'
         }
         data {
             clientData()

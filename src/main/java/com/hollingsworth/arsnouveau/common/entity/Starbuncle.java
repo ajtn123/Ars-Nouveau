@@ -25,9 +25,7 @@ import com.hollingsworth.arsnouveau.common.entity.debug.IDebuggerProvider;
 import com.hollingsworth.arsnouveau.common.entity.goal.AvoidEntityGoalMC;
 import com.hollingsworth.arsnouveau.common.entity.goal.carbuncle.StarbyTransportBehavior;
 import com.hollingsworth.arsnouveau.common.entity.goal.carbuncle.UntamedFindItem;
-import com.hollingsworth.arsnouveau.common.entity.pathfinding.MinecoloniesAdvancedPathNavigate;
-import com.hollingsworth.arsnouveau.common.entity.pathfinding.MovementHandler;
-import com.hollingsworth.arsnouveau.common.entity.pathfinding.PathingStuckHandler;
+import com.hollingsworth.arsnouveau.common.entity.navigation.SummonNavigation;
 import com.hollingsworth.arsnouveau.common.items.data.StarbuncleCharmData;
 import com.hollingsworth.arsnouveau.common.items.summon_charms.StarbuncleCharm;
 import com.hollingsworth.arsnouveau.common.network.ITagSyncable;
@@ -101,7 +99,6 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
 
     public EntityDebugger debugger = new EntityDebugger(this);
     public StarbuncleGoalState goalState = StarbuncleGoalState.NONE;
-    private MinecoloniesAdvancedPathNavigate pathNavigate;
 
     public static final EntityDataAccessor<Boolean> TAMED = SynchedEntityData.defineId(Starbuncle.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<String> COLOR = SynchedEntityData.defineId(Starbuncle.class, EntityDataSerializers.STRING);
@@ -109,6 +106,8 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     public static final EntityDataAccessor<String> BEHAVIOR_KEY = SynchedEntityData.defineId(Starbuncle.class, EntityDataSerializers.STRING);
     public static final EntityDataAccessor<ItemStack> HEAD_COSMETIC = SynchedEntityData.defineId(Starbuncle.class, EntityDataSerializers.ITEM_STACK);
     public static final EntityDataAccessor<CompoundTag> BEHAVIOR_TAG = SynchedEntityData.defineId(Starbuncle.class, DataSerializers.COMPOUND_TAG.get());
+    /** How close a Starbuncle has to be to a block to use it, to an item to pick it up, and to the middle of its bed to rest. */
+    public static final double BLOCK_REACH = 2.5, ITEM_REACH = 1.25, BED_REACH = 0.7;
     private int backOff; // Used to stop inventory store/take spam when chests are full or empty.
 
     private int bedBackoff;
@@ -119,7 +118,6 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
 
     public BlockPos jukeboxPos;
     public boolean partyCarby;
-    public PathNavigation minecraftPathNav;
     public StarbuncleCharmData.Mutable data = new StarbuncleCharmData.Mutable();
     public ChangeableBehavior dynamicBehavior = new StarbyTransportBehavior(this, new CompoundTag());
     public boolean canSleep;
@@ -130,7 +128,6 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         super(entityCarbuncleEntityType, world);
         dynamicBehavior = new StarbyTransportBehavior(this, new CompoundTag());
         reloadGoals();
-        this.moveControl = new MovementHandler(this);
         this.setPathfindingMalus(PathType.DAMAGING_IN_NEIGHBOR, 0.0F);
         this.setPathfindingMalus(PathType.DAMAGING, 0.0F);
     }
@@ -141,24 +138,18 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     }
 
     @Override
-    public @NotNull MinecoloniesAdvancedPathNavigate getNavigation() {
-        if (this.pathNavigate == null) {
-            this.pathNavigate = new MinecoloniesAdvancedPathNavigate(this, this.level);
-            this.minecraftPathNav = this.navigation;
-            this.navigation = pathNavigate;
-            this.pathNavigate.setCanFloat(true);
-            this.pathNavigate.setSwimSpeedFactor(2.0);
-            this.pathNavigate.getPathingOptions().setEnterDoors(true);
-            this.pathNavigate.getPathingOptions().setCanOpenDoors(true);
-            if (this.isTamed()) {
-                this.pathNavigate.setStuckHandler(PathingStuckHandler.createStuckHandler().withTeleportOnFullStuck().withTeleportSteps(5));
-            }
-            this.pathNavigate.getPathingOptions().setCanFitInOneCube(true);
-            this.pathNavigate.getPathingOptions().onPathCost = 0.1D;
-            this.pathNavigate.getPathingOptions().withRoadState(this::isOnRoad);
+    protected @NotNull PathNavigation createNavigation(@NotNull Level level) {
+        SummonNavigation navigation = new SummonNavigation(this, level, 64);
+        navigation.setCanOpenDoors(true);
+        navigation.setRoads(this::isOnRoad);
+        navigation.setCanSkip(this::isTamed);
+        return navigation;
+    }
 
-        }
-        return pathNavigate;
+    /** A Starbuncle on top of another one still has its own navigation. */
+    @Override
+    public @NotNull SummonNavigation getNavigation() {
+        return (SummonNavigation) this.navigation;
     }
 
     public Boolean isOnRoad(BlockState state) {
@@ -270,13 +261,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
 
     @Override
     public void tick() {
-        try {
-            super.tick();
-        } catch (NoClassDefFoundError error) {
-            System.out.println("Starbuncle threaded pathing failed.");
-            System.out.println(this);
-            return;
-        }
+        super.tick();
         if (this.dynamicBehavior != null) {
             this.dynamicBehavior.tick();
         }

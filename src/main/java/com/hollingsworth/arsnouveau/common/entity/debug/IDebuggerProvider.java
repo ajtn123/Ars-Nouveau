@@ -1,7 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity.debug;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
-import com.hollingsworth.arsnouveau.common.util.Log;
 
 public interface IDebuggerProvider {
 
@@ -14,7 +13,7 @@ public interface IDebuggerProvider {
     default void addDebugEvent(DebugEvent event, boolean storeDuplicate){
         getDebugger().addEntityEvent(event, storeDuplicate);
         if(ArsNouveau.isDebug){
-            Log.getLogger().debug(event.toString());
+            ArsNouveau.LOGGER.debug(event.toString());
         }
     }
 }

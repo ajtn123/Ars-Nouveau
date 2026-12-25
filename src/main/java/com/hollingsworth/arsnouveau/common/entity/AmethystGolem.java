@@ -16,8 +16,7 @@ import com.hollingsworth.arsnouveau.common.compat.PatchouliHandler;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.BuddingConversionRecipe;
 import com.hollingsworth.arsnouveau.common.entity.goal.GoBackHomeGoal;
 import com.hollingsworth.arsnouveau.common.entity.goal.amethyst_golem.*;
-import com.hollingsworth.arsnouveau.common.entity.pathfinding.MinecoloniesAdvancedPathNavigate;
-import com.hollingsworth.arsnouveau.common.entity.pathfinding.PathingStuckHandler;
+import com.hollingsworth.arsnouveau.common.entity.navigation.SummonNavigation;
 import com.hollingsworth.arsnouveau.common.items.data.ICharmSerializable;
 import com.hollingsworth.arsnouveau.common.items.data.PersistentFamiliarData;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
@@ -77,8 +76,6 @@ public class AmethystGolem extends PathfinderMob implements GeoEntity, IDispella
     public List<BlockPos> buddingBlocks = new ArrayList<>();
     public List<BlockPos> amethystBlocks = new ArrayList<>();
     public int scanCooldown;
-    public MinecoloniesAdvancedPathNavigate pathNavigate;
-    public PathNavigation minecraftPathNav;
     public AmethystGolemGoalState goalState;
 
     @Override
@@ -100,18 +97,13 @@ public class AmethystGolem extends PathfinderMob implements GeoEntity, IDispella
     }
 
     @Override
-    public MinecoloniesAdvancedPathNavigate getNavigation() {
-        if (this.pathNavigate == null) {
-            this.pathNavigate = new MinecoloniesAdvancedPathNavigate(this, this.level);
-            this.minecraftPathNav = this.navigation;
-            this.navigation = pathNavigate;
-            this.pathNavigate.setCanFloat(true);
-            this.pathNavigate.setSwimSpeedFactor(2.0);
-            this.pathNavigate.getPathingOptions().setEnterDoors(true);
-            this.pathNavigate.getPathingOptions().setCanOpenDoors(true);
-            this.pathNavigate.setStuckHandler(PathingStuckHandler.createStuckHandler());
-        }
-        return pathNavigate;
+    protected PathNavigation createNavigation(Level level) {
+        return new SummonNavigation(this, level, 24); // It works within ten blocks of its home.
+    }
+
+    @Override
+    public SummonNavigation getNavigation() {
+        return (SummonNavigation) this.navigation;
     }
 
     @Override

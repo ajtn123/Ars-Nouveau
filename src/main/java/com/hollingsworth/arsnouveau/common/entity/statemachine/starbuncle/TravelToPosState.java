@@ -33,7 +33,7 @@ public class TravelToPosState extends StarbyState{
             return nextState;
         }
 
-        if(BlockUtil.distanceFrom(starbuncle.position().add(0, 0.5, 0), new Vec3(targetPos.getX() + 0.5, targetPos.getY() + 0.5, targetPos.getZ() + 0.5)) <= 2.5D && isDestinationStillValid(targetPos)){
+        if(BlockUtil.distanceFrom(starbuncle.position().add(0, 0.5, 0), new Vec3(targetPos.getX() + 0.5, targetPos.getY() + 0.5, targetPos.getZ() + 0.5)) <= Starbuncle.BLOCK_REACH && isDestinationStillValid(targetPos)){
             return onDestinationReached();
         }
 
@@ -41,7 +41,7 @@ public class TravelToPosState extends StarbyState{
     }
 
     public StarbyState setPath(BlockPos pos) {
-        starbuncle.getNavigation().tryMoveToBlockPos(pos, 1.3);
+        starbuncle.getNavigation().moveNear(pos, Starbuncle.BLOCK_REACH, 1.3);
         starbuncle.addGoalDebug(this, new DebugEvent("path_set", "path set to " + targetPos.toString()));
         if (starbuncle.getNavigation().getPath() != null && !starbuncle.getNavigation().getPath().canReach()) {
             starbuncle.addGoalDebug(this, new DebugEvent("unreachable", targetPos.toString()));

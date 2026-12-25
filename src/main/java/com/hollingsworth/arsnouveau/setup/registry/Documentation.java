@@ -20,7 +20,6 @@ import com.hollingsworth.arsnouveau.common.items.RitualTablet;
 import com.hollingsworth.arsnouveau.common.lib.LibBlockNames;
 import com.hollingsworth.arsnouveau.common.lib.RitualLib;
 import com.hollingsworth.arsnouveau.common.perk.EmptyPerk;
-import com.hollingsworth.arsnouveau.common.util.Log;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -760,7 +759,7 @@ public class Documentation {
 
         Search.initSearchIndex();
         long endTime = System.nanoTime();
-        Log.getLogger().info("Documentation loaded in {}ms", (endTime - startTime) / 1000000);
+        ArsNouveau.LOGGER.info("Documentation loaded in {}ms", (endTime - startTime) / 1000000);
     }
 
     private static DocEntry addPage(DocEntryBuilder builder){

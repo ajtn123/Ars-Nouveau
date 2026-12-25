@@ -7,12 +7,9 @@ import com.hollingsworth.arsnouveau.client.registry.ClientHandler;
 import com.hollingsworth.arsnouveau.common.advancement.ANCriteriaTriggers;
 import com.hollingsworth.arsnouveau.common.compat.ae2.ArsAE2;
 import com.hollingsworth.arsnouveau.common.entity.BubbleEntity;
-import com.hollingsworth.arsnouveau.common.entity.pathfinding.ClientEventHandler;
-import com.hollingsworth.arsnouveau.common.entity.pathfinding.FMLEventHandler;
 import com.hollingsworth.arsnouveau.common.event.BreezeEvent;
 import com.hollingsworth.arsnouveau.common.items.RitualTablet;
 import com.hollingsworth.arsnouveau.common.network.Networking;
-import com.hollingsworth.arsnouveau.common.util.Log;
 import com.hollingsworth.arsnouveau.common.world.Terrablender;
 import com.hollingsworth.arsnouveau.setup.ModSetup;
 import com.hollingsworth.arsnouveau.setup.config.Config;
@@ -43,6 +40,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +50,7 @@ import java.util.function.Supplier;
 @Mod(ArsNouveau.MODID)
 public class ArsNouveau {
     public static final String MODID = "ars_nouveau";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
     @SuppressWarnings("deprecation") // Has to be runForDist, SafeRunForDist will throw a sided crash
     public static IProxy proxy;
     public static boolean terrablenderLoaded = false;
@@ -69,7 +69,6 @@ public class ArsNouveau {
     });
     public static boolean isDebug = false && !FMLEnvironment.isProduction();
     public ArsNouveau(IEventBus modEventBus, ModContainer modContainer){
-        NeoForge.EVENT_BUS.addListener(FMLEventHandler::onServerStopped);
         NeoForge.EVENT_BUS.addListener(com.hollingsworth.arsnouveau.api.ANFakePlayer::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(com.hollingsworth.arsnouveau.api.ANFakePlayer::onServerStopped);
         terrablenderLoaded = ModList.get().isLoaded("terrablender");
@@ -84,9 +83,6 @@ public class ArsNouveau {
         if (ModList.get().isLoaded("ae2")) {
             ArsAE2.init(modEventBus);
             modContainer.registerConfig(ModConfig.Type.COMMON, ArsAE2.CONFIG, "ars_nouveau-ae2.toml");
-        }
-        if (FMLEnvironment.getDist().isClient()) {
-            NeoForge.EVENT_BUS.register(ClientEventHandler.class);
         }
         modEventBus.addListener(Networking::register);
         modEventBus.addListener(ModSetup::registerEvents);
@@ -166,7 +162,7 @@ public class ArsNouveau {
 
         });
         for(String warning : postLoadWarnings){
-            Log.getLogger().error(warning);
+            LOGGER.error(warning);
         }
     }
 

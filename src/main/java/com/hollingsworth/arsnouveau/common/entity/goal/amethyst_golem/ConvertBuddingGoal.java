@@ -34,7 +34,7 @@ public class ConvertBuddingGoal extends Goal {
     public void tick() {
         super.tick();
         usingTicks--;
-        golem.getNavigation().tryMoveToBlockPos(targetCluster, 1.0f);
+        golem.getNavigation().moveNear(targetCluster, 2, 1);
         if (usingTicks <= 0) {
             isDone = true;
             convert();

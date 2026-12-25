@@ -2,7 +2,6 @@ package com.hollingsworth.arsnouveau.common.entity.goal;
 
 import net.minecraft.server.level.ServerLevel;
 import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -54,7 +53,7 @@ public class AvoidEntityGoalMC<T extends LivingEntity> extends Goal {
             } else if (this.toAvoid.distanceToSqr(vector3d.x, vector3d.y, vector3d.z) < this.toAvoid.distanceToSqr(this.mob)) {
                 return false;
             } else {
-                this.mob.getNavigation().tryMoveToBlockPos(BlockPos.containing(vector3d.x, vector3d.y, vector3d.z), sprintSpeedModifier);
+                this.mob.getNavigation().moveTo(vector3d.x, vector3d.y, vector3d.z, sprintSpeedModifier);
                 return true;
             }
         }

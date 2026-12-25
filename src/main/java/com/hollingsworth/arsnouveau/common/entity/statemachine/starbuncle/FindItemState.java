@@ -3,10 +3,8 @@ package com.hollingsworth.arsnouveau.common.entity.statemachine.starbuncle;
 import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
 import com.hollingsworth.arsnouveau.common.entity.debug.DebugEvent;
 import com.hollingsworth.arsnouveau.common.entity.goal.carbuncle.StarbyTransportBehavior;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.pathfinder.Path;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -44,8 +42,7 @@ public class FindItemState extends StarbyState{
 
         Collections.shuffle(destList);
         for (ItemEntity e : destList) {
-            Path path = starbuncle.minecraftPathNav.createPath(BlockPos.containing(e.position()), 1, 9);
-            if (path != null && path.canReach()) {
+            if (starbuncle.getNavigation().canReach(e.blockPosition(), Starbuncle.ITEM_REACH, 9)) {
                 this.dest = e;
                 starbuncle.addGoalDebug(this, new DebugEvent("DestSet", "Dest set to " + e));
                 break;
@@ -93,9 +90,7 @@ public class FindItemState extends StarbyState{
             starbuncle.addGoalDebug(this, new DebugEvent("ItemRemoved", "Item removed during goal"));
             return new DecideStarbyActionState(starbuncle, behavior);
         }
-        starbuncle.minecraftPathNav.stop();
-        Path path = starbuncle.minecraftPathNav.createPath(BlockPos.containing(dest.position()), 1, 9);
-        if (path == null || !path.canReach()) {
+        if (!starbuncle.getNavigation().moveNear(dest.blockPosition(), Starbuncle.ITEM_REACH, 1.4)) {
             stuckTicks++;
             if (stuckTicks > 20 * 5) { // Give up after 5 seconds of being unpathable, in case we fall or jump into the air
                 itemStuck = true;
@@ -104,7 +99,6 @@ public class FindItemState extends StarbyState{
             return super.tick();
         }
 
-        starbuncle.getNavigation().moveTo(dest, 1.4d);
         starbuncle.addGoalDebug(this, new DebugEvent("PathTo", "Pathing to " + dest));
         return super.tick();
     }

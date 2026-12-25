@@ -42,7 +42,7 @@ public class DepositAmethystGoal extends Goal {
             isDone = true;
             deposit();
         }
-        golem.getNavigation().tryMoveToBlockPos(golem.getHome(), 1);
+        golem.getNavigation().moveNear(golem.getHome(), 2, 1);
     }
 
     public void deposit() {

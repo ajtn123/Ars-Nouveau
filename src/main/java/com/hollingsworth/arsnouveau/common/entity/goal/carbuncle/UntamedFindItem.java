@@ -1,11 +1,9 @@
 package com.hollingsworth.arsnouveau.common.entity.goal.carbuncle;
 
 import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.pathfinder.Path;
 import net.neoforged.neoforge.common.Tags;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -74,8 +72,7 @@ public class UntamedFindItem extends Goal {
         }
         Collections.shuffle(destList);
         for (ItemEntity e : destList) {
-            Path path = starbuncle.minecraftPathNav.createPath(BlockPos.containing(e.position()), 1, 9);
-            if (path != null && path.canReach()) {
+            if (starbuncle.getNavigation().canReach(e.blockPosition(), Starbuncle.ITEM_REACH, 9)) {
                 this.dest = e;
                 break;
             }
@@ -94,9 +91,7 @@ public class UntamedFindItem extends Goal {
             return;
         }
         timeFinding++;
-        starbuncle.minecraftPathNav.stop();
-        Path path = starbuncle.minecraftPathNav.createPath(BlockPos.containing(dest.position()), 1, 9);
-        if (path == null || !path.canReach()) {
+        if (!starbuncle.getNavigation().moveNear(dest.blockPosition(), Starbuncle.ITEM_REACH, 1.4)) {
             stuckTicks++;
             if (stuckTicks > 20 * 5) { // Give up after 5 seconds of being unpathable, in case we fall or jump into the air
                 itemStuck = true;
@@ -106,9 +101,7 @@ public class UntamedFindItem extends Goal {
         ItemStack itemstack = starbuncle.getHeldStack();
         if (!itemstack.isEmpty()) {
             itemStuck = true;
-            return;
         }
-        starbuncle.getNavigation().moveTo(dest, 1.4d);
     }
 
     @Override

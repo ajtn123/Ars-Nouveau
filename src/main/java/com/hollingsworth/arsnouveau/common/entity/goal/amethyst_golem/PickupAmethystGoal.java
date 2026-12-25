@@ -45,7 +45,7 @@ public class PickupAmethystGoal extends Goal {
             isDone = true;
             return;
         }
-        golem.getNavigation().tryMoveToBlockPos(targetEntity.blockPosition(), 1.0f);
+        golem.getNavigation().moveNear(targetEntity.blockPosition(), 1.5, 1);
 
         if (BlockUtil.distanceFrom(golem.blockPosition(), targetEntity.blockPosition()) <= 1.5) {
             collectStacks();
@@ -86,7 +86,7 @@ public class PickupAmethystGoal extends Goal {
         this.isDone = false;
         this.usingTicks = 80;
         for (ItemEntity entity : golem.level.getEntitiesOfClass(ItemEntity.class, new AABB(golem.getHome()).inflate(10), entity -> entity.getItem().is(SHARD_TAG))) {
-            golem.getNavigation().tryMoveToBlockPos(entity.blockPosition(), 1f);
+            golem.getNavigation().moveNear(entity.blockPosition(), 1.5, 1);
             targetEntity = entity;
             break;
         }

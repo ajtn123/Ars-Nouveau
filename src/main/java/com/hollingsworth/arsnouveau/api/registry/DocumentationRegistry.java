@@ -8,7 +8,6 @@ import com.hollingsworth.arsnouveau.common.lib.LibEntityNames;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAOE;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectLightning;
 import com.hollingsworth.arsnouveau.common.spell.method.MethodProjectile;
-import com.hollingsworth.arsnouveau.common.util.Log;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.CreativeTabRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
@@ -96,7 +95,7 @@ public class DocumentationRegistry {
      */
     public static DocEntry registerEntry(DocCategory category, DocEntry entry){
         if(!category.subCategories().isEmpty()){
-            Log.getLogger().error("Cannot register an entry to a category with subcategories");
+            ArsNouveau.LOGGER.error("Cannot register an entry to a category with subcategories");
             return entry;
         }
         entryMap.put(entry.id(), entry);

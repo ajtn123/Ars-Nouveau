@@ -31,7 +31,7 @@ public class GrowClusterGoal extends Goal {
         super.tick();
         usingTicks--;
         if (pathPos != null) {
-            golem.getNavigation().tryMoveToBlockPos(pathPos, 1.3f);
+            golem.getNavigation().moveNear(pathPos, 2, 1.3);
             if (BlockUtil.distanceFrom(golem.blockPosition(), pathPos) <= 2) {
                 golem.setImbueing(true);
                 golem.setImbuePos(pathPos);
@@ -48,7 +48,7 @@ public class GrowClusterGoal extends Goal {
         usingTicks = 120;
         isDone = false;
         BlockPos p = ArrayUtil.getRandomElement(golem.buddingBlocks);
-        golem.getNavigation().tryMoveToBlockPos(p, 1f);
+        golem.getNavigation().moveNear(p, 2, 1);
         pathPos = p;
         golem.goalState = AmethystGolem.AmethystGolemGoalState.GROW;
     }

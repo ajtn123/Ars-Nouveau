@@ -1,8 +1,8 @@
 package com.hollingsworth.arsnouveau.api.documentation.search;
 
+import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.documentation.entry.DocEntry;
 import com.hollingsworth.arsnouveau.api.registry.DocumentationRegistry;
-import com.hollingsworth.arsnouveau.common.util.Log;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -63,12 +63,12 @@ public class Search {
                 }
                 var reader = DirectoryReader.open(directory);
                 searcher = new IndexSearcher(reader);
-                Log.getLogger().info("Indexed {} guidebook documents", reader.numDocs());
+                ArsNouveau.LOGGER.info("Indexed {} guidebook documents", reader.numDocs());
             } finally {
                 if (searcher == null) directory.close();
             }
         } catch (Exception e) {
-            Log.getLogger().error("Failed to build the guidebook search index", e);
+            ArsNouveau.LOGGER.error("Failed to build the guidebook search index", e);
         }
     }
 

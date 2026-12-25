@@ -43,7 +43,7 @@ public class GoToBedState extends StarbyState{
     }
 
     public void setPath(double x, double y, double z, double speedIn) {
-        starbuncle.getNavigation().tryMoveToBlockPos(BlockPos.containing(x, y, z), 1.3);
+        starbuncle.getNavigation().moveNear(BlockPos.containing(x, y, z), Starbuncle.BED_REACH, speedIn);
         if (starbuncle.getNavigation().getPath() != null && !starbuncle.getNavigation().getPath().canReach()) {
             starbuncle.addGoalDebug(this, new DebugEvent("BedUnreachable", "Unreachable"));
             unreachable = true;
