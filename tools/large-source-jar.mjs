@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: LGPL-3.0-only
 // Run with Node 22.15 or newer. Only this source is needed to rebuild the art and geometry.
 import { writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';

@@ -103,8 +103,11 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.withType(Jar).configureEach {
-    from(['license.txt', 'THIRD-PARTY-NOTICES.md']) { into 'META-INF' }
-    from('LICENSES') { into 'META-INF/LICENSES' }
+    from('NOTICE.md') { into 'META-INF' }
+    into('META-INF/LICENSES') {
+        from('LICENSES')
+        from('license.txt') { rename { 'LGPL-3.0.txt' } }
+    }
 }
 
 tasks.named('jar', Jar) {
@@ -121,6 +124,9 @@ def shadowJar = tasks.named('shadowJar') {
     // Both lucene-core and lucene-sandbox provide postings formats. Let Shadow merge both descriptors.
     filesMatching('META-INF/services/**') { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
     mergeServiceFiles()
+    // Lucene's license and notice would look like the mod's own
+    filesMatching('META-INF/LICENSE.txt') { path = 'META-INF/LICENSES/Apache-2.0-Lucene.txt' }
+    filesMatching('META-INF/NOTICE.txt') { path = 'META-INF/LICENSES/Apache-2.0-Lucene-NOTICE.txt' }
 }
 
 publishing.publications {
