@@ -1,5 +1,6 @@
 plugins {
     id 'java-library'
+    id 'maven-publish'
     id 'net.neoforged.moddev' version "${moddev_version}"
     id 'com.gradleup.shadow' version '9.2.2'
 }
@@ -13,23 +14,53 @@ java {
     withSourcesJar()
 }
 
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://www.cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+    maven {
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup 'mezz.jei' }
+    }
+}
+
+sourceSets.main.resources.srcDir 'src/generated/resources'
+
 configurations {
+    // Lucene, which the guidebook search needs, goes into the JAR.
     shade
     implementation.extendsFrom shade
+}
+
+dependencies {
+    implementation 'curse.maven:geckolib-388172:9770647' // 5.5.3
+    implementation 'curse.maven:curios-309927:8463519' // 15.0.0
+    implementation 'maven.modrinth:patchouli:2CsnFLom' // 26.1-94
+    implementation 'maven.modrinth:terrablender:cWLGFrxw' // 26.1.2.0.3
+    compileOnly 'curse.maven:applied-energistics-2-223794:9676909' // 26.1.14-beta
+    compileOnly 'curse.maven:jade-324717:9156414' // 26.1.12
+    compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+
+    ['core', 'analysis-common', 'queryparser'].each { shade "org.apache.lucene:lucene-${it}:10.1.0" }
 }
 
 neoForge {
     version = neo_version
 
     mods {
-        ars_nouveau {
-            sourceSet sourceSets.main
-        }
+        ars_nouveau { sourceSet sourceSets.main }
     }
 
     runs {
         configureEach {
-            gameDirectory = file("runs/${name}")
+            gameDirectory = file("run/${name}")
         }
         client {
             client()
@@ -47,62 +78,28 @@ neoForge {
     }
 }
 
-sourceSets.main.resources.srcDir 'src/generated/resources'
-
-repositories {
-    mavenCentral()
-    maven { url = uri('https://cursemaven.com'); content { includeGroup 'curse.maven' } }
-    maven { url = uri('https://api.modrinth.com/maven'); content { includeGroup 'maven.modrinth' } }
-    maven {
-        url = uri('https://maven.blamejared.com/')
-        content {
-            includeGroup 'mezz.jei'
-        }
-    }
-}
-
-dependencies {
-    compileOnly 'org.jetbrains:annotations:26.0.2'
-    implementation 'curse.maven:geckolib-388172:9770647'
-    implementation 'curse.maven:curios-309927:8463519'
-    implementation 'maven.modrinth:patchouli:2CsnFLom'
-    implementation 'maven.modrinth:terrablender:cWLGFrxw'
-    compileOnly 'mezz.jei:jei-26.1.2-neoforge-api:29.54.0.123'
-    compileOnly 'curse.maven:jade-324717:9156414'
-    compileOnly 'curse.maven:applied-energistics-2-223794:9676909'
-
-    shade 'org.apache.lucene:lucene-core:10.1.0'
-    shade 'org.apache.lucene:lucene-analysis-common:10.1.0'
-    shade 'org.apache.lucene:lucene-queryparser:10.1.0'
-}
-
-tasks.named('downloadAssets', net.neoforged.nfrtgradle.DownloadAssets) {
-    javaExecutable = javaToolchains.launcherFor(java.toolchain).map { it.executablePath.asFile.absolutePath }
+tasks.named('downloadAssets') {
+    // ModDevGradle defaults this tool to Java 21. Use the project's JDK.
+    javaExecutable = javaToolchains.launcherFor(java.toolchain).map { it.executablePath.toString() }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-def licenseNotices = copySpec {
-    from(files('license.txt', 'THIRD-PARTY-NOTICES.md')) { into 'META-INF' }
+tasks.withType(Jar).configureEach {
+    from(['license.txt', 'THIRD-PARTY-NOTICES.md']) { into 'META-INF' }
     from('LICENSES') { into 'META-INF/LICENSES' }
-}
-
-tasks.named('processResources') {
-    with(licenseNotices)
-}
-
-tasks.named('sourcesJar') {
-    with(licenseNotices)
 }
 
 tasks.named('jar', Jar) {
     archiveClassifier = 'unshaded'
-    manifest.attributes('Implementation-Version': project.version)
+    // neoforge.mods.toml takes the version from here.
+    manifest.attributes 'Implementation-Version': project.version
 }
 
-tasks.named('shadowJar') {
+// The mod to ship, with Lucene inside
+def shadowJar = tasks.named('shadowJar') {
     archiveClassifier = ''
     configurations = [project.configurations.shade]
     relocate 'org.apache.lucene', 'org.apache.lucene.ars_nouveau'
@@ -111,6 +108,9 @@ tasks.named('shadowJar') {
     mergeServiceFiles()
 }
 
-tasks.named('assemble') {
-    dependsOn tasks.named('shadowJar')
+publishing.publications {
+    shaded(MavenPublication) {
+        artifactId = base.archivesName.get()
+        artifact shadowJar
+    }
 }
