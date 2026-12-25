@@ -1,3 +1,4 @@
 {
-  "parent": "ars_nouveau:block/large_source_jar/item"
+  "parent": "ars_nouveau:block/large_source_jar/item",
+  "gui_light": "side"
 }

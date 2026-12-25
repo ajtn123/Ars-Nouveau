@@ -1,5 +1,8 @@
 {
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
   "textures": {
+    "jar": "ars_nouveau:block/large_source_jar",
     "particle": "ars_nouveau:block/large_source_jar"
   },
   "elements": []
