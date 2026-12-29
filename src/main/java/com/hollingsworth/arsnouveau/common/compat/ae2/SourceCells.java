@@ -92,7 +92,12 @@ final class SourceCells {
 
         @Override
         public StorageCell getCellInventory(ItemStack stack, ISaveProvider saveProvider) {
+            // AE2 can query handlers directly without calling isCell first.
+            if (!isCell(stack)) return null;
             return new StorageCell() {
+                // The pack's AE2 fork queries these methods. Upstream AE2 lacks them.
+                public boolean isInfinite() { return true; }
+                public boolean isInfinite(AEKey key) { return key == SourceKey.INSTANCE; }
                 @Override public long insert(AEKey key, long amount, Actionable mode, IActionSource action) {
                     return key == SourceKey.INSTANCE ? amount : 0;
                 }
