@@ -156,7 +156,9 @@ public class ArsNouveau {
                 flowerPot.addPlant(pot.getKey().get(), pot::getValue);
             }
 
-            for (RitualTablet tablet : RitualRegistry.getRitualItemMap().values()){
+            for (RitualTablet tablet : RitualRegistry.getRitualItemMap().values()) {
+                // Addons can register a specialized dispenser during common setup.
+                if (DispenserBlock.DISPENSER_REGISTRY.containsKey(tablet)) continue;
                 DispenserBlock.registerBehavior(tablet, new DispenserRitualBehavior());
             }
 
