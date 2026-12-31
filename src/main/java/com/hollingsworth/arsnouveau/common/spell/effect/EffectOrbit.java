@@ -72,7 +72,7 @@ public class EffectOrbit extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Summons three orbiting projectiles around the target that will cast a spell on any entities it may hit. Additional projectiles, their speed, radius, and duration may be augmented. Sensitive will cause Orbit to hit blocks.";
+        return "Summons three orbiting projectiles around the target that will cast a spell on any entities they hit. Additional projectiles, their speed, radius, and duration may be augmented. Sensitive will cause Orbit to hit blocks.";
     }
 
     @NotNull

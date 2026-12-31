@@ -1,3 +1,14 @@
 {
-  "ars_nouveau.source_cell.not_empty": "请先清空魔源元件，再将其拆解。"
+  "ars_nouveau.armor_tier": "盔甲等级",
+  "ars_nouveau.dominion_wand.side_sensitive": "链接你点击的那一面",
+  "ars_nouveau.enchanting.any_item": "任意适用物品",
+  "ars_nouveau.enchanting.previous_level": "已有上一级附魔的物品",
+  "ars_nouveau.glyph.known": "你已经学会了这个魔符",
+  "ars_nouveau.glyph.unlocked": "已解锁%s",
+  "ars_nouveau.glyph.unlocked_all": "已解锁所有魔符",
+  "ars_nouveau.label": "%s：%s",
+  "ars_nouveau.list_separator": "、",
+  "ars_nouveau.redstone_relay.power": "信号强度：%s",
+  "ars_nouveau.source_cell.not_empty": "请先清空魔源元件，再将其拆解",
+  "ars_nouveau.turret.aimed": "炮塔已瞄准 %s, %s, %s"
 }

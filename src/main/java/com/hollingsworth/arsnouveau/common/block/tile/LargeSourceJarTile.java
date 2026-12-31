@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block.tile;
 
+import com.hollingsworth.arsnouveau.client.container.NumberFormatUtil;
 import com.hollingsworth.arsnouveau.common.block.LargeSourceJar;
 import com.hollingsworth.arsnouveau.common.capability.SourceStorage;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
@@ -160,8 +161,8 @@ public class LargeSourceJarTile extends SourceJarTile {
         List<LargeSourceJarTile> units = column();
         long stored = total(units);
         long capacity = units.size() * unitCapacity();
-        tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness", stored * 100 / capacity));
-        tooltip.add(Component.translatable("ars_nouveau.large_source_jar.amount", stored, capacity));
+        tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness", NumberFormatUtil.exact(stored * 100.0 / capacity)));
+        tooltip.add(Component.translatable("ars_nouveau.large_source_jar.amount", NumberFormatUtil.exact(stored), NumberFormatUtil.exact(capacity)));
     }
 
     private class ColumnStorage extends SourceStorage {

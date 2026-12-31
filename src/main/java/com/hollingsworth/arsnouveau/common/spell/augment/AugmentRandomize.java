@@ -30,6 +30,6 @@ public class AugmentRandomize extends AbstractAugment {
 
     @Override
     public String getBookDescription() {
-        return "Randomize the behavior of some glyphs. If used with spells like Place Block and Exchange, it will randomize the block that is placed between the blocks in your hotbar.";
+        return "Randomizes the behavior of some glyphs. If used with spells like Place Block and Exchange, it will randomize the block that is placed between the blocks in your hotbar.";
     }
 }

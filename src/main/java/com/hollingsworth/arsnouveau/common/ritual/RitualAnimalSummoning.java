@@ -120,7 +120,7 @@ public class RitualAnimalSummoning extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "Summon a random variety of wild animals native to the biome it's in.";
+        return "Summons a random variety of wild animals native to the biome the ritual is in.";
     }
 
     @Override

@@ -37,6 +37,6 @@ public class SaturationPerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Increases the saturation of consumed food by 30%% each level.";
+        return "Increases the saturation of consumed food by 30%% at level 1, 60%% at level 2, and 100%% at level 3.";
     }
 }

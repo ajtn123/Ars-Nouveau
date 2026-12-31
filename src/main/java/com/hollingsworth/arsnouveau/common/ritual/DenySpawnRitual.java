@@ -88,7 +88,7 @@ public class DenySpawnRitual extends RangeRitual {
 
     @Override
     public String getLangDescription() {
-        return "Denies hostile mobs from naturally spawning in a 32 block radius. Augment with rotten flesh to increase the radius by 1 each, up to 128. Costs source once a minute if a spawn is denied.";
+        return "Prevents hostile mobs from naturally spawning within a radius of 32 blocks. Each Rotten Flesh used to augment the ritual increases the radius by 1, up to 160. Costs source once a minute if a spawn is denied.";
     }
 
     @Override

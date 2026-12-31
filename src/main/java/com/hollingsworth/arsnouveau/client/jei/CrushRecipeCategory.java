@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.jei;
 
+import com.hollingsworth.arsnouveau.client.container.NumberFormatUtil;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.CrushRecipe;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectCrush;
 import mezz.jei.api.constants.VanillaTypes;
@@ -60,9 +61,9 @@ public class CrushRecipeCategory implements IRecipeCategory<CrushRecipe> {
         Font renderer = Minecraft.getInstance().font;
         for (int i = 0; i < recipe.outputs().size(); i++) {
             CrushRecipe.CrushOutput output = recipe.outputs().get(i);
-            matrixStack.text(renderer, Math.round(100 * output.chance() - 0.5f) + "%", 98, 11 + 17 * i, 10,false);
+            matrixStack.text(renderer, NumberFormatUtil.exact(100 * output.chance()) + "%", 98, 11 + 17 * i, 10,false);
             if(output.maxRange() > 1) {
-                matrixStack.text(renderer, "1-" + output.maxRange(), 75, 11 + 17 * i, 10,false);
+                matrixStack.text(renderer, "1–" + output.maxRange(), 75, 11 + 17 * i, 10,false);
             }
         }
     }

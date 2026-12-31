@@ -72,7 +72,7 @@ public class EffectWindshear extends AbstractEffect implements IDamageEffect {
 
     @Override
     public String getBookDescription() {
-        return "Deals damage to targets in the air, with an increasing amount based on how high the target is off the ground, up to 10 blocks. Targets on the ground take no damage.";
+        return "Deals damage to targets in the air. The damage increases by 1 for each block the target is above the ground, up to 11. Targets on the ground take no damage.";
     }
 
     @Override

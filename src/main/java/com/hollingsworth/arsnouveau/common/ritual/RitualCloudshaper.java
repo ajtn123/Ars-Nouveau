@@ -71,7 +71,7 @@ public class RitualCloudshaper extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "This ritual can change the weather at a moments notice. By default, this ritual will set the weather to clear. Augmenting with Gunpowder will cause it to rain, while a Lapis Block will cause it to storm.";
+        return "This ritual can change the weather at a moment's notice. By default, this ritual will set the weather to clear. Augmenting with Gunpowder will cause it to rain, while a Block of Lapis Lazuli will cause it to storm.";
     }
 
 

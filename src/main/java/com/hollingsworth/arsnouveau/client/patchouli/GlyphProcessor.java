@@ -7,6 +7,7 @@ import com.hollingsworth.arsnouveau.common.crafting.recipes.GlyphRecipe;
 import com.hollingsworth.arsnouveau.common.items.Glyph;
 import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -34,27 +35,18 @@ public class GlyphProcessor implements IComponentProcessor {
         }
         if (s.equals("schools")) {
             AbstractSpellPart part = ((Glyph) recipe.getOutput().getItem()).spellPart;
-            StringBuilder str = new StringBuilder(Component.translatable("ars_nouveau.spell_schools").getString() + ": ");
-            for (SpellSchool spellSchool : part.spellSchools) {
-                str.append(spellSchool.getTextComponent().getString()).append(",");
-            }
-            if (!part.spellSchools.isEmpty())
-                str = new StringBuilder(str.substring(0, str.length() - 1));
-            return IVariable.wrap(str.toString());
+            Component schools = ComponentUtils.formatList(part.spellSchools,
+                    Component.translatable("ars_nouveau.list_separator"), SpellSchool::getTextComponent);
+            return IVariable.wrap(Component.translatable("ars_nouveau.label",
+                    Component.translatable("ars_nouveau.spell_schools"), schools).getString());
         }
         if (s.equals("mana_cost")) {
             if (recipe.getOutput().getItem() instanceof Glyph) {
                 int cost = ((Glyph) recipe.getOutput().getItem()).spellPart.getCastingCost();
-                String costLang = "";
-                if (cost == 0)
-                    costLang = Component.translatable("ars_nouveau.mana_cost.none").getString();
-                if (cost < 20)
-                    costLang = Component.translatable("ars_nouveau.mana_cost.low").getString();
-                if (cost < 50)
-                    costLang = Component.translatable("ars_nouveau.mana_cost.medium").getString();
-                if (cost >= 50)
-                    costLang = Component.translatable("ars_nouveau.mana_cost.high").getString();
-                return IVariable.wrap(Component.translatable("ars_nouveau.casting_cost").getString() + ": " + costLang);
+                String amount = cost == 0 ? "none" : cost < 20 ? "low" : cost < 50 ? "medium" : "high";
+                return IVariable.wrap(Component.translatable("ars_nouveau.label",
+                        Component.translatable("ars_nouveau.casting_cost"),
+                        Component.translatable("ars_nouveau.mana_cost." + amount)).getString());
             }
             return IVariable.wrap("");
         }

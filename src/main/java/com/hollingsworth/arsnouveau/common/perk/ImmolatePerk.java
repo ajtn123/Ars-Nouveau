@@ -41,6 +41,6 @@ public class ImmolatePerk extends Perk implements IEffectResolvePerk {
 
     @Override
     public String getLangDescription() {
-        return "If the user is on fire or standing in fire, the fire will be extinguished when the user casts a spell and will be granted the Immolation potion effect. Fire spells will deal additional damage and last longer for each level of Immolation.";
+        return "If the user is on fire or standing in fire when casting a spell, the fire is extinguished and the user is granted Immolation. Fire spells deal additional damage and last longer for each level of Immolation.";
     }
 }

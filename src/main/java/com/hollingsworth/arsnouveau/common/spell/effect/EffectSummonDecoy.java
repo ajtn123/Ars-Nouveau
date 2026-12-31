@@ -68,7 +68,7 @@ public class EffectSummonDecoy extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Summons a decoy of yourself. Upon summoning, the decoy will attract any nearby mobs to attack it.";
+        return "Summons a decoy of yourself. Upon summoning, the decoy attracts any nearby mobs to attack it. Does not cause Summoning Sickness.";
     }
 
    @NotNull

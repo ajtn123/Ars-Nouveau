@@ -124,7 +124,7 @@ public class EffectRewind extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Rewinds an entity back in time to its previous locations and health. Can revert blocks that were moved with spells back into solid blocks. Glyphs that come after Rewind will be cast at the end of the rewind, as if they were Delayed.";
+        return "Rewinds an entity back in time to its previous locations and health. Can revert blocks that were moved with spells back into solid blocks. Glyphs that come after Rewind will be cast at the end of the rewind, as if they were delayed.";
     }
 
     @Override

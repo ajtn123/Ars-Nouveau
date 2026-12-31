@@ -401,7 +401,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			SlotStorage slot = getMenu().storageSlotList.get(slotIDUnderMouse);
 			if(slot.stack() != null) {
 				if (slot.stack().getQuantity() > 9999) {
-					ClientInfo.setTooltip(Component.translatable("tooltip.ars_nouveau.amount", slot.stack().getQuantity()));
+					ClientInfo.setTooltip(Component.translatable("tooltip.ars_nouveau.amount", NumberFormatUtil.exact(slot.stack().getQuantity())));
 				}
 				graphics.setTooltipForNextFrame(font, slot.stack().getActualStack(), mouseX, mouseY);
 				ClientInfo.setTooltip();

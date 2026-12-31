@@ -61,7 +61,7 @@ public class RitualPillagerRaid extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "Summons an illager raid when used inside a village. An Emerald may be used to increase the difficulty of the raid to the maximum amount, making Totems of the Undying accessible on easier difficulties. Augmenting has no effect on Hard difficulty.";
+        return "Summons an illager raid when used inside a village. An Emerald may be used to increase the difficulty of the raid to the maximum, making Totems of Undying accessible on easier difficulties. Augmenting has no effect on Hard difficulty.";
     }
 
     @Override

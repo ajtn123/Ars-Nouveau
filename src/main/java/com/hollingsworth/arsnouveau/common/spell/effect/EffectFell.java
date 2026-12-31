@@ -103,7 +103,7 @@ public class EffectFell extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Harvests entire trees, mushrooms, cactus, and other vegetation. Can be amplified with Amplify to break materials of higher hardness. AOE will increase the number of blocks that may be broken at one time.";
+        return "Harvests entire trees, mushrooms, cacti, and other vegetation. Can be amplified with Amplify to break materials of higher hardness. AOE will increase the number of blocks that may be broken at one time.";
     }
 
    @NotNull

@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau.common.block.tile;
 
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
+import com.hollingsworth.arsnouveau.client.container.NumberFormatUtil;
 import com.hollingsworth.arsnouveau.common.block.SourceJar;
 import com.hollingsworth.arsnouveau.common.items.data.PotionJarData;
 import com.hollingsworth.arsnouveau.common.util.PotionUtil;
@@ -117,7 +118,7 @@ public class PotionJarTile extends ModdedTile implements ITooltipProvider, IWand
             tooltip.add(potion.getHoverName());
         }
         PotionContents.addPotionTooltip(data.getAllEffects(), tooltip::add, 1.0F, 20.0f);
-        tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness", (getAmount() * 100) / this.getMaxFill()));
+        tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness", NumberFormatUtil.exact(getAmount() * 100.0 / this.getMaxFill())));
         if (isLocked)
             tooltip.add(Component.translatable("ars_nouveau.locked"));
     }

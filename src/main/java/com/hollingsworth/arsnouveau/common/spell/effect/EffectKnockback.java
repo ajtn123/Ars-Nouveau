@@ -124,7 +124,7 @@ public class EffectKnockback extends AbstractEffect {
         map.put(AugmentAmplify.INSTANCE, "Increases the knockback strength.");
         map.put(AugmentDampen.INSTANCE, "Decreases the knockback strength.");
         map.put(AugmentSensitive.INSTANCE, "Prevents blocks from being moved.");
-        map.put(AugmentExtract.INSTANCE, "Knockback the target away from the caster instead of towards the caster's look.");
+        map.put(AugmentExtract.INSTANCE, "Knocks the target away from the caster instead of toward the caster's look.");
     }
 
     @Override

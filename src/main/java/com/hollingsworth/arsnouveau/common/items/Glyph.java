@@ -49,12 +49,12 @@ public class Glyph extends ModItem {
         IPlayerCap playerDataCap = CapabilityRegistry.getPlayerDataCap(playerIn);
         if (playerDataCap != null) {
             if (playerDataCap.knowsGlyph(spellPart) || GlyphRegistry.getDefaultStartingSpells().contains(spellPart)) {
-                playerIn.sendSystemMessage(Component.literal("You already know this spell!"));
+                playerIn.sendSystemMessage(Component.translatable("ars_nouveau.glyph.known"));
                 return super.use(worldIn, playerIn, handIn);
             } else if (playerDataCap.unlockGlyph(spellPart)) {
                 CapabilityRegistry.EventHandler.syncPlayerCap(playerIn);
                 playerIn.getItemInHand(handIn).shrink(1);
-                playerIn.sendSystemMessage(Component.literal("Unlocked " + this.spellPart.getName()));
+                playerIn.sendSystemMessage(Component.translatable("ars_nouveau.glyph.unlocked", Component.translatable(this.spellPart.getLocalizationKey())));
             }
         }
         return super.use(worldIn, playerIn, handIn);

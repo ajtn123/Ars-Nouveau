@@ -137,7 +137,7 @@ public class RotatingTurretTile extends BasicSpellTurretTile implements IWandabl
 
         updateBlock();
         ParticleUtil.beam(blockPos, getBlockPos(), level);
-        PortUtil.sendMessageNoSpam(playerEntity, Component.literal("Turret now aims to " + blockPos.toShortString()));
+        PortUtil.sendMessageNoSpam(playerEntity, Component.translatable("ars_nouveau.turret.aimed", blockPos.getX(), blockPos.getY(), blockPos.getZ()));
     }
 
     public static double angleBetween(Vec3 a, Vec3 b) {

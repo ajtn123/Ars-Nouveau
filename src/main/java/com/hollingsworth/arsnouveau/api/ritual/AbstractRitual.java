@@ -99,7 +99,7 @@ public abstract class AbstractRitual {
         }
         List<String> list = new ArrayList<>();
         for (String s : map.keySet()) {
-            list.add(s + " x " + map.get(s));
+            list.add(map.get(s) + " × " + s);
         }
         return list;
     }

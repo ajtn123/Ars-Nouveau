@@ -106,7 +106,7 @@ public class EffectIgnite extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Sets blocks and mobs on fire for a short time. Sensitive will summon Mage Fire, a shorter lived fire that will not spread or destroy blocks.";
+        return "Sets blocks and mobs on fire for a short time. Sensitive will summon Mage Fire, a shorter-lived fire that will not spread or destroy blocks.";
     }
 
    @NotNull

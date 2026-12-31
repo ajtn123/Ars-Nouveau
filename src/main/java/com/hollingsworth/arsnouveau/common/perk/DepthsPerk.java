@@ -31,7 +31,7 @@ public class DepthsPerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Greatly increases the amount of time you may breathe underwater by reducing the chance your air will decrease. If this perk is in slot 3 or higher, you will no longer lose air and your swim speed is greatly increased. Stacks with Respiration Enchantments.";
+        return "Greatly increases the time you can breathe underwater by reducing the chance that your air decreases. In a level 3 slot, you no longer lose air, and your swim speed is greatly increased. Stacks with Respiration.";
     }
 
     @Override

@@ -175,7 +175,7 @@ public class EffectCrush extends AbstractEffect implements IDamageEffect {
 
     @Override
     public String getBookDescription() {
-        return "Turns stone into gravel, and gravel into sand. Will also crush flowers into bonus dye. Need Sensitive to work on items. For full recipe support, see JEI. Will also harm entities and deals bonus damage to entities that are swimming.";
+        return "Turns stone into gravel, and gravel into sand. Will also crush flowers into bonus dye. Needs Sensitive to work on items. For full recipe support, see JEI. Will also harm entities and deals bonus damage to entities that are swimming.";
     }
 
     @Override

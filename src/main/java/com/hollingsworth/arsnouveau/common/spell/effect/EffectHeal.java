@@ -95,7 +95,7 @@ public class EffectHeal extends AbstractEffect implements IDamageEffect {
 
     @Override
     public String getBookDescription() {
-        return "Heals a small amount of health and consumes hunger from the caster. When used on Undead, the spell will deal an equal amount of magic damage.";
+        return "Heals a small amount of health and consumes hunger from the caster. When used on undead, the spell will deal an equal amount of magic damage.";
     }
 
    @NotNull

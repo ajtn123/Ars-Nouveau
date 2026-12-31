@@ -76,7 +76,7 @@ public class RitualWildenSummoning extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "Without augments, this ritual will summon a random variety of Wilden monsters for a short duration. When augmented with a Wilden Spike, Wilden Horn, and a Wilden Wing, this ritual will summon the Wilden Chimera, a challenging and destructive monster. Note: If summoning the chimera, this ritual will destroy blocks around the brazier.";
+        return "Without augments, this ritual will summon a random variety of Wilden for a short duration. When augmented with a Wilden Spike, a Wilden Horn, and a Wilden Wing, this ritual will summon the Wilden Chimera, a challenging and destructive monster. Note: If summoning the Chimera, this ritual will destroy blocks around the brazier.";
     }
 
     @Override

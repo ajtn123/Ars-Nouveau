@@ -150,7 +150,7 @@ public class EffectFangs extends AbstractEffect implements IDamageEffect {
 
     @Override
     public String getBookDescription() {
-        return "Summons Evoker Fangs in the direction where the spell was targeted. Using fangs on your self will spawn them in an area around you.";
+        return "Summons Evoker Fangs in the direction where the spell was targeted. Using Fangs on yourself will spawn them in an area around you.";
     }
 
    @NotNull

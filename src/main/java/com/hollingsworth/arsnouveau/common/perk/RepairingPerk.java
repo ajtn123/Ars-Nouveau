@@ -36,6 +36,6 @@ public class RepairingPerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Allows the wearer to repair ANY magical armor or enchanters item by consuming Mana over time. Additional levels increase the speed at which the items repair. This perk applies to all relevant items, not only the item with this perk.";
+        return "Allows the wearer to repair any magical armor or Enchanter's item by consuming mana over time. Additional levels increase the speed at which the items repair. This perk applies to all relevant items, not only the item with this perk.";
     }
 }

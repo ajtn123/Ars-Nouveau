@@ -106,7 +106,7 @@ public class EffectFirework extends AbstractEffect implements IDamageEffect {
 
     @Override
     public String getBookDescription() {
-        return "Creates a firework at the location or entity. Amplify will add Firework Stars, while Extend Time will add additional flight time. If a firework exists in the casters inventory, the created firework will mimic the held one. Spell Turrets with Touch will create fireworks as if they were dispensed.";
+        return "Creates a firework at the location or entity. Amplify will add Firework Stars, while Extend Time will add additional flight time. If a firework exists in the caster's inventory, the created firework will mimic the held one. Spell Turrets with Touch will create fireworks as if they were dispensed.";
     }
 
    @NotNull

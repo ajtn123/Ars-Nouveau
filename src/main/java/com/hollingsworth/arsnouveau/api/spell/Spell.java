@@ -213,7 +213,7 @@ public class Spell {
                 str.append(spellPart.getLocaleName());
             }
             if (i < recipe.size() - 1) {
-                str.append(" -> ");
+                str.append(" → ");
             }
         }
         return str.toString();

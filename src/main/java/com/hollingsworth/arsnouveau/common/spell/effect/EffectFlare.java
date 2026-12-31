@@ -152,7 +152,7 @@ public class EffectFlare extends AbstractEffect implements IDamageEffect {
 
     @Override
     public String getBookDescription() {
-        return "When used on an entity or block that is on fire or afflicted with Blasting, Cinders will explode around the target, dealing damage and creating Mage Fire nearby. Mage Fire cannot spread to blocks and is short lived. Entities with Blasting will immediately explode for extra strength.";
+        return "When used on an entity or block that is on fire or afflicted with Blasting, cinders will explode around the target, dealing damage and creating Mage Fire nearby. Mage Fire cannot spread to blocks and is short-lived. Entities with Blasting will immediately explode for extra strength.";
     }
 
     @Override

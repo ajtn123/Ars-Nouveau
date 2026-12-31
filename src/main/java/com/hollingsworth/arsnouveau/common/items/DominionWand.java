@@ -12,6 +12,7 @@ import com.hollingsworth.arsnouveau.client.gui.radial_menu.RadialMenu;
 import com.hollingsworth.arsnouveau.client.gui.radial_menu.RadialMenuSlot;
 import com.hollingsworth.arsnouveau.client.gui.utils.RenderUtils;
 import com.hollingsworth.arsnouveau.common.items.data.DominionWandData;
+import com.hollingsworth.arsnouveau.common.items.data.WarpScrollData;
 import com.hollingsworth.arsnouveau.common.network.HighlightAreaPacket;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketUpdateDominionWand;
@@ -23,7 +24,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -176,19 +176,16 @@ public class DominionWand extends ModItem implements IRadialProvider {
             lines.accept(Component.translatable("ars_nouveau.dominion_wand.position_stored", getGlobalPosString(data.getValidPos())));
         }
 
-        if (data.strict()) lines.accept(Component.literal("Side-Sensitive"));
+        if (data.strict()) lines.accept(Component.translatable("ars_nouveau.dominion_wand.side_sensitive"));
     }
 
-    public static String getPosString(BlockPos pos) {
-        return Component.translatable("ars_nouveau.position", pos.getX(), pos.getY(), pos.getZ()).getString();
+    public static Component getPosString(BlockPos pos) {
+        return Component.translatable("ars_nouveau.position", pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public static String getGlobalPosString(GlobalPos globalPos) {
+    public static Component getGlobalPosString(GlobalPos globalPos) {
         BlockPos pos = globalPos.pos();
-        Identifier dimLoc = globalPos.dimension().identifier();
-        String translationKey = dimLoc.getPath() + "." + dimLoc.getNamespace() + ".name";
-        String translation = Component.translatable(translationKey).getString();
-        return Component.translatable("ars_nouveau.global_position", pos.getX(), pos.getY(), pos.getZ(), translation.equals(translationKey) ? dimLoc.toString() : translation).getString();
+        return Component.translatable("ars_nouveau.global_position", pos.getX(), pos.getY(), pos.getZ(), WarpScrollData.dimensionName(globalPos.dimension().identifier()));
     }
 
     @Override

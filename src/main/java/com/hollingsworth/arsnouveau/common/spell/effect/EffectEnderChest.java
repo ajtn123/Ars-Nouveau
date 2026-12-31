@@ -41,7 +41,7 @@ public class EffectEnderChest extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Opens your personal ender chest inventory from anywhere.";
+        return "Opens your personal Ender Chest inventory from anywhere.";
     }
 
     @Override

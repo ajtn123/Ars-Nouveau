@@ -85,8 +85,7 @@ public class EffectLightning extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Summons a lightning bolt at the location. Entities struck will be given the Shocked effect. Shocked causes all additional lightning damage to deal bonus damage, and increases the level of Shocked up to III. Lightning also deals bonus damage to entities that are wet or wearing RF powered items. " +
-                "Can be augmented with Amplify, Dampen, and Extend Time.";
+        return "Summons a lightning bolt at the location. Entities struck will be given the Shocked effect. Shocked causes all additional lightning damage to deal bonus damage, and increases the level of Shocked up to III. Lightning also deals bonus damage to entities that are wet or wearing RF-powered items. Can be augmented with Amplify, Dampen, and Extend Time.";
     }
 
    @NotNull

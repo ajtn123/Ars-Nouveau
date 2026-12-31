@@ -30,7 +30,7 @@ public class MagicResistPerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Reduces the amount of magic damage taken by a flat amount each level.";
+        return "Reduces the magic damage taken by 2 per level.";
     }
 
 }

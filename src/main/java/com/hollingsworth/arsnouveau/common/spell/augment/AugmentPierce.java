@@ -23,6 +23,6 @@ public class AugmentPierce extends AbstractAugment {
 
     @Override
     public String getBookDescription() {
-        return "When applied to the Projectile spell, projectiles may continue through their path an additional time after hitting a mob or block. Causes certain effects to also target the block behind them, like Break. Combines with AOE to provide depth.";
+        return "When applied to the Projectile spell, projectiles may continue along their path one more time after hitting a mob or block. Causes certain effects to also target the block behind them, like Break. Combines with AOE to provide depth.";
     }
 }

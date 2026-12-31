@@ -82,7 +82,7 @@ public class EffectDelay extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Delays the resolution of effects placed to the right of this spell for a few moments. The delay may be increased with the Extend Time augment, or decreased with Duration Down.";
+        return "Delays the resolution of effects placed to the right of this spell for a few moments. The delay may be increased with the Extend Time augment, or decreased with Reduce Time.";
     }
 
     @Override

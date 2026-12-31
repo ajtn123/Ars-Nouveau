@@ -128,7 +128,7 @@ public class EffectBreak extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Breaks blocks of an average hardness. Can be amplified to increase the harvest level. Sensitive will simulate breaking blocks with Shears instead of a pickaxe. Spell turrets combine item drops at the center of the broken area.";
+        return "Breaks blocks of an average hardness. Can be amplified to increase the harvest level. Sensitive will simulate breaking blocks with Shears instead of a pickaxe. Spell Turrets combine item drops at the center of the broken area.";
     }
 
     @Override

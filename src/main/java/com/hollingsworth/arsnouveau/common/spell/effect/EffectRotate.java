@@ -36,7 +36,7 @@ public class EffectRotate extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Rotates a block or an entity clockwise. If augmented with sensitive it will change the axis of the block (if possible) or force the entity to turn their look. Dampen will rotate counter-clockwise.";
+        return "Rotates a block or an entity clockwise. If augmented with Sensitive, it changes the axis of the block (if possible) or forces the entity to turn its head. Dampen rotates counter-clockwise.";
     }
 
     @Override

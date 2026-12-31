@@ -102,8 +102,7 @@ public class EffectSummonUndead extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Summons a number of Skeleton allies that will attack nearby hostile enemies. These Skeletons will last a short time until they begin to take damage, but time may be extended with the " +
-                "Extend Time augment.  Additionally, their summoned weapons are changed using augments, use Amplify to give it a better sword, or Pierce to give it a bow.  Adding Split after the effect will add to the number of summoned skeletons.";
+        return "Summons a number of Skeleton allies that attack nearby hostile enemies. These Skeletons last a short time until they begin to take damage, but the time may be extended with Extend Time. Their weapons are changed with augments: use Amplify to give them a better sword, or Pierce to give them a bow. Adding Split increases the number of summoned Skeletons.";
     }
 
    @NotNull

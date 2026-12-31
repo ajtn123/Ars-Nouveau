@@ -25,6 +25,6 @@ public class GlidingPerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Allows you to glide as if you are wearing an elytra. Must be equipped in a slot of at least level 3.";
+        return "Allows you to glide as if you were wearing an Elytra. Requires a level 3 slot.";
     }
 }

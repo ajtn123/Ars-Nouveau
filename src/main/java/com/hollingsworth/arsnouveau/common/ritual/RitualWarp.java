@@ -63,7 +63,7 @@ public class RitualWarp extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "Warps all nearby entities to the location on a warp scroll. Before starting the ritual, you must first augment the ritual with an inscribed Warp Scroll.";
+        return "Warps all nearby entities to the location on a Warp Scroll. Before starting the ritual, you must first augment it with an inscribed Warp Scroll.";
     }
 
     @Override

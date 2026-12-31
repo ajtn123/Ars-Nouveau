@@ -1,3 +1,14 @@
 {
-  "ars_nouveau.source_cell.not_empty": "Empty the Source cell before disassembling it."
+  "ars_nouveau.armor_tier": "Armor tier",
+  "ars_nouveau.dominion_wand.side_sensitive": "Links the side you click",
+  "ars_nouveau.enchanting.any_item": "Any compatible item",
+  "ars_nouveau.enchanting.previous_level": "Item with the previous level",
+  "ars_nouveau.glyph.known": "You already know this glyph",
+  "ars_nouveau.glyph.unlocked": "Unlocked %s",
+  "ars_nouveau.glyph.unlocked_all": "Unlocked all glyphs",
+  "ars_nouveau.label": "%s: %s",
+  "ars_nouveau.list_separator": ", ",
+  "ars_nouveau.redstone_relay.power": "Signal strength: %s",
+  "ars_nouveau.source_cell.not_empty": "Empty the Source cell before disassembling it",
+  "ars_nouveau.turret.aimed": "Turret aimed at %s, %s, %s"
 }

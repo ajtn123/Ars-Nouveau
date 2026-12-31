@@ -83,7 +83,7 @@ public class EffectGravity extends AbstractEffect implements IPotionEffect {
 
     @Override
     public String getBookDescription() {
-        return "Causes blocks and entities to fall. When augmented with Extend Time, players will have their flight disabled and will obtain the Gravity effect. While afflicted with Gravity, entities will rapidly fall and take double falling damage.";
+        return "Causes blocks and entities to fall. When augmented with Extend Time, players will have their flight disabled and will obtain the Gravity effect. While afflicted with Gravity, entities will rapidly fall and take double fall damage.";
     }
 
     @Override

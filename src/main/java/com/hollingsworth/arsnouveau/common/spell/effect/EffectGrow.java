@@ -73,7 +73,7 @@ public class EffectGrow extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Causes plants to accelerate in growth as if they were bonemealed.";
+        return "Accelerates the growth of plants as if they were bonemealed.";
     }
 
    @NotNull

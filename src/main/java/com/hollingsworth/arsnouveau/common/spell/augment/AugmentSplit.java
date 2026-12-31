@@ -23,6 +23,6 @@ public class AugmentSplit extends AbstractAugment {
 
     @Override
     public String getBookDescription() {
-        return "Causes multiple projectiles to be cast at once. Each projectile applies a set of effects.";
+        return "Casts multiple projectiles at once. Each projectile applies its own set of effects.";
     }
 }

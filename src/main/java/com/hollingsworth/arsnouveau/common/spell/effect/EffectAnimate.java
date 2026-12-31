@@ -92,7 +92,7 @@ public class EffectAnimate extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Animates a block to fight for you. The animated block will convert to a falling block when it dies. Costs a large amount of mana, but does not grant Summoning Sickness";
+        return "Animates a block to fight for you. The animated block converts to a falling block when it dies. Costs a large amount of mana, but does not cause Summoning Sickness.";
     }
     @Override
     protected @NotNull Set<AbstractAugment> getCompatibleAugments() {

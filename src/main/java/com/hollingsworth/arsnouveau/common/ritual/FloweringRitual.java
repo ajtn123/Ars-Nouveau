@@ -58,7 +58,7 @@ public class FloweringRitual extends FeaturePlacementRitual {
 
     @Override
     public String getLangDescription() {
-        return "Populates the nearby area with flowers and grass. Augmenting with a source gem will increase the radius by 1 for each gem. Augmenting with sand will replace flowers with Cactus and Dead Bushes.";
+        return "Populates the nearby area with flowers and grass. Augmenting with a Source Gem will increase the radius by 1 for each gem. Augmenting with Sand will replace flowers with Cacti and Dead Bushes.";
     }
 
     @Override

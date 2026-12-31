@@ -57,16 +57,19 @@ public record WarpScrollData(Optional<BlockPos> pos, String dimension, Vec2 rota
         if(crossDim) {
             String dimId = dimension();
             if (dimId != null) {
-                Identifier resourceLocation = Identifier.tryParse(dimId);
-                // Ars Nouveau has names for the vanilla worlds only. Others use NeoForge's keys.
-                pTooltipAdder.accept(resourceLocation.getNamespace().equals(Identifier.DEFAULT_NAMESPACE) ?
-                        Component.translatable(resourceLocation.getPath() + "." + resourceLocation.getNamespace() + ".name") :
-                        Component.translatableWithFallback(resourceLocation.toLanguageKey(Level.TRANSLATION_PREFIX), dimId));
+                pTooltipAdder.accept(dimensionName(Identifier.parse(dimId)));
             }
         }
         if (!ServerConfig.ENABLE_WARP_PORTALS.get()) {
             pTooltipAdder.accept(Component.translatable("ars_nouveau.warp_scroll.disabled_warp_portal").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
         }
+    }
+
+    /** The name of a world. Ars Nouveau has names for the vanilla worlds only. Others use NeoForge's keys. */
+    public static Component dimensionName(Identifier dimension) {
+        return dimension.getNamespace().equals(Identifier.DEFAULT_NAMESPACE) ?
+                Component.translatable(dimension.getPath() + "." + dimension.getNamespace() + ".name") :
+                Component.translatableWithFallback(dimension.toLanguageKey(Level.TRANSLATION_PREFIX), dimension.toString());
     }
 
     @Override

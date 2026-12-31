@@ -68,8 +68,7 @@ public class EffectRune extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Places a rune on the ground that will cast the spell on targets that touch the rune. Unlike runes placed by Runic Chalk, these runes are temporary " +
-                "and cannot be recharged. When using Item Pickup, items are deposited into adjacent inventories. Sensitive will cause the rune to use the Owner's inventory for pickup and usage instead. Players with Magic Find will be able to read spells inscribed on runes.";
+        return "Places a rune on the ground that will cast the spell on targets that touch the rune. Unlike runes placed by Runic Chalk, these runes are temporary and cannot be recharged. When using Item Pickup, items are deposited into adjacent inventories. Sensitive will cause the rune to use the owner's inventory for pickup and usage instead. Players with Magic Find will be able to read spells inscribed on runes.";
     }
 
     @Override

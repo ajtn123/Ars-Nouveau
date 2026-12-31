@@ -252,7 +252,7 @@ public class EffectInteract extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Interacts with blocks or entities as it were a player. Useful for reaching levers, chests, or animals. Sensitive will use your off-hand item on the block or entity.";
+        return "Interacts with blocks or entities as if it were a player. Useful for reaching levers, chests, or animals. Sensitive will use your off-hand item on the block or entity.";
     }
 
     @Override

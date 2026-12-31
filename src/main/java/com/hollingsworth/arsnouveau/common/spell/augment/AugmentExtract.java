@@ -23,6 +23,6 @@ public class AugmentExtract extends AbstractAugment {
 
     @Override
     public String getBookDescription() {
-        return "Applies a silk-touch effect to Break and causes Explosion to not destroy blocks that drop. Cannot be combined with Fortune.";
+        return "Applies a Silk Touch effect to Break and causes Explosion to not destroy blocks that drop. Cannot be combined with Luck.";
     }
 }

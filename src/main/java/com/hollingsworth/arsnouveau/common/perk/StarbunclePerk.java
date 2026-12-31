@@ -32,6 +32,6 @@ public class StarbunclePerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Increases the speed of the player by 20%% each level.";
+        return "Increases the speed of the player by 20%% per level.";
     }
 }

@@ -113,7 +113,7 @@ public class EffectRedstone extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Places a temporary block of redstone with configurable power and duration. Augment with Sensitive to set the target block as a power source for itself and surrounding blocks. Dampen and Amplify will adjust the power from the base value of 10.";
+        return "Places a temporary block of redstone with configurable power and duration. Augment with Sensitive to set the target block as a power source for itself and surrounding blocks. Dampen and Amplify will adjust the power from its base value of 10.";
     }
 
     @Override

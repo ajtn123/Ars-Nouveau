@@ -126,7 +126,7 @@ public class RitualHarvest extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "Casts the Harvest effect on nearby crops. Consumes source each time a set of crops are harvested. If an inventory is adjacent to the brazier, the items will be deposited in them before dropping on the ground.";
+        return "Casts the Harvest effect on nearby crops. Consumes source each time a set of crops is harvested. If an inventory is adjacent to the brazier, the items will be deposited into it instead of dropping on the ground.";
     }
 
     @Override

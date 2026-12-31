@@ -50,7 +50,7 @@ public class EffectHex extends AbstractEffect implements IPotionEffect {
 
     @Override
     public String getBookDescription() {
-        return "Applies the Hex effect. Hex increases any damage taken by a small amount while the user is afflicted by poison, wither, fire, or when frozen. Additionally, Hex cuts the rate of Mana Regeneration and healing in half.";
+        return "Applies the Hex effect. While the target is poisoned, withered, burning, shocked, or frozen, Hex increases any damage it takes by 0.5, plus 0.33 for each additional level. Hex also halves any healing the target receives.";
     }
 
     @Override

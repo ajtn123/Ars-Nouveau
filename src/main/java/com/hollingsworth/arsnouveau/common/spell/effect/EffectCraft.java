@@ -61,7 +61,7 @@ public class EffectCraft extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Opens the crafting menu.";
+        return "Opens a crafting menu.";
     }
 
    @NotNull

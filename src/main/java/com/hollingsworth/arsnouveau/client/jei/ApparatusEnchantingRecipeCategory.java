@@ -32,8 +32,8 @@ public class ApparatusEnchantingRecipeCategory extends EnchantingApparatusRecipe
 
         Level level = Minecraft.getInstance().level;
         ItemStack dummy = recipe.enchantLevel > 1 ? EnchantmentHelper.createBook(new EnchantmentInstance(HolderHelper.unwrap(level, recipe.enchantmentKey), recipe.enchantLevel-1)) : Items.BOOK.getDefaultInstance();
-        Component message = recipe.enchantLevel == 1 ? Component.literal("Any compatible item") : Component.literal("Needs lower level enchantment");
-        dummy.set(DataComponents.CUSTOM_NAME, message); //TODO Translatable
+        Component message = Component.translatable(recipe.enchantLevel == 1 ? "ars_nouveau.enchanting.any_item" : "ars_nouveau.enchanting.previous_level");
+        dummy.set(DataComponents.CUSTOM_NAME, message);
 
         builder.addSlot(RecipeIngredientRole.INPUT, 48, 45).addItemStack(dummy);
 

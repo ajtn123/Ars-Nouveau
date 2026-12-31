@@ -16,7 +16,7 @@ public class TotemPerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Once every time you sleep, you will nullify death a single time as if holding a Totem of the Undying. Requires a tier 3 slot.";
+        return "Once every time you sleep, you will nullify death a single time as if holding a Totem of Undying. Requires a level 3 slot.";
     }
 
     @Override

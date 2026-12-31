@@ -256,7 +256,7 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
 
     @Override
     public void getTooltip(List<Component> tooltip) {
-        tooltip.add(Component.literal("current power: " + currentPower));
+        tooltip.add(Component.translatable("ars_nouveau.redstone_relay.power", currentPower));
         if (powering.isEmpty()) {
             tooltip.add(Component.translatable("ars_nouveau.relay.no_to"));
         } else {

@@ -28,6 +28,6 @@ public class WhirlisprigFamiliarHolder extends AbstractFamiliarHolder {
 
     @Override
     public String getBookDescription() {
-        return "Whirlisprigs will reduce the cost of Elemental Earth glyphs by half, and grants bonus saturation when consuming food. Obtained by performing the Ritual of Binding near a Whirlisprig.";
+        return "Whirlisprigs reduce the cost of Elemental Earth glyphs by half and grant bonus saturation when you consume food. Obtained by performing the Ritual of Binding near a Whirlisprig.";
     }
 }

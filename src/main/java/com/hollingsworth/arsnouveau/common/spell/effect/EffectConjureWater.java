@@ -112,7 +112,7 @@ public class EffectConjureWater extends AbstractEffect implements IPotionEffect 
 
     @Override
     public String getBookDescription() {
-        return "Places water at a location or extinguishes entities on fire. If augmented with extend time, it will keep entities wet for a longer period of time.";
+        return "Places water at a location or extinguishes entities on fire. If augmented with Extend Time, it will keep entities wet for a longer period of time.";
     }
 
     @Override

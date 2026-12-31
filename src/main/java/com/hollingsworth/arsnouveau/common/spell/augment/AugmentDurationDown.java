@@ -32,6 +32,6 @@ public class AugmentDurationDown extends AbstractAugment {
 
     @Override
     public String getBookDescription() {
-        return "Reduces the duration of spells like potion effects, delay, redstone signal, and others.";
+        return "Reduces the duration of spells such as potion effects, Delay, Redstone Signal, and others.";
     }
 }

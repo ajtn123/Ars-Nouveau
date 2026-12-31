@@ -90,7 +90,7 @@ public class EffectIntangible extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Causes blocks to temporarily turn into air. Can be modified with Amplify for blocks of higher hardness, AOE, Duration Down, and Extend Time.";
+        return "Causes blocks to temporarily turn into air. Can be modified with Amplify for blocks of higher hardness, AOE, Reduce Time, and Extend Time.";
     }
 
    @NotNull

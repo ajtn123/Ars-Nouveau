@@ -80,7 +80,7 @@ public class EffectDispel extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Removes any potion effects on the target. When used on a witch at half health, the witch will vanish in return for a Wixie shard. Will also dispel tamed summons back into their charm.";
+        return "Removes any potion effects on the target. When used on a Witch at half health or less, the Witch will vanish in return for a Wixie Token. Will also dispel tamed summons back into their charm.";
     }
 
     @NotNull

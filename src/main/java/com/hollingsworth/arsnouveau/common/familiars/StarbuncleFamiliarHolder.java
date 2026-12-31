@@ -29,6 +29,6 @@ public class StarbuncleFamiliarHolder extends AbstractFamiliarHolder {
 
     @Override
     public String getBookDescription() {
-        return "A Starbuncle familiar that will grant you Speed 2. Additionally, using a Golden Nugget on the starbuncle will consume it and grant the owner a short duration of Scrying for Gold Ore. Obtained by performing the Ritual of Binding near a Starbuncle.";
+        return "A Starbuncle familiar grants you Speed II. Using a Gold Nugget on the Starbuncle consumes it and grants you 3 minutes of Scrying for Gold Ore. Obtained by performing the Ritual of Binding near a Starbuncle.";
     }
 }

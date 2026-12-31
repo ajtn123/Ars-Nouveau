@@ -102,6 +102,6 @@ public class RitualScrying extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "Grants vision of a given block through any other block for a given time. White particles signify you are very close, green is semi-far, and blue particles are blocks very far from you.  To complete the ritual, throw any block of your choice before starting. You may also add a Manipulation Essence to increase the duration to 15 minutes.";
+        return "Reveals a given block through any other block for 5 minutes. The color of the particles shows how far above or below you the block is: multicolored below 30 blocks, green from 30 blocks, and blue from 60 blocks. To perform the ritual, throw in any block of your choice before starting. You may also add a Manipulation Essence to increase the duration to 15 minutes.";
     }
 }

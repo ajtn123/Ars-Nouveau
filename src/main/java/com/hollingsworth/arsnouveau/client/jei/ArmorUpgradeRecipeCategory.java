@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau.client.jei;
 
 import com.hollingsworth.arsnouveau.api.perk.PerkSlot;
 import com.hollingsworth.arsnouveau.api.registry.PerkRegistry;
+import com.hollingsworth.arsnouveau.client.container.NumberFormatUtil;
 import com.hollingsworth.arsnouveau.common.armor.AnimatedMagicArmor;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.ArmorUpgradeRecipe;
 import com.hollingsworth.arsnouveau.common.items.data.ArmorPerkHolder;
@@ -87,6 +88,6 @@ public class ArmorUpgradeRecipeCategory extends EnchantingApparatusRecipeCategor
         graphics.text(renderer, Component.translatable("ars_nouveau.tier", 1 + recipe.tier), 0, 0, 10,false);
 
         if (recipe.consumesSource())
-            graphics.text(renderer, Component.translatable("ars_nouveau.source", recipe.sourceCost()), 0, 100, 10,false);
+            graphics.text(renderer, Component.translatable("ars_nouveau.source", NumberFormatUtil.exact(recipe.sourceCost())), 0, 100, 10,false);
     }
 }

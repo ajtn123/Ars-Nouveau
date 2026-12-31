@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.jei;
 
+import com.hollingsworth.arsnouveau.client.container.NumberFormatUtil;
 import com.hollingsworth.arsnouveau.common.crafting.recipes.EnchantingApparatusRecipe;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import mezz.jei.api.constants.VanillaTypes;
@@ -56,6 +57,6 @@ public class EnchantingApparatusRecipeCategory<T extends EnchantingApparatusReci
         background.draw(guiGraphics, 0, 0);
         Font renderer = Minecraft.getInstance().font;
         if (recipe.consumesSource())
-            guiGraphics.text(renderer, Component.translatable("ars_nouveau.source", recipe.sourceCost()), 0, 100, 10,false);
+            guiGraphics.text(renderer, Component.translatable("ars_nouveau.source", NumberFormatUtil.exact(recipe.sourceCost())), 0, 100, 10,false);
     }
 }

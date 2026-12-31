@@ -30,6 +30,6 @@ public class SpellDamagePerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Grants an increasing amount of Spell Damage each level.";
+        return "Increases Spell Damage by 2 per level.";
     }
 }

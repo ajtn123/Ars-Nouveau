@@ -39,7 +39,7 @@ public class RitualGravity extends RangeEffectRitual {
 
     @Override
     public String getLangDescription() {
-        return "Grants nearby players the Gravity effect, forcing them to the ground for a short time. If the player is nearby, this ritual will refresh their gravity debuff. Each time this ritual grants or refreshes gravity, it will expend source from nearby jars.";
+        return "Grants nearby players the Gravity effect, forcing them to the ground for 60 seconds. If the player is nearby, this ritual will refresh their Gravity effect. Each time this ritual grants or refreshes Gravity, it will expend source from nearby jars.";
     }
 
     @Override

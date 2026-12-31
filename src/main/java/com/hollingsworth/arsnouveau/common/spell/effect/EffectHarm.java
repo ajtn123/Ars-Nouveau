@@ -68,7 +68,7 @@ public class EffectHarm extends AbstractEffect implements IDamageEffect, IPotion
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentExtendTime.INSTANCE, "Applies Poison instead of dealing damage, increases the duration.");
+        map.put(AugmentExtendTime.INSTANCE, "Applies Poison instead of dealing damage and increases its duration.");
         map.put(AugmentDurationDown.INSTANCE, "Decreases the duration of Poison applied.");
         map.put(AugmentAmplify.INSTANCE, "Increases damage dealt, or the level of Poison applied.");
     }
@@ -80,7 +80,7 @@ public class EffectHarm extends AbstractEffect implements IDamageEffect, IPotion
 
     @Override
     public String getBookDescription() {
-        return "A spell you start with. Damages a target. May be increased by Amplify, or applies the Poison debuff when using Extend Time. Note, multiple Harms without a delay will not apply due to invincibility on hit.";
+        return "A glyph you start with. Damages a target. The damage may be increased with Amplify, or use Extend Time to apply the Poison debuff. Note: multiple Harms without a delay will not apply due to invincibility on hit.";
     }
 
     @NotNull

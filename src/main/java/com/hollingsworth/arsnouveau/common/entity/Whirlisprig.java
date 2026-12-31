@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.ArsNouveau;
@@ -190,12 +191,8 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
             }
             WhirlisprigTile tile = getTile();
             if (tile.ignoreItems != null && !tile.ignoreItems.isEmpty()) {
-                StringBuilder status = new StringBuilder();
-                status.append(Component.translatable("ars_nouveau.whirlisprig.ignore_list").getString());
-                for (ItemStack i : tile.ignoreItems) {
-                    status.append(i.getHoverName().getString()).append(" ");
-                }
-                PortUtil.sendMessage(player, Component.literal(status.toString()));
+                PortUtil.sendMessage(player, Component.translatable("ars_nouveau.whirlisprig.ignore_list")
+                        .append(ComponentUtils.formatList(tile.ignoreItems, Component.translatable("ars_nouveau.list_separator"), ItemStack::getHoverName)));
             }
 
             return InteractionResult.SUCCESS;

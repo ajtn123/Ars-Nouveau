@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.api.util.EquipmentUtil;
 import com.hollingsworth.arsnouveau.api.event.SpellModifierEvent;
 import com.hollingsworth.arsnouveau.api.item.ISpellModifierItem;
 import com.hollingsworth.arsnouveau.api.util.CuriosUtil;
+import com.hollingsworth.arsnouveau.client.container.NumberFormatUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -59,11 +60,11 @@ public class SpellStats {
 
     public List<Component> addTooltip(List<Component> components) {
         if (this.damageModifier != 0.0d)
-            components.add(Component.translatable("tooltip.ars_nouveau.spell_damage", this.damageModifier).setStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)));
+            components.add(Component.translatable("tooltip.ars_nouveau.spell_damage", NumberFormatUtil.exact(this.damageModifier)).setStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)));
         if (this.getDurationMultiplier() != 0.0d)
-            components.add(Component.translatable("tooltip.ars_nouveau.duration_modifier", this.getDurationMultiplier()).setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN)));
+            components.add(Component.translatable("tooltip.ars_nouveau.duration_modifier", NumberFormatUtil.exact(this.getDurationMultiplier())).setStyle(Style.EMPTY.withColor(ChatFormatting.GREEN)));
         if (this.amplification != 0.0d)
-            components.add(Component.translatable("tooltip.ars_nouveau.amp_modifier", this.amplification).setStyle(Style.EMPTY.withColor(ChatFormatting.RED)));
+            components.add(Component.translatable("tooltip.ars_nouveau.amp_modifier", NumberFormatUtil.exact(this.amplification)).setStyle(Style.EMPTY.withColor(ChatFormatting.RED)));
 
         return components;
     }

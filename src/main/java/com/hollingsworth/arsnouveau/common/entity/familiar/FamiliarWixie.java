@@ -75,7 +75,7 @@ public class FamiliarWixie extends FlyingFamiliarEntity implements IAnimationLis
                         PotionUtil.applyContents(contents, player, player, player);
                         ItemStack potionStack = new ItemStack(Items.POTION);
                         potionStack.set(DataComponents.POTION_CONTENTS, contents);
-                        PortUtil.sendMessage(player, Component.translatable("ars_nouveau.wixie_familiar.applied", potionStack.getHoverName().getString()));
+                        PortUtil.sendMessage(player, Component.translatable("ars_nouveau.wixie_familiar.applied", potionStack.getHoverName()));
                         Networking.sendToNearbyClient(level(), this, new PacketAnimEntity(this.getId(), EntityWixie.Animations.CAST.ordinal()));
                         ParticleUtil.spawnPoof((ServerLevel) level(), player.blockPosition().above());
                         stack.shrink(1);

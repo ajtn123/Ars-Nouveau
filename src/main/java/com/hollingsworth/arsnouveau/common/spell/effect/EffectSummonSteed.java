@@ -87,7 +87,7 @@ public class EffectSummonSteed extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Summons a saddled horse that will vanish after a few minutes. AOE will increase the amount summoned, while Extend Time will increase the duration of the summon. Applies Summoning Sickness to the caster, and cannot be cast while afflicted by this Sickness.";
+        return "Summons a saddled horse that will vanish after 5 minutes. AOE will increase the number summoned, while Extend Time will increase the duration of the summon. Applies Summoning Sickness to the caster, and cannot be cast while afflicted by this Sickness.";
     }
 
    @NotNull

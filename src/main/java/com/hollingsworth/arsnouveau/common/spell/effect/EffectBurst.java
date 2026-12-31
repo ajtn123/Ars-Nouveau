@@ -35,7 +35,7 @@ public class EffectBurst extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Resolves the spell in a spherical area around the target. Augment with Sensitive to target blocks instead of entities and Dampen to make an empty sphere. Augment with AOE to increase the radius. ";
+        return "Resolves the spell in a spherical area around the target. Augment with Sensitive to target blocks instead of entities and Dampen to make an empty sphere. Augment with AOE to increase the radius.";
     }
 
     @Override

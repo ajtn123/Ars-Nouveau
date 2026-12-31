@@ -47,15 +47,15 @@ public class LearnGlyphCommand {
             if (glyph == null) {
                 if (playerCap == null) continue;
                 playerCap.setKnownGlyphs(GlyphRegistry.getSpellpartMap().values().stream().filter(g -> !g.defaultedStarterGlyph()).toList());
-                player.sendSystemMessage(Component.literal("Unlocked all glyphs"));
+                player.sendSystemMessage(Component.translatable("ars_nouveau.glyph.unlocked_all"));
             } else {
                 AbstractSpellPart spellPart = GlyphRegistry.getSpellPart(glyph);
                 if (spellPart.defaultedStarterGlyph()) continue;
                 boolean learned = playerCap.unlockGlyph(spellPart);
                 if (learned) {
-                    player.sendSystemMessage(Component.literal("Unlocked " + spellPart.getName()));
+                    player.sendSystemMessage(Component.translatable("ars_nouveau.glyph.unlocked", Component.translatable(spellPart.getLocalizationKey())));
                 } else {
-                    player.sendSystemMessage(Component.literal("Glyph already known"));
+                    player.sendSystemMessage(Component.translatable("ars_nouveau.glyph.known"));
                 }
             }
 

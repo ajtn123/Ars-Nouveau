@@ -28,6 +28,6 @@ public class DrygmyFamiliarHolder extends AbstractFamiliarHolder {
 
     @Override
     public String getBookDescription() {
-        return "A Drygmy familiar will increase the damage of Earth spells by 2, and has a chance to increase the amount of looting when slaying enemies. Obtained by performing the Ritual of Binding near a Drygmy.";
+        return "A Drygmy familiar increases the damage of Elemental Earth spells by 2 and grants Drygmy's Blessing, which increases the loot from slain enemies. Obtained by performing the Ritual of Binding near a Drygmy.";
     }
 }

@@ -100,7 +100,7 @@ public class RitualMobCapture extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "Captures a nearby entity and places it into any nearby placed Containment Jars. After the first capture, this ritual requires additional source to continue. Mobs and jars must be within 3 blocks of the brazier.";
+        return "Captures nearby entities and places them into nearby Containment Jars. After the first capture, this ritual requires additional source to continue. Jars must be within 3 blocks of the brazier, and entities within 5 blocks of a jar.";
     }
 
     @Override

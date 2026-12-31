@@ -242,7 +242,7 @@ public class EffectWololo extends AbstractEffect {
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
         map.put(AugmentRandomize.INSTANCE, "Randomizes the color of the dye used.");
-        map.put(AugmentSensitive.INSTANCE, "Dyes the targets armor.");
+        map.put(AugmentSensitive.INSTANCE, "Dyes the target's armor.");
     }
 
     public static Map<ParticleColor, Item> vanillaColors = new HashMap<>();

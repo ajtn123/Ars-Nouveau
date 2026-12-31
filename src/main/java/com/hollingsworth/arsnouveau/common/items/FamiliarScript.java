@@ -54,7 +54,7 @@ public class FamiliarScript extends ModItem {
 
     @Override
     public @NotNull Component getName(@NotNull ItemStack pStack) {
-        return Component.translatable("ars_nouveau.bound_script", familiar.getLangName().getString());
+        return Component.translatable("ars_nouveau.bound_script", familiar.getLangName());
     }
 
     @Override

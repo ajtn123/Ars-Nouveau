@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.block;
 
+import com.hollingsworth.arsnouveau.client.container.NumberFormatUtil;
 import com.hollingsworth.arsnouveau.common.block.tile.PotionJarTile;
 import com.hollingsworth.arsnouveau.common.util.ItemUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
@@ -131,7 +132,7 @@ public class PotionJar extends ModBlock implements SimpleWaterloggedBlock, Entit
             tooltip.accept(potionItem.getHoverName());
         }
         PotionContents.addPotionTooltip(data.getAllEffects(), tooltip, 1.0F, tickRate);
-        tooltip.accept(Component.translatable("ars_nouveau.source_jar.fullness", (fill * 100) / 10000));
+        tooltip.accept(Component.translatable("ars_nouveau.source_jar.fullness", NumberFormatUtil.exact(fill * 100 / 10000.0)));
     }
 
     @Override

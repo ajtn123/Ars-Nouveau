@@ -70,7 +70,7 @@ public class EffectSummonWolves extends AbstractEffect {
 
     @Override
     public String getBookDescription() {
-        return "Summons two wolves that will fight with you. Extend Time will increase the amount of time on the summons. Applies Summoning Sickness to the caster, preventing other summoning magic.";
+        return "Summons two wolves that fight with you. Extend Time increases the duration of the summons. Applies Summoning Sickness to the caster, preventing other summoning magic.";
     }
 
     @Override

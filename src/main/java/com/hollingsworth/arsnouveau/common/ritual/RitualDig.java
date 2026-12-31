@@ -79,7 +79,7 @@ public class RitualDig extends AbstractRitual {
 
     @Override
     public String getLangDescription() {
-        return "Digs four adjacent holes to bedrock, dropping any blocks.";
+        return "Digs four adjacent holes down to bedrock, dropping any blocks.";
     }
 
     @Override

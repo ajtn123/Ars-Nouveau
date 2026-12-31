@@ -30,6 +30,6 @@ public class LootingPerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Grants an additional stack of looting.";
+        return "Grants an additional level of looting per level.";
     }
 }

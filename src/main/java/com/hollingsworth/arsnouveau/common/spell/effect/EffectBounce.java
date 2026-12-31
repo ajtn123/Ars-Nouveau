@@ -47,7 +47,7 @@ public class EffectBounce extends AbstractEffect implements IPotionEffect {
 
     @Override
     public String getBookDescription() {
-        return "Gives players the Bounce effect, causing them to bounce upwards upon falling. Amplification of Bounce will preserve additional forward facing motion per bounce.";
+        return "Gives players the Bounce effect, causing them to bounce upwards upon falling. Amplification of Bounce will preserve additional forward motion per bounce.";
     }
 
    @NotNull

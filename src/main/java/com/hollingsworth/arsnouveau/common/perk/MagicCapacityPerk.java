@@ -30,6 +30,6 @@ public class MagicCapacityPerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Increases the users maximum mana by 10%% per level.";
+        return "Increases the wearer's maximum mana by 10%% per level.";
     }
 }

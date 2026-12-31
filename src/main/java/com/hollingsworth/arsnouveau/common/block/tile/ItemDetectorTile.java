@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
 import com.hollingsworth.arsnouveau.api.item.inv.ItemTransfer;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
+import com.hollingsworth.arsnouveau.client.container.NumberFormatUtil;
 import com.hollingsworth.arsnouveau.client.particle.ColorPos;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
@@ -14,6 +15,7 @@ import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -121,7 +123,7 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
                 return;
             }
             if(BlockUtil.distanceFrom(storedPos, worldPosition) > 30){
-                PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.storage.inv_too_far"));
+                PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.storage.inv_too_far", 30));
                 return;
             }
             connectedPos = storedPos.immutable();
@@ -133,7 +135,7 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
     @Override
     public void onWanded(Player playerEntity) {
         inverted = !inverted;
-        PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.item_detector.inverted", inverted));
+        PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.item_detector.inverted", yesNo(inverted)));
         updateBlock();
         level.updateNeighborsAt(worldPosition, BlockRegistry.ITEM_DETECTOR.get());
     }
@@ -173,15 +175,19 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
 
     @Override
     public void getTooltip(List<Component> tooltip) {
-        tooltip.add(Component.translatable("ars_nouveau.item_detector.count", (inverted ? "< " : "> ") + neededCount));
+        tooltip.add(Component.translatable("ars_nouveau.item_detector.count", (inverted ? "≤ " : "> ") + NumberFormatUtil.exact(neededCount)));
         if(filterStack.getItem() instanceof ItemScroll){
             ItemScrollData scrollData =  filterStack.getOrDefault(DataComponentRegistry.ITEM_SCROLL_DATA, new ItemScrollData(List.of()));
             for (ItemStack s : scrollData.getItems()) {
-                tooltip.add(Component.literal(s.getHoverName().getString()).withStyle(ChatFormatting.GOLD));
+                tooltip.add(Component.translatable("ars_nouveau.item_detector.item", s.getHoverName()).withStyle(ChatFormatting.GOLD));
             }
         }else {
-            tooltip.add(Component.translatable("ars_nouveau.item_detector.item", filterStack.getHoverName().getString()).withStyle(ChatFormatting.GOLD));
+            tooltip.add(Component.translatable("ars_nouveau.item_detector.item", filterStack.getHoverName()).withStyle(ChatFormatting.GOLD));
         }
-        tooltip.add(Component.translatable("ars_nouveau.item_detector.powered", getPoweredState()));
+        tooltip.add(Component.translatable("ars_nouveau.item_detector.powered", yesNo(getPoweredState())));
+    }
+
+    private static Component yesNo(boolean value) {
+        return value ? CommonComponents.GUI_YES : CommonComponents.GUI_NO;
     }
 }

@@ -44,7 +44,7 @@ public class EffectGlide extends AbstractEffect implements IPotionEffect {
 
     @Override
     public String getBookDescription() {
-        return "Grants the Glide effect, allowing the wearer to fly as if they were wearing an Elytra. ";
+        return "Grants the Glide effect, allowing the target to fly as if wearing an Elytra.";
     }
 
     @Override

@@ -4,6 +4,7 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.Format;
+import java.util.Locale;
 
 public class NumberFormatUtil {
 	private static final int DIVISION_BASE = 1000;
@@ -17,6 +18,11 @@ public class NumberFormatUtil {
 		format_.setDecimalFormatSymbols(symbols);
 		format_.setRoundingMode(RoundingMode.DOWN);
 		format = format_;
+	}
+
+	/** The exact number with thousands separators and at most three decimals. */
+	public static String exact(Number number) {
+		return new DecimalFormat("#,##0.###", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(number);
 	}
 
 	public static String formatNumber(long number) {

@@ -34,6 +34,6 @@ public class StepHeightPerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Increases step height by one for each level.";
+        return "Increases your step height by 1 block per level.";
     }
 }

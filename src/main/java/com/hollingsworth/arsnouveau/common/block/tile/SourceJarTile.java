@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau.common.block.tile;
 
 import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.source.AbstractSourceMachine;
+import com.hollingsworth.arsnouveau.client.container.NumberFormatUtil;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
 import com.hollingsworth.arsnouveau.common.block.SourceJar;
 import com.hollingsworth.arsnouveau.common.capability.SourceStorage;
@@ -57,6 +58,6 @@ public class SourceJarTile extends AbstractSourceMachine implements ITooltipProv
 
     @Override
     public void getTooltip(List<Component> tooltip) {
-        tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness", getSourceLong() * 100 / getMaxSourceLong()));
+        tooltip.add(Component.translatable("ars_nouveau.source_jar.fullness", NumberFormatUtil.exact(getSourceLong() * 100.0 / getMaxSourceLong())));
     }
 }
