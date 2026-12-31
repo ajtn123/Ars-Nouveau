@@ -71,7 +71,7 @@ public class EffectHeal extends AbstractEffect implements IDamageEffect {
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
         map.put(AugmentAmplify.INSTANCE, "Increases the amount of healing done or damage dealt to undead.");
-        map.put(AugmentDampen.INSTANCE, "Decreases the amount of healing done or damage dealt to undead.");
+        map.put(AugmentDampen.INSTANCE, "Reduces the amount of healing done or damage dealt to undead.");
     }
 
     @Override

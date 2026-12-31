@@ -487,7 +487,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
 
         if (player.getMainHandItem().getItem() instanceof BlockItem blockItem) {
             data.pathBlock = blockItem.getBlock();
-            setPathBlockDesc(Component.translatable(data.pathBlock.getDescriptionId()).getString());
+            setPathBlockDesc(data.pathBlock.getDescriptionId());
             PortUtil.sendMessage(player, Component.translatable("ars_nouveau.starbuncle.path"));
         }
 
@@ -602,7 +602,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         if (data.color != null)
             this.entityData.set(COLOR, data.color);
         if (data.pathBlock != null) {
-            setPathBlockDesc(Component.translatable(data.pathBlock.getDescriptionId()).getString());
+            setPathBlockDesc(data.pathBlock.getDescriptionId());
         }
         if (data.cosmetic != null && !data.cosmetic.isEmpty())
             this.entityData.set(HEAD_COSMETIC, data.cosmetic);
@@ -658,7 +658,7 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
         if (dynamicBehavior != null)
             dynamicBehavior.getTooltip(tooltip::add);
         if (pathBlockDesc() != null && !pathBlockDesc().isEmpty()) {
-            tooltip.add(Component.translatable("ars_nouveau.starbuncle.pathing", this.entityData.get(PATH_BLOCK)));
+            tooltip.add(Component.translatable("ars_nouveau.starbuncle.pathing", Component.translatable(pathBlockDesc())));
         }
     }
 

@@ -58,9 +58,9 @@ public class EffectLightning extends AbstractEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentExtendTime.INSTANCE, "Increases the duration of the lightning bolt.");
-        map.put(AugmentDurationDown.INSTANCE, "Decreases the duration of the lightning bolt.");
-        map.put(AugmentDampen.INSTANCE, "Decreases the damage of the lightning bolt.");
+        map.put(AugmentExtendTime.INSTANCE, "Extends the duration of the lightning bolt.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduces the duration of the lightning bolt.");
+        map.put(AugmentDampen.INSTANCE, "Reduces the damage of the lightning bolt.");
         map.put(AugmentAmplify.INSTANCE, "Increases the damage of the lightning bolt.");
     }
 

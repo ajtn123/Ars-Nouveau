@@ -71,10 +71,10 @@ public class EffectBubble extends AbstractEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentExtendTime.INSTANCE, "Increases the duration of the bubble.");
+        map.put(AugmentExtendTime.INSTANCE, "Extends the duration of the bubble.");
         map.put(AugmentAmplify.INSTANCE, "Increases the damage of the bubble when popped.");
-        map.put(AugmentDampen.INSTANCE, "Decreases the damage of the bubble when popped.");
-        map.put(AugmentDurationDown.INSTANCE, "Decreases the duration of the bubble.");
+        map.put(AugmentDampen.INSTANCE, "Reduces the damage of the bubble when popped.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduces the duration of the bubble.");
     }
 
     @Override

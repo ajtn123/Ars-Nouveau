@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.item.ICasterTool;
 import com.hollingsworth.arsnouveau.api.mana.IManaCap;
@@ -59,7 +60,7 @@ public class SpellArrow extends ArrowItem {
 
     @Override
     public void appendHoverText(ItemStack pStack, TooltipContext pContext, TooltipDisplay display, Consumer<Component> lines, TooltipFlag pTooltipFlag) {
-        lines.accept(Component.translatable("ars_nouveau.spell_arrow.desc"));
+        lines.accept(Component.translatable("ars_nouveau.spell_arrow.desc").withStyle(ChatFormatting.GRAY));
         var spell = new Spell().mutable();
         for (int i = 0; i < numParts; i++) {
             spell.recipe.add(part);

@@ -163,7 +163,7 @@ public class EffectCrush extends AbstractEffect implements IDamageEffect {
         addDamageAugmentDescriptions(map);
         addBlockAoeAugmentDescriptions(map);
         map.put(AugmentAmplify.INSTANCE, "Increases damage dealt and the harvest level.");
-        map.put(AugmentDampen.INSTANCE, "Decreases damage dealt and the harvest level.");
+        map.put(AugmentDampen.INSTANCE, "Reduces damage dealt and the harvest level.");
         map.put(AugmentSensitive.INSTANCE, "Crush will also target items nearby.");
     }
 

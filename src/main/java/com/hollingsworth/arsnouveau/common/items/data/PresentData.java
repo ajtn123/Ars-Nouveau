@@ -37,7 +37,7 @@ public record PresentData(String name, Optional<UUID> uuid) implements TooltipPr
     public void addToTooltip(Item.TooltipContext pContext, Consumer<Component> pTooltipAdder, TooltipFlag pTooltipFlag, net.minecraft.core.component.DataComponentGetter components) {
         if(uuid().isPresent()){
             if(uuid().get().equals(ArsNouveau.proxy.getPlayer().getUUID())){
-                pTooltipAdder.accept(Component.translatable("ars_nouveau.present.give"));
+                pTooltipAdder.accept(Component.translatable("ars_nouveau.present.give").withStyle(ChatFormatting.GRAY));
             }else {
                 pTooltipAdder.accept(Component.translatable("ars_nouveau.present.from", name()).withStyle(ChatFormatting.GOLD));
             }

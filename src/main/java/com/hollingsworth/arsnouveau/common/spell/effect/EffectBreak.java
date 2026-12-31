@@ -121,14 +121,14 @@ public class EffectBreak extends AbstractEffect {
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
         addBlockAoeAugmentDescriptions(map);
-        map.put(AugmentSensitive.INSTANCE, "Breaks blocks with Shears instead of a pickaxe.");
-        map.put(AugmentDampen.INSTANCE, "Decreases the harvest level.");
+        map.put(AugmentSensitive.INSTANCE, "Breaks blocks with shears instead of a pickaxe.");
+        map.put(AugmentDampen.INSTANCE, "Reduces the harvest level.");
         map.put(AugmentAmplify.INSTANCE, "Increases the harvest level.");
     }
 
     @Override
     public String getBookDescription() {
-        return "Breaks blocks of an average hardness. Can be amplified to increase the harvest level. Sensitive will simulate breaking blocks with Shears instead of a pickaxe. Spell Turrets combine item drops at the center of the broken area.";
+        return "Breaks blocks of an average hardness. Can be amplified to increase the harvest level. Sensitive will simulate breaking blocks with shears instead of a pickaxe. Spell Turrets combine item drops at the center of the broken area.";
     }
 
     @Override

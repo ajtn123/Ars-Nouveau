@@ -108,8 +108,8 @@ public class EffectRewind extends AbstractEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentExtendTime.INSTANCE, "Increases the duration to rewind.");
-        map.put(AugmentDurationDown.INSTANCE, "Decreases the duration to rewind.");
+        map.put(AugmentExtendTime.INSTANCE, "Extends the duration to rewind.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduces the duration to rewind.");
     }
 
     public int getEntityMaxTrackingTicks(){

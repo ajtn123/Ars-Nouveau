@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerLevel;
 import java.util.function.Consumer;
@@ -165,18 +166,18 @@ public class DominionWand extends ModItem implements IRadialProvider {
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext world, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag p_77624_4_) {
         DominionWandData data = stack.getOrDefault(DataComponentRegistry.DOMINION_WAND, new DominionWandData());
         if (data.storedEntityId() == DominionWandData.NULL_ENTITY) {
-            lines.accept(Component.translatable("ars_nouveau.dominion_wand.no_entity"));
+            lines.accept(Component.translatable("ars_nouveau.dominion_wand.no_entity").withStyle(ChatFormatting.GRAY));
         } else {
-            lines.accept(Component.translatable("ars_nouveau.dominion_wand.entity_stored"));
+            lines.accept(Component.translatable("ars_nouveau.dominion_wand.entity_stored").withStyle(ChatFormatting.GRAY));
         }
 
         if (data.storedPos().isEmpty()) {
-            lines.accept(Component.translatable("ars_nouveau.dominion_wand.no_location"));
+            lines.accept(Component.translatable("ars_nouveau.dominion_wand.no_location").withStyle(ChatFormatting.GRAY));
         } else {
-            lines.accept(Component.translatable("ars_nouveau.dominion_wand.position_stored", getGlobalPosString(data.getValidPos())));
+            lines.accept(Component.translatable("ars_nouveau.dominion_wand.position_stored", getGlobalPosString(data.getValidPos())).withStyle(ChatFormatting.GRAY));
         }
 
-        if (data.strict()) lines.accept(Component.translatable("ars_nouveau.dominion_wand.side_sensitive"));
+        if (data.strict()) lines.accept(Component.translatable("ars_nouveau.dominion_wand.side_sensitive").withStyle(ChatFormatting.GRAY));
     }
 
     public static Component getPosString(BlockPos pos) {

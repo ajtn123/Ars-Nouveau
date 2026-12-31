@@ -85,7 +85,7 @@ public class EffectIntangible extends AbstractEffect {
         addPotionAugmentDescriptions(map);
         addBlockAoeAugmentDescriptions(map);
         map.put(AugmentAmplify.INSTANCE, "Increases the hardness of blocks that can be affected.");
-        map.put(AugmentDampen.INSTANCE, "Decreases the hardness of blocks that can be affected.");
+        map.put(AugmentDampen.INSTANCE, "Reduces the hardness of blocks that can be affected.");
     }
 
     @Override

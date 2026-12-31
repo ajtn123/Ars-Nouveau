@@ -73,8 +73,8 @@ public class EffectLinger extends AbstractEffect {
         map.put(AugmentAOE.INSTANCE, "Increases the target area.");
         map.put(AugmentAccelerate.INSTANCE, "Casts spells faster.");
         map.put(AugmentDecelerate.INSTANCE, "Casts spells slower.");
-        map.put(AugmentExtendTime.INSTANCE, "Increases the duration of the effect.");
-        map.put(AugmentDurationDown.INSTANCE, "Decreases the duration of the effect.");
+        map.put(AugmentExtendTime.INSTANCE, "Extends the duration of the effect.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduces the duration of the effect.");
         map.put(AugmentDampen.INSTANCE, "Ignores gravity.");
         map.put(AugmentSensitive.INSTANCE, "Targets blocks instead of entities.");
     }

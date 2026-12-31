@@ -78,9 +78,9 @@ public class EffectPhantomBlock extends AbstractEffect {
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
         addBlockAoeAugmentDescriptions(map);
-        map.put(AugmentExtendTime.INSTANCE, "Increases the duration of the temporary block.");
+        map.put(AugmentExtendTime.INSTANCE, "Extends the duration of the temporary block.");
         map.put(AugmentAmplify.INSTANCE, "Makes the block permanent.");
-        map.put(AugmentDurationDown.INSTANCE, "Decreases the duration of the temporary block.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduces the duration of the temporary block.");
     }
 
     @Override

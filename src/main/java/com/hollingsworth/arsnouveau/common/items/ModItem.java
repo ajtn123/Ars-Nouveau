@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -51,6 +52,7 @@ public class ModItem extends Item {
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display,
                                 @NotNull Consumer<Component> lines, @NotNull TooltipFlag flag) {
         super.appendHoverText(stack, context, display, lines, flag);
-        tooltip.forEach(lines);
+        // A line without a color of its own is gray.
+        tooltip.forEach(line -> lines.accept(Component.empty().withStyle(ChatFormatting.GRAY).append(line)));
     }
 }

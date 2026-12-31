@@ -3,6 +3,7 @@ package com.hollingsworth.arsnouveau.common.items.data;
 import com.hollingsworth.arsnouveau.api.item.NBTComponent;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -40,9 +41,9 @@ public record VoidJarData(ItemScrollData scrollData, boolean active) implements 
     @Override
     public void addToTooltip(Item.TooltipContext pContext, Consumer<Component> pTooltipAdder, TooltipFlag pTooltipFlag, net.minecraft.core.component.DataComponentGetter components) {
         if (active) {
-            pTooltipAdder.accept(Component.translatable("ars_nouveau.on"));
+            pTooltipAdder.accept(Component.translatable("ars_nouveau.on").withStyle(ChatFormatting.GRAY));
         } else {
-            pTooltipAdder.accept(Component.translatable("ars_nouveau.off"));
+            pTooltipAdder.accept(Component.translatable("ars_nouveau.off").withStyle(ChatFormatting.GRAY));
         }
         scrollData.addToTooltip(pContext, pTooltipAdder, pTooltipFlag, components);
     }

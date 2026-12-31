@@ -112,7 +112,7 @@ public class EffectLeap extends AbstractEffect {
         super.addAugmentDescriptions(map);
         addBlockAoeAugmentDescriptions(map);
         map.put(AugmentAmplify.INSTANCE, "Increases the velocity.");
-        map.put(AugmentDampen.INSTANCE, "Decreases the velocity.");
+        map.put(AugmentDampen.INSTANCE, "Reduces the velocity.");
         map.put(AugmentSensitive.INSTANCE, "Prevents blocks from being moved.");
     }
 

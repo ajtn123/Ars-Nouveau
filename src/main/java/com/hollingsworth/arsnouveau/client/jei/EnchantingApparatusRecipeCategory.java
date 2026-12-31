@@ -57,6 +57,6 @@ public class EnchantingApparatusRecipeCategory<T extends EnchantingApparatusReci
         background.draw(guiGraphics, 0, 0);
         Font renderer = Minecraft.getInstance().font;
         if (recipe.consumesSource())
-            guiGraphics.text(renderer, Component.translatable("ars_nouveau.source", NumberFormatUtil.exact(recipe.sourceCost())), 0, 100, 10,false);
+            guiGraphics.text(renderer, Component.translatable("ars_nouveau.source", NumberFormatUtil.exact(recipe.sourceCost())), 0, 100, 0xFF404040, false);
     }
 }

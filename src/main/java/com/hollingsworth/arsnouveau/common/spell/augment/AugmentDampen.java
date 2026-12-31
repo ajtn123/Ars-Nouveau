@@ -25,7 +25,7 @@ public class AugmentDampen extends AbstractAugment {
 
     @Override
     public String getBookDescription() {
-        return "Decreases the power of most spells.";
+        return "Reduces the power of most spells.";
     }
 
     @Override

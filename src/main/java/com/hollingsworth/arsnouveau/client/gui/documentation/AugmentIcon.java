@@ -54,9 +54,9 @@ public class AugmentIcon extends ItemButton {
 
             if (Minecraft.getInstance().hasShiftDown()) {
                 tooltip.add(Component.translatable("tooltip.ars_nouveau.glyph_level", spellPart.getConfigTier().value).setStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)));
-                tooltip.add(spellPart.getBookDescLang());
+                tooltip.add(spellPart.getBookDescLang().copy().withStyle(ChatFormatting.GRAY));
             } else {
-                tooltip.add(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()));
+                tooltip.add(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()).withStyle(ChatFormatting.GRAY));
                 var modName = ModList.get()
                         .getModContainerById(spellPart.getRegistryName().getNamespace())
                         .map(ModContainer::getModInfo)

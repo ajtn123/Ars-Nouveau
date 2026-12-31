@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.familiar.AbstractFamiliarHolder;
 import com.hollingsworth.arsnouveau.common.capability.IPlayerCap;
@@ -59,6 +60,6 @@ public class FamiliarScript extends ModItem {
 
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
-        lines.accept(Component.translatable("ars_nouveau.familiar.script"));
+        lines.accept(Component.translatable("ars_nouveau.familiar.script").withStyle(ChatFormatting.GRAY));
     }
 }

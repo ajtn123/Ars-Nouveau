@@ -149,7 +149,7 @@ public class EffectExchange extends AbstractEffect {
         super.addAugmentDescriptions(map);
         addBlockAoeAugmentDescriptions(map);
         map.put(AugmentAmplify.INSTANCE, "Increases the hardness of blocks that can be harvested.");
-        map.put(AugmentDampen.INSTANCE, "Decreases the hardness of blocks that can be harvested.");
+        map.put(AugmentDampen.INSTANCE, "Reduces the hardness of blocks that can be harvested.");
     }
 
     @Override

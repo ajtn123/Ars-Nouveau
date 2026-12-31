@@ -85,9 +85,9 @@ public class ArmorUpgradeRecipeCategory extends EnchantingApparatusRecipeCategor
     public void draw(ArmorUpgradeRecipe recipe, @NotNull IRecipeSlotsView slotsView, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
         background.draw(graphics, 0, 0);
         Font renderer = Minecraft.getInstance().font;
-        graphics.text(renderer, Component.translatable("ars_nouveau.tier", 1 + recipe.tier), 0, 0, 10,false);
+        graphics.text(renderer, Component.translatable("ars_nouveau.tier", 1 + recipe.tier), 0, 0, 0xFF404040, false);
 
         if (recipe.consumesSource())
-            graphics.text(renderer, Component.translatable("ars_nouveau.source", NumberFormatUtil.exact(recipe.sourceCost())), 0, 100, 10,false);
+            graphics.text(renderer, Component.translatable("ars_nouveau.source", NumberFormatUtil.exact(recipe.sourceCost())), 0, 100, 0xFF404040, false);
     }
 }

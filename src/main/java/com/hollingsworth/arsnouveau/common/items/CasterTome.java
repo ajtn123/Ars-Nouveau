@@ -69,7 +69,7 @@ public class CasterTome extends ModItem implements ICasterTool, IManaDiscountEqu
             if (!net.minecraft.client.Minecraft.getInstance().hasShiftDown() && !caster.getFlavorText().isEmpty())
                 lines.accept(Component.literal(caster.getFlavorText()).withStyle(Style.EMPTY.withItalic(true).withColor(ChatFormatting.BLUE)));
 
-            lines.accept(Component.translatable("tooltip.ars_nouveau.caster_tome"));
+            lines.accept(Component.translatable("tooltip.ars_nouveau.caster_tome").withStyle(ChatFormatting.GRAY));
 
         }
         super.appendHoverText(stack, context, display, lines, flagIn);

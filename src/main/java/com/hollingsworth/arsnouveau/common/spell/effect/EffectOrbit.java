@@ -86,12 +86,12 @@ public class EffectOrbit extends AbstractEffect {
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
         map.put(AugmentAccelerate.INSTANCE, "Increases the speed of the orbiting projectiles.");
-        map.put(AugmentDecelerate.INSTANCE, "Decreases the speed of the orbiting projectiles.");
+        map.put(AugmentDecelerate.INSTANCE, "Reduces the speed of the orbiting projectiles.");
         map.put(AugmentAOE.INSTANCE, "Increases the radius of the orbiting projectiles.");
         map.put(AugmentPierce.INSTANCE, "Allows the orbiting projectiles to pierce through enemies.");
         map.put(AugmentSplit.INSTANCE, "Increases the number of orbiting projectiles.");
-        map.put(AugmentExtendTime.INSTANCE, "Increases the duration of the orbiting projectiles.");
-        map.put(AugmentDurationDown.INSTANCE, "Decreases the duration of the orbiting projectiles.");
+        map.put(AugmentExtendTime.INSTANCE, "Extends the duration of the orbiting projectiles.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduces the duration of the orbiting projectiles.");
         map.put(AugmentSensitive.INSTANCE, "Allows the orbiting projectiles to hit blocks.");
     }
 }

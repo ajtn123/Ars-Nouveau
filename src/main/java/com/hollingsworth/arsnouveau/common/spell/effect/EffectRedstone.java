@@ -105,10 +105,10 @@ public class EffectRedstone extends AbstractEffect {
         super.addAugmentDescriptions(map);
         addBlockAoeAugmentDescriptions(map);
         map.put(AugmentAmplify.INSTANCE, "Increases the power of the redstone signal.");
-        map.put(AugmentDampen.INSTANCE, "Decreases the power of the redstone signal.");
+        map.put(AugmentDampen.INSTANCE, "Reduces the power of the redstone signal.");
         map.put(AugmentSensitive.INSTANCE, "Sets the target block to a redstone power source, powering itself and its neighbors.");
-        map.put(AugmentExtendTime.INSTANCE, "Increases the duration of the redstone signal.");
-        map.put(AugmentDurationDown.INSTANCE, "Decreases the duration of the redstone signal.");
+        map.put(AugmentExtendTime.INSTANCE, "Extends the duration of the redstone signal.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduces the duration of the redstone signal.");
     }
 
     @Override

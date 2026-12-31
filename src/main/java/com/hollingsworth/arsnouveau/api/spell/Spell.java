@@ -207,7 +207,7 @@ public class Spell {
                     break;
             }
             if (num > 1) {
-                str.append(spellPart.getLocaleName()).append(" x").append(num);
+                str.append(spellPart.getLocaleName()).append(" × ").append(num);
                 i += num - 1;
             } else {
                 str.append(spellPart.getLocaleName());

@@ -95,8 +95,8 @@ public class SpellBook extends ModItem implements GeoItem, ICasterTool, IDyeable
     public void appendHoverText(final @NotNull ItemStack stack, final @NotNull TooltipContext world, final @NotNull net.minecraft.world.item.component.TooltipDisplay display, final @NotNull Consumer<Component> tooltip, final @NotNull TooltipFlag flag) {
         super.appendHoverText(stack, world, display, tooltip, flag);
         if(ArsNouveau.proxy.isClientSide()) {
-            tooltip.accept(Component.translatable("ars_nouveau.spell_book.select", KeyMapping.createNameSupplier(ModKeyBindings.OPEN_RADIAL_HUD.getName()).get()));
-            tooltip.accept(Component.translatable("ars_nouveau.spell_book.craft", KeyMapping.createNameSupplier(ModKeyBindings.OPEN_BOOK.getName()).get()));
+            tooltip.accept(Component.translatable("ars_nouveau.spell_book.select", KeyMapping.createNameSupplier(ModKeyBindings.OPEN_RADIAL_HUD.getName()).get()).withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("ars_nouveau.spell_book.craft", KeyMapping.createNameSupplier(ModKeyBindings.OPEN_BOOK.getName()).get()).withStyle(ChatFormatting.GRAY));
             tooltip.accept(Component.translatable("tooltip.ars_nouveau.caster_level", getTier().value).setStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)));
         }
     }

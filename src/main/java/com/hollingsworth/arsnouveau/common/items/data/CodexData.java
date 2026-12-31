@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau.common.items.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -45,12 +46,12 @@ public record CodexData(Optional<UUID> uuid, String playerName, List<Identifier>
     @Override
     public void addToTooltip(Item.TooltipContext pContext, Consumer<Component> pTooltipAdder, TooltipFlag pTooltipFlag, net.minecraft.core.component.DataComponentGetter components) {
         if (this.glyphIds().isEmpty()) {
-            pTooltipAdder.accept(Component.translatable("ars_nouveau.codex_tooltip"));
+            pTooltipAdder.accept(Component.translatable("ars_nouveau.codex_tooltip").withStyle(ChatFormatting.GRAY));
         } else {
-            pTooltipAdder.accept(Component.translatable("ars_nouveau.contains_glyphs", glyphIds().size()));
+            pTooltipAdder.accept(Component.translatable("ars_nouveau.contains_glyphs", glyphIds().size()).withStyle(ChatFormatting.GRAY));
         }
         if (this.wasRecorded())
-            pTooltipAdder.accept(Component.translatable("ars_nouveau.recorded_by", playerName()));
+            pTooltipAdder.accept(Component.translatable("ars_nouveau.recorded_by", playerName()).withStyle(ChatFormatting.GRAY));
     }
 
     @Override

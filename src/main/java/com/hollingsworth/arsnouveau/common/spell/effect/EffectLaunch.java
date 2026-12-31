@@ -84,7 +84,7 @@ public class EffectLaunch extends AbstractEffect {
         super.addAugmentDescriptions(map);
         addBlockAoeAugmentDescriptions(map);
         map.put(AugmentAmplify.INSTANCE, "Increases the knockup amount.");
-        map.put(AugmentDampen.INSTANCE, "Decreases the knockup amount.");
+        map.put(AugmentDampen.INSTANCE, "Reduces the knockup amount.");
         map.put(AugmentSensitive.INSTANCE, "Prevents blocks from being moved.");
     }
 

@@ -84,13 +84,13 @@ public class CraftingButton extends GuiImageButton {
             }
             if (Minecraft.getInstance().hasShiftDown()) {
                 tip.add(Component.translatable("tooltip.ars_nouveau.glyph_level", abstractSpellPart.getConfigTier().value).setStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)));
-                tip.add(Component.translatable("ars_nouveau.schools"));
+                tip.add(Component.translatable("ars_nouveau.schools").withStyle(ChatFormatting.GRAY));
                 for (SpellSchool s : abstractSpellPart.spellSchools) {
                     tip.add(s.getTextComponent());
                 }
-                tip.add(abstractSpellPart.getBookDescLang());
+                tip.add(abstractSpellPart.getBookDescLang().copy().withStyle(ChatFormatting.GRAY));
             } else {
-                tip.add(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()));
+                tip.add(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()).withStyle(ChatFormatting.GRAY));
                 var modName = ModList.get()
                         .getModContainerById(abstractSpellPart.getRegistryName().getNamespace())
                         .map(ModContainer::getModInfo)

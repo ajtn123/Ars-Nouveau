@@ -51,10 +51,10 @@ public class UnlockGlyphButton extends ANButton {
         AbstractSpellPart spellPart = this.spellPart;
         tip.add(Component.translatable(spellPart.getLocalizationKey()));
         if (Minecraft.getInstance().hasShiftDown()) {
-            tip.add(spellPart.getBookDescLang());
+            tip.add(spellPart.getBookDescLang().copy().withStyle(ChatFormatting.GRAY));
         } else {
             tip.add(Component.translatable("ars_nouveau.tier", spellPart.getConfigTier().value).withStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)));
-            tip.add(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()));
+            tip.add(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()).withStyle(ChatFormatting.GRAY));
             var modName = ModList.get()
                     .getModContainerById(spellPart.getRegistryName().getNamespace())
                     .map(ModContainer::getModInfo)

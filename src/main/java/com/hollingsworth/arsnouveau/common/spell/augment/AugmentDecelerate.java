@@ -32,6 +32,6 @@ public class AugmentDecelerate extends AbstractAugment {
 
     @Override
     public String getBookDescription() {
-        return "Decreases the speed of projectile spells.";
+        return "Reduces the speed of projectile spells.";
     }
 }

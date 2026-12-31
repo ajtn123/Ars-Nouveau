@@ -188,12 +188,12 @@ public class EffectBlink extends AbstractEffect {
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
         map.put(AugmentAmplify.INSTANCE, "Increases the distance of the teleport.");
-        map.put(AugmentDampen.INSTANCE, "Decreases the distance of the teleport.");
+        map.put(AugmentDampen.INSTANCE, "Reduces the distance of the teleport.");
     }
 
     @Override
     public String getBookDescription() {
-        return "Teleports the caster to a location. If an entity is hit and the caster is holding a Warp Scroll in the offhand, the entity will be warped to the location on the Warp Scroll. When used on Self, the caster blinks forward. Spell Turrets and Runes can warp entities using Warp Scrolls from adjacent inventories without consuming the scroll.";
+        return "Teleports the caster to a location. If an entity is hit and the caster is holding a Warp Scroll in the offhand, the entity will be warped to the location on the Warp Scroll. When used on Self, the caster blinks forward. Spell Turrets and runes can warp entities using Warp Scrolls from adjacent inventories without consuming the scroll.";
     }
 
    @NotNull

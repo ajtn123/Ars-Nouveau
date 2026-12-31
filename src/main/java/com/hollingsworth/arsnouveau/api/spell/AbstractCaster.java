@@ -347,7 +347,7 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
     public void addToTooltip(Item.@NotNull TooltipContext pContext, @NotNull Consumer<Component> pTooltipAdder,
                              @NotNull TooltipFlag pTooltipFlag, net.minecraft.core.component.DataComponentGetter components) {
         if (getSpell().isEmpty()) {
-            pTooltipAdder.accept(Component.translatable("ars_nouveau.tooltip.can_inscribe"));
+            pTooltipAdder.accept(Component.translatable("ars_nouveau.tooltip.can_inscribe").withStyle(ChatFormatting.GRAY));
             return;
         }
         if (!getSpellName().isEmpty()) {

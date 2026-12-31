@@ -30,6 +30,6 @@ public class PotionDurationPerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Increases the duration of potions by 15%% per level.";
+        return "Extends the duration of potions by 15%% per level.";
     }
 }

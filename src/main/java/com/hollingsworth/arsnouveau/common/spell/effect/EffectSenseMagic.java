@@ -39,7 +39,7 @@ public class EffectSenseMagic extends AbstractEffect implements IPotionEffect {
 
     @Override
     public String getBookDescription() {
-        return "Applies Magic Find to the target, causing magical mobs to glow within 75 blocks of them. Magic Find also reveals spells on Runes.";
+        return "Applies Magic Find to the target, causing magical mobs to glow within 75 blocks of them. Magic Find also reveals spells on runes.";
     }
 
     @Override

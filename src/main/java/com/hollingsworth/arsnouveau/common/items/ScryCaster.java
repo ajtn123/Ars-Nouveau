@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.item.ICasterTool;
 import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
@@ -66,9 +67,9 @@ public class ScryCaster extends ModItem implements ICasterTool, GeoItem {
         var pos = data.pos().orElse(null);
 
         if(pos == null){
-            lines.accept(Component.translatable("ars_nouveau.scry_caster.no_pos"));
+            lines.accept(Component.translatable("ars_nouveau.scry_caster.no_pos").withStyle(ChatFormatting.GRAY));
         }else{
-            lines.accept(Component.translatable("ars_nouveau.scryer_scroll.bound", pos.getX() + ", " + pos.getY() + ", " + pos.getZ()));
+            lines.accept(Component.translatable("ars_nouveau.scryer_scroll.bound", pos.getX() + ", " + pos.getY() + ", " + pos.getZ()).withStyle(ChatFormatting.GRAY));
         }
         super.appendHoverText(stack, context, display, lines, flagIn);
     }

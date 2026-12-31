@@ -71,11 +71,11 @@ public class Glyph extends ModItem {
             return;
 
         if (!Config.isGlyphEnabled(this.spellPart.getRegistryName())) {
-            lines.accept(Component.translatable("tooltip.ars_nouveau.glyph_disabled"));
+            lines.accept(Component.translatable("tooltip.ars_nouveau.glyph_disabled").withStyle(ChatFormatting.DARK_RED));
         } else if (spellPart != null) {
             lines.accept(Component.translatable("tooltip.ars_nouveau.glyph_level", spellPart.getConfigTier().value).setStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)));
             if (net.minecraft.client.Minecraft.getInstance().hasShiftDown()) {
-                lines.accept(Component.translatable("ars_nouveau.schools"));
+                lines.accept(Component.translatable("ars_nouveau.schools").withStyle(ChatFormatting.GRAY));
                 for (SpellSchool s : spellPart.spellSchools) {
                     lines.accept(s.getTextComponent());
                 }
@@ -93,9 +93,9 @@ public class Glyph extends ModItem {
             }
         }
         if (InputConstants.isKeyDown(ArsNouveau.proxy.getMinecraft().getWindow(),ArsNouveau.proxy.getMinecraft().options.keyShift.getKey().getValue())) {
-            lines.accept(spellPart.getBookDescLang());
+            lines.accept(spellPart.getBookDescLang().copy().withStyle(ChatFormatting.GRAY));
         } else {
-            lines.accept(Component.translatable("tooltip.ars_nouveau.hold_shift", ArsNouveau.proxy.getMinecraft().options.keyShift.getKey().getDisplayName()));
+            lines.accept(Component.translatable("tooltip.ars_nouveau.hold_shift", ArsNouveau.proxy.getMinecraft().options.keyShift.getKey().getDisplayName()).withStyle(ChatFormatting.GRAY));
         }
     }
 

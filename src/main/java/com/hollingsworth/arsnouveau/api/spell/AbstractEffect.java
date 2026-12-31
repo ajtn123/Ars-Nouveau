@@ -205,8 +205,8 @@ public abstract class AbstractEffect extends AbstractSpellPart {
         map.put(AugmentAOE.INSTANCE, "Increases the radius of targeted blocks.");
         map.put(AugmentPierce.INSTANCE, "Increases the depth of targeted blocks.");
         map.put(AugmentRandomize.INSTANCE, "Adds a chance to not target a block.");
-        map.put(AugmentFortune.INSTANCE, "Applies fortune when breaking a block.");
-        map.put(AugmentExtract.INSTANCE, "Applies silk touch when breaking a block.");
+        map.put(AugmentFortune.INSTANCE, "Applies Fortune when breaking a block.");
+        map.put(AugmentExtract.INSTANCE, "Applies Silk Touch when breaking a block.");
     }
 
     protected void addDamageAugmentDescriptions(Map<AbstractAugment, String> map){

@@ -30,6 +30,6 @@ public class FeatherPerk extends Perk {
 
     @Override
     public String getLangDescription() {
-        return "Decreases the amount of fall damage taken by 20%% per level. Stacks with Feather Falling.";
+        return "Reduces the amount of fall damage taken by 20%% per level. Stacks with Feather Falling.";
     }
 }

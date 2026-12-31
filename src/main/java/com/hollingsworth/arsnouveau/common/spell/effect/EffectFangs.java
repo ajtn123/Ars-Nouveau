@@ -143,8 +143,8 @@ public class EffectFangs extends AbstractEffect implements IDamageEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentExtendTime.INSTANCE, "Increases the duration of the fangs.");
-        map.put(AugmentDurationDown.INSTANCE, "Decreases the duration of the fangs.");
+        map.put(AugmentExtendTime.INSTANCE, "Extends the duration of the fangs.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduces the duration of the fangs.");
         map.put(AugmentAccelerate.INSTANCE, "Increases the travel speed of the fangs.");
     }
 

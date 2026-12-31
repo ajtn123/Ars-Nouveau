@@ -754,7 +754,7 @@ public class GuiSpellBook extends BaseBook {
             int maxWidth = minecraft.font.width(maxManaCache + "  /  " + maxManaCache);
             int offset = offsetLeft - maxWidth / 2 + (maxWidth - minecraft.font.width(text));
 
-            graphics.text(minecraft.font, text, offset + 55, yOffset - 10, 0xFFFFFF, false);
+            graphics.text(minecraft.font, text, offset + 55, yOffset - 10, 0xFFFFFFFF, false);
         }
 
         graphics.blit(RenderPipelines.GUI_TEXTURED, ArsNouveau.prefix("textures/gui/manabar_gui_border.png"), offsetLeft, yOffset - 17, 0, 18, 108, 20, 256, 256);

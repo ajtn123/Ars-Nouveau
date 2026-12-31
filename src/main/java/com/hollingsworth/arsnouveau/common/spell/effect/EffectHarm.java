@@ -68,8 +68,8 @@ public class EffectHarm extends AbstractEffect implements IDamageEffect, IPotion
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentExtendTime.INSTANCE, "Applies Poison instead of dealing damage and increases its duration.");
-        map.put(AugmentDurationDown.INSTANCE, "Decreases the duration of Poison applied.");
+        map.put(AugmentExtendTime.INSTANCE, "Applies Poison instead of dealing damage and extends its duration.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduces the duration of Poison applied.");
         map.put(AugmentAmplify.INSTANCE, "Increases damage dealt, or the level of Poison applied.");
     }
 

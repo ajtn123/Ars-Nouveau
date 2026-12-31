@@ -5,6 +5,7 @@ import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.client.renderer.item.MobJarItemRenderer;
 import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
+import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
 import com.geckolib.renderer.GeoItemRenderer;
@@ -29,7 +30,7 @@ import java.util.function.Consumer;
 
 public class MobJarItem extends BlockItem implements GeoItem {
     public MobJarItem(Block pBlock, Properties pProperties) {
-        super(pBlock, pProperties);
+        super(pBlock, BlockRegistry.blockItemProperties(pBlock, pProperties));
     }
 
 

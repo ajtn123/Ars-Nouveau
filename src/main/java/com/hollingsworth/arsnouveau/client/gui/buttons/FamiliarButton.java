@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau.client.gui.buttons;
 
 import com.hollingsworth.arsnouveau.api.familiar.AbstractFamiliarHolder;
 import com.hollingsworth.arsnouveau.client.gui.utils.RenderUtils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -29,11 +30,11 @@ public class FamiliarButton extends ANButton {
 
     @Override
     public void getTooltip(List<Component> tip) {
+        tip.add(familiarHolder.getLangName());
         if (Minecraft.getInstance().hasShiftDown()) {
-            tip.add(familiarHolder.getLangDescription());
+            tip.add(familiarHolder.getLangDescription().copy().withStyle(ChatFormatting.GRAY));
         } else {
-            tip.add(familiarHolder.getLangName());
-            tip.add(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()));
+            tip.add(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()).withStyle(ChatFormatting.GRAY));
         }
     }
 }

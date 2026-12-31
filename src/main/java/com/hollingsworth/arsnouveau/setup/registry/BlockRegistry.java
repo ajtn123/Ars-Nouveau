@@ -492,9 +492,9 @@ public class BlockRegistry {
                 super.appendHoverText(stack, context, display, lines, flag);
                 long capacity = block.capacity();
                 long source = block instanceof CreativeSourceJar ? capacity : BlockFillContents.getLong(stack);
-                lines.accept(Component.translatable("ars_nouveau.source_jar.fullness", NumberFormatUtil.exact(source * 100.0 / capacity)));
+                lines.accept(Component.translatable("ars_nouveau.source_jar.fullness", NumberFormatUtil.exact(source * 100.0 / capacity)).withStyle(ChatFormatting.GRAY));
                 if (!(block instanceof CreativeSourceJar)) {
-                    lines.accept(Component.translatable("ars_nouveau.large_source_jar.capacity", NumberFormatUtil.exact(capacity)));
+                    lines.accept(Component.translatable("ars_nouveau.large_source_jar.capacity", NumberFormatUtil.exact(capacity)).withStyle(ChatFormatting.GRAY));
                 }
             }
         };

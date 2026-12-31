@@ -128,9 +128,9 @@ public class EffectCut extends AbstractEffect implements IDamageEffect {
 
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
-        map.put(AugmentAmplify.INSTANCE, "Simulates using an Axe instead of Shears.");
-        map.put(AugmentDampen.INSTANCE, "Reduces the damage dealt.");
-        map.put(AugmentExtract.INSTANCE, "Applies Silk Touch when breaking blocks.");
+        map.put(AugmentAmplify.INSTANCE, "Simulates using an axe instead of shears.");
+        map.put(AugmentDampen.INSTANCE, "Reduces damage dealt.");
+        map.put(AugmentExtract.INSTANCE, "Applies Silk Touch when breaking a block.");
         map.put(AugmentFortune.INSTANCE, "Applies Fortune when breaking blocks or killing mobs.");
     }
 
@@ -141,7 +141,7 @@ public class EffectCut extends AbstractEffect implements IDamageEffect {
 
     @Override
     public String getBookDescription() {
-        return "Simulates using shears on entities and blocks, or damages non-shearable entities for a small amount. Amplify will simulate using an Axe instead of Shears. For simulating breaking with shears, see Break and Sensitive. Costs nothing.";
+        return "Simulates using shears on entities and blocks, or damages non-shearable entities for a small amount. Amplify will simulate using an axe instead of shears. For simulating breaking with shears, see Break and Sensitive. Costs nothing.";
     }
 
     @Override

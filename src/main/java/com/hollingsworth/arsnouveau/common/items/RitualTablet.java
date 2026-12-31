@@ -9,7 +9,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -50,11 +49,11 @@ public class RitualTablet extends ModItem {
     @Override
     public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
         super.appendHoverText(stack, context, display, lines, flagIn);
-        lines.accept(Component.translatable("tooltip.ars_nouveau.tablet"));
+        lines.accept(Component.translatable("tooltip.ars_nouveau.tablet").withStyle(ChatFormatting.GRAY));
         if (InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), Minecraft.getInstance().options.keyShift.getKey().getValue())) {
-            lines.accept(Component.translatable(ritual.getDescriptionKey()));
+            lines.accept(Component.translatable(ritual.getDescriptionKey()).withStyle(ChatFormatting.GRAY));
         } else {
-            lines.accept(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()).withStyle(Style.EMPTY.withColor(ChatFormatting.BLUE)));
+            lines.accept(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()).withStyle(ChatFormatting.GRAY));
         }
     }
 

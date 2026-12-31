@@ -54,6 +54,6 @@ public class GlyphRecipeCategory extends MultiInputCategory<GlyphRecipe> {
     public void draw(GlyphRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         background.draw(guiGraphics, 0, 0);
         Font renderer = Minecraft.getInstance().font;
-        guiGraphics.text(renderer, Component.translatable("ars_nouveau.exp", ScribesTile.getLevelsFromExp(recipe.exp)), 0, 100, 10,false);
+        guiGraphics.text(renderer, Component.translatable("ars_nouveau.exp", ScribesTile.getLevelsFromExp(recipe.exp)), 0, 100, 0xFF404040, false);
     }
 }

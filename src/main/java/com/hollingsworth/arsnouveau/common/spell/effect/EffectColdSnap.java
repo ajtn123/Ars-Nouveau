@@ -164,8 +164,8 @@ public class EffectColdSnap extends AbstractEffect implements IDamageEffect {
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
         map.put(AugmentAOE.INSTANCE, "Increases the number of ice shards.");
-        map.put(AugmentDurationDown.INSTANCE, "Decreases the freezing duration.");
-        map.put(AugmentExtendTime.INSTANCE, "Increases the freezing duration.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduces the freezing duration.");
+        map.put(AugmentExtendTime.INSTANCE, "Extends the freezing duration.");
     }
 
     @Override

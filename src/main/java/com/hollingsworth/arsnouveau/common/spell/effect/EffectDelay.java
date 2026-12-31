@@ -88,8 +88,8 @@ public class EffectDelay extends AbstractEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentExtendTime.INSTANCE, "Increases the duration of the delay.");
-        map.put(AugmentDurationDown.INSTANCE, "Decreases the duration of the delay.");
+        map.put(AugmentExtendTime.INSTANCE, "Extends the duration of the delay.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduces the duration of the delay.");
         map.put(AugmentRandomize.INSTANCE, "Randomizes the duration of the delay, increasing or decreasing it by 25% of the base duration.");
     }
 

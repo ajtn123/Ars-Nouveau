@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.camera.ICameraMountable;
 import com.hollingsworth.arsnouveau.common.items.data.ScryPosData;
@@ -41,9 +42,9 @@ public class ScryerScroll extends ModItem {
         ScryPosData data = stack.get(DataComponentRegistry.SCRY_DATA);
         var pos = data.pos().orElse(null);
         if (pos != null) {
-            lines.accept(Component.translatable("ars_nouveau.scryer_scroll.bound", pos.getX() + ", " + pos.getY() + ", " + pos.getZ()));
+            lines.accept(Component.translatable("ars_nouveau.scryer_scroll.bound", pos.getX() + ", " + pos.getY() + ", " + pos.getZ()).withStyle(ChatFormatting.GRAY));
         } else {
-            lines.accept(Component.translatable("ars_nouveau.scryer_scroll.craft"));
+            lines.accept(Component.translatable("ars_nouveau.scryer_scroll.craft").withStyle(ChatFormatting.GRAY));
         }
         super.appendHoverText(stack, context, display, lines, flagIn);
     }

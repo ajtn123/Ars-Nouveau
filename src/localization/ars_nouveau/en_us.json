@@ -8,7 +8,7 @@
   "ars_nouveau.glyph.unlocked_all": "Unlocked all glyphs",
   "ars_nouveau.label": "%s: %s",
   "ars_nouveau.list_separator": ", ",
-  "ars_nouveau.redstone_relay.power": "Signal strength: %s",
-  "ars_nouveau.source_cell.not_empty": "Empty the Source cell before disassembling it",
+  "ars_nouveau.redstone_relay.power": "Signal Strength: %s",
+  "ars_nouveau.source_cell.not_empty": "Empty the source cell before disassembling it",
   "ars_nouveau.turret.aimed": "Turret aimed at %s, %s, %s"
 }

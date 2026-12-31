@@ -49,15 +49,15 @@ public record WarpScrollData(Optional<BlockPos> pos, String dimension, Vec2 rota
     @Override
     public void addToTooltip(Item.TooltipContext pContext, Consumer<Component> pTooltipAdder, TooltipFlag pTooltipFlag, net.minecraft.core.component.DataComponentGetter components) {
         if (!isValid()) {
-            pTooltipAdder.accept(Component.translatable("ars_nouveau.warp_scroll.no_location"));
+            pTooltipAdder.accept(Component.translatable("ars_nouveau.warp_scroll.no_location").withStyle(ChatFormatting.GRAY));
             return;
         }
         var pos = this.pos.get();
-        pTooltipAdder.accept(Component.translatable("ars_nouveau.position", pos.getX(), pos.getY(), pos.getZ()));
+        pTooltipAdder.accept(Component.translatable("ars_nouveau.position", pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.GRAY));
         if(crossDim) {
             String dimId = dimension();
             if (dimId != null) {
-                pTooltipAdder.accept(dimensionName(Identifier.parse(dimId)));
+                pTooltipAdder.accept(dimensionName(Identifier.parse(dimId)).copy().withStyle(ChatFormatting.GRAY));
             }
         }
         if (!ServerConfig.ENABLE_WARP_PORTALS.get()) {

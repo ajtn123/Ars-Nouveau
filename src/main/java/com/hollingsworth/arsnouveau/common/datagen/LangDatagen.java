@@ -190,7 +190,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.relay.no_from", "No take location set.");
         add("ars_nouveau.relay.one_from", "Taking from %d location(s).");
         add("ars_nouveau.rune.touch", "Runes must have Touch as their first glyph");
-        add("ars_nouveau.bookwyrm.strict_mode", "Strict mode: %s");
+        add("ars_nouveau.bookwyrm.strict_mode", "Strict Mode: %s");
         add("item.ars_nouveau.allow_scroll", "Item Scroll: Allow");
         add("item.ars_nouveau.deny_scroll", "Item Scroll: Deny");
         add("item.ars_nouveau.wixie_shards", "Wixie Token");
@@ -403,7 +403,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.spell.validation.exists.max_one_cast_method", "The spell has an extra form glyph: %s");
         add("ars_nouveau.spell.validation.exists.starting_cast_method", "The spell does not start with a form glyph.");
         add("ars_nouveau.spell.validation.exists.action_augmentation_policy", "%s was augmented by %s too many times.");
-        add("ars_nouveau.spell.validation.exists.action_augmentation_policy.zero", "%s may not be augmented by %s.");
+        add("ars_nouveau.spell.validation.exists.action_augmentation_policy.zero", "%s cannot be augmented by %s");
         add("ars_nouveau.spell.validation.exists.glyph_occurrences_policy", "%s appears too many times.");
         add("ars_nouveau.spell.validation.exists.glyph_occurrences_reset_policy", "%s appears too many times. Use Reset before another %s.");
         add("ars_nouveau.spell.validation.exists.augment_compatibility", "%s cannot be augmented by %s");
@@ -414,7 +414,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.spell.validation.adding.max_one_cast_method", "The spell already has a form glyph.");
         add("ars_nouveau.spell.validation.adding.starting_cast_method", "The spell must start with a form glyph.");
         add("ars_nouveau.spell.validation.adding.action_augmentation_policy", "%s is already augmented to the limit by %s.");
-        add("ars_nouveau.spell.validation.adding.action_augmentation_policy.zero", "%s may not be augmented by %s.");
+        add("ars_nouveau.spell.validation.adding.action_augmentation_policy.zero", "%s cannot be augmented by %s");
         add("ars_nouveau.spell.validation.adding.glyph_occurrences_policy", "%s has reached its maximum number of uses");
         add("ars_nouveau.spell.validation.adding.glyph_occurrences_reset_policy", "Reset must be used to add another. %s has reached its maximum number of uses.");
         add("ars_nouveau.spell.validation.adding.augment_compatibility", "%s cannot be augmented by %s");
@@ -426,7 +426,7 @@ public class LangDatagen extends LanguageProvider {
         add("block.ars_nouveau.potion_melder", "Potion Melder");
         add("item.ars_nouveau.potion_flask_extend_time", "Potion Flask: Extend Time");
         add("item.ars_nouveau.potion_flask_amplify", "Potion Flask: Amplify");
-        add("tooltip.potion_flask_extend_time", "Increases the duration of potions by 50%.");
+        add("tooltip.potion_flask_extend_time", "Extends the duration of potions by 50%");
         add("tooltip.potion_flask_amplify", "Increases the level of potions, but halves their duration");
         add("tooltip.potion_flask", "Holds 8 doses of a potion");
         add("tooltip.discount_item", "Reduces the mana cost of all spells by %d");
@@ -440,7 +440,7 @@ public class LangDatagen extends LanguageProvider {
         add("block.ars_nouveau.sourcestone_sconce", "Sourcestone Sconce");
         add("block.ars_nouveau.polished_sconce", "Polished Sourcestone Sconce");
         add("block.ars_nouveau.ritual_brazier", "Ritual Brazier");
-        add("ars_nouveau.tooltip.consumed", "Items consumed:");
+        add("ars_nouveau.tooltip.consumed", "Items Consumed:");
         add("ars_nouveau.tooltip.waiting", "Awaiting activation");
         add("ars_nouveau.tooltip.running", "Running");
         add("ars_nouveau.tooltip.conditions_unmet", "Conditions unmet");
@@ -517,7 +517,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.page1.armor", "Magical robes increase the wearer's mana regeneration and can be upgraded with special abilities using threads. The Sorcerer's set provides the lowest defense but the most powerful set of thread slots. The Arcanist's and Battlemage's sets provide increasingly more defense, but fewer and less powerful thread slots. For more information on threads, see the section on Armor and Perks.");
         add("ars_nouveau.page.potion_jar", "A jar that stores up to 100 potions. Potions can be removed by using a Glass Bottle, a Potion Flask, or Arrows on the jar. Wixies will use these jars during Potion Autocrafting. The jar may be locked by using a Dominion Wand while sneaking. Locked Jars will only receive the potion it is locked to from Wixies. Can be used with a Comparator.");
         add("ars_nouveau.glyph_crafting", "Glyph Crafting");
-        add("ars_nouveau.page1.scribes_table", "To craft new glyphs, use a spell book on the table to open the codex. Each glyph requires a set of items and experience to unlock. Choose a glyph by clicking on it in the menu, and click Select. Throw the items shown above the table onto it, and the table will scribe a new glyph. The table also pulls items from nearby inventories. Using the Dominion Wand on the table while sneaking disables this.");
+        add("ars_nouveau.page1.scribes_table", "To craft new glyphs, use a spell book on the table to open the codex. Each glyph requires a set of items and experience to unlock. Choose a glyph by clicking on it in the menu, and click \"Select\". Throw the items shown above the table onto it, and the table will scribe a new glyph. The table also pulls items from nearby inventories. Using the Dominion Wand on the table while sneaking disables this.");
         add("ars_nouveau.page2.scribes_table", "You may also inscribe a spell onto Spell Parchment or Enchanter's items. To do this, place a Blank Parchment on the table. Then, with your spell book in hand, change your spell book to your desired spell as if you were going to cast it. Then, use the book on the table while sneaking. Your item will now contain that spell. Using Manipulation Essence will permanently hide the scribed spell.");
         add("ars_nouveau.page1.wilden", "Wilden are hostile creatures that can be commonly found at night around Wilden Dens. While Wilden Defenders are only found in cold biomes, Stalker and Hunter Dens can be found in any forest biome.");
         add("ars_nouveau.page3.wilden", "An aggressive and fast hunter that can summon allied wolves.");
@@ -778,11 +778,11 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.imbuement.norecipe", "No recipe found. If pedestals are required, they must be placed within the 1 block cube around the chamber.");
         add("ars_nouveau.imbuement.use_apparatus", "Did you mean to use an Enchanting Apparatus for this recipe?");
         add("ars_nouveau.spell_book_gui.select", "Select");
-        add("ars_nouveau.levels_required", "Levels required: %s");
+        add("ars_nouveau.levels_required", "Levels Required: %s");
         add("ars_nouveau.crafting", "Crafting: %s");
         add("ars_nouveau.all_glyphs", "All Glyphs");
         add("ars_nouveau.not_enough_exp", "Not enough experience for this glyph");
-        add("ars_nouveau.exp", "Levels required: %s");
+        add("ars_nouveau.exp", "Levels Required: %s");
         add("ars_nouveau.scribing", "Scribing Spells");
         add("ars_nouveau.home_set", "Home set");
         add("ars_nouveau.gathering_at", "Gathering at: %s");
@@ -833,7 +833,7 @@ public class LangDatagen extends LanguageProvider {
         add("block.ars_nouveau.purple_sbed", "Purple Magebloom Bed");
         add("block.ars_nouveau.red_sbed", "Red Magebloom Bed");
         add("block.ars_nouveau.yellow_sbed", "Yellow Magebloom Bed");
-        add("ars_nouveau.starbuncle.set_bed", "Set bed.");
+        add("ars_nouveau.starbuncle.set_bed", "Bed set");
         add("ars_nouveau.summon_bed", "Magebloom Bed");
         add("ars_nouveau.page1.summon_bed", "A decorative bed. Starbuncles can be bound to a bed using the Dominion Wand, and they will rest on the bed when there are no other tasks.");
         add("block.ars_nouveau.scryers_oculus", "Scryer's Oculus");
@@ -869,7 +869,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.page3.shapers_focus", "Effects that move blocks will duplicate the rest of the spell onto those moving blocks. To see this in action, try using Conjure Mageblock -> Launch -> Delay -> Knockback to send a block flying in the direction you are looking. This targeting system applies to all moved blocks. Using AOE on block moving effects will let you manipulate many blocks at once.");
         add("ars_nouveau.shapers_focus.entities", "Entity Targeting");
         add("ars_nouveau.shapers_focus.examples", "Spell Examples");
-        add("ars_nouveau.page4.shapers_focus", "Throw Ice: Conjure Water → Freeze → Launch → Delay → Knockback. Damage and ignite hit targets: Conjure Mageblock → Launch → Ignite → Delay → Knockback. Ignite TNT: Place Block (TNT) → Ignite. Throw exploding terrain: Launch → Delay → Knockback → Delay → Explosion. Throw many blocks: Launch → AOE x2 → Delay → Knockback. Pull blocks: Pull → AOE x2 → Delay → Reduce Time → Launch → Delay → Knockback. Harvest Sand: Crush (on stone) → AOE → Break.");
+        add("ars_nouveau.page4.shapers_focus", "Throw Ice: Conjure Water → Freeze → Launch → Delay → Knockback. Damage and ignite hit targets: Conjure Mageblock → Launch → Ignite → Delay → Knockback. Ignite TNT: Place Block (TNT) → Ignite. Throw exploding terrain: Launch → Delay → Knockback → Delay → Explosion. Throw many blocks: Launch → AOE × 2 → Delay → Knockback. Pull blocks: Pull → AOE × 2 → Delay → Reduce Time → Launch → Delay → Knockback. Harvest Sand: Crush (on stone) → AOE → Break.");
         add("tooltip.ars_nouveau.shapers_focus", "Duplicates spells that modify or move blocks. Can be used to create damaging moving blocks.");
         add("ars_nouveau.tablet_of", "Tablet of %s");
         add("ars_nouveau.bound_script", "Bound Script: %s");
@@ -1057,7 +1057,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.perk.saturation", "Bonus Saturation");
         add("ars_nouveau.perk.saturation.desc", "Increases the saturation of the food");
         add("ars_nouveau.perk.wixie", "Potion Duration");
-        add("ars_nouveau.perk.wixie.desc", "Increases the duration of potion effects.");
+        add("ars_nouveau.perk.wixie.desc", "Extends the duration of potion effects");
         add("ars_nouveau.perk.drygmy", "Extra Looting");
         add("ars_nouveau.perk.drygmy.desc", "Increases the amount of loot dropped by mobs.");
         add("ars_nouveau.perk.jump_height", "Jump Power");
@@ -1074,7 +1074,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.perk.set_armor", "Place armor on the table");
         add("ars_nouveau.perk.max_perks", "This armor has reached its maximum number of perks");
         add("ars_nouveau.page.layout_desc", "Each set of armor has its own unique set of thread slots.");
-        add("ars_nouveau.armor_upgrade.book_desc", "Accepts Tier %s Armor");
+        add("ars_nouveau.armor_upgrade.book_desc", "Accepts tier %s armor");
         add("ars_nouveau.spell_write.book_desc", "Accepts Reactive Items");
         add("ars_nouveau.perks.duplicated", "You have equipped armor that contains a perk you already have. You will only receive the effect of the perk once.");
         add("ars_nouveau.totem_perk.trigger", "Thread of Undying will reactivate the next time you sleep");
@@ -1225,7 +1225,7 @@ public class LangDatagen extends LanguageProvider {
         add("tooltip.ars_nouveau.sorting_0", "Sorting: Amount");
         add("ars_nouveau.storage.from_set", "Inventory added.");
         add("ars_nouveau.storage.too_many", "Maximum number of inventories reached. Add more Bookwyrms to increase the limit.");
-        add("ars_nouveau.storage.num_connected", "Connected inventories: %s");
+        add("ars_nouveau.storage.num_connected", "Connected Inventories: %s");
         add("ars_nouveau.storage_lectern", "Storage Lectern");
         add("tooltip.ars_nouveau.search_0", "Search: Not Synced");
         add("tooltip.ars_nouveau.search_1", "Search: Synced");
@@ -1248,7 +1248,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.item_detector.powered", "Powered: %s");
         add("ars_nouveau.item_detector.connected", "Detecting items at X: %s, Y: %s, Z: %s");
         add("ars_nouveau.page1.item_detector", "A Display Case can be configured to output a redstone signal when an inventory holds a certain number of items. To set the item for tracking, use an item on the case. Interact with the block to increase the count, and punch it to decrease the count. To link an inventory, use the Dominion Wand on the inventory and then on the Display Case. Using the wand while sneaking switches between outputting the signal below or above the set count.");
-        add("ars_nouveau.item_detector.inverted", "Signal inverted: %s");
+        add("ars_nouveau.item_detector.inverted", "Signal Inverted: %s");
         add("block.ars_nouveau.repository", "Repository");
         add("ars_nouveau.removed_familiars", "Familiars dispelled");
         add("key.ars_nouveau.familiar_toggle", "Summon/Dispel Familiar");
@@ -1271,7 +1271,7 @@ public class LangDatagen extends LanguageProvider {
         add("mob_jar.panda", "Baby Pandas will occasionally sneeze, creating Slimeballs. Sick Pandas will sneeze more often.");
         add("mob_jar.allay.title", "Allay Behavior");
         add("mob_jar.allay", "A jarred Allay can pick up and deposit items within 5 blocks of the jar. Giving an Allay an item makes it only pick up that item. Giving an Allay an Item Scroll makes it pick up any item that matches the scroll. Items are deposited into inventories placed adjacent to the jar. Allays also respect any filters placed on the adjacent inventories.");
-        add("ars_nouveau.cauldron.num_bounded", "Bound inventories: %s");
+        add("ars_nouveau.cauldron.num_bounded", "Bound Inventories: %s");
         add("ars_nouveau.wixie_cauldron.bound", "Inventory bound.");
         add("ars_nouveau.wixie_cauldron.removed", "Inventory removed.");
         add("ars_nouveau.wixie_cauldron.cleared", "Bound inventories cleared.");
@@ -1393,9 +1393,9 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.search_desc", "Search for any entry, item, or concept such as Glyph, Familiar, Ritual, Spell School, etc.");
 
         add("ars_nouveau.large_source_jar.amount", "%s / %s source");
-        add("ars_nouveau.large_source_jar.capacity", "Capacity per jar: %s");
+        add("ars_nouveau.large_source_jar.capacity", "Capacity per Jar: %s source");
         add("ars_nouveau.large_source_jar.stacking", "Occupies %sx%sx%s; jars stacked with aligned centers share storage");
-        add("ars_nouveau.large_source_jar.stored", "Stored: %s");
+        add("ars_nouveau.large_source_jar.stored", "Stored: %s source");
         add("ars_nouveau.page.large_source_jar", "A Large Source Jar is a much bigger Source Jar; its capacity is shown on the item. Large Source Jars placed directly on top of each other with aligned centers join into one column that shares its storage and fills from the bottom layer up. Breaking any block of a jar breaks that whole layer, and the dropped jar keeps only the source stored in that layer. Comparators read the fill level of the whole column, and devices that look for nearby jars count a column once.");
         add("block.ars_nouveau.large_source_jar", "Large Source Jar");
         add("block.ars_nouveau.me_source_jar", "ME Source Jar");

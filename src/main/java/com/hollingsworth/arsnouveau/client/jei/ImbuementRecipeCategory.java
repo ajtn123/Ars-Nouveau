@@ -55,6 +55,6 @@ public class ImbuementRecipeCategory extends MultiInputCategory<ImbuementRecipe>
     public void draw(ImbuementRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor guiGraphics, double mouseX, double mouseY) {
         background.draw(guiGraphics, 0, 0);
         Font renderer = Minecraft.getInstance().font;
-        guiGraphics.text(renderer,  Component.translatable("ars_nouveau.source", NumberFormatUtil.exact(recipe.source)), 0, 100, 10,false);
+        guiGraphics.text(renderer,  Component.translatable("ars_nouveau.source", NumberFormatUtil.exact(recipe.source)), 0, 100, 0xFF404040, false);
     }
 }

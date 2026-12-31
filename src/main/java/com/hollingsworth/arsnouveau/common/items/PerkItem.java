@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.items;
 
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.perk.IPerk;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
@@ -37,9 +38,9 @@ public class PerkItem extends ModItem {
             return;
 
         if (InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), Minecraft.getInstance().options.keyShift.getKey().getValue())) {
-            lines.accept(Component.translatable(perk.getDescriptionKey()));
+            lines.accept(Component.translatable(perk.getDescriptionKey()).withStyle(ChatFormatting.GRAY));
         } else {
-            lines.accept(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()));
+            lines.accept(Component.translatable("tooltip.ars_nouveau.hold_shift", Minecraft.getInstance().options.keyShift.getKey().getDisplayName()).withStyle(ChatFormatting.GRAY));
         }
     }
 }
