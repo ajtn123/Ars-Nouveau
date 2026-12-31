@@ -135,3 +135,5 @@ publishing.publications {
         artifact shadowJar
     }
 }
+
+apply from: 'gradle/localization.gradle'
