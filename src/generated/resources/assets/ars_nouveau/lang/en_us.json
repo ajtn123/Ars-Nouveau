@@ -1505,7 +1505,7 @@
   "config.jade.plugin_ars_nouveau.mob_jar": "Mob Jar",
   "curios.identifier.an_focus": "Spell Focus",
   "death.attack.an_enchantedBlock": "%1$s was crushed by %2$s magic blocks",
-  "death.attack.freeze.item": "%1$s was frozen to death by %2$s using %3$",
+  "death.attack.freeze.item": "%1$s was frozen to death by %2$s using %3$s",
   "effect.ars_nouveau.blasting": "Blasting",
   "effect.ars_nouveau.blasting.desc": "Causes the target to explode when the duration ends.",
   "effect.ars_nouveau.bounce": "Bounce",
