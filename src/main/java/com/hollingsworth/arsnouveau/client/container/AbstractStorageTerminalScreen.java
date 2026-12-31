@@ -21,6 +21,7 @@ import com.hollingsworth.arsnouveau.common.util.ANCodecs;
 import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -52,7 +53,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 				var mc = Minecraft.getInstance();
 				var flag = mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL;
 				return key.getStack().getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, flag).
-						stream().map(Component::getString).collect(Collectors.toList());
+						stream().map(line -> ChatFormatting.stripFormatting(line.getString())).collect(Collectors.toList());
 			}));
 
 	private static final LoadingCache<StoredItemStack, String> componentCache =
