@@ -109,7 +109,7 @@ public class RelaySplitterTile extends RelayTile implements IMultiSourceTargetPr
                 continue;
             }
 
-            if (transferSource(getSourceStorage(), target, ratePer) > 0) {
+            if (sendSource(toPos, target, ratePer) > 0) {
                 createParticles(worldPosition, toPos);
             }
         }
@@ -117,6 +117,11 @@ public class RelaySplitterTile extends RelayTile implements IMultiSourceTargetPr
             toList.remove(s);
             updateBlock();
         }
+    }
+
+    /** Sends source to a linked target and returns how much arrives. */
+    protected int sendSource(BlockPos toPos, ISourceCap target, int amount) {
+        return transferSource(getSourceStorage(), target, amount);
     }
 
     @Override
