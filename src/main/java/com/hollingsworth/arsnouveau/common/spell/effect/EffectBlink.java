@@ -45,7 +45,7 @@ public class EffectBlink extends AbstractEffect {
     @Override
     public void onResolveEntity(EntityHitResult rayTraceResult, Level world, @NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
         Vec3 vec = safelyGetHitPos(rayTraceResult);
-        if(rayTraceResult.getEntity().getType().builtInRegistryHolder().is(Tags.EntityTypes.TELEPORTING_NOT_SUPPORTED)){
+        if(rayTraceResult.getEntity().typeHolder().is(Tags.EntityTypes.TELEPORTING_NOT_SUPPORTED)){
             return;
         }
         double distance = GENERIC_INT.get() + AMP_VALUE.get() * spellStats.getAmpMultiplier();
@@ -54,7 +54,7 @@ public class EffectBlink extends AbstractEffect {
             InventoryManager manager = spellContext.getCaster().getInvManager();
             SlotReference reference = manager.findItem(i -> (i.getItem() == ItemsRegistry.WARP_SCROLL.asItem() || i.getItem() == ItemsRegistry.STABLE_WARP_SCROLL.asItem()), InteractType.EXTRACT);
             if (!reference.isEmpty()) {
-                ItemStack stack = reference.getHandler().getStackInSlot(reference.getSlot());
+                ItemStack stack = reference.peek();
                 WarpScrollData data = stack.get(DataComponentRegistry.WARP_SCROLL);
                 if (data != null && data.isValid() && data.canTeleportWithDim(world)) {
                     warpEntity(rayTraceResult.getEntity(), data);

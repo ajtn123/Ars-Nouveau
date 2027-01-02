@@ -5,7 +5,7 @@ import com.hollingsworth.arsnouveau.api.client.ITooltipProvider;
 import com.hollingsworth.arsnouveau.api.item.IWandable;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.SourceUtil;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.entity.EntityDrygmy;
@@ -58,7 +58,7 @@ public class DrygmyTile extends SummoningTile implements ITooltipProvider, IWand
         if (level.isClientSide()) {
             for (int i = 0; i < progress / 2; i++) {
                 level.addParticle(
-                        GlowParticleData.createData(new ParticleColor(
+                        new ColorParticleTypeData(new ParticleColor(
                                 50,
                                 255,
                                 20
@@ -159,7 +159,7 @@ public class DrygmyTile extends SummoningTile implements ITooltipProvider, IWand
         }
         // Create the loot table and exp count
         for (LivingEntity entity : getNearbyEntities()) {
-            if (entity.getType().builtInRegistryHolder().is(EntityTags.DRYGMY_BLACKLIST)) {
+            if (entity.typeHolder().is(EntityTags.DRYGMY_BLACKLIST)) {
                 continue;
             }
 

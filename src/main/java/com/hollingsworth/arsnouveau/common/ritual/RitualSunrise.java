@@ -13,7 +13,7 @@ import net.minecraft.world.clock.WorldClocks;
 public class RitualSunrise extends AbstractRitual {
     @Override
     protected void tick() {
-        ParticleUtil.spawnRitualSkyEffect(this, tile, rand, new ParticleColor.IntWrapper(255 + rand.nextInt(1), 255 + rand.nextInt(1), 25 + rand.nextInt(1)));
+        ParticleUtil.spawnRitualSkyEffect(this, tile, rand, new ParticleColor(255 + rand.nextInt(1), 255 + rand.nextInt(1), 25 + rand.nextInt(1)));
         if (getWorld() instanceof ServerLevel world) {
             // Credits to Elucent for this technique.
             var clock = world.registryAccess().getOrThrow(WorldClocks.OVERWORLD);

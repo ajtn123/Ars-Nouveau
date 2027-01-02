@@ -97,7 +97,7 @@ public class RedstoneRelay extends TickableModBlock implements EntityBlock {
     }
 
     public BlockState mirror(BlockState state, Mirror mirrorIn) {
-        return state.rotate(mirrorIn.getRotation(state.getValue(HorizontalDirectionalBlock.FACING)));
+        return rotate(state, mirrorIn.getRotation(state.getValue(HorizontalDirectionalBlock.FACING)));
     }
 
     @Override

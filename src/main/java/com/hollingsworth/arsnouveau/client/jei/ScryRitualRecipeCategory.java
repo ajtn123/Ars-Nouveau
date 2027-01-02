@@ -13,7 +13,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Holder;
@@ -41,7 +41,7 @@ public class ScryRitualRecipeCategory implements IRecipeCategory<ScryRitualRecip
     }
 
     @Override
-    public RecipeType<ScryRitualRecipe> getRecipeType() {
+    public IRecipeType<ScryRitualRecipe> getRecipeType() {
         return JEIArsNouveauPlugin.SCRY_RITUAL_RECIPE_TYPE;
     }
 
@@ -78,6 +78,6 @@ public class ScryRitualRecipeCategory implements IRecipeCategory<ScryRitualRecip
             items.add(blockHolder.value().asItem().getDefaultInstance());
         }
         builder.addSlot(RecipeIngredientRole.OUTPUT, 120-16-6, 4).addItemStacks(items);
-        builder.addSlot(RecipeIngredientRole.INPUT, 6, 4).addIngredients(RecipeIngredients.tag(recipe.augment()));
+        builder.addSlot(RecipeIngredientRole.INPUT, 6, 4).add(RecipeIngredients.tag(recipe.augment()));
     }
 }

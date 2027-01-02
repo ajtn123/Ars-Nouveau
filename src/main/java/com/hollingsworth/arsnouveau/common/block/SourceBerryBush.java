@@ -55,7 +55,7 @@ public class SourceBerryBush extends VegetationBlock implements BonemealableBloc
     }
 
     @Override
-    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
         return new ItemStack(BlockRegistry.SOURCEBERRY_BUSH);
     }
 
@@ -88,13 +88,13 @@ public class SourceBerryBush extends VegetationBlock implements BonemealableBloc
 
     @Override
     public void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn, InsideBlockEffectApplier effects, boolean precise) {
-        if (entityIn instanceof LivingEntity && !entityIn.getType().builtInRegistryHolder().is(EntityTags.BERRY_BLACKLIST)) {
+        if (entityIn instanceof LivingEntity && !entityIn.typeHolder().is(EntityTags.BERRY_BLACKLIST)) {
             entityIn.makeStuckInBlock(state, new Vec3(0.8F, 0.75D, 0.8F));
-            if (!worldIn.isClientSide() && state.getValue(AGE) > 0 && (entityIn.xOld != entityIn.getX() || entityIn.zOld != entityIn.getZ())) {
+            if (worldIn instanceof ServerLevel serverLevel && state.getValue(AGE) > 0 && (entityIn.xOld != entityIn.getX() || entityIn.zOld != entityIn.getZ())) {
                 double d0 = Math.abs(entityIn.getX() - entityIn.xOld);
                 double d1 = Math.abs(entityIn.getZ() - entityIn.zOld);
                 if (d0 >= (double) 0.003F || d1 >= (double) 0.003F) {
-                    entityIn.hurt(worldIn.damageSources().sweetBerryBush(), 1.0F);
+                    entityIn.hurtServer(serverLevel, worldIn.damageSources().sweetBerryBush(), 1.0F);
                 }
             }
         }

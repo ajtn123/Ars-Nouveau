@@ -3,31 +3,34 @@ package com.hollingsworth.arsnouveau.api.util;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import org.jetbrains.annotations.NotNull;
 import top.theillusivec4.curios.api.CuriosApi;
-import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 
 import javax.annotation.Nullable;
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CuriosUtil {
 
-    public static @Nullable IItemHandlerModifiable getAllWornItems(@NotNull LivingEntity living) {
-        Optional<ICuriosItemHandler> curioInv = CuriosApi.getCuriosInventory(living);
-        return curioInv.map(ICuriosItemHandler::getEquippedCurios).orElse(null);
+    /** Visit the same slots as Curios' equipment view, including inactive and empty slots, in inventory order. */
+    public static List<ItemStack> getAllWornItems(@NotNull LivingEntity living) {
+        var inventory = CuriosApi.getCuriosInventory(living);
+        if (inventory.isEmpty()) return List.of();
+
+        List<ItemStack> items = new ArrayList<>();
+        for (var group : inventory.get().getCurios().values()) {
+            var stacks = group.getStacks();
+            for (int slot = 0; slot < stacks.getSlots(); slot++) {
+                items.add(stacks.getStackInSlot(slot));
+            }
+        }
+        return items;
     }
 
     public static boolean hasItem(@Nullable LivingEntity entity, ItemStack stack) {
-        if (entity == null)
-            return false;
-        IItemHandlerModifiable items = CuriosUtil.getAllWornItems(entity);
-        if (items != null) {
-            for (int i = 0; i < items.getSlots(); i++) {
-                if (ItemStack.isSameItem(stack, items.getStackInSlot(i))) {
-                    return true;
-                }
-            }
+        if (entity == null) return false;
+        for (var item : getAllWornItems(entity)) {
+            if (ItemStack.isSameItem(stack, item)) return true;
         }
         return false;
     }

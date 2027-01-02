@@ -2,16 +2,17 @@ package com.hollingsworth.arsnouveau.api.item.inv;
 
 import com.hollingsworth.arsnouveau.common.items.ItemScroll;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import java.util.List;
 import java.util.function.Function;
 
 public class StorageItemHandler extends FilterableItemHandler{
-    public StorageItemHandler(IItemHandler handler) {
+    public StorageItemHandler(ResourceHandler<ItemResource> handler) {
         super(handler);
     }
 
-    public StorageItemHandler(IItemHandler handler, List<Function<ItemStack, ItemScroll.SortPref>> filters) {
+    public StorageItemHandler(ResourceHandler<ItemResource> handler, List<Function<ItemStack, ItemScroll.SortPref>> filters) {
         super(handler, filters);
     }
 

@@ -15,7 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -30,7 +31,7 @@ public abstract class ItemScroll extends ModItem implements IScribeable {
         super(properties);
     }
 
-    public abstract SortPref getSortPref(ItemStack stackToStore, ItemStack scrollStack, IItemHandler inventory);
+    public abstract SortPref getSortPref(ItemStack stackToStore, ItemStack scrollStack, ResourceHandler<ItemResource> inventory);
 
     @Override
     public @NotNull InteractionResult use(@NotNull Level pLevel, @NotNull Player pPlayer, @NotNull InteractionHand pUsedHand) {
@@ -63,8 +64,9 @@ public abstract class ItemScroll extends ModItem implements IScribeable {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, Item.@NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, display, lines, flagIn);
+    public void appendItemDetails(@NotNull ItemStack stack, Item.@NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+        super.appendItemDetails(stack, context, display, lines, flagIn);
         stack.addToTooltip(DataComponentRegistry.ITEM_SCROLL_DATA, context, display, lines, flagIn);
     }
 }

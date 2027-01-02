@@ -9,10 +9,10 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -54,7 +54,7 @@ public final class ShaderRegistry {
             .build();
 
     public static final RenderType INTANGIBLE_AIR = RenderType.create("ars_nouveau_intangible_air",
-            RenderSetup.builder(INTANGIBLE).withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
+            RenderSetup.builder(INTANGIBLE).withTexture("Sampler0", SingleQuadParticle.Layer.OPAQUE_TERRAIN.textureAtlasLocation())
                     .useLightmap().sortOnUpload().setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
                     .createRenderSetup());
 

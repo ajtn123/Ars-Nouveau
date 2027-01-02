@@ -77,7 +77,7 @@ public class MagelightTorch extends TickableModBlock{
     }
 
     public BlockState mirror(BlockState state, Mirror mirrorIn) {
-        return state.rotate(mirrorIn.getRotation(state.getValue(BlockStateProperties.FACING)));
+        return rotate(state, mirrorIn.getRotation(state.getValue(BlockStateProperties.FACING)));
     }
 
     @Override

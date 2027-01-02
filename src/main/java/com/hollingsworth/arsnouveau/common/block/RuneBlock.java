@@ -44,7 +44,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nullable;
 import java.util.List;
 
-@SuppressWarnings("deprecation")
 public class RuneBlock extends TickableModBlock {
 
     public static VoxelShape shape = Block.box(0.0D, 0.0D, 0.0D, 16D, 0.5D, 16D);
@@ -101,7 +100,7 @@ public class RuneBlock extends TickableModBlock {
 
     @Override
     public BlockState mirror(BlockState state, Mirror mirrorIn) {
-        return state.rotate(mirrorIn.getRotation(state.getValue(BlockStateProperties.FACING)));
+        return state.setValue(BlockStateProperties.FACING, mirrorIn.mirror(state.getValue(BlockStateProperties.FACING)));
     }
     @Override
     public void tick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource rand) {

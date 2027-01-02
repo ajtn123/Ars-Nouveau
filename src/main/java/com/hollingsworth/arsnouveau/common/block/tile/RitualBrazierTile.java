@@ -14,8 +14,8 @@ import com.hollingsworth.arsnouveau.api.spell.SpellContext;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.SourceUtil;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ColorPos;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
@@ -24,6 +24,7 @@ import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -67,7 +68,8 @@ public class RitualBrazierTile extends ModdedTile implements ITooltipProvider, G
     }
 
     @Override
-    public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction connectionFace,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         // check if position is a BrazierRelayTile
         if(storedPos != null && level.getBlockEntity(storedPos) instanceof BrazierRelayTile relayTile){
             if(BlockUtil.distanceFrom(getBlockPos(), storedPos) > 16){
@@ -108,13 +110,13 @@ public class RitualBrazierTile extends ModdedTile implements ITooltipProvider, G
         intensity = isWeakFire ? intensity / 2 : intensity;
         for (int i = 0; i < intensity; i++) {
             world.addParticle(
-                    GlowParticleData.createData(centerColor.transition((int) level.getGameTime() * 10)),
+                    new ColorParticleTypeData(centerColor.transition((int) level.getGameTime() * 10)),
                     pos.getX() + 0.5 + ParticleUtil.inRange(-xzOffset / 2, xzOffset / 2), pos.getY() + 1 + ParticleUtil.inRange(-0.05, centerYMax), pos.getZ() + 0.5 + ParticleUtil.inRange(-xzOffset / 2, xzOffset / 2),
                     0, ParticleUtil.inRange(0.0, ySpeed), 0);
         }
         for (int i = 0; i < intensity; i++) {
             world.addParticle(
-                    GlowParticleData.createData(outerColor.transition((int) level.getGameTime() * 10)),
+                    new ColorParticleTypeData(outerColor.transition((int) level.getGameTime() * 10)),
                     pos.getX() + 0.5 + ParticleUtil.inRange(-xzOffset, xzOffset), pos.getY() + 1 + ParticleUtil.inRange(0, outerYMax), pos.getZ() + 0.5 + ParticleUtil.inRange(-xzOffset, xzOffset),
                     0, ParticleUtil.inRange(0.0, ySpeed), 0);
         }

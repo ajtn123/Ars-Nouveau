@@ -10,7 +10,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -28,7 +28,7 @@ public class BuddingConversionRecipeCategory implements IRecipeCategory<BuddingC
     }
 
     @Override
-    public RecipeType<BuddingConversionRecipe> getRecipeType() {
+    public IRecipeType<BuddingConversionRecipe> getRecipeType() {
         return JEIArsNouveauPlugin.BUDDING_CONVERSION_RECIPE_TYPE;
     }
 
@@ -60,7 +60,7 @@ public class BuddingConversionRecipeCategory implements IRecipeCategory<BuddingC
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, BuddingConversionRecipe recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 120-16-6, 4).addIngredient(VanillaTypes.ITEM_STACK, recipe.result().asItem().getDefaultInstance());
-        builder.addSlot(RecipeIngredientRole.INPUT, 6, 4).addIngredient(VanillaTypes.ITEM_STACK, recipe.input().asItem().getDefaultInstance());
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 120-16-6, 4).add(recipe.result().asItem().getDefaultInstance());
+        builder.addSlot(RecipeIngredientRole.INPUT, 6, 4).add(recipe.input().asItem().getDefaultInstance());
     }
 }

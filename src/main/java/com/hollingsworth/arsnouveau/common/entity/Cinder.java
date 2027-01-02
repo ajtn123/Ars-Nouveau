@@ -62,7 +62,7 @@ public class Cinder extends EnchantedFallingBlock {
 
     @Override
     protected boolean canHitEntity(@NotNull Entity entity) {
-        return super.canHitEntity(entity) || entity.getType().builtInRegistryHolder().is(EntityTags.SPELL_CAN_HIT);
+        return super.canHitEntity(entity) || entity.typeHolder().is(EntityTags.SPELL_CAN_HIT);
     }
 
     @Override

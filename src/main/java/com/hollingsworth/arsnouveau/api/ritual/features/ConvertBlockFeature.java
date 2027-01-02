@@ -37,7 +37,7 @@ public class ConvertBlockFeature implements IPlaceableFeature {
         BlockState state = level.getBlockState(pos);
         if(level.getRandom().nextFloat() < chance && convertable.apply(state)){
             level.setBlockAndUpdate(pos, convert.apply(state));
-            level.playSound(null, pos, state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, pos, state.getSoundType(level, pos, null).getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
             return true;
         }
         return false;

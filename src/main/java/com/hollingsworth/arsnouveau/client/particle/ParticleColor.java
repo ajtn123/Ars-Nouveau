@@ -143,11 +143,9 @@ public class ParticleColor implements IParticleColor, Cloneable {
 
     public CompoundTag serialize() {
         CompoundTag tag = new CompoundTag();
-        // Wrap and store as int because we don't want to lose precision
-        ParticleColor.IntWrapper wrapper = toWrapper();
-        tag.putInt("r", wrapper.r);
-        tag.putInt("g", wrapper.g);
-        tag.putInt("b", wrapper.b);
+        tag.putInt("r", Math.max(1, getRedInt()));
+        tag.putInt("g", Math.max(1, getGreenInt()));
+        tag.putInt("b", Math.max(1, getBlueInt()));
         tag.putString("type", getRegistryName().toString());
         return tag;
     }
@@ -156,22 +154,16 @@ public class ParticleColor implements IParticleColor, Cloneable {
         return "" + this.r + "," + this.g + "," + this.b;
     }
 
-    public IntWrapper toWrapper() {
-        return new IntWrapper(this);
-    }
-
     /**
      * Generates a new color within the max range of the given color.
      */
     public ParticleColor nextColor(RandomSource random) {
-        ParticleColor.IntWrapper wrapper = toWrapper();
-        return new ParticleColor(random.nextInt(wrapper.r), random.nextInt(wrapper.g), random.nextInt(wrapper.b));
+        return new ParticleColor(random.nextInt(Math.max(1, getRedInt())), random.nextInt(Math.max(1, getGreenInt())), random.nextInt(Math.max(1, getBlueInt())));
     }
 
     @Override
     public ParticleColor transition(int ticks) {
-        ParticleColor.IntWrapper wrapper = toWrapper();
-        return new ParticleColor(random.nextInt(wrapper.r), random.nextInt(wrapper.g), random.nextInt(wrapper.b));
+        return new ParticleColor(random.nextInt(Math.max(1, getRedInt())), random.nextInt(Math.max(1, getGreenInt())), random.nextInt(Math.max(1, getBlueInt())));
     }
 
     public double euclideanDistance(ParticleColor color) {
@@ -200,38 +192,5 @@ public class ParticleColor implements IParticleColor, Cloneable {
     @Override
     public int hashCode() {
         return Objects.hash(getRegistryName(), r, g, b, color);
-    }
-
-    @Deprecated(forRemoval = true)
-    public static class IntWrapper implements Cloneable {
-        public int r;
-        public int g;
-        public int b;
-
-        public IntWrapper(int r, int g, int b) {
-            this.r = Math.max(1, r);
-            this.g = Math.max(1, g);
-            this.b = Math.max(1, b);
-        }
-
-        public IntWrapper(ParticleColor color) {
-            this.r = Math.max(1, (int) (color.getRed() * 255.0));
-            this.g = Math.max(1,(int) (color.getGreen() * 255.0));
-            this.b = Math.max(1,(int) (color.getBlue() * 255.0));
-        }
-
-        public ParticleColor toParticleColor() {
-            return new ParticleColor(r, g, b);
-        }
-
-        @Override
-        public IntWrapper clone() {
-            try {
-                IntWrapper clone = (IntWrapper) super.clone();
-                return clone;
-            } catch (CloneNotSupportedException e) {
-                throw new AssertionError();
-            }
-        }
     }
 }

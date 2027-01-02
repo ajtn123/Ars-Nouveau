@@ -1,23 +1,25 @@
 package com.hollingsworth.arsnouveau.api.item.inv;
 
+import com.hollingsworth.arsnouveau.api.util.InvUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 public class ExtractedStack extends SlotReference{
 
     public ItemStack stack;
 
-    protected ExtractedStack(ItemStack stack, IItemHandler handler, int slot) {
+    protected ExtractedStack(ItemStack stack, ResourceHandler<ItemResource> handler, int slot) {
         super(handler, slot);
         this.stack = stack;
     }
 
-    public static ExtractedStack from(IItemHandler handler, int slot, int amount){
-        return new ExtractedStack(handler.extractItem(slot, amount, false), handler, slot);
+    public static ExtractedStack from(ResourceHandler<ItemResource> handler, int slot, int amount){
+        return new ExtractedStack(InvUtil.extract(handler, slot, amount, false), handler, slot);
     }
 
     public static ExtractedStack from(SlotReference slotReference, int amount){
@@ -44,8 +46,8 @@ public class ExtractedStack extends SlotReference{
     public ItemStack returnStack(){
         if(isEmpty())
             return ItemStack.EMPTY;
-        ItemStack remainder = this.handler.insertItem(slot, stack, false);
-        remainder = ItemHandlerHelper.insertItemStacked(this.handler, remainder, false);
+        ItemStack remainder = ItemUtil.insertItemReturnRemaining(handler, slot, stack, false, null);
+        remainder = InvUtil.insertStacked(this.handler, remainder, false);
         return remainder;
     }
 

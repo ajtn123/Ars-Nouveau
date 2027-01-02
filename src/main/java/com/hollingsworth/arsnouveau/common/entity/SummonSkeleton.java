@@ -182,7 +182,9 @@ public class SummonSkeleton extends Skeleton implements IFollowingSummon, ISummo
         super.tick();
         if (--this.limitedLifeTicks <= 0) {
             this.limitedLifeTicks = 20;
-            this.hurt(level.damageSources().starve(), 20.0F);
+            if (level instanceof ServerLevel serverLevel) {
+                this.hurtServer(serverLevel, level.damageSources().starve(), 20.0F);
+            }
         }
     }
 

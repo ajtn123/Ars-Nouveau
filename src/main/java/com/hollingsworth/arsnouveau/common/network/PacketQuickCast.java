@@ -2,7 +2,6 @@ package com.hollingsworth.arsnouveau.common.network;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.item.ISpellHotkeyListener;
-import com.hollingsworth.arsnouveau.api.util.StackUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -32,14 +31,12 @@ public class PacketQuickCast extends AbstractPacket{
 
     @Override
     public void onServerReceived(MinecraftServer minecraftServer, ServerPlayer player) {
-        InteractionHand hand = StackUtil.getQuickCaster(player);
-        if(hand == null)
-            return;
-        ItemStack stack = player.getItemInHand(hand);
-        if(!(stack.getItem() instanceof ISpellHotkeyListener hotkeyListener)){
-            return;
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.getItem() instanceof ISpellHotkeyListener listener && listener.onQuickCast(stack, player, hand, slot)) {
+                return;
+            }
         }
-        hotkeyListener.onQuickCast(stack, player, hand, slot);
     }
 
     @Override

@@ -19,7 +19,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import static com.hollingsworth.arsnouveau.api.util.StackUtil.getHeldSpellbook;
 
@@ -80,7 +79,6 @@ public class KeyHandler {
             return;
         }
 
-
         if (key == ModKeyBindings.OPEN_BOOK.getKey().getValue()) {
             if (minecraft.screen instanceof GuiSpellBook && !((GuiSpellBook) minecraft.screen).spell_name.isFocused()) {
                 minecraft.player.closeContainer();
@@ -115,12 +113,7 @@ public class KeyHandler {
         if (minecraft.player == null) return;
         for (KeyMapping mapping : CURIO_MAPPINGS) {
             if (mapping.getKey().getValue() == keyMapping) {
-                IItemHandlerModifiable handler = CuriosUtil.getAllWornItems(minecraft.player);
-                if (handler == null)
-                    return;
-
-                for (int i = 0; i < handler.getSlots(); i++) {
-                    ItemStack stack = handler.getStackInSlot(i);
+                for (ItemStack stack : CuriosUtil.getAllWornItems(minecraft.player)) {
                     if (stack.getItem() instanceof IRadialProvider radialProvider) {
                         if (minecraft.screen instanceof GuiRadialMenu) {
                             minecraft.player.closeContainer();

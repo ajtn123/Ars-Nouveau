@@ -12,7 +12,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class SinglePageWidget extends AbstractWidget implements NestedWidgets, ITooltipRenderer {
@@ -22,10 +21,6 @@ public class SinglePageWidget extends AbstractWidget implements NestedWidgets, I
     public SinglePageWidget(BaseDocScreen parent, int x, int y, int width, int height) {
         super(x, y, width, height, Component.empty());
         this.parent = parent;
-    }
-
-    public List<AbstractWidget> getExtras(){
-        return new ArrayList<>();
     }
 
     @Override

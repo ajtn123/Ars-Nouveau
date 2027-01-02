@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity.goal.carbuncle;
 
+import com.hollingsworth.arsnouveau.api.util.InvUtil;
 import com.hollingsworth.arsnouveau.common.util.ANCodecs;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
@@ -30,13 +31,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+
+import static net.neoforged.neoforge.transfer.item.ItemUtil.getStack;
+import static net.neoforged.neoforge.transfer.item.ItemUtil.insertItemReturnRemaining;
 
 public class StarbyTransportBehavior extends StarbyListBehavior {
     public static Cache<BlockPos, List<ItemEntity>> frameCache = CacheBuilder.newBuilder()
@@ -142,9 +146,9 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
         return starbuncle.getCosmeticItem().getItem() == ItemsRegistry.STARBUNCLE_SHADES.get();
     }
 
-    public @Nullable IItemHandler getItemCapFromTile(BlockPos pos, @Nullable Direction face) {
+    public @Nullable ResourceHandler<ItemResource> getItemCapFromTile(BlockPos pos, @Nullable Direction face) {
         var handler = starbuncle.level.getCapability(Capabilities.Item.BLOCK, pos, face);
-        return handler == null ? null : IItemHandler.of(handler);
+        return handler;
     }
 
     public @Nullable BlockPos getValidTakePos() {
@@ -162,11 +166,11 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
 
         if (p == null || !level.isLoaded(p)) return false;
         Direction face = FROM_DIRECTION_MAP.get(p.hashCode());
-        IItemHandler iItemHandler = getItemCapFromTile(p, face);
+        ResourceHandler<ItemResource> iItemHandler = getItemCapFromTile(p, face);
 
         if (iItemHandler == null) return false;
-        for (int j = 0; j < iItemHandler.getSlots(); j++) {
-            ItemStack stack = iItemHandler.getStackInSlot(j);
+        for (int j = 0; j < iItemHandler.size(); j++) {
+            ItemStack stack = getStack(iItemHandler, j);
             if (!stack.isEmpty() && getValidStorePos(stack) != null) {
                 return true;
             }
@@ -183,20 +187,20 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
         }
         BlockPos validStorePos = getValidStorePos(stack);
         if (validStorePos == null) return -1;
-        IItemHandler handler = getItemCapFromTile(validStorePos, FROM_DIRECTION_MAP.get(validStorePos.hashCode()));
+        ResourceHandler<ItemResource> handler = getItemCapFromTile(validStorePos, FROM_DIRECTION_MAP.get(validStorePos.hashCode()));
         if (handler == null)
             return -1;
 
-        for (int i = 0; i < handler.getSlots(); i++) {
-            ItemStack handlerStack = handler.getStackInSlot(i);
+        for (int i = 0; i < handler.size(); i++) {
+            ItemStack handlerStack = getStack(handler, i);
             if (handlerStack.isEmpty()) {
-                return handler.getSlotLimit(i);
-            } else if (ItemUtil.canStack(handler.getStackInSlot(i), stack)) {
+                return handler.getCapacityAsInt(i, ItemResource.EMPTY);
+            } else if (ItemUtil.canStack(handlerStack, stack)) {
                 int originalCount = stack.getCount();
-                ItemStack simStack = handler.insertItem(i, stack, true);
+                ItemStack simStack = insertItemReturnRemaining(handler, i, stack, true, null);
                 int maxRoom = originalCount - simStack.getCount();
                 if (maxRoom > 0) {
-                    return Math.min(maxRoom, handler.getSlotLimit(i));
+                    return Math.min(maxRoom, handler.getCapacityAsInt(i, ItemResource.EMPTY));
                 }
             }
         }
@@ -208,7 +212,7 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
         if (pos == null || stack == null || stack.isEmpty())
             return ItemScroll.SortPref.INVALID;
 
-        IItemHandler handler = getItemCapFromTile(pos, TO_DIRECTION_MAP.get(pos.hashCode()));
+        ResourceHandler<ItemResource> handler = getItemCapFromTile(pos, TO_DIRECTION_MAP.get(pos.hashCode()));
         if (handler == null)
             return ItemScroll.SortPref.INVALID;
         for (ItemFrame i : level.getEntitiesOfClass(ItemFrame.class, new AABB(pos).inflate(1))) {
@@ -216,7 +220,6 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
             BlockEntity adjTile = level.getBlockEntity(i.blockPosition().relative(i.getDirection().getOpposite()));
             if (adjTile == null || !adjTile.equals(level.getBlockEntity(pos)) || i.getItem().isEmpty())
                 continue;
-
 
             ItemStack stackInFrame = i.getItem();
 
@@ -233,7 +236,7 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
                 handler) == ItemScroll.SortPref.INVALID) {
             return ItemScroll.SortPref.INVALID;
         }
-        return !ItemStack.matches(ItemHandlerHelper.insertItemStacked(handler, stack.copy(), true), stack) ? pref : ItemScroll.SortPref.INVALID;
+        return !ItemStack.matches(InvUtil.insertStacked(handler, stack.copy(), true), stack) ? pref : ItemScroll.SortPref.INVALID;
     }
 
     @Override
@@ -242,8 +245,9 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
     }
 
     @Override
-    public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction side, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        super.onFinishedConnectionFirst(storedPos, side, storedEntity, playerEntity);
+    public void onLocalConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction side,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
+        super.onLocalConnectionFirst(storedPos, side, storedEntity, playerEntity);
         if (storedPos == null)
             return;
         var cap = level.getCapability(Capabilities.Item.BLOCK, storedPos, side);
@@ -254,8 +258,8 @@ public class StarbyTransportBehavior extends StarbyListBehavior {
     }
 
     @Override
-    public void onFinishedConnectionLast(@Nullable BlockPos storedPos, @Nullable Direction side, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        super.onFinishedConnectionLast(storedPos, storedEntity, playerEntity);
+    public void onLocalConnectionLast(@Nullable BlockPos storedPos, @Nullable Direction side,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if (storedPos == null)
             return;
 

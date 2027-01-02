@@ -13,7 +13,7 @@ import net.minecraft.world.clock.WorldClocks;
 public class RitualMoonfall extends AbstractRitual {
     @Override
     protected void tick() {
-        ParticleUtil.spawnRitualSkyEffect(this, tile, rand, new ParticleColor.IntWrapper(50 + rand.nextInt(50), 50 + rand.nextInt(50), 200 + rand.nextInt(55)));
+        ParticleUtil.spawnRitualSkyEffect(this, tile, rand, new ParticleColor(50 + rand.nextInt(50), 50 + rand.nextInt(50), 200 + rand.nextInt(55)));
         if (getWorld() instanceof ServerLevel world) {
             // Credits to Elucent for this technique.
             var clock = world.registryAccess().getOrThrow(WorldClocks.OVERWORLD);

@@ -4,7 +4,8 @@ import com.hollingsworth.arsnouveau.common.items.ItemScroll;
 import com.hollingsworth.arsnouveau.common.items.data.ItemScrollData;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public class DenyItemScroll extends ItemScroll {
 
@@ -17,7 +18,7 @@ public class DenyItemScroll extends ItemScroll {
     }
 
     @Override
-    public SortPref getSortPref(ItemStack stackToStore, ItemStack scrollStack, IItemHandler inventory) {
+    public SortPref getSortPref(ItemStack stackToStore, ItemStack scrollStack, ResourceHandler<ItemResource> inventory) {
         ItemScrollData data = scrollStack.getOrDefault(DataComponentRegistry.ITEM_SCROLL_DATA, new ItemScrollData());
         return !data.containsStack(stackToStore) ? SortPref.HIGH : SortPref.INVALID;
     }

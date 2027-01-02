@@ -38,7 +38,8 @@ public class ScryerScroll extends ModItem {
 
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
         ScryPosData data = stack.get(DataComponentRegistry.SCRY_DATA);
         var pos = data.pos().orElse(null);
         if (pos != null) {
@@ -46,6 +47,6 @@ public class ScryerScroll extends ModItem {
         } else {
             lines.accept(Component.translatable("ars_nouveau.scryer_scroll.craft").withStyle(ChatFormatting.GRAY));
         }
-        super.appendHoverText(stack, context, display, lines, flagIn);
+        super.appendItemDetails(stack, context, display, lines, flagIn);
     }
 }

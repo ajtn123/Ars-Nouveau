@@ -209,9 +209,9 @@ public class BlockRegistry {
     public static BlockRegistryWrapper<PotionJar> POTION_JAR = registerKeyedBlockAndItem(LibBlockNames.POTION_JAR_BLOCK, PotionJar::new,
             reg -> new ModBlockItem(reg.get(), defaultItemProperties()) {
                 @Override
-                public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+                public void appendItemDetails(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                             Consumer<Component> lines, TooltipFlag flag) {
-                    super.appendHoverText(stack, context, display, lines, flag);
+                    super.appendItemDetails(stack, context, display, lines, flag);
                     PotionJar.appendItemTooltip(stack, lines, context.tickRate());
                 }
             });
@@ -432,7 +432,7 @@ public class BlockRegistry {
     }
 
     public static Item.Properties blockItemProperties(Block block, Item.Properties properties) {
-        var blockId = block.builtInRegistryHolder().key().identifier();
+        var blockId = BuiltInRegistries.BLOCK.getResourceKey(block).orElseThrow().identifier();
         return properties.setId(ResourceKey.create(Registries.ITEM, blockId)).useBlockDescriptionPrefix();
     }
 
@@ -487,9 +487,9 @@ public class BlockRegistry {
     public static ModBlockItem sourceJarItem(SourceJar block, Item.Properties properties) {
         return new ModBlockItem(block, properties) {
             @Override
-            public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+            public void appendItemDetails(ItemStack stack, TooltipContext context, TooltipDisplay display,
                                         java.util.function.Consumer<Component> lines, TooltipFlag flag) {
-                super.appendHoverText(stack, context, display, lines, flag);
+                super.appendItemDetails(stack, context, display, lines, flag);
                 long capacity = block.capacity();
                 long source = block instanceof CreativeSourceJar ? capacity : BlockFillContents.getLong(stack);
                 lines.accept(Component.translatable("ars_nouveau.source_jar.fullness", NumberFormatUtil.exact(source * 100.0 / capacity)).withStyle(ChatFormatting.GRAY));

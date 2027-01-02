@@ -3,6 +3,7 @@ package com.hollingsworth.arsnouveau.common.entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
+import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
@@ -52,7 +53,7 @@ public class EntityLingeringSpell extends EntityProjectileSpell {
     @Override
     public void tick() {
         if (!level.isClientSide()) {
-            boolean isOnGround = level.getBlockState(blockPosition()).blocksMotion();
+            boolean isOnGround = BlockUtil.blocksSpellMotion(level.getBlockState(blockPosition()));
             this.setLanded(isOnGround);
         }
         super.tick();
@@ -88,7 +89,7 @@ public class EntityLingeringSpell extends EntityProjectileSpell {
             } else {
                 int i = 0;
                 for (Entity entity : level.getEntities(null, new AABB(this.blockPosition()).inflate(getAoe()))) {
-                    if (entity.equals(this) || entity.getType().builtInRegistryHolder().is(EntityTags.LINGERING_BLACKLIST))
+                    if (entity.equals(this) || entity.typeHolder().is(EntityTags.LINGERING_BLACKLIST))
                         continue;
                     spellResolver.getNewResolver(spellResolver.spellContext.clone().makeChildContext()).onResolveEffect(level, new EntityHitResult(entity));
                     i++;

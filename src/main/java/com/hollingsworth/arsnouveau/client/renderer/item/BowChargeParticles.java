@@ -2,7 +2,7 @@ package com.hollingsworth.arsnouveau.client.renderer.item;
 
 import com.geckolib.renderer.GeoItemRenderer;
 import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
-import com.hollingsworth.arsnouveau.client.particle.ParticleLineData;
+import com.hollingsworth.arsnouveau.client.particle.ColoredDynamicTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -29,7 +29,7 @@ final class BowChargeParticles {
         Vec3 destination = player.getEyePosition().add(right.scale(x - player.attackAnim))
                 .add(look.scale(y)).add(down.scale(z - player.attackAnim));
         Vec3 origin = destination.add(ParticleUtil.pointInSphere().scale(0.3));
-        level.addParticle(ParticleLineData.createData(caster.getColor(), (float) ParticleUtil.inRange(0.05, 0.1),
+        level.addParticle(new ColoredDynamicTypeData(caster.getColor(), (float) ParticleUtil.inRange(0.05, 0.1),
                         5 + level.getRandom().nextInt(20)),
                 origin.x, origin.y, origin.z, destination.x, destination.y, destination.z);
     }

@@ -12,7 +12,7 @@ public class EnchantedMageblock extends EnchantedFallingBlock {
     }
 
     public EnchantedMageblock(Level level, double v, int y, double v1, BlockState blockState) {
-        super(level, v, y, v1, blockState);
+        super(level, v, y, v1, blockState, null);
     }
 
     @Override

@@ -426,8 +426,8 @@ public class GuiSpellBook extends BaseBook {
     }
 
     public void onColorClick(Button button) {
-        ParticleColor.IntWrapper color = SpellCasterRegistry.from(bookStack).getColor(selectedSpellSlot).toWrapper();
-        Minecraft.getInstance().setScreen(new GuiColorScreen(color.r, color.g, color.b, selectedSpellSlot, this.hand));
+        ParticleColor color = SpellCasterRegistry.from(bookStack).getColor(selectedSpellSlot);
+        Minecraft.getInstance().setScreen(new GuiColorScreen(Math.max(1, color.getRedInt()), Math.max(1, color.getGreenInt()), Math.max(1, color.getBlueInt()), selectedSpellSlot, this.hand));
     }
 
     public void onSoundsClick(Button button) {

@@ -63,8 +63,9 @@ public class StarbyBehavior extends ChangeableBehavior {
     }
 
     @Override
-    public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction side, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        super.onFinishedConnectionFirst(storedPos, side, storedEntity, playerEntity);
+    public void onLocalConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction side,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
+        super.onLocalConnectionFirst(storedPos, side, storedEntity, playerEntity);
         if (storedPos != null && playerEntity.level.getBlockState(storedPos).is(BlockTagProvider.SUMMON_SLEEPABLE)) {
             PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.starbuncle.set_bed"));
             starbuncle.data.bedPos = storedPos.immutable();

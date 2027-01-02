@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau;
 
 
+import com.hollingsworth.arsnouveau.api.item.ItemTooltip;
 import com.hollingsworth.arsnouveau.api.registry.*;
 import com.hollingsworth.arsnouveau.api.ritual.DispenserRitualBehavior;
 import com.hollingsworth.arsnouveau.client.registry.ClientHandler;
@@ -23,7 +24,6 @@ import com.hollingsworth.arsnouveau.setup.reward.Rewards;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.neoforged.bus.api.IEventBus;
@@ -84,6 +84,7 @@ public class ArsNouveau {
             ArsAE2.init(modEventBus);
             modContainer.registerConfig(ModConfig.Type.COMMON, ArsAE2.CONFIG, "ars_nouveau-ae2.toml");
         }
+        modEventBus.addListener(ItemTooltip::register);
         modEventBus.addListener(Networking::register);
         modEventBus.addListener(ModSetup::registerEvents);
         modEventBus.addListener(CapabilityRegistry::registerCapabilities);
@@ -135,22 +136,6 @@ public class ArsNouveau {
 
     public void postModLoadEvent(final FMLLoadCompleteEvent event) {
         event.enqueueWork(() -> {
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.BLAZING_SAPLING.asItem(), 0.3F);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.CASCADING_SAPLING.asItem(), 0.3F);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.FLOURISHING_SAPLING.asItem(), 0.5F);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.VEXING_SAPLING.asItem(), 0.3F);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.SOURCEBERRY_BUSH.asItem(), 0.3f);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(ItemsRegistry.MAGE_BLOOM.get(), 0.65F);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.MAGE_BLOOM_CROP.asItem(), 0.65F);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.BOMBEGRANTE_POD.asItem(),0.65f);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.MENDOSTEEN_POD.asItem(),0.65f);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.FROSTAYA_POD.asItem(),0.65f);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.BASTION_POD.asItem(),0.65f);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.FLOURISHING_LEAVES.asItem(),0.3f);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.VEXING_LEAVES.asItem(),0.3f);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.CASCADING_LEAVE.asItem(),0.3f);
-            ComposterBlock.COMPOSTABLES.putIfAbsent(BlockRegistry.BLAZING_LEAVES.asItem(),0.3f);
-
             FlowerPotBlock flowerPot = (FlowerPotBlock) Blocks.FLOWER_POT;
             for (var pot : BlockRegistry.flowerPots.entrySet()){
                 flowerPot.addPlant(pot.getKey().get(), pot::getValue);

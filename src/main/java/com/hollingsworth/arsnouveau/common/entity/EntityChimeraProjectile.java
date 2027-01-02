@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau.common.entity;
 
 import com.hollingsworth.arsnouveau.api.entity.ISummon;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -81,7 +82,10 @@ public class EntityChimeraProjectile extends AbstractArrow implements GeoEntity 
             entity.igniteForSeconds(5);
         }
 
-        if (entity.hurtOrSimulate(damagesource, damage)) {
+        boolean hurt = entity.level() instanceof ServerLevel serverLevel
+                ? entity.hurtServer(serverLevel, damagesource, damage)
+                : entity.hurtClient(damagesource);
+        if (hurt) {
             if (isEnderman) {
                 return;
             }

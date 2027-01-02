@@ -61,7 +61,8 @@ public class ScryCaster extends ModItem implements ICasterTool, GeoItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
         getInformation(stack, context, display, lines, flagIn);
         ScryPosData data = stack.get(DataComponentRegistry.SCRY_DATA);
         var pos = data.pos().orElse(null);
@@ -71,7 +72,7 @@ public class ScryCaster extends ModItem implements ICasterTool, GeoItem {
         }else{
             lines.accept(Component.translatable("ars_nouveau.scryer_scroll.bound", pos.getX() + ", " + pos.getY() + ", " + pos.getZ()).withStyle(ChatFormatting.GRAY));
         }
-        super.appendHoverText(stack, context, display, lines, flagIn);
+        super.appendItemDetails(stack, context, display, lines, flagIn);
     }
 
     @Override

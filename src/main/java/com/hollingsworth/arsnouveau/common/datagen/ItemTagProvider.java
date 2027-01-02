@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
@@ -35,7 +36,7 @@ public class ItemTagProvider extends IntrinsicHolderTagsProvider<Item> {
 
 
     public ItemTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> future) {
-        super(output, Registries.ITEM, future, item -> item.builtInRegistryHolder().key(), ArsNouveau.MODID);
+        super(output, Registries.ITEM, future, item -> BuiltInRegistries.ITEM.getResourceKey(item).orElseThrow(), ArsNouveau.MODID);
     }
 
     @Override

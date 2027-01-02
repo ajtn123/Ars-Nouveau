@@ -3,7 +3,6 @@ package com.hollingsworth.arsnouveau.common.datagen;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.setup.registry.APIRegistry;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -39,7 +38,7 @@ public class ModDatagen {
         // The data lookup represents all named tags with an immutable placeholder.
         var lookup = music.getRegistryProvider().join();
         var itemLookup = lookup.lookupOrThrow(Registries.ITEM);
-        CommonHooks.markComponentClassAsValid(HolderSet.emptyNamed(itemLookup, ItemTags.LOGS).getClass());
+        CommonHooks.markComponentClassAsValid(itemLookup.getOrThrow(ItemTags.LOGS).getClass());
         // Datagen has no world reload to bind the default components used by recipe stacks.
         BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(lookup)
                 .forEach(DataComponentInitializers.PendingComponents::apply);

@@ -183,13 +183,7 @@ public class SpellStats {
         public Builder addItemsFromEntity(@Nullable LivingEntity entity) {
             if (entity == null)
                 return this;
-            var handler = CuriosUtil.getAllWornItems(entity);
-            if(handler != null){
-                for (int i = 0; i < handler.getSlots(); i++) {
-                    ItemStack item = handler.getStackInSlot(i);
-                    spellStats.modifierItems.add(item);
-                }
-            }
+            spellStats.modifierItems.addAll(CuriosUtil.getAllWornItems(entity));
             for (ItemStack i : EquipmentUtil.standardEquipment(entity)) {
                 spellStats.modifierItems.add(i);
             }

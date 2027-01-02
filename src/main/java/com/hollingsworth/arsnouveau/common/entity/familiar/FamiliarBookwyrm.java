@@ -18,7 +18,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import org.jetbrains.annotations.NotNull;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.animation.object.PlayState;
@@ -58,7 +58,7 @@ public class FamiliarBookwyrm extends FlyingFamiliarEntity implements ISpellCast
         LivingEntity owner = getOwner();
         if (!(owner instanceof Player player))
             return;
-        FilterableItemHandler filterableItemHandler = new FilterableItemHandler(new PlayerMainInvWrapper(player.inventory), new ArrayList<>());
+        FilterableItemHandler filterableItemHandler = new FilterableItemHandler(PlayerInventoryWrapper.of(player).getMainSlots(), new ArrayList<>());
         InventoryManager manager = new InventoryManager(new ArrayList<>() {{
             add(filterableItemHandler);
         }});

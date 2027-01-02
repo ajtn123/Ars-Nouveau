@@ -5,7 +5,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.block.IPrismaticBlock;
 import com.hollingsworth.arsnouveau.api.event.SpellProjectileHitEvent;
 import com.hollingsworth.arsnouveau.api.spell.SpellResolver;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
 import com.hollingsworth.arsnouveau.common.network.Networking;
 import com.hollingsworth.arsnouveau.common.network.PacketANEffect;
@@ -214,7 +214,7 @@ public class EntityProjectileSpell extends ColoredProjectile {
         double dist = Math.ceil(Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) * 6);
         for (double j = 0; j < dist; j++) {
             double coeff = j / dist;
-            level.addParticle(GlowParticleData.createData(getParticleColor()),
+            level.addParticle(new ColorParticleTypeData(getParticleColor()),
                     (float) (xo + deltaX * coeff),
                     (float) (yo + deltaY * coeff) + 0.1, (float)
                             (zo + deltaZ * coeff),
@@ -370,7 +370,7 @@ public class EntityProjectileSpell extends ColoredProjectile {
 
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) || entity.getType().builtInRegistryHolder().is(EntityTags.SPELL_CAN_HIT);
+        return super.canHitEntity(entity) || entity.typeHolder().is(EntityTags.SPELL_CAN_HIT);
     }
 
     public void writeSpawnData(FriendlyByteBuf buffer) {

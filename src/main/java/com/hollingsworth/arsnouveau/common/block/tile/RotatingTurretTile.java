@@ -146,7 +146,8 @@ public class RotatingTurretTile extends BasicSpellTurretTile implements IWandabl
     }
 
     @Override
-    public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction connectionFace,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if (storedPos != null) this.aim(storedPos, playerEntity);
     }
 

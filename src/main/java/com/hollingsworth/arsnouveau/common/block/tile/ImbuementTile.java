@@ -7,8 +7,8 @@ import com.hollingsworth.arsnouveau.api.registry.ImbuementRecipeRegistry;
 import com.hollingsworth.arsnouveau.api.source.AbstractSourceMachine;
 import com.hollingsworth.arsnouveau.api.source.ISpecialSourceProvider;
 import com.hollingsworth.arsnouveau.api.util.SourceUtil;
+import com.hollingsworth.arsnouveau.client.particle.ColoredDynamicTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
-import com.hollingsworth.arsnouveau.client.particle.ParticleLineData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
 import com.hollingsworth.arsnouveau.common.capability.SourceStorage;
@@ -94,7 +94,7 @@ public class ImbuementTile extends AbstractSourceMachine implements Container, I
                 for (int i = 0; i < numParticles; i++) {
                     Vec3 particlePos = new Vec3(getX(), getY(), getZ()).add(0.5, 0.5, 0.5);
                     particlePos = particlePos.add(ParticleUtil.pointInSphere());
-                    level.addParticle(ParticleLineData.createData(new ParticleColor(255, 25, 180), scaleAge, baseAge + level.getRandom().nextInt(20)),
+                    level.addParticle(new ColoredDynamicTypeData(new ParticleColor(255, 25, 180), scaleAge, baseAge + level.getRandom().nextInt(20)),
                             particlePos.x(), particlePos.y(), particlePos.z(),
                             getX() + 0.5, getY() + 0.5, getZ() + 0.5);
                 }

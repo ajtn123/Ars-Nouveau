@@ -103,7 +103,7 @@ public abstract class StructureRitual extends AbstractRitual {
                     }
                     blockentity1.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, getWorld().registryAccess(), blockData));
                 }
-                getWorld().playSound(null, translatedPos, blockInfo.state().getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                getWorld().playSound(null, translatedPos, blockInfo.state().getSoundType(getWorld(), translatedPos, null).getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
                 placeCount++;
                 if(biome != null){
                     RitualUtil.changeBiome(getWorld(), translatedPos, biome);

@@ -460,7 +460,7 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 			drawStackSize(st, getFont(), slot.stack().getQuantity(), i, j);
 		}
 
-		if (mouseX >= getGuiLeft() + slot.xPosition() - 1 && mouseY >= getGuiTop() + slot.yPosition() - 1 && mouseX < getGuiLeft() + slot.xPosition() + 17 && mouseY < getGuiTop() + slot.yPosition() + 17) {
+		if (mouseX >= getLeftPos() + slot.xPosition() - 1 && mouseY >= getTopPos() + slot.yPosition() - 1 && mouseX < getLeftPos() + slot.xPosition() + 17 && mouseY < getTopPos() + slot.yPosition() + 17) {
 			int l = slot.xPosition();
 			int t = slot.yPosition();
 
@@ -638,8 +638,8 @@ public abstract class AbstractStorageTerminalScreen<T extends StorageTerminalMen
 	private FakeSlot fakeSlotUnderMouse = new FakeSlot();
 
 	@Override
-	public Slot getSlotUnderMouse() {
-		Slot s = super.getSlotUnderMouse();
+	public Slot getHoveredSlot() {
+		Slot s = super.getHoveredSlot();
 		if(s != null)return s;
 		if(slotIDUnderMouse > -1) {
 			SlotStorage slot = getMenu().getSlotByID(slotIDUnderMouse);

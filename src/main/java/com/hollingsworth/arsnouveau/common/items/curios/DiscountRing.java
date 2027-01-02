@@ -32,8 +32,9 @@ public abstract class DiscountRing extends AbstractManaCurio implements IManaDis
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, display, lines, flagIn);
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+        super.appendItemDetails(stack, context, display, lines, flagIn);
         lines.accept(Component.translatable("tooltip.discount_item", getManaDiscount(stack)).withStyle(ChatFormatting.GRAY));
     }
 }

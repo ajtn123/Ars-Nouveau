@@ -18,7 +18,7 @@ public class RitualCloudshaper extends AbstractRitual {
     public static final IntProvider THUNDER_DURATION = UniformInt.of(3600, 15600);
     @Override
     protected void tick() {
-        ParticleUtil.spawnRitualSkyEffect(this, tile, rand, getCenterColor().toWrapper());
+        ParticleUtil.spawnRitualSkyEffect(this, tile, rand, getCenterColor());
         if (getWorld().getGameTime() % 20 == 0 && !getWorld().isClientSide()) {
             incrementProgress();
             if (getProgress() >= 18) {

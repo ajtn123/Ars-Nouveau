@@ -260,8 +260,8 @@ public class Whirlisprig extends AbstractFlyingCreature implements GeoEntity, IT
             }
         }
 
-        if (!level.isClientSide() && level.getGameTime() % 60 == 0 && isTamed() && flowerPos != null && !(level.getBlockEntity(flowerPos) instanceof WhirlisprigTile)) {
-            this.hurt(level.damageSources().playerAttack(ANFakePlayer.getPlayer((ServerLevel) level)), 99);
+        if (level instanceof ServerLevel serverLevel && level.getGameTime() % 60 == 0 && isTamed() && flowerPos != null && !(level.getBlockEntity(flowerPos) instanceof WhirlisprigTile)) {
+            this.hurtServer(serverLevel, serverLevel.damageSources().playerAttack(ANFakePlayer.getPlayer(serverLevel)), 99);
             return;
         }
 

@@ -12,6 +12,7 @@ import com.hollingsworth.arsnouveau.common.items.DominionWand;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -156,7 +157,8 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
     }
 
     @Override
-    public void onFinishedConnectionLast(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionLast(@Nullable BlockPos storedPos, @Nullable Direction connectionFace,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if (storedPos == null || level.isClientSide() || storedPos.equals(getBlockPos()) || !(level.getBlockEntity(storedPos) instanceof RedstoneRelayTile))
             return;
 
@@ -177,7 +179,9 @@ public class RedstoneRelayTile extends ModdedTile implements IWandable, ITooltip
     }
 
     @Override
-    public void onFinishedConnectionFirst(@javax.annotation.Nullable BlockPos storedPos, @javax.annotation.Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionFirst(@javax.annotation.Nullable BlockPos storedPos,
+            @javax.annotation.Nullable Direction connectionFace, @javax.annotation.Nullable LivingEntity storedEntity,
+            Player playerEntity) {
         if (storedPos == null || level.isClientSide() || storedPos.equals(getBlockPos()) || !(level.getBlockEntity(storedPos) instanceof RedstoneRelayTile))
             return;
 

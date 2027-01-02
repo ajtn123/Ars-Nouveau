@@ -16,6 +16,7 @@ import com.hollingsworth.arsnouveau.common.items.DominionWand;
 import com.hollingsworth.arsnouveau.common.util.PortUtil;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -121,7 +122,8 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
     }
 
     @Override
-    public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction connectionFace,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if (storedPos == null || level.isClientSide() || storedPos.equals(getBlockPos())) {
             return;
         }
@@ -138,7 +140,8 @@ public class RelayTile extends AbstractSourceMachine implements ITooltipProvider
     }
 
     @Override
-    public void onFinishedConnectionLast(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionLast(@Nullable BlockPos storedPos, @Nullable Direction connectionFace,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if (storedPos == null || storedPos.equals(getBlockPos()) || level.getBlockEntity(storedPos) instanceof RelayTile)
             return;
         if (sourceAt(storedPos) == null) {

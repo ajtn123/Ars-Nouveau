@@ -53,7 +53,8 @@ public class CasterTome extends ModItem implements ICasterTool, IManaDiscountEqu
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
         AbstractCaster<?> caster = getSpellCaster(stack);
 
         if (caster != null) {
@@ -72,7 +73,7 @@ public class CasterTome extends ModItem implements ICasterTool, IManaDiscountEqu
             lines.accept(Component.translatable("tooltip.ars_nouveau.caster_tome").withStyle(ChatFormatting.GRAY));
 
         }
-        super.appendHoverText(stack, context, display, lines, flagIn);
+        super.appendItemDetails(stack, context, display, lines, flagIn);
     }
 
     @Override

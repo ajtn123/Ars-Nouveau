@@ -37,8 +37,9 @@ public class RitualHealing extends AbstractRitual {
 
                     if (a.getHealth() < a.getMaxHealth() || a.isInvertedHealAndHarm()) {
                         if (a.isInvertedHealAndHarm()) {
-                            FakePlayer player1 = ANFakePlayer.getPlayer((ServerLevel) getWorld());
-                            a.hurt(getWorld().damageSources().playerAttack(player1), 10.0f);
+                            ServerLevel server = (ServerLevel) getWorld();
+                            FakePlayer player1 = ANFakePlayer.getPlayer(server);
+                            a.hurtServer(server, server.damageSources().playerAttack(player1), 10.0f);
                         } else {
                             a.heal(10.0f);
                         }

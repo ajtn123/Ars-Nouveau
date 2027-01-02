@@ -111,9 +111,9 @@ public class EntityBookwyrm extends AbstractFlyingCreature implements IDispellab
         }
 
         if (level.getGameTime() % 20 == 0) {
-            if (level.hasChunkAt(lecternPos) && !(level.getBlockEntity(lecternPos) instanceof StorageLecternTile)) {
-                if (!level.isClientSide()) {
-                    this.hurt(level.damageSources().playerAttack(ANFakePlayer.getPlayer((ServerLevel) level)), 99);
+            if (level.isLoaded(lecternPos) && !(level.getBlockEntity(lecternPos) instanceof StorageLecternTile)) {
+                if (level instanceof ServerLevel serverLevel) {
+                    this.hurtServer(serverLevel, serverLevel.damageSources().playerAttack(ANFakePlayer.getPlayer(serverLevel)), 99);
                 }
             }
         }
@@ -244,7 +244,7 @@ public class EntityBookwyrm extends AbstractFlyingCreature implements IDispellab
 
 
     public @Nullable StorageLecternTile getTile() {
-        return lecternPos != null && level().hasChunkAt(lecternPos)
+        return lecternPos != null && level().isLoaded(lecternPos)
                 && level().getBlockEntity(lecternPos) instanceof StorageLecternTile tile ? tile : null;
     }
 

@@ -9,7 +9,6 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -36,9 +35,9 @@ public class ParticleRenderTypes {
             .withDepthStencilState(Optional.empty())
             .build();
 
-    private static final SingleQuadParticle.Layer EMBER = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, ADDITIVE);
-    private static final SingleQuadParticle.Layer EMBER_NO_DEPTH = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, ADDITIVE_NO_DEPTH);
-    private static final SingleQuadParticle.Layer EMBER_OPAQUE_NO_DEPTH = new SingleQuadParticle.Layer(false, TextureAtlas.LOCATION_PARTICLES, OPAQUE_NO_DEPTH);
+    private static final SingleQuadParticle.Layer EMBER = new SingleQuadParticle.Layer(true, SingleQuadParticle.Layer.OPAQUE.textureAtlasLocation(), ADDITIVE);
+    private static final SingleQuadParticle.Layer EMBER_NO_DEPTH = new SingleQuadParticle.Layer(true, SingleQuadParticle.Layer.OPAQUE.textureAtlasLocation(), ADDITIVE_NO_DEPTH);
+    private static final SingleQuadParticle.Layer EMBER_OPAQUE_NO_DEPTH = new SingleQuadParticle.Layer(false, SingleQuadParticle.Layer.OPAQUE.textureAtlasLocation(), OPAQUE_NO_DEPTH);
 
     @SubscribeEvent
     public static void registerPipelines(RegisterRenderPipelinesEvent event) {

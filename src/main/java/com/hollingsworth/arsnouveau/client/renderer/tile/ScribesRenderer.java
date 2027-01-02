@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau.client.renderer.tile;
 
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.base.RenderPassInfo;
+import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.client.renderer.item.GenericItemBlockRenderer;
 import com.hollingsworth.arsnouveau.common.block.ScribesBlock;
@@ -65,7 +66,7 @@ public class ScribesRenderer extends ArsGeoBlockRenderer<ScribesTile> {
         if (tile.recipe != null && !tile.crafting) {
             List<Ingredient> inputs = tile.getRemainingRequired();
             for (int i = 0; i < inputs.size(); i++) {
-                var choices = inputs.get(i).items().toList();
+                var choices = RecipeIngredients.itemHolders(inputs.get(i)).toList();
                 if (!choices.isEmpty()) {
                     var choice = choices.get(Math.floorMod(ClientInfo.ticksInGame / 20, choices.size()));
                     ingredients.add(new OrbitingItem(captureItem(tile, choice.value().getDefaultInstance(), ItemDisplayContext.FIXED),

@@ -4,8 +4,8 @@ import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ArsNouveauAPI;
 import com.hollingsworth.arsnouveau.api.scrying.IScryer;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ColorPos;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.network.Networking;
@@ -98,7 +98,7 @@ public class ScryEvents {
                 Vec3 renderPos = pos.pos;
                 ParticleColor color = pos.color;
                 world.addParticle(
-                        GlowParticleData.createData(color, true),
+                        new ColorParticleTypeData(color, true),
                         renderPos.x, renderPos.y  + ParticleUtil.inRange(-0.00, 0.1), renderPos.z,
                         xSpeedOffset, ySpeedOffset, zSpeedOffset);
             }
@@ -141,7 +141,7 @@ public class ScryEvents {
             }
 
             world.addParticle(
-                    GlowParticleData.createData(color, true),
+                    new ColorParticleTypeData(color, true),
                     renderPos.getX() + 0.5 + ParticleUtil.inRange(-0.1, 0.1), renderPos.getY() + 0.2 + ParticleUtil.inRange(-0.1, 0.1), renderPos.getZ() + 0.5 + ParticleUtil.inRange(-0.1, 0.1),
                     0, 0.03f, 0);
         }

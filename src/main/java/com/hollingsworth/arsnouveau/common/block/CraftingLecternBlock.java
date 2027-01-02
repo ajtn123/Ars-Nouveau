@@ -75,6 +75,6 @@ public class CraftingLecternBlock extends TickableModBlock {
 	}
 
 	public BlockState mirror(BlockState state, Mirror mirrorIn) {
-		return state.rotate(mirrorIn.getRotation(state.getValue(HorizontalDirectionalBlock.FACING)));
+		return rotate(state, mirrorIn.getRotation(state.getValue(HorizontalDirectionalBlock.FACING)));
 	}
 }

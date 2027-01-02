@@ -13,75 +13,44 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public interface IWandable {
-    /**
-     * When the wand has made 2 connections, block -> block, block -> entity, entity -> block, or entity -> entity.
-     * The FIRST IWandable in the chain is called.
-     */
     default void onFinishedConnectionFirst(@Nullable GlobalPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        ResourceKey<Level> dim = getStoredDimension(storedPos, storedEntity);
-        if (dim == null) {
-            return;
-        }
+        onFinishedConnectionFirst(storedPos, null, storedEntity, playerEntity);
+    }
 
-        if (playerEntity.level.dimension().equals(dim)) {
-            onFinishedConnectionFirst(storedPos != null ? storedPos.pos() : null, storedEntity, playerEntity);
+    /** Called for the first target when the wand completes a connection. */
+    default void onFinishedConnectionFirst(@Nullable GlobalPos storedPos, @Nullable Direction face, @Nullable LivingEntity storedEntity, Player playerEntity) {
+        if (playerEntity.level.dimension().equals(getStoredDimension(storedPos, storedEntity))) {
+            onLocalConnectionFirst(storedPos == null ? null : storedPos.pos(), face, storedEntity, playerEntity);
         }
     }
 
-    /**
-     * When the wand has made 2 connections, block -> block, block -> entity, entity -> block, or entity -> entity.
-     * The LAST IWandable in the chain is called.
-     */
+    /** The other target is in the player's dimension. A non-strict connection has no face. */
+    default void onLocalConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction face, @Nullable LivingEntity storedEntity, Player playerEntity) {
+        onFinishedConnectionFirst(storedPos, face, storedEntity, playerEntity);
+    }
+
     default void onFinishedConnectionLast(@Nullable GlobalPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        ResourceKey<Level> dim = getStoredDimension(storedPos, storedEntity);
-        if (dim == null) {
-            return;
-        }
+        onFinishedConnectionLast(storedPos, null, storedEntity, playerEntity);
+    }
 
-        if (playerEntity.level.dimension().equals(dim)) {
-            onFinishedConnectionLast(storedPos != null ? storedPos.pos() : null, storedEntity, playerEntity);
+    /** Called for the last target when the wand completes a connection. */
+    default void onFinishedConnectionLast(@Nullable GlobalPos storedPos, @Nullable Direction face, @Nullable LivingEntity storedEntity, Player playerEntity) {
+        if (playerEntity.level.dimension().equals(getStoredDimension(storedPos, storedEntity))) {
+            onLocalConnectionLast(storedPos == null ? null : storedPos.pos(), face, storedEntity, playerEntity);
         }
     }
 
-    /**
-     * When the wand has made 2 connections, block -> block, block -> entity, entity -> block, or entity -> entity.
-     * The FIRST IWandable in the chain is called.
-     */
+    /** The other target is in the player's dimension. A non-strict connection has no face. */
+    default void onLocalConnectionLast(@Nullable BlockPos storedPos, @Nullable Direction face, @Nullable LivingEntity storedEntity, Player playerEntity) {
+        onFinishedConnectionLast(storedPos, face, storedEntity, playerEntity);
+    }
+
     @Deprecated
     default void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
     }
 
-    /**
-     * When the wand has made 2 connections, block -> block, block -> entity, entity -> block, or entity -> entity.
-     * The LAST IWandable in the chain is called.
-     */
     @Deprecated
     default void onFinishedConnectionLast(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
-    }
-
-
-    //Face-Sensitive versions
-
-    default void onFinishedConnectionFirst(@Nullable GlobalPos storedPos, @Nullable Direction face, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        ResourceKey<Level> dim = getStoredDimension(storedPos, storedEntity);
-        if (dim == null) {
-            return;
-        }
-
-        if (playerEntity.level.dimension().equals(dim)) {
-            onFinishedConnectionFirst(storedPos != null ? storedPos.pos() : null, face, storedEntity, playerEntity);
-        }
-    }
-
-    default void onFinishedConnectionLast(@Nullable GlobalPos storedPos, @Nullable Direction face, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        ResourceKey<Level> dim = getStoredDimension(storedPos, storedEntity);
-        if (dim == null) {
-            return;
-        }
-
-        if (playerEntity.level.dimension().equals(dim)) {
-            onFinishedConnectionLast(storedPos != null ? storedPos.pos() : null, face, storedEntity, playerEntity);
-        }
     }
 
     @Deprecated
@@ -107,7 +76,7 @@ public interface IWandable {
         return list;
     }
 
-    private ResourceKey<Level> getStoredDimension(@Nullable GlobalPos storedPos, @Nullable LivingEntity storedEntity) {
+    private static @Nullable ResourceKey<Level> getStoredDimension(@Nullable GlobalPos storedPos, @Nullable LivingEntity storedEntity) {
         if (storedPos != null) {
             return storedPos.dimension();
         }

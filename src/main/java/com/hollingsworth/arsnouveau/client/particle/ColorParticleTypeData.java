@@ -59,6 +59,18 @@ public class ColorParticleTypeData implements ParticleOptions {
     public float alpha = 1.0f;
     public int age = 36;
 
+    public ColorParticleTypeData(ParticleColor color) {
+        this(ModParticles.GLOW_TYPE.get(), color, false);
+    }
+
+    public ColorParticleTypeData(ParticleColor color, boolean disableDepthTest) {
+        this(color, disableDepthTest, 0.25f, 0.75f, 36);
+    }
+
+    public ColorParticleTypeData(ParticleColor color, float size, float alpha, int age) {
+        this(color, false, size, alpha, age);
+    }
+
     public ColorParticleTypeData(float r, float g, float b, boolean disableDepthTest, float size, float alpha, int age) {
         this(ModParticles.GLOW_TYPE.get(), new ParticleColor(r, g, b), disableDepthTest, size, alpha, age);
     }

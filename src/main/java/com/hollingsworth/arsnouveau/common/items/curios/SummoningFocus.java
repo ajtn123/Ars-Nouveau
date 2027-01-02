@@ -10,20 +10,19 @@ import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.api.spell.wrapped_caster.LivingCaster;
 import com.hollingsworth.arsnouveau.api.util.CuriosUtil;
 import com.hollingsworth.arsnouveau.common.spell.method.MethodSelf;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -49,15 +48,8 @@ public class SummoningFocus extends ArsNouveauCurio implements ISpellModifierIte
 
     public static boolean containsThis(Level world, Entity entity) {
         if (!world.isClientSide() && entity instanceof Player) {
-            IItemHandlerModifiable items = CuriosUtil.getAllWornItems((LivingEntity) entity);
-            if (items != null) {
-                for (int i = 0; i < items.getSlots(); i++) {
-                    Item item = items.getStackInSlot(i).getItem();
-                    if (item instanceof SummoningFocus) {
-                        return true;
-                    }
-
-                }
+            for (var stack : CuriosUtil.getAllWornItems((LivingEntity) entity)) {
+                if (stack.getItem() instanceof SummoningFocus) return true;
             }
         }
         return false;
@@ -92,8 +84,9 @@ public class SummoningFocus extends ArsNouveauCurio implements ISpellModifierIte
     public static void summonDeathEvent(SummonEvent.Death event) {
         if (!event.world.isClientSide() && SummoningFocus.containsThis(event.world, event.summon.getOwnerAlt())) {
             DamageSource source = event.source;
-            if (source != null && source.getEntity() != null && source.getEntity() != event.summon.getOwnerAlt()) {
-                source.getEntity().hurt(source.getEntity().level.damageSources().thorns(source.getEntity()), 5.0f);
+            if (source != null && source.getEntity() != null && source.getEntity() != event.summon.getOwnerAlt()
+                    && source.getEntity().level() instanceof ServerLevel serverLevel) {
+                source.getEntity().hurtServer(serverLevel, serverLevel.damageSources().thorns(source.getEntity()), 5.0f);
             }
         }
     }

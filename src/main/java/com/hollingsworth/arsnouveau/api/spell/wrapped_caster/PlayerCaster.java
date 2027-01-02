@@ -4,7 +4,7 @@ import com.hollingsworth.arsnouveau.api.item.inv.FilterableItemHandler;
 import com.hollingsworth.arsnouveau.api.item.inv.InventoryManager;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
+import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -26,7 +26,7 @@ public class PlayerCaster extends LivingCaster{
     @Override
     public @NotNull List<FilterableItemHandler> getInventory() {
         List<FilterableItemHandler> base = new ArrayList<>();
-        base.add(new FilterableItemHandler(new PlayerMainInvWrapper(player.inventory), new ArrayList<>()));
+        base.add(new FilterableItemHandler(PlayerInventoryWrapper.of(player).getMainSlots(), new ArrayList<>()));
         return base;
     }
 

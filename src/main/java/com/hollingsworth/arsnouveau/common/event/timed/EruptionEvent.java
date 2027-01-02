@@ -3,7 +3,7 @@ package com.hollingsworth.arsnouveau.common.event.timed;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.event.ITimedEvent;
 import com.hollingsworth.arsnouveau.api.util.NBTUtil;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import net.minecraft.core.BlockPos;
@@ -41,13 +41,13 @@ public class EruptionEvent implements ITimedEvent {
                 BlockPos pos = origin;
                 for (int i = 0; i < intensity; i++) {
                     world.addParticle(
-                            GlowParticleData.createData(centerColor),
+                            new ColorParticleTypeData(centerColor),
                             pos.getX() + 0.5 + ParticleUtil.inRange(-xzOffset / 2, xzOffset / 2), pos.getY() + 1 + ParticleUtil.inRange(-0.05, 0.2), pos.getZ() + 0.5 + ParticleUtil.inRange(-xzOffset / 2, xzOffset / 2),
                             0, ParticleUtil.inRange(0.0, 0.05f), 0);
                 }
                 for (int i = 0; i < intensity; i++) {
                     world.addParticle(
-                            GlowParticleData.createData(centerColor),
+                            new ColorParticleTypeData(centerColor),
                             pos.getX() + 0.5 + ParticleUtil.inRange(-xzOffset, xzOffset), pos.getY() + 1 + ParticleUtil.inRange(0, 0.7), pos.getZ() + 0.5 + ParticleUtil.inRange(-xzOffset, xzOffset),
                             0, ParticleUtil.inRange(0.0, 0.05f), 0);
                 }
@@ -75,7 +75,7 @@ public class EruptionEvent implements ITimedEvent {
     }
 
     public static EruptionEvent get(CompoundTag tag) {
-        return new EruptionEvent(ArsNouveau.proxy.getClientWorld(), NBTUtil.getBlockPos(tag, "pos"), tag.getIntOr("delay", 0), tag.getIntOr("particleDelay", 0));
+        return new EruptionEvent(ArsNouveau.proxy.getClientWorld(), BlockPos.containing(NBTUtil.getVec(tag, "pos")), tag.getIntOr("delay", 0), tag.getIntOr("particleDelay", 0));
     }
 
     public static final String ID = "eruption";

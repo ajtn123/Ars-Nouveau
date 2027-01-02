@@ -197,7 +197,7 @@ public class BasicSpellTurret extends TickableModBlock implements SimpleWaterlog
     }
 
     public @NotNull BlockState mirror(BlockState state, Mirror mirrorIn) {
-        return state.rotate(mirrorIn.getRotation(state.getValue(FACING)));
+        return rotate(state, mirrorIn.getRotation(state.getValue(FACING)));
     }
 
     @Override

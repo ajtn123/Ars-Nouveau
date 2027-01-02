@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.core.UUIDUtil;
@@ -84,15 +85,16 @@ public class EntityEvokerFangs extends EvokerFangs {
     }
 
     private void damage(LivingEntity p_190551_1_) {
+        if (!(level instanceof ServerLevel serverLevel)) return;
         LivingEntity livingentity = this.getOwner();
         if (p_190551_1_.isAlive() && !p_190551_1_.isInvulnerable() && p_190551_1_ != livingentity) {
             if (livingentity == null) {
-                p_190551_1_.hurt(level.damageSources().magic(), damage);
+                p_190551_1_.hurtServer(serverLevel, level.damageSources().magic(), damage);
             } else {
                 if (livingentity.isAlliedTo(p_190551_1_)) {
                     return;
                 }
-                p_190551_1_.hurt(level.damageSources().indirectMagic(this, livingentity), damage);
+                p_190551_1_.hurtServer(serverLevel, level.damageSources().indirectMagic(this, livingentity), damage);
             }
         }
     }

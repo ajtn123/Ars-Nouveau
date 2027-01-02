@@ -1,7 +1,7 @@
 package com.hollingsworth.arsnouveau.common.mixin.camera;
 
 import com.hollingsworth.arsnouveau.common.util.CameraUtil;
-import com.llamalad7.mixinextras.injector.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

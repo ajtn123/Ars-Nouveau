@@ -25,7 +25,7 @@ public class GoToBedGoal extends Goal {
     public boolean canContinueToUse() {
         if(ticksRunning >= 20 * 15){
             starbuncle.addGoalDebug(this, new DebugEvent("BedTimeout", "Took too long to find bed"));
-            starbuncle.goalState = Starbuncle.StarbuncleGoalState.NONE;
+            starbuncle.setBusy(false);
             return false;
         }
 
@@ -48,7 +48,7 @@ public class GoToBedGoal extends Goal {
         super.start();
         unreachable = false;
         starbuncle.getNavigation().stop();
-        starbuncle.goalState = Starbuncle.StarbuncleGoalState.RESTING;
+        starbuncle.setBusy(true);
         ticksRunning = 0;
         bedPos = starbuncle.data.bedPos;
     }
@@ -83,7 +83,7 @@ public class GoToBedGoal extends Goal {
         }
         bedPos = starbuncle.data.bedPos;
         if (starbuncle.getBedBackoff() > 0
-                || starbuncle.goalState != Starbuncle.StarbuncleGoalState.NONE
+                || starbuncle.isBusy()
                 || bedPos == null
                 || !behavior.canGoToBed()) {
             starbuncle.addGoalDebug(this, new DebugEvent("CannotSleep","Bed not valid" + " backoff: " + starbuncle.getBedBackoff()));

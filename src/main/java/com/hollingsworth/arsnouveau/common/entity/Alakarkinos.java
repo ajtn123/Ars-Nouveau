@@ -25,6 +25,7 @@ import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -276,7 +277,8 @@ public class Alakarkinos extends PathfinderMob implements GeoEntity, IDispellabl
     }
 
     @Override
-    public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction connectionFace,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if (playerEntity.level.getCapability(Capabilities.Item.BLOCK, storedPos, null) != null) {
             this.entityData.set(HOME, Optional.ofNullable(storedPos));
             PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.alakarkinos.set_home"));

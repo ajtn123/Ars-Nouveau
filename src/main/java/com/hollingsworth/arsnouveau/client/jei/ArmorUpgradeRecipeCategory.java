@@ -12,7 +12,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -65,7 +65,7 @@ public class ArmorUpgradeRecipeCategory extends EnchantingApparatusRecipeCategor
         builder.addSlot(RecipeIngredientRole.INPUT, 48, 45).addItemStacks(stacks);
         builder.addSlot(RecipeIngredientRole.OUTPUT, 90,10).addItemStacks(outputs);
         for (Ingredient input : inputs) {
-            builder.addSlot(RecipeIngredientRole.INPUT, (int) point.x, (int) point.y).addIngredients(input);
+            builder.addSlot(RecipeIngredientRole.INPUT, (int) point.x, (int) point.y).add(input);
             point = rotatePointAbout(point, center, angleBetweenEach);
         }
 
@@ -77,7 +77,7 @@ public class ArmorUpgradeRecipeCategory extends EnchantingApparatusRecipeCategor
     }
 
     @Override
-    public RecipeType<ArmorUpgradeRecipe> getRecipeType() {
+    public IRecipeType<ArmorUpgradeRecipe> getRecipeType() {
         return JEIArsNouveauPlugin.ARMOR_RECIPE_TYPE;
     }
 

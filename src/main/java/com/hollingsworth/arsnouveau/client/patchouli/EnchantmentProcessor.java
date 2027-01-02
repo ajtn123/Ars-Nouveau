@@ -32,7 +32,7 @@ public class EnchantmentProcessor implements IComponentProcessor {
             return IVariable.wrap(enchantment.value().description().getString(), level.registryAccess());
         }
         if (key.equals("level"))
-            return IVariable.wrap(enchant.enchantLevel);
+            return IVariable.wrap(enchant.enchantLevel, level.registryAccess());
 
         if (key.startsWith("item")) {
             int index = Integer.parseInt(key.substring(4)) - 1;

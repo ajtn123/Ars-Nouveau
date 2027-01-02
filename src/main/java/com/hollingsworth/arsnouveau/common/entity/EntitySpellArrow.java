@@ -1,7 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
 import com.hollingsworth.arsnouveau.api.spell.SpellResolver;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
 import net.minecraft.client.Minecraft;
@@ -60,10 +60,9 @@ public class EntitySpellArrow extends Arrow {
     }
 
     public void setColors(ParticleColor color) {
-        ParticleColor.IntWrapper wrapper = color.toWrapper();
-        this.entityData.set(RED, wrapper.r);
-        this.entityData.set(GREEN, wrapper.g);
-        this.entityData.set(BLUE, wrapper.b);
+        this.entityData.set(RED, Math.max(1, color.getRedInt()));
+        this.entityData.set(GREEN, Math.max(1, color.getGreenInt()));
+        this.entityData.set(BLUE, Math.max(1, color.getBlueInt()));
     }
 
     @Override
@@ -184,7 +183,7 @@ public class EntitySpellArrow extends Arrow {
                 double coeff = j / dist;
                 counter += level.getRandom().nextInt(3);
                 if (counter % (Minecraft.getInstance().options.particles().get().ordinal() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().ordinal()) == 0) {
-                    level.addParticle(GlowParticleData.createData(new ParticleColor(entityData.get(RED), entityData.get(GREEN), entityData.get(BLUE))), (float) (xo + deltaX * coeff), (float) (yo + deltaY * coeff), (float) (zo + deltaZ * coeff), 0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f));
+                    level.addParticle(new ColorParticleTypeData(new ParticleColor(entityData.get(RED), entityData.get(GREEN), entityData.get(BLUE))), (float) (xo + deltaX * coeff), (float) (yo + deltaY * coeff), (float) (zo + deltaZ * coeff), 0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f));
                 }
             }
         }

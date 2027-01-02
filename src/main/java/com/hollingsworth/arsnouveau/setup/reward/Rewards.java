@@ -10,6 +10,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.URI;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,7 +23,7 @@ public class Rewards {
 
     public static void init() {
         try {
-            JsonObject object = JsonParser.parseString(readUrl(new URL("https://raw.githubusercontent.com/baileyholl/Ars-Nouveau/main/supporters.json"))).getAsJsonObject();
+            JsonObject object = JsonParser.parseString(readUrl(URI.create("https://raw.githubusercontent.com/baileyholl/Ars-Nouveau/main/supporters.json").toURL())).getAsJsonObject();
 
             JsonArray supporters = object.getAsJsonArray("uuids");
             for (JsonElement element : supporters) {

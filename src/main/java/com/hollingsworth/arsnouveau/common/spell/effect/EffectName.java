@@ -63,7 +63,7 @@ public class EffectName extends AbstractEffect {
         InventoryManager manager = spellContext.getCaster().getInvManager();
         SlotReference slotRef = manager.findItem(i -> i.getItem() == Items.NAME_TAG, InteractType.EXTRACT);
         if (slotRef.getHandler() != null) {
-            ItemStack stack = slotRef.getHandler().getStackInSlot(slotRef.getSlot());
+            ItemStack stack = slotRef.peek();
             newName = stack.getDisplayName().plainCopy();
         }
         if (newName == null && isRealPlayer(shooter) && shooter instanceof Player player) {

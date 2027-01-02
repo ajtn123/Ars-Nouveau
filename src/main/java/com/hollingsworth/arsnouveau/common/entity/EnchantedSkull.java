@@ -25,11 +25,11 @@ public class EnchantedSkull extends EnchantedFallingBlock implements IEntityWith
     }
 
     public EnchantedSkull(Level world, double v, double y, double v1, BlockState blockState) {
-        super(world, v, y, v1, blockState);
+        super(world, v, y, v1, blockState, null);
     }
 
     public EnchantedSkull(Level world, BlockPos pos, BlockState blockState) {
-        super(world, pos, blockState);
+        super(world, pos, blockState, null);
     }
 
     @Override

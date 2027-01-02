@@ -37,7 +37,7 @@ public abstract class GoToPosGoal<T extends StarbyBehavior> extends ExtendedRang
         super.stop();
         isDone = false;
         targetPos = null;
-        starbuncle.goalState = Starbuncle.StarbuncleGoalState.NONE;
+        starbuncle.setBusy(false);
     }
 
     @Override

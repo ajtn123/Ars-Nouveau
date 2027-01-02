@@ -47,8 +47,9 @@ public class RitualTablet extends ModItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, display, lines, flagIn);
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+        super.appendItemDetails(stack, context, display, lines, flagIn);
         lines.accept(Component.translatable("tooltip.ars_nouveau.tablet").withStyle(ChatFormatting.GRAY));
         if (InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), Minecraft.getInstance().options.keyShift.getKey().getValue())) {
             lines.accept(Component.translatable(ritual.getDescriptionKey()).withStyle(ChatFormatting.GRAY));

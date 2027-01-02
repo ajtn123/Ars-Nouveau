@@ -30,7 +30,7 @@ public abstract class StarbyListBehavior extends StarbyBehavior {
         int counter = 0;
 
         while (NBTUtil.hasBlockPos(tag, "from_" + counter)) {
-            BlockPos pos = NBTUtil.getBlockPos(tag, "from_" + counter);
+            BlockPos pos = BlockPos.containing(NBTUtil.getVec(tag, "from_" + counter));
             if (!this.FROM_LIST.contains(pos))
                 this.FROM_LIST.add(pos);
             counter++;
@@ -38,7 +38,7 @@ public abstract class StarbyListBehavior extends StarbyBehavior {
 
         counter = 0;
         while (NBTUtil.hasBlockPos(tag, "to_" + counter)) {
-            BlockPos pos = NBTUtil.getBlockPos(tag, "to_" + counter);
+            BlockPos pos = BlockPos.containing(NBTUtil.getVec(tag, "to_" + counter));
             if (!this.TO_LIST.contains(pos))
                 this.TO_LIST.add(pos);
             counter++;

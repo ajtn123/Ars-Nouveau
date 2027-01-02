@@ -20,7 +20,7 @@ import java.util.List;
 public class RitualPillagerRaid extends AbstractRitual {
     @Override
     protected void tick() {
-        ParticleUtil.spawnRitualSkyEffect(this, tile, rand, getCenterColor().toWrapper());
+        ParticleUtil.spawnRitualSkyEffect(this, tile, rand, getCenterColor());
         if (getWorld().getGameTime() % 20 == 0 && !getWorld().isClientSide()) {
             incrementProgress();
             if (getProgress() >= 18) {

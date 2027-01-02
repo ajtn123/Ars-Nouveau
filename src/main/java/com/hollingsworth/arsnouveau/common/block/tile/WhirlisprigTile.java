@@ -4,7 +4,7 @@ import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.DropDistribution;
 import com.hollingsworth.arsnouveau.api.util.SourceUtil;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.datagen.BlockTagProvider;
@@ -65,7 +65,7 @@ public class WhirlisprigTile extends SummoningTile implements GeoBlockEntity {
         if (level.isClientSide()) {
             for (int i = 0; i < progress / 20; i++) {
                 level.addParticle(
-                        GlowParticleData.createData(new ParticleColor(
+                        new ColorParticleTypeData(new ParticleColor(
                                 50,
                                 255,
                                 20

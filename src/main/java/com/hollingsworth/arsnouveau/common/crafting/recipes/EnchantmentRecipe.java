@@ -73,7 +73,7 @@ public class EnchantmentRecipe extends EnchantingApparatusRecipe {
         int level = enchantments.getLevel(enchantment);
         Collection<Holder<Enchantment>> enchantList = enchantments.entrySet().stream().map(Map.Entry::getKey).collect(Collectors.toList());
         enchantList.remove(enchantment);
-        if (stack.getItem() != Items.BOOK && stack.getItem() != Items.ENCHANTED_BOOK && !enchantment.value().canEnchant(stack)) {
+        if (stack.getItem() != Items.BOOK && stack.getItem() != Items.ENCHANTED_BOOK && !enchantment.value().definition().supportedItems().contains(stack.typeHolder())) {
             if(player != null) {
                 PortUtil.sendMessage(player, Component.translatable("ars_nouveau.enchanting.incompatible"));
             }

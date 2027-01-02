@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity.statemachine.starbuncle;
 
 import com.hollingsworth.arsnouveau.api.event.EventQueue;
+import com.hollingsworth.arsnouveau.api.util.InvUtil;
 import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
 import com.hollingsworth.arsnouveau.common.entity.debug.DebugEvent;
 import com.hollingsworth.arsnouveau.common.entity.goal.carbuncle.StarbyTransportBehavior;
@@ -12,8 +13,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.IItemHandler;
-
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 public class TakeItemState extends TravelToPosState{
     public TakeItemState(Starbuncle starbuncle, StarbyTransportBehavior behavior, BlockPos target) {
@@ -28,7 +30,7 @@ public class TakeItemState extends TravelToPosState{
             starbuncle.addGoalDebug(this, new DebugEvent("TakePosBroken", "Take Tile Broken" ));
             return nextState;
         }
-        IItemHandler iItemHandler = behavior.getItemCapFromTile(targetPos, behavior.FROM_DIRECTION_MAP.get(targetPos.hashCode()));
+        ResourceHandler<ItemResource> iItemHandler = behavior.getItemCapFromTile(targetPos, behavior.FROM_DIRECTION_MAP.get(targetPos.hashCode()));
         if (iItemHandler == null) {
             starbuncle.addGoalDebug(this, new DebugEvent("NoItemHandler", "No item handler at " + targetPos.toString()));
             return nextState;
@@ -59,18 +61,17 @@ public class TakeItemState extends TravelToPosState{
             starbuncle.addGoalDebug(this, new DebugEvent("SetHeldPassenger", "Taking " + passenger.getHeldStack().getHoverName().getString() + " from " + targetPos.toString()));
         }
 
-
         return nextState;
     }
 
-    public void giveStarbyStack(Starbuncle starbuncle, IItemHandler iItemHandler){
-        for (int j = 0; j < iItemHandler.getSlots() && starbuncle.getHeldStack().isEmpty(); j++) {
-            ItemStack stack = iItemHandler.getStackInSlot(j);
+    public void giveStarbyStack(Starbuncle starbuncle, ResourceHandler<ItemResource> iItemHandler){
+        for (int j = 0; j < iItemHandler.size() && starbuncle.getHeldStack().isEmpty(); j++) {
+            ItemStack stack = ItemUtil.getStack(iItemHandler, j);
             if (!stack.isEmpty()) {
-                int count = behavior.getMaxTake(iItemHandler.getStackInSlot(j));
+                int count = behavior.getMaxTake(stack);
                 if (count <= 0)
                     continue;
-                starbuncle.setHeldStack(iItemHandler.extractItem(j, Math.min(count, stack.getMaxStackSize()), false));
+                starbuncle.setHeldStack(InvUtil.extract(iItemHandler, j, count, false));
             }
         }
     }

@@ -72,7 +72,7 @@ public class RotatingItemListComponent extends RotatingItemListComponentBase {
 
     @Override
     public void onVariablesAvailable(UnaryOperator<IVariable> lookup, HolderLookup.Provider registries) {
-        recipeName = lookup.apply(IVariable.wrap(recipeName)).asString();
-        recipeType = lookup.apply(IVariable.wrap(recipeType)).asString();
+        recipeName = lookup.apply(IVariable.wrap(recipeName, registries)).asString();
+        recipeType = lookup.apply(IVariable.wrap(recipeType, registries)).asString();
     }
 }

@@ -6,7 +6,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 import org.jetbrains.annotations.NotNull;
 
 public class MimicItemScroll extends ItemScroll {
@@ -25,12 +27,12 @@ public class MimicItemScroll extends ItemScroll {
     }
 
     @Override
-    public SortPref getSortPref(ItemStack stackToStore, ItemStack scrollStack, IItemHandler inventory) {
-        for (int i = 0; i < inventory.getSlots(); i++) {
-            ItemStack inventoryStack = inventory.getStackInSlot(i);
+    public SortPref getSortPref(ItemStack stackToStore, ItemStack scrollStack, ResourceHandler<ItemResource> inventory) {
+        for (int i = 0; i < inventory.size(); i++) {
+            ItemStack inventoryStack = ItemUtil.getStack(inventory, i);
             if(inventoryStack.isEmpty())
                 continue;
-            if (ItemStack.isSameItem(inventory.getStackInSlot(i), stackToStore)) {
+            if (ItemStack.isSameItem(inventoryStack, stackToStore)) {
                 return SortPref.HIGHEST;
             }
         }

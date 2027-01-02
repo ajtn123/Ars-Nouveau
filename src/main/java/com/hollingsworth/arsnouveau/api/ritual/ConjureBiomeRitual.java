@@ -61,7 +61,7 @@ public abstract class ConjureBiomeRitual extends AbstractRitual {
                 BlockState state = stateForPos(nextPos);
                 setState(nextPos, state);
                 RitualUtil.changeBiome(getWorld(), nextPos, biome);
-                getWorld().playSound(null, nextPos, state.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
+                getWorld().playSound(null, nextPos, state.getSoundType(getWorld(), nextPos, null).getPlaceSound(), SoundSource.BLOCKS, 1.0f, 1.0f);
                 blocksPlaced++;
                 if (blocksPlaced >= blocksBeforeSourceNeeded){
                     blocksPlaced = 0;

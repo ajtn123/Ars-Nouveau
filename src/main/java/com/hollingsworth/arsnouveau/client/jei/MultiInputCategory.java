@@ -1,6 +1,5 @@
 package com.hollingsworth.arsnouveau.client.jei;
 
-import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -28,14 +27,14 @@ public abstract class MultiInputCategory<T> implements IRecipeCategory<T> {
         List<Ingredient> inputs = provider.input;
         double angleBetweenEach = 360.0 / inputs.size();
         if (provider.optionalCenter != null)
-            builder.addSlot(RecipeIngredientRole.INPUT, 48, 45).addIngredients(provider.optionalCenter);
+            builder.addSlot(RecipeIngredientRole.INPUT, 48, 45).add(provider.optionalCenter);
 
         for (Ingredient input : inputs) {
             builder.addSlot(RecipeIngredientRole.INPUT, (int) point.x, (int) point.y)
-                    .addIngredients(input);
+                    .add(input);
             point = rotatePointAbout(point, center, angleBetweenEach);
         }
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 86, 10).addIngredient(VanillaTypes.ITEM_STACK, provider.output);
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 86, 10).add(provider.output);
     }
 
     public static Vec2 rotatePointAbout(Vec2 in, Vec2 about, double degrees) {

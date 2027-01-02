@@ -54,7 +54,7 @@ public class BlockTagProvider extends IntrinsicHolderTagsProvider<Block> {
 
 
     public BlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> future) {
-        super(output, Registries.BLOCK, future, block -> block.builtInRegistryHolder().key(), ArsNouveau.MODID);
+        super(output, Registries.BLOCK, future, block -> BuiltInRegistries.BLOCK.getResourceKey(block).orElseThrow(), ArsNouveau.MODID);
     }
 
     @Override

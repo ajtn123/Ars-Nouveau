@@ -57,7 +57,7 @@ public class SpellPrismBlock extends ModBlock implements IPrismaticBlock {
     }
 
     public BlockState mirror(BlockState state, Mirror mirrorIn) {
-        return state.rotate(mirrorIn.getRotation(state.getValue(FACING)));
+        return rotate(state, mirrorIn.getRotation(state.getValue(FACING)));
     }
 
     @Override

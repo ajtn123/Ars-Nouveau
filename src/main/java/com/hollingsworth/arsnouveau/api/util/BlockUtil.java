@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.ObserverBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -32,8 +33,9 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.BlockEvent;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -44,6 +46,11 @@ import java.util.function.Predicate;
 import static java.lang.Math.abs;
 
 public class BlockUtil {
+
+    /** The ocean floor predicate tests ground without treating fluid in the same cell as solid terrain. */
+    public static boolean blocksSpellMotion(BlockState state) {
+        return Heightmap.Types.OCEAN_FLOOR.isOpaque().test(state);
+    }
 
     public static BlockPos toPos(Vec3 vec) {
         return BlockPos.containing(vec.x, vec.y, vec.z);
@@ -152,13 +159,13 @@ public class BlockUtil {
         }
     }
 
-    public static List<IItemHandler> getAdjacentInventories(Level world, BlockPos pos) {
+    public static List<ResourceHandler<ItemResource>> getAdjacentInventories(Level world, BlockPos pos) {
         if (world == null || pos == null) return new ArrayList<>();
-        ArrayList<IItemHandler> iInventories = new ArrayList<>();
+        ArrayList<ResourceHandler<ItemResource>> iInventories = new ArrayList<>();
         for (Direction d : Direction.values()) {
             var cap = world.getCapability(Capabilities.Item.BLOCK, pos.relative(d), null);
             if(cap != null){
-                iInventories.add(IItemHandler.of(cap));
+                iInventories.add(cap);
             }
         }
 
@@ -166,20 +173,21 @@ public class BlockUtil {
     }
 
     public static ItemStack insertItemAdjacent(Level world, BlockPos pos, ItemStack stack) {
-        for (IItemHandler i : BlockUtil.getAdjacentInventories(world, pos)) {
+        for (ResourceHandler<ItemResource> i : BlockUtil.getAdjacentInventories(world, pos)) {
             if (stack == ItemStack.EMPTY || stack == null)
                 break;
-            stack = ItemHandlerHelper.insertItemStacked(i, stack, false);
+            stack = InvUtil.insertStacked(i, stack, false);
         }
         return stack;
     }
 
     public static ItemStack getItemAdjacent(Level world, BlockPos pos, Predicate<ItemStack> matchPredicate) {
         ItemStack stack = ItemStack.EMPTY;
-        for (IItemHandler inv : BlockUtil.getAdjacentInventories(world, pos)) {
-            for (int i = 0; i < inv.getSlots(); ++i) {
-                if (matchPredicate.test(inv.getStackInSlot(i)))
-                    return inv.getStackInSlot(i);
+        for (ResourceHandler<ItemResource> inv : BlockUtil.getAdjacentInventories(world, pos)) {
+            for (int i = 0; i < inv.size(); ++i) {
+                ItemStack candidate = ItemUtil.getStack(inv, i);
+                if (matchPredicate.test(candidate))
+                    return candidate;
             }
         }
         return stack;

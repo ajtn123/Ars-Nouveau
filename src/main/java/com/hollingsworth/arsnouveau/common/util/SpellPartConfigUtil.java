@@ -101,7 +101,7 @@ public class SpellPartConfigUtil {
     public static AugmentLimits buildAugmentLimitsConfig(ModConfigSpec.Builder builder, Map<Identifier, Integer> defaults) {
         ModConfigSpec.ConfigValue<List<? extends String>> configValue = builder
                 .comment("Limits the number of times a given augment may be applied to a given effect", "Example entry: \"" + GlyphLib.AugmentAmplifyID + "=5\"")
-                .defineList("augment_limits", writeAugmentConfig(defaults), SpellPartConfigUtil::validateAugmentLimits);
+                .defineList("augment_limits", writeAugmentConfig(defaults), null, SpellPartConfigUtil::validateAugmentLimits);
 
         return new AugmentLimits(configValue);
     }
@@ -109,7 +109,7 @@ public class SpellPartConfigUtil {
     public static ComboLimits buildInvalidCombosConfig(ModConfigSpec.Builder builder, Set<Identifier> defaults) {
         ModConfigSpec.ConfigValue<List<? extends String>> configValue = builder
                 .comment("Prevents the given glyph from being used in the same spell as the given glyph", "Example entry: \"" + GlyphLib.EffectBurstID + "\"")
-                .defineList("invalid_combos", writeComboConfig(defaults), (o) -> o instanceof String s &&  Identifier.read(s).isSuccess());
+                .defineList("invalid_combos", writeComboConfig(defaults), null, (o) -> o instanceof String s &&  Identifier.read(s).isSuccess());
 
         return new ComboLimits(configValue);
     }
@@ -130,7 +130,7 @@ public class SpellPartConfigUtil {
     public static AugmentCosts buildAugmentCosts(ModConfigSpec.Builder builder, Map<Identifier, Integer> defaults) {
         ModConfigSpec.ConfigValue<List<? extends String>> configValue = builder
                 .comment("How much an augment should cost when used on this effect or form. This overrides the default cost in the augment config.", "Example entry: \"" + GlyphLib.AugmentAmplifyID + "=50\"")
-                .defineList("augment_cost_overrides", ConfigUtil.writeResConfig(defaults), SpellPartConfigUtil::validateAugmentLimits);
+                .defineList("augment_cost_overrides", ConfigUtil.writeResConfig(defaults), null, SpellPartConfigUtil::validateAugmentLimits);
 
         return new AugmentCosts(configValue);
     }

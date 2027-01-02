@@ -364,7 +364,7 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
                 this.doPostHurtEffects(livingentity);
             }
 
-            this.playSound(this.blockState.getSoundType().getBreakSound(), 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+            this.playSound(this.blockState.getSoundType(level, blockPosition(), this).getBreakSound(), 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
 
         } else {
             entity.setRemainingFireTicks(k);
@@ -441,7 +441,11 @@ public class EnchantedFallingBlock extends ColoredProjectile implements GeoEntit
                 }
 
                 float f = (float) Math.min(Mth.floor((float) i * this.fallDamagePerDistance), this.fallDamageMax);
-                this.level.getEntities(this, this.getBoundingBox(), predicate).forEach(p_149649_ -> p_149649_.hurt(damagesource, f));
+                if (level instanceof ServerLevel serverLevel) {
+                    for (Entity entity : serverLevel.getEntities(this, getBoundingBox(), predicate)) {
+                        entity.hurtServer(serverLevel, damagesource, f);
+                    }
+                }
                 boolean flag = this.blockState.is(BlockTags.ANVIL);
                 if (flag && f > 0.0F && this.random.nextFloat() < 0.05F + (float) i * 0.05F) {
                     BlockState blockstate = AnvilBlock.damage(this.blockState);

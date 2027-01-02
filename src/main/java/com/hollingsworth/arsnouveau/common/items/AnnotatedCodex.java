@@ -109,8 +109,9 @@ public class AnnotatedCodex extends ModItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, Item.@NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
-        super.appendHoverText(stack, context, display, lines, flagIn);
+    public void appendItemDetails(@NotNull ItemStack stack, Item.@NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+        super.appendItemDetails(stack, context, display, lines, flagIn);
         stack.addToTooltip(DataComponentRegistry.CODEX_DATA, context, display, lines, flagIn);
     }
 }

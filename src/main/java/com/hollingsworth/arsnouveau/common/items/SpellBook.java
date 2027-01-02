@@ -92,8 +92,10 @@ public class SpellBook extends ModItem implements GeoItem, ICasterTool, IDyeable
     }
 
     @Override
-    public void appendHoverText(final @NotNull ItemStack stack, final @NotNull TooltipContext world, final @NotNull net.minecraft.world.item.component.TooltipDisplay display, final @NotNull Consumer<Component> tooltip, final @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, world, display, tooltip, flag);
+    public void appendItemDetails(final @NotNull ItemStack stack, final @NotNull TooltipContext world,
+            final @NotNull net.minecraft.world.item.component.TooltipDisplay display,
+            final @NotNull Consumer<Component> tooltip, final @NotNull TooltipFlag flag) {
+        super.appendItemDetails(stack, world, display, tooltip, flag);
         if(ArsNouveau.proxy.isClientSide()) {
             tooltip.accept(Component.translatable("ars_nouveau.spell_book.select", KeyMapping.createNameSupplier(ModKeyBindings.OPEN_RADIAL_HUD.getName()).get()).withStyle(ChatFormatting.GRAY));
             tooltip.accept(Component.translatable("ars_nouveau.spell_book.craft", KeyMapping.createNameSupplier(ModKeyBindings.OPEN_BOOK.getName()).get()).withStyle(ChatFormatting.GRAY));
@@ -178,7 +180,9 @@ public class SpellBook extends ModItem implements GeoItem, ICasterTool, IDyeable
     }
 
     @Override
-    public boolean canQuickCast() {
+    public boolean onQuickCast(ItemStack stack, ServerPlayer player, InteractionHand hand, int slot) {
+        var caster = SpellCasterRegistry.from(stack);
+        caster.castSpell(player.level, player, hand, null, caster.getSpell(slot));
         return true;
     }
 }

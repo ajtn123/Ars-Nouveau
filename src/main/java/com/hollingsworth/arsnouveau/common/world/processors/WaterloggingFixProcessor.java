@@ -20,7 +20,9 @@ public class WaterloggingFixProcessor extends StructureProcessor {
     public WaterloggingFixProcessor() { }
 
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos pos, BlockPos pos2, StructureTemplate.StructureBlockInfo infoIn1, StructureTemplate.StructureBlockInfo infoIn2, StructurePlaceSettings settings) {
+    public StructureTemplate.StructureBlockInfo process(LevelReader levelReader, BlockPos pos, BlockPos pos2,
+            StructureTemplate.StructureBlockInfo infoIn1, StructureTemplate.StructureBlockInfo infoIn2,
+            StructurePlaceSettings settings, StructureTemplate template) {
         if(!infoIn2.state().getFluidState().isEmpty()) {
             if(levelReader instanceof WorldGenRegion worldGenRegion && !worldGenRegion.getCenter().equals(ChunkPos.containing(infoIn2.pos()))) {
                 return infoIn2;

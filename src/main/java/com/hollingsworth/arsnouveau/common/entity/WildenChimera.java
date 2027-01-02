@@ -8,12 +8,11 @@ import com.hollingsworth.arsnouveau.api.spell.Spell;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
 import com.hollingsworth.arsnouveau.api.spell.wrapped_caster.LivingCaster;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
+import com.hollingsworth.arsnouveau.client.particle.ColoredDynamicTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
-import com.hollingsworth.arsnouveau.client.particle.ParticleLineData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.entity.goal.ConditionalMeleeGoal;
 import com.hollingsworth.arsnouveau.common.entity.goal.chimera.*;
-import com.hollingsworth.arsnouveau.common.potions.SnareEffect;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAmplify;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectDelay;
 import com.hollingsworth.arsnouveau.common.spell.effect.EffectKnockback;
@@ -21,7 +20,6 @@ import com.hollingsworth.arsnouveau.common.spell.effect.EffectLaunch;
 import com.hollingsworth.arsnouveau.common.spell.method.MethodTouch;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
-import com.hollingsworth.arsnouveau.setup.registry.ModPotions;
 import com.hollingsworth.arsnouveau.setup.registry.SoundRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -44,7 +42,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -141,10 +138,6 @@ public class WildenChimera extends Monster implements GeoEntity {
 
 
     AnimationController<WildenChimera> crouchController;
-
-    public boolean isPushedByFluid() {
-        return !this.isSwimming();
-    }
 
     @Override
     public boolean isPushedByFluid(FluidType type) {
@@ -331,7 +324,7 @@ public class WildenChimera extends Monster implements GeoEntity {
         for (int i = 0; i < 10 * (Math.min(1, multiplier)); i++) {
             Vec3 particlePos = new Vec3(pos.getX(), pos.getY() + 1, pos.getZ()).add(0.5, 0.5, 0.5);
             particlePos = particlePos.add(ParticleUtil.pointInSphere().multiply(3.0, 3.0, 3.0));
-            level.addParticle(ParticleLineData.createData(ParticleColor.makeRandomColor(255, 255, 255, level.getRandom()), scaleAge, baseAge + level.getRandom().nextInt(20)),
+            level.addParticle(new ColoredDynamicTypeData(ParticleColor.makeRandomColor(255, 255, 255, level.getRandom()), scaleAge, baseAge + level.getRandom().nextInt(20)),
                     particlePos.x(), particlePos.y(), particlePos.z(),
                     pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         }
@@ -451,7 +444,9 @@ public class WildenChimera extends Monster implements GeoEntity {
         if (entity instanceof LivingEntity entity1 && !entity.equals(this)) {
             if (isDefensive() && !source.type().msgId().equals("thorns")) {
                 if (!source.is(DamageTypeTags.BYPASSES_ARMOR) && BlockUtil.distanceFrom(entity.position, position) <= 3) {
-                    entity.hurt(level.damageSources().thorns(this), 6.0f);
+                    if (entity.level() instanceof ServerLevel targetLevel) {
+                    entity.hurtServer(targetLevel, level.damageSources().thorns(this), 6.0f);
+                }
                 }
             }
 
@@ -517,19 +512,6 @@ public class WildenChimera extends Monster implements GeoEntity {
 
     public boolean canChangeDimensions() {
         return false;
-    }
-
-    public boolean canBeAffected(MobEffectInstance instance) {
-        MobEffect effect = instance.getEffect().value();
-        if (instance.getEffect() instanceof SnareEffect)
-            return false;
-
-        if (effect == MobEffects.SLOWNESS)
-            instance = new MobEffectInstance(instance.getEffect(), 1, 0);
-
-        if (effect == ModPotions.GRAVITY_EFFECT.get())
-            instance = new MobEffectInstance(instance.getEffect(), Math.min(instance.getDuration(), 100), 0);
-        return super.canBeAffected(instance);
     }
 
     public int getCooldownModifier() {

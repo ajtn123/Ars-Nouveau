@@ -5,7 +5,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.api.util.NearbyPlayerCache;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.util.EasingManager;
@@ -185,7 +185,7 @@ public class EntityFlyingItem extends ColoredProjectile {
                 double coeff = i / dist;
                 counter += level.getRandom().nextInt(3);
                 if (counter % (Minecraft.getInstance().options.particles().get().ordinal() == 0 ? 1 : 2 * Minecraft.getInstance().options.particles().get().ordinal()) == 0) {
-                    level.addParticle(GlowParticleData.createData(
+                    level.addParticle(new ColorParticleTypeData(
                                     new ParticleColor(this.entityData.get(RED), this.entityData.get(GREEN), this.entityData.get(BLUE))),
                             (float) (xo + deltaX * coeff), (float) (yo + deltaY * coeff), (float) (zo + deltaZ * coeff), 0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f));
                 }

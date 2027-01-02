@@ -8,8 +8,9 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -90,9 +91,9 @@ public class InventoryManager {
         List<SlotReference> references = new ArrayList<>();
         for (FilterableItemHandler filterable : preferredForStack(stack, false)) {
             int count = stack.getCount();
-            stack = ItemHandlerHelper.insertItemStacked(filterable.getHandler(), stack, false);
+            stack = InvUtil.insertStacked(filterable.getHandler(), stack, false);
             if (count != stack.getCount()) {
-                references.add(new SlotReference(filterable.getHandler(), filterable.getHandler().getSlots()));
+                references.add(new SlotReference(filterable.getHandler(), filterable.getHandler().size()));
             }
             if (stack.isEmpty()) {
                 break;
@@ -112,7 +113,7 @@ public class InventoryManager {
             int forAmount = 0;
             int forSlot = 0;
             for (int i = 0; i < getExtractSlotMax(wrapper); i++) {
-                ItemStack stack = wrapper.getHandler().getStackInSlot(i);
+                ItemStack stack = ItemUtil.getStack(wrapper.getHandler(), i);
                 if (stack.isEmpty()) {
                     continue;
                 }
@@ -178,9 +179,9 @@ public class InventoryManager {
         ItemStack merged = ItemStack.EMPTY;
         int remaining = Math.min(desiredStack.getMaxStackSize(), count);
         List<ExtractedStack> extractedStacks = new ArrayList<>();
-        IItemHandler itemHandler = filterableItemHandler.getHandler();
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
-            ItemStack stack = itemHandler.extractItem(i, remaining, true);
+        ResourceHandler<ItemResource> itemHandler = filterableItemHandler.getHandler();
+        for (int i = 0; i < itemHandler.size(); i++) {
+            ItemStack stack = InvUtil.extract(itemHandler, i, remaining, true);
             if(stack.isEmpty()){
                 continue;
             }
@@ -248,7 +249,7 @@ public class InventoryManager {
      */
     public SlotReference findItem(FilterableItemHandler itemHandler, Predicate<ItemStack> stackPredicate, InteractType type) {
         for (int slot = 0; slot < maxSlotForType(itemHandler, type); slot++) {
-            ItemStack stackInSlot = itemHandler.getHandler().getStackInSlot(slot);
+            ItemStack stackInSlot = ItemUtil.getStack(itemHandler.getHandler(), slot);
             if (!stackInSlot.isEmpty() && stackPredicate.test(stackInSlot) && itemHandler.canInteractFor(stackInSlot, type).valid()) {
                 return new SlotReference(itemHandler.getHandler(), slot);
             }
@@ -263,7 +264,7 @@ public class InventoryManager {
         List<Integer> validSlots = new ArrayList<>();
         //filter the valid slots
         for (int slot = 0; slot < maxSlotForType(itemHandler, type); slot++) {
-            ItemStack stackInSlot = itemHandler.getHandler().getStackInSlot(slot);
+            ItemStack stackInSlot = ItemUtil.getStack(itemHandler.getHandler(), slot);
             if (!stackInSlot.isEmpty() && stackPredicate.test(stackInSlot) && itemHandler.canInteractFor(stackInSlot, type).valid()) {
                 validSlots.add(slot);
             }
@@ -282,7 +283,7 @@ public class InventoryManager {
         List<SlotReference> slots = new ArrayList<>();
         int numSlots = Math.min(maxSlotForType(itemHandler, type), maxSlots);
         for (int slot = 0; slot < numSlots; slot++) {
-            ItemStack stackInSlot = itemHandler.getHandler().getStackInSlot(slot);
+            ItemStack stackInSlot = ItemUtil.getStack(itemHandler.getHandler(), slot);
             if (!stackInSlot.isEmpty() && stackPredicate.test(stackInSlot) && itemHandler.canInteractFor(stackInSlot, type).valid()) {
                 slots.add(new SlotReference(itemHandler.getHandler(), slot));
             }
@@ -313,7 +314,7 @@ public class InventoryManager {
             // Get the highest pref item in the handler
             for (int i = 0; i < maxSlotForType(wrapper, type); i++) {
                 // Simulate extract to respect modded inventory filters
-                ItemStack stack = wrapper.getHandler().extractItem(i, 1, true);
+                ItemStack stack = InvUtil.extract(wrapper.getHandler(), i, 1, true);
                 if (stack.isEmpty() || !predicate.test(stack))
                     continue;
                 InteractResult result = wrapper.canInteractFor(stack, type);
@@ -345,13 +346,13 @@ public class InventoryManager {
 
     private int getExtractSlotMax(FilterableItemHandler handler) {
         if (extractSlotMax == -1)
-            return handler.getHandler().getSlots();
-        return Math.min(extractSlotMax, handler.getHandler().getSlots());
+            return handler.getHandler().size();
+        return Math.min(extractSlotMax, handler.getHandler().size());
     }
 
     private int getInsertSlotMax(FilterableItemHandler handler) {
         if (insertSlotMax == -1)
-            return handler.getHandler().getSlots();
-        return Math.min(insertSlotMax, handler.getHandler().getSlots());
+            return handler.getHandler().size();
+        return Math.min(insertSlotMax, handler.getHandler().size());
     }
 }

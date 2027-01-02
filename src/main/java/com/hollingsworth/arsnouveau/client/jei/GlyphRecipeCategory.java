@@ -7,7 +7,7 @@ import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -26,7 +26,7 @@ public class GlyphRecipeCategory extends MultiInputCategory<GlyphRecipe> {
     }
 
     @Override
-    public RecipeType<GlyphRecipe> getRecipeType() {
+    public IRecipeType<GlyphRecipe> getRecipeType() {
         return JEIArsNouveauPlugin.GLYPH_RECIPE_TYPE;
     }
 

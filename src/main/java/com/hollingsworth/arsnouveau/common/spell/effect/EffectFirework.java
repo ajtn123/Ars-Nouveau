@@ -62,7 +62,7 @@ public class EffectFirework extends AbstractEffect implements IDamageEffect {
         InventoryManager manager = spellContext.getCaster().getInvManager();
         SlotReference slotReference = manager.findItem(i -> i.getItem() == Items.FIREWORK_ROCKET, InteractType.EXTRACT);
         if(slotReference.getHandler() != null){
-            ItemStack firework = slotReference.getHandler().getStackInSlot(slotReference.getSlot());
+            ItemStack firework = slotReference.peek();
             if(!firework.isEmpty()){
                 return firework;
             }

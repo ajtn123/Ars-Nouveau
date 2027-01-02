@@ -18,7 +18,7 @@ public class PotionStoreGoal extends GoToPosGoal<StarbyPotionBehavior> {
     @Override
     public void start() {
         super.start();
-        starbuncle.goalState = Starbuncle.StarbuncleGoalState.STORING_ITEM;
+        starbuncle.setBusy(true);
     }
 
     @Nullable

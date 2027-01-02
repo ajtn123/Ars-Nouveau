@@ -109,7 +109,7 @@ public class EffectWololo extends AbstractEffect {
             InventoryManager manager = spellContext.getCaster().getInvManager();
             SlotReference reference = manager.findItem(i -> i.getItem() instanceof DyeItem, InteractType.EXTRACT);
             if (!reference.isEmpty()) {
-                return reference.getHandler().getStackInSlot(reference.getSlot());
+                return reference.peek();
             }
         } else if (isRealPlayer(shooter)) {
             ItemStack stack = player.getOffhandItem();

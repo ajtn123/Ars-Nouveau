@@ -24,13 +24,9 @@ public class ManaUtil {
     public static int getPlayerDiscounts(LivingEntity e, Spell spell, ItemStack casterStack) {
         if (e == null) return 0;
         AtomicInteger discounts = new AtomicInteger();
-        var items = CuriosUtil.getAllWornItems(e);
-        if(items != null){
-            for (int i = 0; i < items.getSlots(); i++) {
-                ItemStack item = items.getStackInSlot(i);
-                if (item.getItem() instanceof IManaDiscountEquipment discountItem)
-                    discounts.addAndGet(discountItem.getManaDiscount(item, spell));
-            }
+        for (ItemStack item : CuriosUtil.getAllWornItems(e)) {
+            if (item.getItem() instanceof IManaDiscountEquipment discountItem)
+                discounts.addAndGet(discountItem.getManaDiscount(item, spell));
         }
         for (ItemStack armor : EquipmentUtil.armorItems(e)) {
             if (armor.getItem() instanceof IManaDiscountEquipment discountItem)

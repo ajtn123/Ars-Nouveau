@@ -5,7 +5,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.api.util.NearbyPlayerCache;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
@@ -54,8 +54,8 @@ public class EntityFollowProjectile extends ColoredProjectile {
 
     }
 
-    public EntityFollowProjectile(Level worldIn, BlockPos from, BlockPos to, ParticleColor.IntWrapper color) {
-        this(worldIn, from, to, color.r, color.g, color.b);
+    public EntityFollowProjectile(Level worldIn, BlockPos from, BlockPos to, ParticleColor color) {
+        this(worldIn, from, to, Math.max(1, color.getRedInt()), Math.max(1, color.getGreenInt()), Math.max(1, color.getBlueInt()));
     }
 
     public EntityFollowProjectile(EntityType<? extends EntityFollowProjectile> entityAOEProjectileEntityType, Level world) {
@@ -154,7 +154,7 @@ public class EntityFollowProjectile extends ColoredProjectile {
             float dist = (float) (Math.sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) * 8.0f);
             for (double i = 0.0; i <= dist; i++) {
                 double coeff = (i / dist);
-                level.addParticle(GlowParticleData.createData(new ParticleColor(this.entityData.get(RED), this.entityData.get(GREEN), this.entityData.get(BLUE))),
+                level.addParticle(new ColorParticleTypeData(new ParticleColor(this.entityData.get(RED), this.entityData.get(GREEN), this.entityData.get(BLUE))),
                         (getX() + deltaX * coeff), (getY() + deltaY * coeff), (getZ() + deltaZ * coeff),
                         0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f), 0.0125f * (random.nextFloat() - 0.5f));
 

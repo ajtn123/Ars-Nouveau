@@ -87,18 +87,16 @@ import java.util.*;
 public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable, IDispellable, ITooltipProvider, IWandable, IDebuggerProvider, ITagSyncable {
 
 
-    @Deprecated
-    public enum StarbuncleGoalState {
-        FORAGING,
-        HUNTING_ITEM,
-        TAKING_ITEM,
-        STORING_ITEM,
-        RESTING,
-        NONE
+    public EntityDebugger debugger = new EntityDebugger(this);
+    private boolean busy;
+
+    public boolean isBusy() {
+        return busy;
     }
 
-    public EntityDebugger debugger = new EntityDebugger(this);
-    public StarbuncleGoalState goalState = StarbuncleGoalState.NONE;
+    public void setBusy(boolean busy) {
+        this.busy = busy;
+    }
 
     public static final EntityDataAccessor<Boolean> TAMED = SynchedEntityData.defineId(Starbuncle.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<String> COLOR = SynchedEntityData.defineId(Starbuncle.class, EntityDataSerializers.STRING);
@@ -329,21 +327,24 @@ public class Starbuncle extends PathfinderMob implements GeoEntity, IDecoratable
     }
 
     @Override
-    public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @org.jetbrains.annotations.Nullable Direction side, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionFirst(@Nullable BlockPos storedPos,
+            @org.jetbrains.annotations.Nullable Direction side, @Nullable LivingEntity storedEntity,
+            Player playerEntity) {
         if (this.isPassenger() && this.getRootVehicle() instanceof Starbuncle baseStarby) {
-            baseStarby.dynamicBehavior.onFinishedConnectionFirst(storedPos, side, storedEntity, playerEntity);
+            baseStarby.dynamicBehavior.onLocalConnectionFirst(storedPos, side, storedEntity, playerEntity);
             return;
         }
-        dynamicBehavior.onFinishedConnectionFirst(storedPos, side, storedEntity, playerEntity);
+        dynamicBehavior.onLocalConnectionFirst(storedPos, side, storedEntity, playerEntity);
     }
 
     @Override
-    public void onFinishedConnectionLast(@Nullable BlockPos storedPos, @org.jetbrains.annotations.Nullable Direction side, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionLast(@Nullable BlockPos storedPos, @org.jetbrains.annotations.Nullable Direction side,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if (this.isPassenger() && this.getRootVehicle() instanceof Starbuncle baseStarby) {
-            baseStarby.dynamicBehavior.onFinishedConnectionLast(storedPos, side, storedEntity, playerEntity);
+            baseStarby.dynamicBehavior.onLocalConnectionLast(storedPos, side, storedEntity, playerEntity);
             return;
         }
-        dynamicBehavior.onFinishedConnectionLast(storedPos, side, storedEntity, playerEntity);
+        dynamicBehavior.onLocalConnectionLast(storedPos, side, storedEntity, playerEntity);
     }
 
     public static AttributeSupplier.Builder attributes() {

@@ -72,7 +72,7 @@ public class AnimBlockSummon extends TamableAnimal implements GeoEntity, ISummon
 
     @Override
     public double getAttributeValue(Holder<Attribute> pAttribute) {
-        if(pAttribute.is(Attributes.ATTACK_DAMAGE)){
+        if(pAttribute.value() == Attributes.ATTACK_DAMAGE.value()){
             return super.getAttributeValue(pAttribute) + getStateDamageBonus();
         }
         return super.getAttributeValue(pAttribute);
@@ -152,7 +152,7 @@ public class AnimBlockSummon extends TamableAnimal implements GeoEntity, ISummon
     public void returnToFallingBlock(BlockState blockState) {
         if(blockState == null)
             return;
-        EnchantedFallingBlock fallingBlock = new EnchantedFallingBlock(level, blockPosition(), blockState);
+        EnchantedFallingBlock fallingBlock = new EnchantedFallingBlock(level, blockPosition(), blockState, null);
         fallingBlock.setOwner(this.getOwner());
         fallingBlock.setDeltaMovement(this.getDeltaMovement());
         fallingBlock.setColor(ParticleColor.fromInt(color));

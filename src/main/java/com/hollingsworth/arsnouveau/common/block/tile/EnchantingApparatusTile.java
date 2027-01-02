@@ -65,7 +65,7 @@ public class EnchantingApparatusTile extends SingleItemTile implements Container
 
                 Vec3 particlePos = new Vec3(pos.getX(), pos.getY(), pos.getZ()).add(0.5, 0, 0.5);
                 particlePos = particlePos.add(ParticleUtil.pointInSphere());
-                world.addParticle(ParticleLineData.createData(new ParticleColor(rand.nextInt(255), rand.nextInt(255), rand.nextInt(255))),
+                world.addParticle(new ColoredDynamicTypeData(new ParticleColor(rand.nextInt(255), rand.nextInt(255), rand.nextInt(255))),
                         particlePos.x(), particlePos.y() + 1, particlePos.z(),
                         pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 
@@ -73,7 +73,7 @@ public class EnchantingApparatusTile extends SingleItemTile implements Container
                     if (level.getBlockEntity(p) instanceof ArcanePedestalTile pedestalTile && pedestalTile.getStack() != null && !pedestalTile.getStack().isEmpty()) {
                         var yOffset = level.getBlockState(p).getBlock() instanceof ArcanePlatform ? 0.6 : 1.3;
                         getLevel().addParticle(
-                                GlowParticleData.createData(new ParticleColor(rand.nextInt(255), rand.nextInt(255), rand.nextInt(255))),
+                                new ColorParticleTypeData(new ParticleColor(rand.nextInt(255), rand.nextInt(255), rand.nextInt(255))),
                                 p.getX() + 0.5 + ParticleUtil.inRange(-0.2, 0.2), p.getY() + yOffset + ParticleUtil.inRange(-0.3, 0.3), p.getZ() + 0.5 + ParticleUtil.inRange(-0.2, 0.2),
                                 0, 0, 0);
                     }

@@ -9,6 +9,8 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 public class ColoredDynamicTypeData implements ParticleOptions {
 
     private ParticleType<ColoredDynamicTypeData> type;
@@ -49,6 +51,14 @@ public class ColoredDynamicTypeData implements ParticleOptions {
     @Override
     public ParticleType<?> getType() {
         return type;
+    }
+
+    public ColoredDynamicTypeData(ParticleColor color) {
+        this(color, (float) ParticleUtil.inRange(0.05, 0.15), ThreadLocalRandom.current().nextInt(40, 60));
+    }
+
+    public ColoredDynamicTypeData(ParticleColor color, float scale, int age) {
+        this(ModParticles.LINE_TYPE.get(), color, scale, age);
     }
 
     public ColoredDynamicTypeData(float r, float g, float b, float scale, int age) {

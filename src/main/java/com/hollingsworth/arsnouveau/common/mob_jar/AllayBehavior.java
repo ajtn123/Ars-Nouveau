@@ -111,7 +111,7 @@ public class AllayBehavior extends JarBehavior<Allay> {
         super.getTooltip(tile, tooltips);
         Allay allay = entityFromJar(tile);
         if(allay.getMainHandItem().getItem() instanceof ItemScroll scroll){
-            scroll.appendHoverText(allay.getMainHandItem(), Item.TooltipContext.of(tile.getLevel()), allay.getMainHandItem().getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT), tooltips::add, TooltipFlag.Default.NORMAL);
+            scroll.appendItemDetails(allay.getMainHandItem(), Item.TooltipContext.of(tile.getLevel()), allay.getMainHandItem().getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT), tooltips::add, TooltipFlag.Default.NORMAL);
         }
     }
 }

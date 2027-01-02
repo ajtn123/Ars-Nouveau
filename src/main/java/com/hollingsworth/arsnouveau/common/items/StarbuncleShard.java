@@ -23,7 +23,8 @@ public class StarbuncleShard extends ModItem{
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
         StarbuncleCharmData data = stack.get(DataComponentRegistry.STARBUNCLE_DATA);
         if(data != null){
             data.getName().ifPresent(lines);
@@ -34,7 +35,7 @@ public class StarbuncleShard extends ModItem{
                 lines.accept(Component.literal(data.getBio()).withStyle(Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE)));
             }
         }else{
-            super.appendHoverText(stack, context, display, lines, flagIn);
+            super.appendItemDetails(stack, context, display, lines, flagIn);
         }
     }
 }

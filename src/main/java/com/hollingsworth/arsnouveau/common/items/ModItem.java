@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.common.items;
 
+import com.hollingsworth.arsnouveau.api.item.ItemTooltip;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -14,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class ModItem extends Item {
+public class ModItem extends Item implements ItemTooltip {
     public List<Component> tooltip = new ArrayList<>();
     public Rarity rarity;
 
@@ -49,9 +50,8 @@ public class ModItem extends Item {
      * allows items to add custom lines of information to the mouseover description
      */
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display,
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display,
                                 @NotNull Consumer<Component> lines, @NotNull TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, lines, flag);
         // A line without a color of its own is gray.
         tooltip.forEach(line -> lines.accept(Component.empty().withStyle(ChatFormatting.GRAY).append(line)));
     }

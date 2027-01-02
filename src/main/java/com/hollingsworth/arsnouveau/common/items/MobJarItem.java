@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau.common.items;
 
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.ArsNouveau;
+import com.hollingsworth.arsnouveau.api.item.ItemTooltip;
 import com.hollingsworth.arsnouveau.client.renderer.item.MobJarItemRenderer;
 import com.hollingsworth.arsnouveau.common.block.tile.MobJarTile;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
@@ -28,7 +29,7 @@ import com.geckolib.util.GeckoLibUtil;
 import java.util.List;
 import java.util.function.Consumer;
 
-public class MobJarItem extends BlockItem implements GeoItem {
+public class MobJarItem extends BlockItem implements GeoItem, ItemTooltip {
     public MobJarItem(Block pBlock, Properties pProperties) {
         super(pBlock, BlockRegistry.blockItemProperties(pBlock, pProperties));
     }
@@ -57,8 +58,8 @@ public class MobJarItem extends BlockItem implements GeoItem {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext pLevel, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag pFlag) {
-        super.appendHoverText(stack, pLevel, display, lines, pFlag);
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext pLevel,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag pFlag) {
         Entity entity = fromItem(stack, ArsNouveau.proxy.getClientWorld());
         if(entity == null)
             return;
@@ -68,7 +69,7 @@ public class MobJarItem extends BlockItem implements GeoItem {
             name.withStyle(ChatFormatting.GRAY);
             lines.accept(name);
         }
-        if (entity.getType().builtInRegistryHolder().is(EntityTags.DRYGMY_BLACKLIST)) {
+        if (entity.typeHolder().is(EntityTags.DRYGMY_BLACKLIST)) {
             Component blacklisted = Component.translatable("ars_nouveau.drygmy.blacklist").withStyle(ChatFormatting.DARK_RED);
             lines.accept(blacklisted);
         }

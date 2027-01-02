@@ -48,7 +48,7 @@ public class IntangibleAirRenderer implements BlockEntityRenderer<IntangibleAirT
         var model = client.getModelManager().getBlockStateModelSet().get(block);
         var tintSources = client.getBlockColors().getTintSources(block);
         List<BlockStateModelPart> parts = new ArrayList<>();
-        model.collectParts(level, state.blockPos, block, RandomSource.create(Mth.getSeed(state.blockPos)), parts);
+        model.collectParts(level, state.blockPos, block, RandomSource.create(block.getSeed(state.blockPos)), parts);
         float alpha = Mth.clamp((float) tile.duration / tile.maxLength, 0, 1);
         for (Direction direction : Direction.values()) {
             if (level.getBlockState(state.blockPos.relative(direction)).getBlock() instanceof IntangibleAirBlock) continue;

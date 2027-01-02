@@ -10,7 +10,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -31,7 +31,7 @@ public class CrushRecipeCategory implements IRecipeCategory<CrushRecipe> {
     }
 
     @Override
-    public RecipeType<CrushRecipe> getRecipeType() {
+    public IRecipeType<CrushRecipe> getRecipeType() {
         return JEIArsNouveauPlugin.CRUSH_RECIPE_TYPE;
     }
 
@@ -70,10 +70,10 @@ public class CrushRecipeCategory implements IRecipeCategory<CrushRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, CrushRecipe recipe, IFocusGroup focuses) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 6, 5).addIngredients(recipe.input());
+        builder.addSlot(RecipeIngredientRole.INPUT, 6, 5).add(recipe.input());
         for (int i = 0; i < recipe.outputs().size(); i++) {
             CrushRecipe.CrushOutput output = recipe.outputs().get(i);
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 50, 5 + 16 * i).addItemStack(output.stack());
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 50, 5 + 16 * i).add(output.stack());
         }
     }
 }

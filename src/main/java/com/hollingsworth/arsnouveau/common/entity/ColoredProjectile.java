@@ -54,16 +54,10 @@ public abstract class ColoredProjectile extends Projectile {
         return getParticleColor() instanceof RainbowParticleColor;
     }
 
-    @Deprecated(forRemoval = true)
-    public ParticleColor.IntWrapper getParticleColorWrapper() {
-        return new ParticleColor.IntWrapper(entityData.get(RED), entityData.get(GREEN), entityData.get(BLUE));
-    }
-
     public void setColor(ParticleColor colors) {
-        ParticleColor.IntWrapper wrapper = colors.toWrapper();
-        entityData.set(RED, wrapper.r);
-        entityData.set(GREEN, wrapper.g);
-        entityData.set(BLUE, wrapper.b);
+        entityData.set(RED, Math.max(1, colors.getRedInt()));
+        entityData.set(GREEN, Math.max(1, colors.getGreenInt()));
+        entityData.set(BLUE, Math.max(1, colors.getBlueInt()));
         entityData.set(PARTICLE_TAG, colors.serialize());
         this.color = colors;
     }

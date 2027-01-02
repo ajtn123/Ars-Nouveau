@@ -31,14 +31,14 @@ public class GlyphProcessor implements IComponentProcessor {
             return null;
         var recipe = holder.value();
         if (s.equals("tier")) {
-            return IVariable.wrap(Component.translatable("ars_nouveau.spell_tier", Component.translatable("ars_nouveau.spell_tier." + recipe.getSpellPart().getConfigTier().value)).getString());
+            return IVariable.wrap(Component.translatable("ars_nouveau.spell_tier", Component.translatable("ars_nouveau.spell_tier." + recipe.getSpellPart().getConfigTier().value)).getString(), level.registryAccess());
         }
         if (s.equals("schools")) {
             AbstractSpellPart part = ((Glyph) recipe.getOutput().getItem()).spellPart;
             Component schools = ComponentUtils.formatList(part.spellSchools,
                     Component.translatable("ars_nouveau.list_separator"), SpellSchool::getTextComponent);
             return IVariable.wrap(Component.translatable("ars_nouveau.label",
-                    Component.translatable("ars_nouveau.spell_schools"), schools).getString());
+                    Component.translatable("ars_nouveau.spell_schools"), schools).getString(), level.registryAccess());
         }
         if (s.equals("mana_cost")) {
             if (recipe.getOutput().getItem() instanceof Glyph) {
@@ -46,9 +46,9 @@ public class GlyphProcessor implements IComponentProcessor {
                 String amount = cost == 0 ? "none" : cost < 20 ? "low" : cost < 50 ? "medium" : "high";
                 return IVariable.wrap(Component.translatable("ars_nouveau.label",
                         Component.translatable("ars_nouveau.casting_cost"),
-                        Component.translatable("ars_nouveau.mana_cost." + amount)).getString());
+                        Component.translatable("ars_nouveau.mana_cost." + amount)).getString(), level.registryAccess());
             }
-            return IVariable.wrap("");
+            return IVariable.wrap("", level.registryAccess());
         }
         return null;
     }

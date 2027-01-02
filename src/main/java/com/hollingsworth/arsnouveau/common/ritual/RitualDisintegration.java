@@ -2,8 +2,8 @@ package com.hollingsworth.arsnouveau.common.ritual;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ritual.AbstractRitual;
+import com.hollingsworth.arsnouveau.client.particle.ColoredDynamicTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
-import com.hollingsworth.arsnouveau.client.particle.ParticleLineData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
 import com.hollingsworth.arsnouveau.common.lib.RitualLib;
@@ -34,7 +34,7 @@ public class RitualDisintegration extends AbstractRitual {
             for (int i = 0; i < 10; i++) {
                 Vec3 particlePos = new Vec3(pos.getX(), pos.getY(), pos.getZ()).add(0.5, 0, 0.5);
                 particlePos = particlePos.add(ParticleUtil.pointInSphere().multiply(5, 5, 5));
-                world.addParticle(ParticleLineData.createData(getCenterColor()),
+                world.addParticle(new ColoredDynamicTypeData(getCenterColor()),
                         particlePos.x(), particlePos.y(), particlePos.z(),
                         pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
             }
@@ -43,9 +43,9 @@ public class RitualDisintegration extends AbstractRitual {
         if (!world.isClientSide() && world.getGameTime() % 60 == 0) {
             boolean didWorkOnce = false;
             List<LivingEntity> entityList = world.getEntitiesOfClass(LivingEntity.class, new AABB(getPos()).inflate(5.0),
-                    (m) -> (m.getClassification(false).equals(MobCategory.MONSTER) || m.getType().builtInRegistryHolder().is(EntityTags.DISINTEGRATION_WHITELIST)) && !(m instanceof Player));
+                    (m) -> (m.getClassification(false).equals(MobCategory.MONSTER) || m.typeHolder().is(EntityTags.DISINTEGRATION_WHITELIST)) && !(m instanceof Player));
             for (LivingEntity m : entityList) {
-                if (m.getType().builtInRegistryHolder().is(EntityTags.DISINTEGRATION_BLACKLIST)) {
+                if (m.typeHolder().is(EntityTags.DISINTEGRATION_BLACKLIST)) {
                     continue;
                 }
                 m.remove(Entity.RemovalReason.DISCARDED);

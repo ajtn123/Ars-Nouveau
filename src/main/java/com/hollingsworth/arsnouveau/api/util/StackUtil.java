@@ -2,7 +2,6 @@ package com.hollingsworth.arsnouveau.api.util;
 
 import com.hollingsworth.arsnouveau.api.item.ICasterTool;
 import com.hollingsworth.arsnouveau.api.item.IRadialProvider;
-import com.hollingsworth.arsnouveau.api.item.ISpellHotkeyListener;
 import com.hollingsworth.arsnouveau.api.registry.SpellCasterRegistry;
 import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
 import com.hollingsworth.arsnouveau.common.items.SpellBook;
@@ -46,11 +45,6 @@ public class StackUtil {
         if(offCaster != null && filter.test(offCaster))
             return InteractionHand.OFF_HAND;
         return null;
-    }
-
-    public static @Nullable InteractionHand getQuickCaster(Player player) {
-        InteractionHand casterTool = player.getMainHandItem().getItem() instanceof ISpellHotkeyListener listener && listener.canQuickCast() ? InteractionHand.MAIN_HAND : null;
-        return casterTool == null ? (player.getOffhandItem().getItem() instanceof ISpellHotkeyListener listener && listener.canQuickCast() ? InteractionHand.OFF_HAND : null) : casterTool;
     }
 
     public static @NotNull ItemStack getHeldRadial(Player playerEntity) {

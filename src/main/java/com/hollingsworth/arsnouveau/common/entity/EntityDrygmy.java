@@ -9,7 +9,7 @@ import com.hollingsworth.arsnouveau.api.entity.IDispellable;
 import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.api.util.SummonUtil;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.block.tile.DrygmyTile;
@@ -143,8 +143,8 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
             channelCooldown--;
         }
 
-        if (!level.isClientSide() && level.getGameTime() % 60 == 0 && isTamed() && homePos != null && !(level.getBlockEntity(homePos) instanceof DrygmyTile)) {
-            this.hurt(level.damageSources().playerAttack(ANFakePlayer.getPlayer((ServerLevel) level)), 99);
+        if (level instanceof ServerLevel serverLevel && level.getGameTime() % 60 == 0 && isTamed() && homePos != null && !(level.getBlockEntity(homePos) instanceof DrygmyTile)) {
+            this.hurtServer(serverLevel, serverLevel.damageSources().playerAttack(ANFakePlayer.getPlayer(serverLevel)), 99);
             return;
         }
 
@@ -153,7 +153,7 @@ public class EntityDrygmy extends PathfinderMob implements GeoEntity, ITooltipPr
             if (entity == null || entity.isRemoved())
                 return;
             Vec3 vec = entity.position;
-            level.addParticle(GlowParticleData.createData(new ParticleColor(50, 255, 20)),
+            level.addParticle(new ColorParticleTypeData(new ParticleColor(50, 255, 20)),
                     (float) (vec.x) - Math.sin((ClientInfo.ticksInGame) / 8D),
                     (float) (vec.y) + Math.sin(ClientInfo.ticksInGame / 5d) / 8D + 0.5,
                     (float) (vec.z) - Math.cos((ClientInfo.ticksInGame) / 8D),

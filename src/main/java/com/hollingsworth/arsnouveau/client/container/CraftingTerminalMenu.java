@@ -1,5 +1,6 @@
 package com.hollingsworth.arsnouveau.client.container;
 
+import com.hollingsworth.arsnouveau.api.recipe.RecipeIngredients;
 import com.hollingsworth.arsnouveau.common.block.tile.CraftingLecternTile;
 import com.hollingsworth.arsnouveau.setup.registry.MenuRegistry;
 import net.minecraft.core.HolderLookup;
@@ -176,7 +177,7 @@ public class CraftingTerminalMenu extends StorageTerminalMenu implements IAutoFi
 		ItemStack[][] inputs = new ItemStack[9][];
 		PlaceRecipeHelper.placeRecipe(3, 3, recipe, placement.slotsToIngredientIndex(), (ingredient, slot, x, y) -> {
 			if (slot < inputs.length && ingredient >= 0) {
-				inputs[slot] = placement.ingredients().get(ingredient).items()
+				inputs[slot] = RecipeIngredients.itemHolders(placement.ingredients().get(ingredient))
 						.map(item -> item.value().getDefaultInstance()).toArray(ItemStack[]::new);
 			}
 		});

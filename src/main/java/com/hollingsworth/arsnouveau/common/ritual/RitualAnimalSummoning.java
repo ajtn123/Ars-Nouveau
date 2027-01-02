@@ -9,6 +9,7 @@ import com.hollingsworth.arsnouveau.common.lib.RitualLib;
 import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.random.WeightedList;
@@ -43,7 +44,7 @@ public class RitualAnimalSummoning extends AbstractRitual {
         }
         var spawnEntries = world.getBiome(getPos()).value().getMobSettings().getMobs(category).unwrap();
         return WeightedList.of(spawnEntries.stream()
-                .filter(entry -> !entry.value().type().builtInRegistryHolder().is(EntityTags.ANIMAL_SUMMON_BLACKLIST))
+                .filter(entry -> !BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(entry.value().type()).is(EntityTags.ANIMAL_SUMMON_BLACKLIST))
                 .map(entry -> entry.map(MobSpawnSettings.SpawnerData::type)).toList());
     }
 

@@ -4,6 +4,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.item.ICasterTool;
+import com.hollingsworth.arsnouveau.api.item.ItemTooltip;
 import com.hollingsworth.arsnouveau.api.mana.IManaDiscountEquipment;
 import com.hollingsworth.arsnouveau.api.perk.PerkAttributes;
 import com.hollingsworth.arsnouveau.api.spell.*;
@@ -51,7 +52,7 @@ import java.util.function.Consumer;
 
 import static com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry.defaultItemProperties;
 
-public class EnchantersSword extends Item implements ICasterTool, GeoItem, IManaDiscountEquipment {
+public class EnchantersSword extends Item implements ICasterTool, GeoItem, IManaDiscountEquipment, ItemTooltip {
 
     public EnchantersSword(ToolMaterial material, int baseDamage, float baseAttackSpeed) {
         this(material, baseDamage, baseAttackSpeed, defaultItemProperties().stacksTo(1));
@@ -116,10 +117,10 @@ public class EnchantersSword extends Item implements ICasterTool, GeoItem, IMana
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
         if (net.minecraft.client.Minecraft.getInstance().hasShiftDown() || !Config.GLYPH_TOOLTIPS.get())
             getInformation(stack, context, display, lines, flagIn);
-        super.appendHoverText(stack, context, display, lines, flagIn);
     }
 
     @Override

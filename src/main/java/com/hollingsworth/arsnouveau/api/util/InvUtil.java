@@ -11,10 +11,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -22,6 +23,28 @@ import java.util.List;
 import java.util.function.Function;
 
 public class InvUtil {
+    /** Returns the remainder, just like the single-slot ItemUtil insertion methods. */
+    public static ItemStack insertStacked(ResourceHandler<ItemResource> handler, ItemStack stack, boolean simulate) {
+        if (stack.isEmpty()) return ItemStack.EMPTY;
+        try (var tx = Transaction.openRoot()) {
+            int inserted = ResourceHandlerUtil.insertStacking(handler, ItemResource.of(stack), stack.getCount(), tx);
+            if (!simulate) tx.commit();
+            return stack.copyWithCount(stack.getCount() - inserted);
+        }
+    }
+
+    /** Extract at most one ordinary stack, even from bulk storage with oversized slots. */
+    public static ItemStack extract(ResourceHandler<ItemResource> handler, int slot, int amount, boolean simulate) {
+        if (amount <= 0) return ItemStack.EMPTY;
+        var resource = handler.getResource(slot);
+        if (resource.isEmpty()) return ItemStack.EMPTY;
+        try (var tx = Transaction.openRoot()) {
+            int extracted = handler.extract(slot, resource, Math.min(amount, resource.getMaxStackSize()), tx);
+            if (!simulate) tx.commit();
+            return resource.toStack(extracted);
+        }
+    }
+
     public static List<FilterableItemHandler> adjacentInventories(Level level, BlockPos pos){
         List<FilterableItemHandler> inventories = new ArrayList<>();
         for (Direction d : Direction.values()) {
@@ -34,8 +57,7 @@ public class InvUtil {
             var handler = level.getCapability(Capabilities.Item.BLOCK, relativePos, level.getBlockState(relativePos), adjacentInvTile, d.getOpposite());
             if(handler == null)
                 continue;
-            IItemHandler legacy = IItemHandler.of(handler);
-            inventories.add(new FilterableItemHandler(legacy, filtersOnTile(adjacentInvTile, legacy)));
+            inventories.add(new FilterableItemHandler(handler, filtersOnTile(adjacentInvTile, handler)));
         }
         return inventories;
     }
@@ -45,19 +67,15 @@ public class InvUtil {
             return new ArrayList<>();
         }
         var handler = thisTile.getLevel().getCapability(Capabilities.Item.BLOCK, thisTile.getBlockPos(), null);
-        return handler == null ? new ArrayList<>() : filtersOnTile(thisTile, IItemHandler.of(handler));
+        return handler == null ? new ArrayList<>() : filtersOnTile(thisTile, handler);
     }
 
-    public static List<Function<ItemStack, ItemScroll.SortPref>> filtersOnTile(BlockEntity tile, IItemHandler inventory) {
+    public static List<Function<ItemStack, ItemScroll.SortPref>> filtersOnTile(BlockEntity tile, ResourceHandler<ItemResource> inventory) {
         return filtersOnBlock(tile.getLevel(), tile.getBlockPos(), inventory);
     }
 
     public static List<Function<ItemStack, ItemScroll.SortPref>> filtersOnBlock(
             Level level, BlockPos pos, ResourceHandler<ItemResource> inventory) {
-        return filtersOnBlock(level, pos, IItemHandler.of(inventory));
-    }
-
-    private static List<Function<ItemStack, ItemScroll.SortPref>> filtersOnBlock(Level level, BlockPos pos, IItemHandler inventory) {
         List<Function<ItemStack, ItemScroll.SortPref>> filters = new ArrayList<>();
 
         // Get all item frames attached to the tile
@@ -80,7 +98,7 @@ public class InvUtil {
 
     public static List<FilterableItemHandler> fromPlayer(Player player){
         List<FilterableItemHandler> list = new ArrayList<>();
-        list.add(new FilterableItemHandler(new PlayerMainInvWrapper(player.inventory), new ArrayList<>()));
+        list.add(new FilterableItemHandler(PlayerInventoryWrapper.of(player).getMainSlots(), new ArrayList<>()));
         return list;
     }
 }

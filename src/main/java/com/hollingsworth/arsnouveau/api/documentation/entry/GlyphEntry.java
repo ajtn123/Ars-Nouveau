@@ -42,8 +42,7 @@ public class GlyphEntry extends TextEntry {
     }
 
     @Override
-    public List<AbstractWidget> getExtras() {
-        List<AbstractWidget> extras = super.getExtras();
+    public void addBeforeParent(List<AbstractWidget> extras) {
         List<SpellSchool> schoolList = spellPart.spellSchools;
         SpellSchool firstSchool = schoolList.isEmpty() ? null : schoolList.getFirst();
         DocAssets.BlitInfo schoolImage =  firstSchool == null ? DocAssets.NA_ICON : firstSchool.getIcon();
@@ -68,6 +67,5 @@ public class GlyphEntry extends TextEntry {
                     .withScale(10).setPlaySound(false));
             augmentCount++;
         }
-        return extras;
     }
 }

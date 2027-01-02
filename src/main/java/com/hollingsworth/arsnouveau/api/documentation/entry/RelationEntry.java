@@ -42,8 +42,7 @@ public class RelationEntry extends SinglePageWidget {
     }
 
     @Override
-    public List<AbstractWidget> getExtras() {
-        List<AbstractWidget> entryButtons = super.getExtras();
+    public void addBeforeParent(List<AbstractWidget> entryButtons) {
         int i = 0;
         for(Identifier id : relatedEntries){
             DocEntry entry = DocumentationRegistry.getEntry(id);
@@ -53,7 +52,6 @@ public class RelationEntry extends SinglePageWidget {
             entryButtons.add(button);
             i++;
         }
-        return entryButtons;
     }
 
     public static class RelationBuilder implements SinglePageCtor{

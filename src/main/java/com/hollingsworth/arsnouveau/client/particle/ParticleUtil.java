@@ -99,7 +99,7 @@ public class ParticleUtil {
             double d0 = loc.getX() + 0.5;
             double d1 = loc.getY() + 1.0;
             double d2 = loc.getZ() + .5;
-            world.addParticle(GlowParticleData.createData(particleColor), d0, d1, d2, (world.getRandom().nextFloat() * 1 - 0.5) / 5, (world.getRandom().nextFloat() * 1 - 0.5) / 5, (world.getRandom().nextFloat() * 1 - 0.5) / 5);
+            world.addParticle(new ColorParticleTypeData(particleColor), d0, d1, d2, (world.getRandom().nextFloat() * 1 - 0.5) / 5, (world.getRandom().nextFloat() * 1 - 0.5) / 5, (world.getRandom().nextFloat() * 1 - 0.5) / 5);
         }
     }
 
@@ -123,7 +123,7 @@ public class ParticleUtil {
                     double x = blockPos.getX() + ParticleUtil.inRange(-0.5, 0.5) + 0.5;
                     double y = blockPos.getY() + ParticleUtil.inRange(-0.5, 0.5);
                     double z = blockPos.getZ() + ParticleUtil.inRange(-0.5, 0.5) + 0.5;
-                    world.addParticle(ParticleLineData.createData(color),
+                    world.addParticle(new ColoredDynamicTypeData(color),
                             x, y, z,
                             x, y + ParticleUtil.inRange(0.5, 5), z);
                 }
@@ -131,7 +131,7 @@ public class ParticleUtil {
         });
     }
 
-    public static void spawnRitualSkyEffect(BlockEntity tileEntity, RandomSource rand, ParticleColor.IntWrapper color) {
+    public static void spawnRitualSkyEffect(BlockEntity tileEntity, RandomSource rand, ParticleColor color) {
 
         int min = -5;
         int max = 5;
@@ -148,7 +148,7 @@ public class ParticleUtil {
 
     }
 
-    public static void spawnRitualSkyEffect(AbstractRitual ritual, BlockEntity tileEntity, RandomSource rand, ParticleColor.IntWrapper color) {
+    public static void spawnRitualSkyEffect(AbstractRitual ritual, BlockEntity tileEntity, RandomSource rand, ParticleColor color) {
         int scalar = 20;
         if (ritual.getContext().progress >= 5)
             scalar = 10;
@@ -161,7 +161,7 @@ public class ParticleUtil {
         }
     }
 
-    public static void spawnFallingSkyEffect(BlockEntity tileEntity, RandomSource rand, ParticleColor.IntWrapper color) {
+    public static void spawnFallingSkyEffect(BlockEntity tileEntity, RandomSource rand, ParticleColor color) {
         int min = -5;
         int max = 5;
         BlockPos nearPos = new BlockPos(tileEntity.getBlockPos().getX() + rand.nextInt(max - min) + min, tileEntity.getBlockPos().getY() + 8, tileEntity.getBlockPos().getZ() + rand.nextInt(max - min) + min);
@@ -177,7 +177,7 @@ public class ParticleUtil {
 
     }
 
-    public static void spawnFallingSkyEffect(AbstractRitual ritual, BlockEntity tileEntity, RandomSource rand, ParticleColor.IntWrapper color) {
+    public static void spawnFallingSkyEffect(AbstractRitual ritual, BlockEntity tileEntity, RandomSource rand, ParticleColor color) {
         if(ritual == null){
             return;
         }
@@ -197,7 +197,7 @@ public class ParticleUtil {
     public static void spawnLight(Level world, ParticleColor color, Vec3 vec, int intensity) {
         for (int i = 0; i < intensity; i++) {
             world.addParticle(
-                    GlowParticleData.createData(color),
+                    new ColorParticleTypeData(color),
                     vec.x() + ParticleUtil.inRange(-0.1, 0.1), vec.y() + ParticleUtil.inRange(-0.1, 0.1), vec.z() + ParticleUtil.inRange(-0.1, 0.1),
                     0, 0, 0);
         }
@@ -207,7 +207,7 @@ public class ParticleUtil {
         if (level instanceof ServerLevel server) {
             for (int i = 0; i <= 10; i++)
                 server.sendParticles(
-                        GlowParticleData.createData(color, 0.4f, 0.5f, lifetime),
+                        new ColorParticleTypeData(color, 0.4f, 0.5f, lifetime),
                         pos.getX() + ParticleUtil.inRange(0.3, 0.7), pos.getY() + ParticleUtil.inRange(-0.2, 0.2), pos.getZ() + ParticleUtil.inRange(0.3, 0.7), 1,
                         0d, 0d, 0, 0);
         }

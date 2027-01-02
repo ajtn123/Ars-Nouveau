@@ -14,7 +14,6 @@ import net.minecraft.world.item.component.TooltipProvider;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -66,12 +65,20 @@ public class ItemScrollData implements NBTComponent<ItemScrollData>, TooltipProv
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ItemScrollData that = (ItemScrollData) o;
-        return ItemStack.listMatches(items, that.items);
+        if (items.size() != that.items.size()) return false;
+        for (int slot = 0; slot < items.size(); slot++) {
+            if (!ItemStack.matches(items.get(slot), that.items.get(slot))) return false;
+        }
+        return true;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(getItems());
+        int hash = 0;
+        for (ItemStack stack : items) {
+            hash = 31 * hash + ItemStack.hashItemAndComponents(stack);
+        }
+        return hash;
     }
 
     public static class Mutable {

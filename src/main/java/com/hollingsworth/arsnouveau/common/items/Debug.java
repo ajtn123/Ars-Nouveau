@@ -12,9 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import org.apache.commons.io.output.FileWriterWithEncoding;
 
-import java.io.File;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,12 +31,11 @@ public class Debug extends ModItem {
             try {
                 // Write the file
                 Path path = Paths.get("ars_nouveau", "entity_log_" + System.currentTimeMillis() +  ".log");
-                File file = path.toFile();
                 Files.createDirectories(path.getParent());
-                PrintWriter w = new PrintWriter(new FileWriterWithEncoding(file, "UTF-8", false));
-                iDebuggerProvider.getDebugger().writeFile(w);
+                try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(path))) {
+                    iDebuggerProvider.getDebugger().writeFile(w);
+                }
                 PortUtil.sendMessage(pPlayer, Component.translatable("arsnouveau.debug.log_created", path.toString()));
-                w.close();
             } catch (Exception e) {
                 e.printStackTrace();
             }

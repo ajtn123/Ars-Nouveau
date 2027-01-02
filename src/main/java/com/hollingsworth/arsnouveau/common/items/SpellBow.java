@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau.common.items;
 
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.hollingsworth.arsnouveau.api.item.ICasterTool;
+import com.hollingsworth.arsnouveau.api.item.ItemTooltip;
 import com.hollingsworth.arsnouveau.api.mana.IManaDiscountEquipment;
 import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.api.spell.wrapped_caster.PlayerCaster;
@@ -48,7 +49,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-public class SpellBow extends BowItem implements GeoItem, ICasterTool, IManaDiscountEquipment {
+public class SpellBow extends BowItem implements GeoItem, ICasterTool, IManaDiscountEquipment, ItemTooltip {
 
     public SpellBow(Properties properties) {
         super(properties.enchantable(1));
@@ -67,13 +68,13 @@ public class SpellBow extends BowItem implements GeoItem, ICasterTool, IManaDisc
         if (!(shootable.getItem() instanceof ProjectileWeaponItem projectileWeaponItem)) {
             return ItemStack.EMPTY;
         } else {
-            Predicate<ItemStack> predicate = projectileWeaponItem.getSupportedHeldProjectiles()
+            Predicate<ItemStack> predicate = projectileWeaponItem.getSupportedHeldProjectiles(shootable)
                     .and(i -> !(i.getItem() instanceof SpellArrow) || (i.getItem() instanceof SpellArrow && canPlayerCastSpell(shootable, playerEntity)));
             ItemStack itemstack = ProjectileWeaponItem.getHeldProjectile(playerEntity, predicate);
             if (!itemstack.isEmpty()) {
                 return CommonHooks.getProjectile(playerEntity, shootable, itemstack);
             } else {
-                predicate = projectileWeaponItem.getAllSupportedProjectiles().and(i ->
+                predicate = projectileWeaponItem.getAllSupportedProjectiles(shootable).and(i ->
                         !(i.getItem() instanceof SpellArrow) ||
                                 (i.getItem() instanceof SpellArrow &&
                                         canPlayerCastSpell(shootable, playerEntity)));
@@ -249,10 +250,10 @@ public class SpellBow extends BowItem implements GeoItem, ICasterTool, IManaDisc
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
         if (net.minecraft.client.Minecraft.getInstance().hasShiftDown() || !Config.GLYPH_TOOLTIPS.get())
             getInformation(stack, context, display, lines, flagIn);
-        super.appendHoverText(stack, context, display, lines, flagIn);
     }
 
     @Override

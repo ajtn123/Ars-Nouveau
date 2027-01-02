@@ -163,7 +163,8 @@ public class DominionWand extends ModItem implements IRadialProvider {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext world, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag p_77624_4_) {
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext world,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag p_77624_4_) {
         DominionWandData data = stack.getOrDefault(DataComponentRegistry.DOMINION_WAND, new DominionWandData());
         if (data.storedEntityId() == DominionWandData.NULL_ENTITY) {
             lines.accept(Component.translatable("ars_nouveau.dominion_wand.no_entity").withStyle(ChatFormatting.GRAY));

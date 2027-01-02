@@ -30,7 +30,7 @@ public class UntamedFindItem extends Goal {
         destList = new ArrayList<>();
         dest = null;
         stuckTicks = 0;
-        starbuncle.goalState = Starbuncle.StarbuncleGoalState.NONE;
+        starbuncle.setBusy(false);
     }
 
     @Override
@@ -39,7 +39,7 @@ public class UntamedFindItem extends Goal {
         timeFinding = 0;
         itemStuck = false;
         stuckTicks = 0;
-        starbuncle.goalState = Starbuncle.StarbuncleGoalState.HUNTING_ITEM;
+        starbuncle.setBusy(true);
     }
 
     public UntamedFindItem(Starbuncle starbuncle) {

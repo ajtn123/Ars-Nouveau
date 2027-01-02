@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity.statemachine.starbuncle;
 
 import com.hollingsworth.arsnouveau.api.event.EventQueue;
+import com.hollingsworth.arsnouveau.api.util.InvUtil;
 import com.hollingsworth.arsnouveau.common.entity.Starbuncle;
 import com.hollingsworth.arsnouveau.common.entity.debug.DebugEvent;
 import com.hollingsworth.arsnouveau.common.entity.goal.carbuncle.StarbyTransportBehavior;
@@ -11,8 +12,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 public class DepositItemState extends TravelToPosState {
     public DepositItemState(Starbuncle starbuncle, StarbyTransportBehavior behavior, BlockPos target) {
@@ -30,7 +31,7 @@ public class DepositItemState extends TravelToPosState {
             return nextState;
         }
 
-        IItemHandler iItemHandler = behavior.getItemCapFromTile(targetPos, behavior.TO_DIRECTION_MAP.get(targetPos.hashCode()));
+        ResourceHandler<ItemResource> iItemHandler = behavior.getItemCapFromTile(targetPos, behavior.TO_DIRECTION_MAP.get(targetPos.hashCode()));
         if (iItemHandler == null) {
             starbuncle.addGoalDebug(this, new DebugEvent("NoItemHandler", "No item handler at " + targetPos.toString()));
             return nextState;
@@ -60,9 +61,9 @@ public class DepositItemState extends TravelToPosState {
         return nextState;
     }
 
-    public boolean depositStack(IItemHandler iItemHandler){
+    public boolean depositStack(ResourceHandler<ItemResource> iItemHandler){
         ItemStack oldStack = new ItemStack(starbuncle.getHeldStack().getItem(), starbuncle.getHeldStack().getCount());
-        ItemStack left = ItemHandlerHelper.insertItemStacked(iItemHandler, starbuncle.getHeldStack(), false);
+        ItemStack left = InvUtil.insertStacked(iItemHandler, starbuncle.getHeldStack(), false);
         starbuncle.setHeldStack(left);
         return !left.equals(oldStack);
     }

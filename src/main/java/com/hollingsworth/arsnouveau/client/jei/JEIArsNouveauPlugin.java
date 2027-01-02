@@ -15,7 +15,7 @@ import com.hollingsworth.arsnouveau.setup.registry.RecipeRegistry;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.*;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
@@ -34,15 +34,15 @@ import static com.hollingsworth.arsnouveau.client.jei.ScryRitualRecipeCategory.S
 
 @JeiPlugin
 public class JEIArsNouveauPlugin implements IModPlugin {
-    public static final RecipeType<GlyphRecipe> GLYPH_RECIPE_TYPE = RecipeType.create(ArsNouveau.MODID, "glyph_recipe", GlyphRecipe.class);
-    public static final RecipeType<EnchantingApparatusRecipe> ENCHANTING_APP_RECIPE_TYPE = RecipeType.create(ArsNouveau.MODID, "enchanting_apparatus", EnchantingApparatusRecipe.class);
-    public static final RecipeType<EnchantmentRecipe> ENCHANTING_RECIPE_TYPE = RecipeType.create(ArsNouveau.MODID, "enchantment_apparatus", EnchantmentRecipe.class);
-    public static final RecipeType<ArmorUpgradeRecipe> ARMOR_RECIPE_TYPE = RecipeType.create(ArsNouveau.MODID, "armor_upgrade", ArmorUpgradeRecipe.class);
+    public static final IRecipeType<GlyphRecipe> GLYPH_RECIPE_TYPE = IRecipeType.create(ArsNouveau.MODID, "glyph_recipe", GlyphRecipe.class);
+    public static final IRecipeType<EnchantingApparatusRecipe> ENCHANTING_APP_RECIPE_TYPE = IRecipeType.create(ArsNouveau.MODID, "enchanting_apparatus", EnchantingApparatusRecipe.class);
+    public static final IRecipeType<EnchantmentRecipe> ENCHANTING_RECIPE_TYPE = IRecipeType.create(ArsNouveau.MODID, "enchantment_apparatus", EnchantmentRecipe.class);
+    public static final IRecipeType<ArmorUpgradeRecipe> ARMOR_RECIPE_TYPE = IRecipeType.create(ArsNouveau.MODID, "armor_upgrade", ArmorUpgradeRecipe.class);
 
-    public static final RecipeType<ImbuementRecipe> IMBUEMENT_RECIPE_TYPE = RecipeType.create(ArsNouveau.MODID, "imbuement", ImbuementRecipe.class);
-    public static final RecipeType<CrushRecipe> CRUSH_RECIPE_TYPE = RecipeType.create(ArsNouveau.MODID, "crush", CrushRecipe.class);
-    public static final RecipeType<BuddingConversionRecipe> BUDDING_CONVERSION_RECIPE_TYPE = RecipeType.create(ArsNouveau.MODID, "budding_conversion", BuddingConversionRecipe.class);
-    public static final RecipeType<ScryRitualRecipe> SCRY_RITUAL_RECIPE_TYPE = RecipeType.create(ArsNouveau.MODID, "scry_ritual", ScryRitualRecipe.class);
+    public static final IRecipeType<ImbuementRecipe> IMBUEMENT_RECIPE_TYPE = IRecipeType.create(ArsNouveau.MODID, "imbuement", ImbuementRecipe.class);
+    public static final IRecipeType<CrushRecipe> CRUSH_RECIPE_TYPE = IRecipeType.create(ArsNouveau.MODID, "crush", CrushRecipe.class);
+    public static final IRecipeType<BuddingConversionRecipe> BUDDING_CONVERSION_RECIPE_TYPE = IRecipeType.create(ArsNouveau.MODID, "budding_conversion", BuddingConversionRecipe.class);
+    public static final IRecipeType<ScryRitualRecipe> SCRY_RITUAL_RECIPE_TYPE = IRecipeType.create(ArsNouveau.MODID, "scry_ritual", ScryRitualRecipe.class);
 
     @Override
     public @NotNull Identifier getPluginUid() {
@@ -109,19 +109,19 @@ public class JEIArsNouveauPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registry) {
-        registry.addRecipeCatalyst(new ItemStack(BlockRegistry.SCRIBES_BLOCK), GLYPH_RECIPE_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(EffectCrush.INSTANCE.glyphItem), CRUSH_RECIPE_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(BlockRegistry.IMBUEMENT_BLOCK), IMBUEMENT_RECIPE_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(BlockRegistry.ENCHANTING_APP_BLOCK), ENCHANTING_APP_RECIPE_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(BlockRegistry.ENCHANTING_APP_BLOCK), ENCHANTING_RECIPE_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(BlockRegistry.ENCHANTING_APP_BLOCK), ARMOR_RECIPE_TYPE);
-        registry.addRecipeCatalyst(new ItemStack(ItemsRegistry.AMETHYST_GOLEM_CHARM), BUDDING_CONVERSION_RECIPE_TYPE);
-        registry.addRecipeCatalyst(RitualRegistry.getRitualItemMap().get(SCRY_RITUAL).asItem().getDefaultInstance(), SCRY_RITUAL_RECIPE_TYPE);
+        registry.addCraftingStation(GLYPH_RECIPE_TYPE, new ItemStack(BlockRegistry.SCRIBES_BLOCK));
+        registry.addCraftingStation(CRUSH_RECIPE_TYPE, new ItemStack(EffectCrush.INSTANCE.glyphItem));
+        registry.addCraftingStation(IMBUEMENT_RECIPE_TYPE, new ItemStack(BlockRegistry.IMBUEMENT_BLOCK));
+        registry.addCraftingStation(ENCHANTING_APP_RECIPE_TYPE, new ItemStack(BlockRegistry.ENCHANTING_APP_BLOCK));
+        registry.addCraftingStation(ENCHANTING_RECIPE_TYPE, new ItemStack(BlockRegistry.ENCHANTING_APP_BLOCK));
+        registry.addCraftingStation(ARMOR_RECIPE_TYPE, new ItemStack(BlockRegistry.ENCHANTING_APP_BLOCK));
+        registry.addCraftingStation(BUDDING_CONVERSION_RECIPE_TYPE, new ItemStack(ItemsRegistry.AMETHYST_GOLEM_CHARM));
+        registry.addCraftingStation(SCRY_RITUAL_RECIPE_TYPE, RitualRegistry.getRitualItemMap().get(SCRY_RITUAL).asItem().getDefaultInstance());
     }
 
     @Override
     public void registerGuiHandlers(@NotNull IGuiHandlerRegistration registration) {
-//        registration.addRecipeClickArea(CraftingTerminalScreen.class, 100, 125, 28, 23, new RecipeType[] { RecipeTypes.CRAFTING });
+//        registration.addRecipeClickArea(CraftingTerminalScreen.class, 100, 125, 28, 23, new IRecipeType[] { RecipeTypes.CRAFTING });
     }
 
     @Override

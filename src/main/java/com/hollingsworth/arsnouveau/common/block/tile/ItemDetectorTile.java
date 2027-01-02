@@ -15,6 +15,7 @@ import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
+import net.neoforged.neoforge.transfer.EmptyResourceHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -37,7 +38,6 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
     public int neededCount;
     public ItemStack filterStack = ItemStack.EMPTY;
     public boolean inverted;
-
 
     public ItemDetectorTile(BlockEntityType<?> tileEntityTypeIn, BlockPos pos, BlockState state) {
         super(tileEntityTypeIn, pos, state);
@@ -82,7 +82,7 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
 
     public int getCountForStack(ItemStack stack){
         if(filterStack.getItem() instanceof ItemScroll scroll){
-            ItemScroll.SortPref pref = scroll.getSortPref(stack, filterStack, new CombinedInvWrapper());
+            ItemScroll.SortPref pref = scroll.getSortPref(stack, filterStack, EmptyResourceHandler.instance());
             if(pref != ItemScroll.SortPref.INVALID){
                 return stack.getCount();
             }
@@ -117,7 +117,8 @@ public class ItemDetectorTile extends ModdedTile implements ITickable, IWandable
     }
 
     @Override
-    public void onFinishedConnectionLast(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionLast(@Nullable BlockPos storedPos, @Nullable Direction connectionFace,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if(storedPos != null){
             if(level.getBlockEntity(storedPos) == null || level.getCapability(Capabilities.Item.BLOCK, storedPos, null) == null){
                 return;

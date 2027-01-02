@@ -4,7 +4,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import com.hollingsworth.arsnouveau.api.spell.SpellContext;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.block.MagelightTorch;
@@ -76,7 +76,7 @@ public class MagelightTorchTile extends SconceTile {
         ParticleColor nextColor = this.color.transition((int) level.getGameTime() * 10);
         for (int i = 0; i < 5; i++) {
             level.addParticle(
-                    GlowParticleData.createData(nextColor),
+                    new ColorParticleTypeData(nextColor),
                     centerX, pos.getY() + yOffset + ParticleUtil.inRange(-0.00, 0.1), centerZ,
                     xSpeedOffset, ySpeedOffset, zSpeedOffset);
 

@@ -6,7 +6,7 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
-import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.recipe.types.IRecipeType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -35,15 +35,15 @@ public class ApparatusEnchantingRecipeCategory extends EnchantingApparatusRecipe
         Component message = Component.translatable(recipe.enchantLevel == 1 ? "ars_nouveau.enchanting.any_item" : "ars_nouveau.enchanting.previous_level");
         dummy.set(DataComponents.CUSTOM_NAME, message);
 
-        builder.addSlot(RecipeIngredientRole.INPUT, 48, 45).addItemStack(dummy);
+        builder.addSlot(RecipeIngredientRole.INPUT, 48, 45).add(dummy);
 
         for (Ingredient input : inputs) {
             builder.addSlot(RecipeIngredientRole.INPUT, (int) point.x, (int) point.y)
-                    .addIngredients(input);
+                    .add(input);
             point = rotatePointAbout(point, center, angleBetweenEach);
         }
 
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 86, 10).addItemStack(EnchantmentHelper.createBook(new EnchantmentInstance(HolderHelper.unwrap(level, recipe.enchantmentKey), recipe.enchantLevel)));
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 86, 10).add(EnchantmentHelper.createBook(new EnchantmentInstance(HolderHelper.unwrap(level, recipe.enchantmentKey), recipe.enchantLevel)));
 
     }
 
@@ -53,7 +53,7 @@ public class ApparatusEnchantingRecipeCategory extends EnchantingApparatusRecipe
     }
 
     @Override
-    public RecipeType<EnchantmentRecipe> getRecipeType() {
+    public IRecipeType<EnchantmentRecipe> getRecipeType() {
         return JEIArsNouveauPlugin.ENCHANTING_RECIPE_TYPE;
     }
 

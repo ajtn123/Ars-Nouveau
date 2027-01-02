@@ -36,9 +36,10 @@ public class SpellParchment extends ModItem implements ICasterTool {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
         stack.addToTooltip(DataComponentRegistry.SPELL_CASTER, context, display, lines, flagIn);
-        super.appendHoverText(stack, context, display, lines, flagIn);
+        super.appendItemDetails(stack, context, display, lines, flagIn);
     }
 
     @Override

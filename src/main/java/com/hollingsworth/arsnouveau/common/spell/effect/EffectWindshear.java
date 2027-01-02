@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.spell.effect;
 
 import com.hollingsworth.arsnouveau.api.spell.*;
+import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.DamageUtil;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.lib.GlyphLib;
@@ -37,7 +38,7 @@ public class EffectWindshear extends AbstractEffect implements IDamageEffect {
         if (!rayTraceResult.getEntity().onGround() && !(rayTraceResult.getEntity() instanceof ItemEntity)) {
             int numBlocks = 0;
             BlockPos pos = rayTraceResult.getEntity().blockPosition();
-            while (!world.getBlockState(pos.below()).blocksMotion() && numBlocks <= 10) {
+            while (!BlockUtil.blocksSpellMotion(world.getBlockState(pos.below())) && numBlocks <= 10) {
                 pos = pos.below();
                 numBlocks++;
             }

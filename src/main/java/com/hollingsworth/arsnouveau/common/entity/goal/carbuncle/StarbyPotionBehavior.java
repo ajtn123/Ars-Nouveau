@@ -39,8 +39,9 @@ public class StarbyPotionBehavior extends StarbyListBehavior {
     }
 
     @Override
-    public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction face, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        super.onFinishedConnectionFirst(storedPos, face, storedEntity, playerEntity);
+    public void onLocalConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction face,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
+        super.onLocalConnectionFirst(storedPos, face, storedEntity, playerEntity);
         if (storedPos != null && level.getBlockEntity(storedPos) instanceof PotionJarTile) {
             addToPos(storedPos);
             syncTag();
@@ -49,8 +50,9 @@ public class StarbyPotionBehavior extends StarbyListBehavior {
     }
 
     @Override
-    public void onFinishedConnectionLast(@Nullable BlockPos storedPos, @Nullable Direction face, @Nullable LivingEntity storedEntity, Player playerEntity) {
-        super.onFinishedConnectionLast(storedPos, face, storedEntity, playerEntity);
+    public void onLocalConnectionLast(@Nullable BlockPos storedPos, @Nullable Direction face,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
+        super.onLocalConnectionLast(storedPos, face, storedEntity, playerEntity);
         if (storedPos != null && level.getBlockEntity(storedPos) instanceof PotionJarTile) {
             addFromPos(storedPos);
             syncTag();

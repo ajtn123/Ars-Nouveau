@@ -14,10 +14,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Tuple;
-import org.apache.commons.io.output.FileWriterWithEncoding;
 import org.apache.logging.log4j.LogManager;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
@@ -66,28 +64,27 @@ public class DataDumpCommand {
                 .sorted(Comparator.comparing(t -> t.getA().getRegistryName())).toList());
 
         // Write the file
-        File file = PATH_AUGMENT_COMPATIBILITY.toFile();
         try {
             Files.createDirectories(PATH_AUGMENT_COMPATIBILITY.getParent());
-            PrintWriter w = new PrintWriter(new FileWriterWithEncoding(file, "UTF-8", false));
+            try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(PATH_AUGMENT_COMPATIBILITY))) {
 
-            // Header Line
-            w.println("glyph, " + augments.stream().map(a -> a.getRegistryName().toString()).collect(Collectors.joining(", ")));
+                // Header Line
+                w.println("glyph, " + augments.stream().map(a -> a.getRegistryName().toString()).collect(Collectors.joining(", ")));
 
-            // Rows
-            for (Tuple<AbstractSpellPart, Set<AbstractAugment>> row : augmentCompat) {
-                AbstractSpellPart part = row.getA();
-                Set<AbstractAugment> compatibleAugments = row.getB();
+                // Rows
+                for (Tuple<AbstractSpellPart, Set<AbstractAugment>> row : augmentCompat) {
+                    AbstractSpellPart part = row.getA();
+                    Set<AbstractAugment> compatibleAugments = row.getB();
 
-                w.print(part.getRegistryName() + ", ");
+                    w.print(part.getRegistryName() + ", ");
 
-                // Columns
-                w.print(augments.stream()
-                        .map(a -> compatibleAugments.contains(a) ? "T" : "F")
-                        .collect(Collectors.joining(", ")));
-                w.println();
+                    // Columns
+                    w.print(augments.stream()
+                            .map(a -> compatibleAugments.contains(a) ? "T" : "F")
+                            .collect(Collectors.joining(", ")));
+                    w.println();
+                }
             }
-            w.close();
         } catch (IOException ex) {
             LogManager.getLogger(ArsNouveau.MODID).error("Unable to dump augment compatibility chart", ex);
             context.getSource().sendFailure(Component.literal("Error when trying to produce the data dump.  Check the logs."));
@@ -102,7 +99,7 @@ public class DataDumpCommand {
             throw ex;
         }
 
-        context.getSource().sendSuccess(() -> Component.literal("Dumped data to " + file), true);
+        context.getSource().sendSuccess(() -> Component.literal("Dumped data to " + PATH_AUGMENT_COMPATIBILITY), true);
         return 1;
     }
 }

@@ -2,7 +2,7 @@ package com.hollingsworth.arsnouveau.common.ritual;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.ritual.AbstractRitual;
-import com.hollingsworth.arsnouveau.client.particle.ParticleLineData;
+import com.hollingsworth.arsnouveau.client.particle.ColoredDynamicTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.items.WarpScroll;
 import com.hollingsworth.arsnouveau.common.items.data.WarpScrollData;
@@ -32,7 +32,7 @@ public class RitualWarp extends AbstractRitual {
             for (int i = 0; i < 10; i++) {
                 Vec3 particlePos = new Vec3(pos.getX(), pos.getY(), pos.getZ()).add(0.5, 0, 0.5);
                 particlePos = particlePos.add(ParticleUtil.pointInSphere().multiply(5, 5, 5));
-                world.addParticle(ParticleLineData.createData(getCenterColor()),
+                world.addParticle(new ColoredDynamicTypeData(getCenterColor()),
                         particlePos.x(), particlePos.y(), particlePos.z(),
                         pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
             }

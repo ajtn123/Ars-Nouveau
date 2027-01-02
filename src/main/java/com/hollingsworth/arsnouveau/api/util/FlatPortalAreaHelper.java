@@ -55,14 +55,4 @@ public class FlatPortalAreaHelper extends PortalFrameTester {
             this.world.setBlock(blockPos, Blocks.SNOW_BLOCK.defaultBlockState(), 18);
         });
     }
-
-    private void fillAirAroundPortal(Level world, BlockPos pos) {
-        if (world.getBlockState(pos).isSolid())
-            world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-    }
-
-    private void placeLandingPad(Level world, BlockPos pos, BlockState frameBlock) {
-        if (!world.getBlockState(pos).isSolid())
-            world.setBlockAndUpdate(pos, frameBlock);
-    }
 }

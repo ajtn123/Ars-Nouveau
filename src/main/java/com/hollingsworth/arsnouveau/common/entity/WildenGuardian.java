@@ -95,7 +95,9 @@ public class WildenGuardian extends Monster implements GeoEntity {
             damageAmount *= 0.75;
 
             if (damageSrc.getEntity() != null && BlockUtil.distanceFrom(damageSrc.getEntity().position, this.position) <= 2.0 && !damageSrc.type().msgId().equals("thorns")) {
-                damageSrc.getEntity().hurt(level.damageSources().thorns(this), 3.0f);
+                if (damageSrc.getEntity().level() instanceof ServerLevel targetLevel) {
+                    damageSrc.getEntity().hurtServer(targetLevel, level.damageSources().thorns(this), 3.0f);
+                }
             }
 
         }

@@ -13,6 +13,7 @@ import mezz.jei.api.gui.ingredient.IRecipeSlotView;
 import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.transfer.IRecipeTransferContext;
 import mezz.jei.api.recipe.transfer.IRecipeTransferError;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandler;
 import mezz.jei.api.recipe.transfer.IRecipeTransferHandlerHelper;
@@ -53,8 +54,21 @@ public class CraftingTerminalTransferHandler<C extends AbstractContainerMenu & I
 	}
 
 	@Override
+	public @Nullable IRecipeTransferError transferRecipe(IRecipeTransferContext<RecipeHolder<CraftingRecipe>, C> context,
+			boolean doTransfer) {
+		return transfer(context.getContainer(), context.getRecipeSlots(), context.getPlayer(), doTransfer);
+	}
+
+	/** @deprecated JEI 29 still requires the original overload. */
+	@Deprecated(forRemoval = true)
+	@Override
 	public @Nullable IRecipeTransferError transferRecipe(C container, RecipeHolder<CraftingRecipe> recipe,
 			IRecipeSlotsView recipeSlots, Player player, boolean maxTransfer, boolean doTransfer) {
+		return transfer(container, recipeSlots, player, doTransfer);
+	}
+
+	private @Nullable IRecipeTransferError transfer(C container, IRecipeSlotsView recipeSlots, Player player,
+			boolean doTransfer) {
 		if (container instanceof IAutoFillTerminal term) {
 			List<IRecipeSlotView> missing = new ArrayList<>();
 			List<IRecipeSlotView> views = recipeSlots.getSlotViews();

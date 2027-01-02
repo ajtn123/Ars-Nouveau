@@ -3,7 +3,8 @@ package com.hollingsworth.arsnouveau.api.item.inv;
 import com.hollingsworth.arsnouveau.common.items.ItemScroll;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,19 +16,19 @@ import java.util.function.Supplier;
  */
 public class FilterableItemHandler {
 
-    private IItemHandler handler;
+    private ResourceHandler<ItemResource> handler;
     private List<Function<ItemStack, ItemScroll.SortPref>> filters;
     private @Nullable Supplier<BlockPos> posSupplier;
 
-    public FilterableItemHandler(IItemHandler handler){
+    public FilterableItemHandler(ResourceHandler<ItemResource> handler){
         this(handler, new ArrayList<>());
     }
 
-    public FilterableItemHandler(IItemHandler handler, List<Function<ItemStack, ItemScroll.SortPref>> filters){
+    public FilterableItemHandler(ResourceHandler<ItemResource> handler, List<Function<ItemStack, ItemScroll.SortPref>> filters){
         this(handler, filters, null);
     }
 
-    public FilterableItemHandler(IItemHandler handler, List<Function<ItemStack, ItemScroll.SortPref>> filters, @Nullable Supplier<BlockPos> posSupplier){
+    public FilterableItemHandler(ResourceHandler<ItemResource> handler, List<Function<ItemStack, ItemScroll.SortPref>> filters, @Nullable Supplier<BlockPos> posSupplier){
         this.handler = handler;
         this.filters = filters;
         this.posSupplier = posSupplier;
@@ -81,7 +82,7 @@ public class FilterableItemHandler {
         return pref;
     }
 
-    public IItemHandler getHandler() {
+    public ResourceHandler<ItemResource> getHandler() {
         return handler;
     }
 

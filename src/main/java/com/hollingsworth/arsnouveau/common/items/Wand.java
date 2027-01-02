@@ -92,10 +92,11 @@ public class Wand extends ModItem implements GeoItem, ICasterTool {
     }
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
+    public void appendItemDetails(@NotNull ItemStack stack, @NotNull TooltipContext context,
+            @NotNull TooltipDisplay display, Consumer<Component> lines, @NotNull TooltipFlag flagIn) {
         if (net.minecraft.client.Minecraft.getInstance().hasShiftDown() || !Config.GLYPH_TOOLTIPS.get())
             getInformation(stack, context, display, lines, flagIn);
-        super.appendHoverText(stack, context, display, lines, flagIn);
+        super.appendItemDetails(stack, context, display, lines, flagIn);
     }
 
     @Override

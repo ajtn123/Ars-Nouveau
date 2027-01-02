@@ -2,7 +2,7 @@ package com.hollingsworth.arsnouveau.common.network;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.registry.ParticleColorRegistry;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.HelixParticleData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import net.minecraft.client.Minecraft;
@@ -95,7 +95,7 @@ public class PacketANEffect extends AbstractPacket{
                     double d0 = x + 0.5; //+ world.rand.nextFloat();
                     double d1 = y + 1.2;//+ world.rand.nextFloat() ;
                     double d2 = z + .5; //+ world.rand.nextFloat();
-                    world.addParticle(GlowParticleData.createData(color), d0, d1, d2,
+                    world.addParticle(new ColorParticleTypeData(color), d0, d1, d2,
                             (world.getRandom().nextFloat() - 0.5) / 3.0,
                             (world.getRandom().nextFloat() - 0.5) / 3.0,
                             (world.getRandom().nextFloat() - 0.5) / 3.0);

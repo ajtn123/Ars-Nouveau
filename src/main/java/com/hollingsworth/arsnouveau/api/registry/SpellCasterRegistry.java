@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractCaster;
 import com.hollingsworth.arsnouveau.api.spell.ItemCasterProvider;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -11,7 +12,6 @@ import net.minecraft.world.level.ItemLike;
 import javax.annotation.Nullable;
 import java.util.concurrent.ConcurrentHashMap;
 
-@SuppressWarnings("deprecation")
 public class SpellCasterRegistry {
 
     private static final ConcurrentHashMap<Identifier, ItemCasterProvider> MAP = new ConcurrentHashMap<>();
@@ -27,15 +27,15 @@ public class SpellCasterRegistry {
     }
 
     public static @Nullable AbstractCaster<?> from(ItemStack stack){
-        return MAP.getOrDefault(stack.getItem().builtInRegistryHolder().key().identifier(), (s) -> s.get(DataComponentRegistry.SPELL_CASTER)).getSpellCaster(stack);
+        return MAP.getOrDefault(stack.typeHolder().unwrapKey().orElseThrow().identifier(), (s) -> s.get(DataComponentRegistry.SPELL_CASTER)).getSpellCaster(stack);
     }
 
     public static boolean hasCaster(ItemStack stack) {
-        return MAP.containsKey(stack.getItem().builtInRegistryHolder().key().identifier());
+        return MAP.containsKey(stack.typeHolder().unwrapKey().orElseThrow().identifier());
     }
 
     public static void register(ItemLike itemLike, ItemCasterProvider provider){
-        MAP.put(itemLike.asItem().builtInRegistryHolder().key().identifier(), provider);
+        MAP.put(BuiltInRegistries.ITEM.getResourceKey(itemLike.asItem()).orElseThrow().identifier(), provider);
     }
 
     public static void register(Identifier location, ItemCasterProvider provider){

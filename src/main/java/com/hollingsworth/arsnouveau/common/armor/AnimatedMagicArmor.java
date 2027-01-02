@@ -2,6 +2,7 @@ package com.hollingsworth.arsnouveau.common.armor;
 
 import org.jetbrains.annotations.NotNull;
 import com.hollingsworth.arsnouveau.ArsNouveau;
+import com.hollingsworth.arsnouveau.api.item.ItemTooltip;
 import com.hollingsworth.arsnouveau.api.perk.ITickablePerk;
 import com.hollingsworth.arsnouveau.api.perk.PerkAttributes;
 import com.hollingsworth.arsnouveau.api.perk.PerkInstance;
@@ -44,7 +45,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 @EventBusSubscriber(modid = ArsNouveau.MODID)
-public class AnimatedMagicArmor extends Item implements IDyeable, GeoItem {
+public class AnimatedMagicArmor extends Item implements IDyeable, GeoItem, ItemTooltip {
     public GeoModel<AnimatedMagicArmor> model;
     private final ArmorType type;
 
@@ -124,8 +125,8 @@ public class AnimatedMagicArmor extends Item implements IDyeable, GeoItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, display, tooltip, flag);
+    public void appendItemDetails(ItemStack stack, TooltipContext context, TooltipDisplay display,
+            Consumer<Component> tooltip, TooltipFlag flag) {
         var data = stack.get(DataComponentRegistry.ARMOR_PERKS);
         if (data != null) {
             tooltip.accept(Component.translatable("ars_nouveau.tier", data.getTier() + 1).withStyle(ChatFormatting.GOLD));

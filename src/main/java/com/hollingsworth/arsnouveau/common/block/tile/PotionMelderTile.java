@@ -7,8 +7,8 @@ import com.hollingsworth.arsnouveau.api.item.IWandable;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
 import com.hollingsworth.arsnouveau.api.util.NBTUtil;
 import com.hollingsworth.arsnouveau.api.util.SourceUtil;
+import com.hollingsworth.arsnouveau.client.particle.ColorParticleTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ColorPos;
-import com.hollingsworth.arsnouveau.client.particle.GlowParticleData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
@@ -19,6 +19,7 @@ import com.hollingsworth.arsnouveau.setup.config.Config;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -115,7 +116,7 @@ public class PotionMelderTile extends ModdedTile implements GeoBlockEntity, ITic
                     double d0 = worldPosition.getX() + 0.5 + ParticleUtil.inRange(-0.25, 0.25);
                     double d1 = worldPosition.getY() + 1 + ParticleUtil.inRange(-0.1, 0.4);
                     double d2 = worldPosition.getZ() + .5 + ParticleUtil.inRange(-0.25, 0.25);
-                    level.addParticle(GlowParticleData.createData(
+                    level.addParticle(new ColorParticleTypeData(
                                     ParticleColor.fromInt(data.getColor())),
                             d0, d1, d2,
                             0,
@@ -198,7 +199,8 @@ public class PotionMelderTile extends ModdedTile implements GeoBlockEntity, ITic
     }
 
     @Override
-    public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction connectionFace,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if(storedPos != null) {
             if(!closeEnough(storedPos, worldPosition)){
                 PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.melder.too_far"));
@@ -211,7 +213,8 @@ public class PotionMelderTile extends ModdedTile implements GeoBlockEntity, ITic
     }
 
     @Override
-    public void onFinishedConnectionLast(@Nullable BlockPos storedPos, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionLast(@Nullable BlockPos storedPos, @Nullable Direction connectionFace,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if(storedPos != null) {
             if(!closeEnough(storedPos, worldPosition)){
                 PortUtil.sendMessage(playerEntity, Component.translatable("ars_nouveau.melder.too_far"));

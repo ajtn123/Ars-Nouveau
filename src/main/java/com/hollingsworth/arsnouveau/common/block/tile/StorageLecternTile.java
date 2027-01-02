@@ -43,7 +43,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
 import net.neoforged.neoforge.transfer.EmptyResourceHandler;
 import net.neoforged.neoforge.transfer.RangedResourceHandler;
@@ -55,7 +54,6 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-
 
 public class StorageLecternTile extends ModdedTile implements MenuProvider, ITickable, IWandable, ITooltipProvider {
     public Map<String, InventoryManager> tabManagerMap = new HashMap<>();
@@ -102,7 +100,6 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
             pendingInsertions.clear();
         }
     };
-
 
     public StorageLecternTile(BlockPos pos, BlockState state) {
         super(BlockRegistry.CRAFTING_LECTERN_TILE.get(), pos, state);
@@ -204,7 +201,6 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
         transferTasks.add(task);
     }
 
-
     public @Nullable TransferTask getTransferTask() {
         TransferTask task;
         while ((task = transferTasks.poll()) != null) {
@@ -214,7 +210,6 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
         }
         return null;
     }
-
 
     public StoredItemStack pushStack(StoredItemStack stack, @Nullable String tab) {
         if (stack == null) {
@@ -256,7 +251,8 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
     }
 
     @Override
-    public void onFinishedConnectionLast(@Nullable BlockPos storedPos, @Nullable Direction side, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionLast(@Nullable BlockPos storedPos, @Nullable Direction side,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if (storedPos == null || level == null) {
             return;
         }
@@ -300,7 +296,8 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
     }
 
     @Override
-    public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction side, @Nullable LivingEntity storedEntity, Player playerEntity) {
+    public void onLocalConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction side,
+            @Nullable LivingEntity storedEntity, Player playerEntity) {
         if (storedPos == null || storedPos.equals(worldPosition) || level == null) {
             return;
         }
@@ -379,10 +376,9 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
                 continue;
             }
             BlockEntity invTile = level.getBlockEntity(pos);
-            IItemHandler handler = IItemHandler.of(resourceHandler);
-            StorageItemHandler storageItemHandler = new StorageItemHandler(handler, InvUtil.filtersOnBlock(level, pos, resourceHandler));
+            StorageItemHandler storageItemHandler = new StorageItemHandler(resourceHandler, InvUtil.filtersOnBlock(level, pos, resourceHandler));
             mappedFilterables.computeIfAbsent(TAB_ALL, s -> new ArrayList<>()).add(storageItemHandler);
-            handlerPosList.add(new HandlerPos(pos, handler));
+            handlerPosList.add(new HandlerPos(pos, resourceHandler));
             String tabName = invTile instanceof Nameable nameable && nameable.hasCustomName()
                     ? nameable.getCustomName().getString() : TAB_ALL;
             if (!TAB_ALL.equals(tabName)) {
@@ -583,7 +579,7 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
     }
 
     private @Nullable ResourceHandler<ItemResource> resolveInventory(BlockPos pos) {
-        if (!level.hasChunkAt(pos) || level.getBlockEntity(pos) instanceof StorageLecternTile) {
+        if (!level.isLoaded(pos) || level.getBlockEntity(pos) instanceof StorageLecternTile) {
             return null;
         }
         return level.getCapability(Capabilities.Item.BLOCK, pos, connectedSides.get(pos));
@@ -596,6 +592,6 @@ public class StorageLecternTile extends ModdedTile implements MenuProvider, ITic
         }
     }
 
-    public record HandlerPos(BlockPos pos, IItemHandler handler) {
+    public record HandlerPos(BlockPos pos, ResourceHandler<ItemResource> handler) {
     }
 }

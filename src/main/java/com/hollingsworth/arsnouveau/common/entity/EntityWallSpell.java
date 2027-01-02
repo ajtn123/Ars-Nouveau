@@ -3,7 +3,8 @@ package com.hollingsworth.arsnouveau.common.entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
-import com.hollingsworth.arsnouveau.client.particle.ParticleLineData;
+import com.hollingsworth.arsnouveau.api.util.BlockUtil;
+import com.hollingsworth.arsnouveau.client.particle.ColoredDynamicTypeData;
 import com.hollingsworth.arsnouveau.client.particle.ParticleUtil;
 import com.hollingsworth.arsnouveau.common.lib.EntityTags;
 import com.hollingsworth.arsnouveau.setup.registry.ModEntities;
@@ -65,7 +66,7 @@ public class EntityWallSpell extends EntityProjectileSpell {
         if (!level.isClientSide()) {
             if(spellResolver == null)
                 return;
-            boolean isOnGround = level.getBlockState(blockPosition()).blocksMotion();
+            boolean isOnGround = BlockUtil.blocksSpellMotion(level.getBlockState(blockPosition()));
 
             this.setLanded(isOnGround);
         }
@@ -119,7 +120,7 @@ public class EntityWallSpell extends EntityProjectileSpell {
                 aabb = aabb.inflate(0, 0, growthFactor);
             }
             for (Entity entity : level.getEntities(null, aabb)) {
-                if (entity.equals(this) || entity.getType().builtInRegistryHolder().is(EntityTags.LINGERING_BLACKLIST)) {
+                if (entity.equals(this) || entity.typeHolder().is(EntityTags.LINGERING_BLACKLIST)) {
                     continue;
                 }
                 Optional<EntityHit> hit = hitEntities.stream().filter(e -> e.entity.refersTo(entity)).findFirst();
@@ -168,7 +169,7 @@ public class EntityWallSpell extends EntityProjectileSpell {
                     double x = blockPos.getX() + ParticleUtil.inRange(-growthFactor, growthFactor) + 0.5;
                     double y = blockPos.getY() + ParticleUtil.inRange(-growthFactor, growthFactor);
                     double z = blockPos.getZ() + ParticleUtil.inRange(-growthFactor, growthFactor) + 0.5;
-                    level.addParticle(ParticleLineData.createData(getParticleColor()),
+                    level.addParticle(new ColoredDynamicTypeData(getParticleColor()),
                             x, y, z,
                             x, y + ParticleUtil.inRange(0.5, 5), z);
                 }

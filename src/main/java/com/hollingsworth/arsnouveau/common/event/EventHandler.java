@@ -73,10 +73,8 @@ import net.neoforged.neoforge.event.level.BlockGrowFeatureEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.village.VillageSiegeEvent;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 
 import java.util.*;
-
 
 @EventBusSubscriber(modid = ArsNouveau.MODID)
 public class EventHandler {
@@ -168,7 +166,6 @@ public class EventHandler {
         }
     }
 
-
     @SubscribeEvent
     public static void jumpEvent(LivingEvent.LivingJumpEvent e) {
         e.getEntity();
@@ -193,12 +190,11 @@ public class EventHandler {
         String book_tag = "an_book_";
         if (!tag.getBooleanOr(book_tag, false) && Config.SPAWN_BOOK.get()) {
             Player entity = e.getEntity();
-            ItemHandlerHelper.giveItemToPlayer(entity, new ItemStack(ItemsRegistry.WORN_NOTEBOOK));
+            entity.getInventory().placeItemBackInInventory(new ItemStack(ItemsRegistry.WORN_NOTEBOOK));
             tag.putBoolean(book_tag, true);
             e.getEntity().getPersistentData().put(Player.PERSISTED_NBT_TAG, tag);
         }
     }
-
 
     @SubscribeEvent
     public static void clientTickEnd(ClientTickEvent.Post event) {
@@ -209,7 +205,6 @@ public class EventHandler {
         }
 
     }
-
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onGlideTick(PlayerTickEvent.Pre event) {
